@@ -190,12 +190,12 @@ function handleItemClick(item: TimelineItem) {
             @click="clearAllFilters"
           >
             <Icon name="close" />
-            <span class="hidden sm:inline">Clear</span>
+            <span class="">Clear</span>
           </Button>
 
           <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
             <template #trigger>
-              <Button variant="secondary" size="sm" class="relative">
+              <Button variant="outline" size="sm" class="relative">
                 <Icon name="filter" />
                 <span class="hidden sm:inline">Filters</span>
                 <span
@@ -283,7 +283,7 @@ function handleItemClick(item: TimelineItem) {
 
         <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
           <template #trigger>
-            <Button variant="secondary" size="sm" class="relative">
+            <Button variant="outline" size="sm" class="relative">
               <Icon name="filter" />
               <span class="hidden sm:inline">Filters</span>
               <span
