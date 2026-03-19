@@ -18,10 +18,8 @@ export function useStorageBreakdown() {
   const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: ["user", "storage-breakdown"],
-    queryFn: async () => {
-      await addNetworkDelay(1000);
-      return await fetchApi<StorageBreakdown>("/users/storageBreakdown");
-    },
+    queryFn: async () => await fetchApi<StorageBreakdown>("/users/storageBreakdown"),
+
     enabled: isAuthenticated,
   });
 }
