@@ -5,13 +5,11 @@ import Badge from "@/components/ui/badge/Badge.vue";
 import Button from "@/components/ui/button/Button.vue";
 import Separator from "@/components/ui/separator/Separator.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import AlertModal from "@/modals/alertModal.vue";
 import { useModalStore } from "@/stores/modal.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useMaintenanceByIdQuery } from "@/lib/queries/maintenances/maintenance-queries.ts";
-import { useMaintenanceDelete } from "@/lib/queries/maintenances/maintenance-mutations.ts";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import DetailRow from "@/components/ui/DetailRow.vue";
 
 const modalStore = useModalStore();
@@ -48,16 +46,6 @@ function handleEdit() {
   if (!maintenance.value) return;
   modalStore.onOpen("createMaintenance", maintenance.value.id);
 }
-
-// Delete
-const showDeleteConfirm = ref(false);
-const { mutateAsync: deleteMaintenance, isPending: isDeleting } = useMaintenanceDelete();
-
-async function handleDelete() {
-  if (!maintenance.value) return;
-  await deleteMaintenance({ maintenanceId: maintenance.value.id, vehicleId: maintenance.value.vehicleId });
-  modalStore.onClose();
-}
 </script>
 
 <template>
@@ -68,6 +56,13 @@ async function handleDelete() {
     icon="maintenance"
     content-class="max-w-xl"
   >
+    <template #headerActions>
+      <Button variant="ghost" size="icon-sm" @click="handleEdit">
+        <Icon name="edit" size="sm" />
+        <span class="sr-only">Edit</span>
+      </Button>
+    </template>
+
     <!-- Loading state -->
     <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
       <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
@@ -184,30 +179,6 @@ async function handleDelete() {
           </div>
         </section>
       </template>
-    </template>
-
-    <!-- Footer actions -->
-    <template v-if="maintenance" #footer>
-      <div class="flex w-full items-center gap-2">
-        <AlertModal
-          title="Delete maintenance"
-          description="This will permanently delete this maintenance record and update your vehicle statistics. This action cannot be undone."
-          action-label="Delete"
-          action-variant="destructive"
-          v-model:open="showDeleteConfirm"
-          @action="handleDelete"
-        >
-          <Button variant="ghost" size="sm" class="text-destructive hover:text-destructive" :disabled="isDeleting">
-            <Icon name="trash" size="sm" />
-            Delete
-          </Button>
-        </AlertModal>
-        <div class="flex-1" />
-        <Button variant="outline" size="sm" @click="handleEdit">
-          <Icon name="edit" size="sm" />
-          Edit
-        </Button>
-      </div>
     </template>
   </ResponsiveFormDialog>
 </template>
