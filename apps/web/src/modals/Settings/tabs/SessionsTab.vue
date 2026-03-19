@@ -3,7 +3,6 @@ import DialogDescription from "@/components/ui/dialog/DialogDescription.vue";
 import DialogHeader from "@/components/ui/dialog/DialogHeader.vue";
 import DialogTitle from "@/components/ui/dialog/DialogTitle.vue";
 import Label from "@/components/ui/label/Label.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
 import { authClient } from "@/lib/authClient";
 
 import SessionItem from "@/modals/Settings/components/SessionItem.vue";
@@ -62,34 +61,37 @@ function handleSessionRevoke(sessionToken: string) {
     <DialogTitle>Sessions</DialogTitle>
     <DialogDescription>Devices and browsers logged in to your account.</DialogDescription>
   </DialogHeader>
-  <section class="space-y-8">
-    <div class="mb-4">
-      <h3 class="flex justify-between gap-4">Sessions</h3>
 
-      <div class="flex justify-between gap-4">
-        <span class="text-muted-foreground text-sm"> Devices and browsers logged in to your account. </span>
-      </div>
-      <Separator class="mt-2" />
-    </div>
+  <div class="flex flex-col gap-10">
+    <section>
+      <header class="mb-5">
+        <h3>Current session</h3>
+        <p class="text-muted-foreground mt-0.5 text-sm">The device you're using right now</p>
+      </header>
 
-    <div>
-      <Label class="text-muted-foreground mb-1">Current session</Label>
       <SessionItem v-if="currentSession" :session="currentSession" :isCurrent="true" />
-    </div>
-    <TransitionGroup
-      enter-active-class="transition-all duration-200 ease-in-out"
-      enter-from-class="opacity-0 "
-      enter-to-class="opacity-100 "
-      leave-active-class="transition-all duration-200 ease-in-out"
-      leave-from-class="opacity-100 "
-      leave-to-class="opacity-0 "
-    >
-      <Label class="text-muted-foreground mb-2">Other sessions</Label>
-      <ul class="divide-y">
-        <li v-for="session in otherSessions" :key="session.id" class="">
+    </section>
+
+    <section v-if="otherSessions && otherSessions.length > 0">
+      <header class="mb-5">
+        <h3>Other sessions</h3>
+        <p class="text-muted-foreground mt-0.5 text-sm">Other devices logged in to your account</p>
+      </header>
+
+      <TransitionGroup
+        tag="ul"
+        enter-active-class="transition-all duration-200 ease-out"
+        enter-from-class="opacity-0 translate-y-1"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition-all duration-200 ease-out"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+        class="divide-border divide-y"
+      >
+        <li v-for="session in otherSessions" :key="session.id">
           <SessionItem :session="session" @revoke-session="handleSessionRevoke" />
         </li>
-      </ul>
-    </TransitionGroup>
-  </section>
+      </TransitionGroup>
+    </section>
+  </div>
 </template>

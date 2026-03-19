@@ -57,36 +57,36 @@ function formatDate(date: Date) {
 </script>
 
 <template>
-  <div class="hover:bg-accent/30 group px-1 py-2">
-    <div class="flex justify-between gap-3">
-      <span class="text-sm font-medium">{{ browserInformation }}</span>
-      <Badge v-if="props.isCurrent" variant="default">Current Session</Badge>
-    </div>
-    <div>
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <SmartphoneIcon v-if="userAgentInfo?.device.type === 'mobile'" />
-          <TabletIcon v-else-if="userAgentInfo?.device.type === 'tablet'" />
-          <MonitorIcon v-else />
-          <div class="flex items-center gap-2">
-            <p class="text-muted-foreground text-sm">Last Active:</p>
-            <Badge class="bg-muted text-muted-foreground text-sm">
-              {{ formatDate(props.session.updatedAt) }}
-            </Badge>
-          </div>
-        </div>
-        <Button
-          v-if="!props.isCurrent"
-          variant="outline"
-          type="button"
-          size="sm"
-          aria-label="Log out session"
-          @click="emits('RevokeSession', props.session.token)"
-          class="text-muted-foreground items-center gap-2 text-sm transition-opacity duration-100 ease-in-out md:opacity-0 md:group-hover:opacity-100"
-        >
-          <Icon name="trash" /> <span class="hidden text-sm md:inline">Log out</span>
-        </Button>
+  <div class="group py-3">
+    <div class="flex items-start gap-3">
+      <div class="bg-muted grid size-9 shrink-0 place-items-center rounded-lg">
+        <SmartphoneIcon v-if="userAgentInfo?.device.type === 'mobile'" class="size-4" />
+        <TabletIcon v-else-if="userAgentInfo?.device.type === 'tablet'" class="size-4" />
+        <MonitorIcon v-else class="size-4" />
       </div>
+
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-medium">{{ browserInformation }}</span>
+          <Badge v-if="props.isCurrent" variant="default" class="text-xs">Current</Badge>
+        </div>
+        <p class="text-muted-foreground mt-0.5 text-xs">
+          Last active {{ formatDate(props.session.updatedAt) }}
+        </p>
+      </div>
+
+      <Button
+        v-if="!props.isCurrent"
+        variant="ghost"
+        type="button"
+        size="sm"
+        aria-label="Log out session"
+        @click="emits('RevokeSession', props.session.token)"
+        class="text-muted-foreground hover:text-destructive shrink-0 transition-opacity md:opacity-0 md:group-hover:opacity-100"
+      >
+        <Icon name="trash" class="size-4" />
+        <span class="sr-only md:not-sr-only">Remove</span>
+      </Button>
     </div>
   </div>
 </template>
