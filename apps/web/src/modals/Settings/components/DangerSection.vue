@@ -8,10 +8,10 @@ import AlertDialogDescription from "@/components/ui/alert-dialog/AlertDialogDesc
 import AlertDialogFooter from "@/components/ui/alert-dialog/AlertDialogFooter.vue";
 import AlertDialogTrigger from "@/components/ui/alert-dialog/AlertDialogTrigger.vue";
 import Button from "@/components/ui/button/Button.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
 import { authClient } from "@/lib/authClient";
 import router from "@/router";
 import { useModalStore } from "@/stores/modal";
+import SectionHeader from "@/components/ui/SectionHeader.vue";
 
 const modalStore = useModalStore();
 async function deleteAccount() {
@@ -28,33 +28,29 @@ async function deleteAccount() {
 </script>
 
 <template>
-  <section>
-    <header class="mb-4">
-      <h3 class="text-destructive">Danger Zone</h3>
-      <Separator class="my-2" />
-    </header>
-    <div>
-      <AlertDialog>
-        <AlertDialogTrigger aschild>
-          <Button variant="destructive" type="button" class="w-full"> Delete Account Permanently </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader> Delete Account </AlertDialogHeader>
+  <div class="flex flex-col gap-4">
+    <SectionHeader class="text-destructive">Danger zone</SectionHeader>
 
-          <AlertDialogDescription>
-            Are you sure you want to delete your account? This action cannot be undone.
-          </AlertDialogDescription>
-          <AlertDialogFooter>
-            <AlertDialogCancel> Cancel </AlertDialogCancel>
-            <AlertDialogAction
-              class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              @click="deleteAccount"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  </section>
+    <AlertDialog>
+      <AlertDialogTrigger aschild>
+        <Button variant="destructive" type="button" class="w-full"> Delete Account Permanently </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader> Delete Account </AlertDialogHeader>
+
+        <AlertDialogDescription>
+          Are you sure you want to delete your account? This action cannot be undone.
+        </AlertDialogDescription>
+        <AlertDialogFooter>
+          <AlertDialogCancel> Cancel </AlertDialogCancel>
+          <AlertDialogAction
+            class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            @click="deleteAccount"
+          >
+            Delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  </div>
 </template>
