@@ -5,13 +5,11 @@ import Badge from "@/components/ui/badge/Badge.vue";
 import Button from "@/components/ui/button/Button.vue";
 import Separator from "@/components/ui/separator/Separator.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import AlertModal from "@/modals/alertModal.vue";
 import { useModalStore } from "@/stores/modal.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useRefillByIdQuery } from "@/lib/queries/refills/refill-queries.ts";
-import { useRefillDelete } from "@/lib/queries/refills/refill-mutations.ts";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import DetailRow from "@/components/ui/DetailRow.vue";
 
 const modalStore = useModalStore();
@@ -50,16 +48,6 @@ const pricePerUnitFormatted = computed(() => {
 function handleEdit() {
   if (!refill.value) return;
   modalStore.onOpen("createRefill", refill.value.id);
-}
-
-// Delete
-const showDeleteConfirm = ref(false);
-const { mutateAsync: deleteRefill, isPending: isDeleting } = useRefillDelete();
-
-async function handleDelete() {
-  if (!refill.value) return;
-  await deleteRefill({ refillId: refill.value.id, vehicleId: refill.value.vehicleId });
-  modalStore.onClose();
 }
 </script>
 
