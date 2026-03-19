@@ -18,6 +18,8 @@ import { EllipsisVerticalIcon } from "lucide-vue-next";
 import Button from "@/components/ui/button/Button.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { onClickOutside } from "@vueuse/core";
+import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { getConsumptionUnitNamekey } from "@repo/validation";
 
 // Register ECharts components
 use([CanvasRenderer, LineChart, TooltipComponent, GridComponent]);
@@ -38,6 +40,7 @@ function withAlpha(color: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 const { currentVehicleId } = useCurrentVehicle();
+const user = useCurrentUser();
 const timeRange = ref(90); // days
 
 const {
@@ -209,15 +212,15 @@ onClickOutside(chartContainer, () => {
   <div class="flex h-full w-full flex-col">
     <header class="mb-2 flex items-center justify-between gap-4">
       <h2 class="flex items-center gap-2 font-medium"><Icon name="refill" class="size-5" /> Fuel consumption</h2>
-      <div class="flex items-center gap-2">
+      <div v-if="chartData?.length" class="flex items-center gap-2">
         <span class="text-muted-foreground text-sm">Avg.</span>
 
         <Badge variant="secondary" class="bg-muted items-center gap-1 text-sm">
           <span class="text-foreground font-medium">{{ avgConsumptionValue ?? "N/A" }}</span>
-          <span class="text-muted-foreground text-xs"> L/100km</span>
+          <span class="text-muted-foreground text-xs">
+            {{ chartData[0].consumption?.unit ?? "L" }}
+          </span>
         </Badge>
-
-        <Button variant="ghost" size="icon-sm" class=""><EllipsisVerticalIcon /></Button>
       </div>
     </header>
 
@@ -228,7 +231,7 @@ onClickOutside(chartContainer, () => {
         title="Failed to load consumption data"
         :refetch
         :isFetching
-        class="absolute inset-0 z-10 bg-background/80"
+        class="bg-background/80 absolute inset-0 z-10"
       />
       <div
         v-if="isLoading || isPlaceholderData"

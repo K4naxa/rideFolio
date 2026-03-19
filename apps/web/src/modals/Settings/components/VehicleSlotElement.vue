@@ -1,7 +1,5 @@
 <script lang="ts" setup>
 import Icon from "@/components/icons/Icon.vue";
-import CardDescription from "@/components/ui/card/CardDescription.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useModalStore } from "@/stores/modal";
@@ -14,21 +12,16 @@ const modalStore = useModalStore();
   <section v-if="isLoading || !currentUser" class="grid flex-1 place-items-center">
     <Spinner class="size-20" />
   </section>
-  <section v-else-if="currentUser" class="flex flex-1 flex-col gap-2">
-    <div>
-      <div class="flex w-full justify-between gap-8">
-        <div>
-          <h3 class="flex gap-2">Vehicle Slots</h3>
-          <CardDescription v-if="currentUser.subscriptionPlan.maxVehicles > 0" class="text-muted-foreground mt-auto">
-            {{ currentUser.subscriptionPlan.maxVehicles - currentUser.usedVehicles }} slots left in your plan
-          </CardDescription>
-          <CardDescription v-else class="text-muted-foreground mt-auto">
-            You have unlimited vehicle slots in your plan
-          </CardDescription>
-        </div>
-      </div>
-      <Separator class="my-2" />
-    </div>
+  <section v-else-if="currentUser" class="flex flex-1 flex-col gap-4">
+    <header>
+      <h3>Vehicle slots</h3>
+      <p v-if="currentUser.subscriptionPlan.maxVehicles > 0" class="text-muted-foreground mt-0.5 text-sm">
+        {{ currentUser.subscriptionPlan.maxVehicles - currentUser.usedVehicles }} slots left in your plan
+      </p>
+      <p v-else class="text-muted-foreground mt-0.5 text-sm">
+        You have unlimited vehicle slots in your plan
+      </p>
+    </header>
 
     <!-- Unlimited Vehicles -->
     <section v-if="currentUser.subscriptionPlan.maxVehicles === -1" class="flex flex-wrap gap-3">
