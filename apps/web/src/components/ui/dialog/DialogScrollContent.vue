@@ -5,7 +5,7 @@ import { type HTMLAttributes } from "vue";
 import { reactiveOmit } from "@vueuse/core";
 import { twMerge } from "tailwind-merge";
 
-const props = defineProps<DialogContentProps & { class?: HTMLAttributes["class"] }>();
+const props = defineProps<DialogContentProps & { class?: HTMLAttributes["class"]; noPadding?: boolean }>();
 const emits = defineEmits<DialogContentEmits>();
 
 const delegatedProps = reactiveOmit(props, "class");
@@ -35,7 +35,10 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
         "
         v-bind="forwarded"
       >
-        <div class="scrollbar-thin flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-6">
+        <div
+          class="scrollbar-thin flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-6"
+          :class="{ 'p-0!': props.noPadding }"
+        >
           <slot />
         </div>
       </DialogContent>
