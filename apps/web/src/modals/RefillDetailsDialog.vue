@@ -71,6 +71,12 @@ async function handleDelete() {
     icon="refill"
     content-class="max-w-xl"
   >
+    <template #headerActions>
+      <Button variant="ghost" size="icon-sm" @click="handleEdit">
+        <Icon name="edit" />
+      </Button>
+    </template>
+
     <!-- Loading state -->
     <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
       <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
@@ -176,30 +182,6 @@ async function handleDelete() {
           </div>
         </section>
       </template>
-    </template>
-
-    <!-- Footer actions -->
-    <template v-if="refill" #footer>
-      <div class="flex w-full items-center gap-2">
-        <AlertModal
-          title="Delete refill"
-          description="This will permanently delete this refill and recalculate your vehicle statistics. This action cannot be undone."
-          action-label="Delete"
-          action-variant="destructive"
-          v-model:open="showDeleteConfirm"
-          @action="handleDelete"
-        >
-          <Button variant="ghost" size="sm" class="text-destructive hover:text-destructive" :disabled="isDeleting">
-            <Icon name="trash" size="sm" />
-            Delete
-          </Button>
-        </AlertModal>
-        <div class="flex-1" />
-        <Button variant="outline" size="sm" @click="handleEdit">
-          <Icon name="edit" size="sm" />
-          Edit
-        </Button>
-      </div>
     </template>
   </ResponsiveFormDialog>
 </template>
