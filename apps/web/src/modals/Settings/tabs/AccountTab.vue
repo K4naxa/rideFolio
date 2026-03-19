@@ -17,7 +17,7 @@ import SecuritySection from "@/modals/Settings/components/SecuritySection.vue";
       </DialogDescription>
     </DialogHeader>
 
-    <div class="flex flex-col gap-12">
+    <div class="flex flex-col gap-10">
       <AccountSection />
       <SecuritySection />
       <!-- TODO: Accounts section that lists linked accounts (google, facebook, etc..) -->
