@@ -6,6 +6,8 @@ import Skeleton from "@/components/ui/skeleton/Skeleton.vue";
 import { useStorageBreakdown } from "@/lib/queries/user/user-queries";
 import { capitalize, formatBytesToMB } from "@/lib/utils";
 import { computed } from "vue";
+import { Spinner } from "@/components/ui/spinner";
+import SectionHeader from "@/components/ui/SectionHeader.vue";
 
 const categoryColors: Record<string, string> = {
   VEHICLE: "bg-primary",
@@ -39,16 +41,13 @@ const getPercentage = (used: number): number => {
 </script>
 <template>
   <div class="h-full">
-    <header>
-      <Label class="text-muted-foreground mb-4">Storage Breakdown</Label>
-    </header>
+    <SectionHeader class="mb-4">Storage breakdown</SectionHeader>
 
     <FetchError v-if="isError" :refetch="refetch" :isFetching="isFetching" />
 
     <template v-if="isLoading">
-      <div v-for="(n, index) in 4" :key="index" class="space-y-2">
-        <Skeleton class="h-4 w-32" />
-        <Skeleton class="h-3 w-full" />
+      <div class="grid h-32 place-items-center">
+        <Spinner />
       </div>
     </template>
 

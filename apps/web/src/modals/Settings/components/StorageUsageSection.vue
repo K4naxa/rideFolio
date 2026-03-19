@@ -11,6 +11,7 @@ import Label from "@/components/ui/label/Label.vue";
 
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import SectionHeader from "@/components/ui/SectionHeader.vue";
 
 const { currentUser, isLoading } = useCurrentUser();
 const themeStore = useThemeStore();
@@ -84,27 +85,24 @@ const gaugeOptions = computed<EChartsOption>(() => {
 });
 </script>
 <template>
-  <section v-if="currentUser && !isLoading" class="flex flex-col gap-10">
-    <!-- Gauge for storage usage -->
-    <div class="flex h-full w-full flex-2 flex-col justify-start">
-      <Label class="text-muted-foreground mb-2">Storage Usage</Label>
-      <div class="relative h-48">
-        <div v-if="isLoading" class="flex h-full flex-1 items-center justify-center">
-          <Spinner class="stroke-muted-foreground size-20" />
-        </div>
-        <VChart v-else :option="gaugeOptions" autoresize />
+  <div v-if="currentUser && !isLoading" class="flex flex-col gap-4">
+    <SectionHeader>Storage Usage</SectionHeader>
+    <div class="relative h-48">
+      <div v-if="isLoading" class="flex h-full flex-1 items-center justify-center">
+        <Spinner class="stroke-muted-foreground size-20" />
       </div>
-      <div class="text-center">
-        <h3>{{ formatBytesToMB(currentUser.usedStorageBytes) }} MB</h3>
-        <span class="text-muted-foreground text-sm">
-          <p v-if="currentUser.subscriptionPlan.maxStorageBytes === -1" class="items-center">Unlimited Storage</p>
-          <span v-else>of {{ formatBytesToMB(currentUser.subscriptionPlan.maxStorageBytes) }} MB used</span>
-        </span>
-      </div>
+      <VChart v-else :option="gaugeOptions" autoresize />
     </div>
-  </section>
+    <div class="text-center">
+      <h3>{{ formatBytesToMB(currentUser.usedStorageBytes) }} MB</h3>
+      <span class="text-muted-foreground text-sm">
+        <p v-if="currentUser.subscriptionPlan.maxStorageBytes === -1">Unlimited Storage</p>
+        <span v-else>of {{ formatBytesToMB(currentUser.subscriptionPlan.maxStorageBytes) }} MB used</span>
+      </span>
+    </div>
+  </div>
 
-  <section v-else class="grid flex-1 place-items-center">
+  <div v-else class="grid flex-1 place-items-center">
     <Spinner class="stroke-muted-foreground size-20" />
-  </section>
+  </div>
 </template>
