@@ -3,7 +3,6 @@ import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Button from "@/components/ui/button/Button.vue";
 import Checkbox from "@/components/ui/checkbox/Checkbox.vue";
 import Label from "@/components/ui/label/Label.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { authClient } from "@/lib/authClient";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
@@ -13,6 +12,7 @@ import { ref } from "vue";
 import { toast } from "vue-sonner";
 import z from "zod";
 import FormInput from "@/components/forms/FormInput.vue";
+import SectionHeader from "@/components/ui/SectionHeader.vue";
 
 const user = useCurrentUser();
 const redirectUrl = import.meta.env.VITE_FRONTEND_URL + "/dashboard";
@@ -76,28 +76,25 @@ async function onEmailChangeSubmit(values: z.infer<typeof emailSchema>) {
 </script>
 
 <template>
-  <section class="space-y-6 lg:space-y-8">
-    <header class="mb-4">
-      <h3>Account Security</h3>
-      <Separator class="my-2" />
-    </header>
+  <div class="flex flex-col gap-6">
+    <SectionHeader>Security</SectionHeader>
 
-    <div class="flex justify-between gap-4">
+    <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Email</Label>
         <span class="text-muted-foreground text-sm">
           {{ user?.currentUser?.value?.email }}
         </span>
       </div>
-      <Button variant="outline" @click="showEmailChangeDialog = true" type="button">Change Email</Button>
+      <Button variant="outline" @click="showEmailChangeDialog = true" type="button" size="sm">Change</Button>
     </div>
 
-    <div class="flex justify-between gap-4">
+    <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Password</Label>
         <span class="text-muted-foreground text-sm"> Change your password to login to your account </span>
       </div>
-      <Button variant="outline" @click="showPasswordChangeDialog = true" type="button">Change Password</Button>
+      <Button variant="outline" @click="showPasswordChangeDialog = true" type="button" size="sm">Change</Button>
     </div>
 
     <!-- Email dialog -->
@@ -157,7 +154,12 @@ async function onEmailChangeSubmit(values: z.infer<typeof emailSchema>) {
           />
 
           <FormInput type="password" name="newPassword" placeholder="New password" autocomplete="new-password" />
-          <FormInput type="password" name="newPasswordConfirmation" placeholder="Confirm new password" autocomplete="new-password" />
+          <FormInput
+            type="password"
+            name="newPasswordConfirmation"
+            placeholder="Confirm new password"
+            autocomplete="new-password"
+          />
           <Field v-slot="{ value, handleChange }" name="revokeOtherSessions">
             <Label class="flex items-center gap-2">
               <Checkbox class="size-5" :model-value="value" @update:model-value="handleChange" />
@@ -174,5 +176,5 @@ async function onEmailChangeSubmit(values: z.infer<typeof emailSchema>) {
         </Button>
       </template>
     </ResponsiveFormDialog>
-  </section>
+  </div>
 </template>
