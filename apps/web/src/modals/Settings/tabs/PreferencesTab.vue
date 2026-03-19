@@ -4,7 +4,6 @@ import DialogDescription from "@/components/ui/dialog/DialogDescription.vue";
 import DialogHeader from "@/components/ui/dialog/DialogHeader.vue";
 import DialogTitle from "@/components/ui/dialog/DialogTitle.vue";
 import Label from "@/components/ui/label/Label.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
 
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useUserPreferenceUpdate } from "@/lib/queries/user/user-mutations";
@@ -20,6 +19,7 @@ import {
   VOLUME_UNITS,
 } from "@repo/validation";
 import { computed } from "vue";
+import SectionHeader from "@/components/ui/SectionHeader.vue";
 
 const { currentUser } = useCurrentUser();
 
@@ -55,17 +55,15 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
 
 <template>
   <div class="flex flex-col">
-    <DialogHeader class="hidden">
+    <DialogHeader class="sr-only">
       <DialogTitle>Preference settings</DialogTitle>
       <DialogDescription> Manage your preference settings such as units and theme. </DialogDescription>
     </DialogHeader>
 
-    <div class="gaps-lg flex flex-col">
-      <div class="space-y-6">
-        <header class="mb-4">
-          <h3>Units</h3>
-          <Separator class="my-2" />
-        </header>
+    <div class="flex flex-col gap-10">
+      <!--      Units -->
+      <div class="flex flex-col gap-6">
+        <SectionHeader>Units</SectionHeader>
 
         <div class="flex items-center justify-between gap-6">
           <div>
@@ -82,33 +80,11 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             @select="(value) => updatePreference({ key: 'volumeUnit', value })"
           />
         </div>
-        <div class="flex justify-between gap-6">
-          <div>
-            <Label>Currency</Label>
-            <span class="text-muted-foreground text-sm">Used for visual representation only</span>
-          </div>
-          <ResponsiveSelect
-            :options="currencyOptionsArray"
-            :modelValue="currentUser?.preferences.currency"
-            placeholder="Select Currency"
-            title="Currency"
-            description="Choose your preferred currency (visual only)"
-            triggerClass="w-40 md:w-50"
-            @select="(value) => updatePreference({ key: 'currency', value })"
-          />
-        </div>
-      </div>
-
-      <div class="space-y-6">
-        <header class="mb-4">
-          <h3>Consumption units</h3>
-          <Separator class="my-2" />
-        </header>
 
         <div class="flex items-center justify-between gap-6">
           <div>
             <Label>Distance odometer</Label>
-            <span class="text-muted-foreground text-sm">Choose your preferred consumption unit for distance</span>
+            <span class="text-muted-foreground text-sm">Consumption unit for distance-based vehicles</span>
           </div>
           <ResponsiveSelect
             :options="consumptionUnitsDistance"
@@ -122,7 +98,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
         <div class="flex items-center justify-between gap-6">
           <div>
             <Label>Hourly odometer</Label>
-            <span class="text-muted-foreground text-sm">preferred consumption unit for hourly measurements</span>
+            <span class="text-muted-foreground text-sm">Consumption unit for hour-based vehicles</span>
           </div>
           <ResponsiveSelect
             :options="consumptionUnitsHour"
@@ -131,6 +107,26 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
             triggerClass="w-40 md:w-50"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <SectionHeader>Region</SectionHeader>
+
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <Label>Currency</Label>
+            <span class="text-muted-foreground text-sm">Used for visual representation only</span>
+          </div>
+          <ResponsiveSelect
+            :options="currencyOptionsArray"
+            :modelValue="currentUser?.preferences.currency"
+            placeholder="Select Currency"
+            title="Currency"
+            description="Choose your preferred currency (visual only)"
+            triggerClass="w-40 md:w-50"
+            @select="(value) => updatePreference({ key: 'currency', value })"
           />
         </div>
       </div>
