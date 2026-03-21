@@ -203,7 +203,7 @@ watch(
           placeholder="Write your note here..."
           :editable="true"
           :error="errors.content ?? undefined"
-          class="min-h-32 gap-2 md:min-h-92"
+          class="min-h-60 gap-2 md:min-h-92"
         >
           <div>
             <Field v-slot="{ value, handleChange }" name="title">
