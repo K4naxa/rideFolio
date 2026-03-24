@@ -44,6 +44,7 @@ import {
   LogOut,
   type LucideIcon,
   Mail,
+  MessageSquareText,
   MapPinIcon,
   Minus,
   Moon,
@@ -79,6 +80,7 @@ import {
   Wrench,
   WrenchIcon,
   X,
+  DownloadIcon,
 } from "lucide-vue-next";
 import { twMerge } from "tailwind-merge";
 import TooltipTrigger from "../ui/tooltip/TooltipTrigger.vue";
@@ -161,13 +163,15 @@ type IconName =
   | "fullRefill"
   | "overview"
   | "retry"
+  | "download"
   | "database"
   | "help"
   | "timeline"
   | "location"
   | "preferences"
   | "systemMode"
-  | "circleCheck";
+  | "circleCheck"
+  | "feedback";
 
 export interface IconProps {
   name: IconName;
@@ -215,6 +219,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   user: User,
   users: Users,
   userLock: UserLock,
+  download: DownloadIcon,
   userPlus: UserPlus,
   fullRefill: Droplets,
   home: Home,
@@ -267,6 +272,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   systemMode: TvMinimalIcon,
   preferences: Settings2Icon,
   help: HelpCircleIcon,
+  feedback: MessageSquareText,
 };
 
 const iconComponent = computed(() => iconMap[props.name]);
