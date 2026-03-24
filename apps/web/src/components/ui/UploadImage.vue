@@ -7,14 +7,15 @@ interface Props {
   value?: File | string | null | undefined;
   title: string;
   disabled?: boolean;
+  variant?: "default" | "compact";
   className?: string;
   dataCy?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  disabled: true,
+  disabled: false,
+  variant: "default",
   className: "",
-  placeholderImageUrl: undefined,
 });
 const emit = defineEmits<{ (e: "change", file: File | null): void }>();
 
@@ -78,15 +79,21 @@ const handleClick = () => {
   <div :class="['space-y-2', props.className]">
     <div
       :class="[
-        'relative rounded-xl border-2 border-dashed p-4 text-center transition-all duration-200 select-none',
-        isDragging ? 'border-primary bg-primary/10' : 'border-border',
-        !props.disabled && 'hover:border-muted-foreground cursor-pointer',
-        props.disabled && 'opacity-50 hover:cursor-not-allowed',
+        'relative rounded-xl border-2 border-dashed text-center transition-all duration-200 select-none',
+        variant === 'compact' ? 'p-3' : 'p-4',
+        isDragging ? 'border-primary bg-primary/8' : 'border-border',
+        !props.disabled &&
+          'hover:border-primary/60 hover:bg-muted/40 focus-visible:border-primary focus-visible:ring-primary/30 cursor-pointer focus-visible:ring-2',
+        props.disabled && 'cursor-not-allowed opacity-50',
       ]"
+      tabindex="0"
+      role="button"
       @drop="handleDrop"
       @dragover="handleDragOver"
       @dragleave="handleDragLeave"
       @click="handleClick"
+      @keydown.enter.prevent="handleClick"
+      @keydown.space.prevent="handleClick"
     >
       <!-- Hidden input -->
       <input
@@ -95,8 +102,8 @@ const handleClick = () => {
         accept="image/*"
         class="hidden"
         :disabled="props.disabled"
-        @change="handleFileChange(($event.target as HTMLInputElement).files?.[0] || null)"
         :data-cy="props.dataCy"
+        @change="handleFileChange(($event.target as HTMLInputElement).files?.[0] || null)"
       />
 
       <!-- Preview -->
@@ -105,34 +112,52 @@ const handleClick = () => {
           <img
             :src="previewUrl"
             alt="Image preview"
-            width="256"
-            height="256"
-            class="mx-auto max-h-64 w-auto rounded-lg shadow-md"
+            :class="[
+              'mx-auto w-auto rounded-lg shadow-md',
+              variant === 'compact' ? 'max-h-32' : 'max-h-64',
+            ]"
           />
           <Button
             v-if="!props.disabled"
             variant="destructive"
-            size="icon"
+            size="icon-sm"
             type="button"
+            aria-label="Remove image"
+            class="absolute top-1.5 right-1.5 size-6 rounded-full opacity-0 shadow-md transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100"
             @click="handleRemoveImage"
-            class="absolute top-2 right-2 h-7 w-7 rounded-full opacity-0 transition-opacity group-hover:opacity-100"
           >
-            <Icon name="close" />
+            <Icon name="close" class="size-3" />
           </Button>
         </div>
       </template>
 
       <!-- Placeholder -->
       <template v-else>
-        <div class="text-muted-foreground h-full space-y-2">
-          <div class="flex justify-center">
-            <Icon name="camera" class="h-10" />
+        <!-- Compact: horizontal layout -->
+        <div v-if="variant === 'compact'" class="flex items-center gap-3">
+          <div class="bg-muted flex size-9 shrink-0 items-center justify-center rounded-full">
+            <Icon name="camera" class="text-muted-foreground size-4" />
           </div>
-          <div>
-            <p class="text-foreground font-medium">{{ props.title }}</p>
-            <p class="mt-1 text-sm">Drag and drop, or click to select</p>
+          <div class="text-left">
+            <p class="text-foreground text-sm font-medium">
+              <span class="text-primary underline-offset-2 hover:underline">{{ props.title }}</span>
+            </p>
+            <p class="text-muted-foreground text-xs">JPG, PNG, GIF, WEBP · max 5 MB</p>
           </div>
-          <p class="text-muted-foreground mt-auto text-center text-xs">Supported types: JPG, PNG, GIF (max 5 MB)</p>
+        </div>
+
+        <!-- Default: vertical layout -->
+        <div v-else class="flex flex-col items-center gap-2">
+          <div class="bg-muted flex size-12 items-center justify-center rounded-full">
+            <Icon name="camera" class="text-muted-foreground size-6" />
+          </div>
+          <div class="text-center">
+            <p class="text-foreground text-sm font-medium">
+              <span class="text-primary underline-offset-2 hover:underline">{{ props.title }}</span>
+              &nbsp;or drag &amp; drop
+            </p>
+            <p class="text-muted-foreground mt-0.5 text-xs">JPG, PNG, GIF, WEBP · max 5 MB</p>
+          </div>
         </div>
       </template>
     </div>
