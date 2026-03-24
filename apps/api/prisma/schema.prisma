@@ -68,6 +68,19 @@ enum TimeConsumptionTypes {
   HOURS_PER_GALLON
 }
 
+enum FeedbackType {
+  FEATURE_REQUEST
+  BUG_REPORT
+  GENERAL
+}
+
+enum FeedbackStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  CLOSED
+}
+
 enum GroupMemberRole {
   OWNER // The creator of the group, has all rights.
   ADMIN // Can manage members and vehicles.
@@ -174,6 +187,7 @@ model User {
   notes             Note[]             @relation("CreatedBy")
   shoppingListItems ShoppingListItem[] @relation("ShoppingListCreatedBy")
   quickLinks        QuickLink[]
+  feedbacks         Feedback[]
 
   // OAuth and Session relations
   accounts Account[]
@@ -206,6 +220,24 @@ model QuickLink {
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+}
+
+model Feedback {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type    FeedbackType
+  title   String
+  message String
+  images  String[]
+  status  FeedbackStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
 }
 
 //  VEHICLE PARTS AND LOCATIONS
@@ -591,7 +623,7 @@ model VehicleMonthlyStatistics {
   monthlyValidUnitsForConsumption_hour Float @default(0)
   monthlyValidFuelForConsumption_L     Float @default(0)
 
-  //shared 
+  // shared
   totalFuelConsumed_L  Float @default(0)
   totalFuelCost        Float @default(0)
   totalMaintenanceCost Float @default(0)

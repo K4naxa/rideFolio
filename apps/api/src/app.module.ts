@@ -18,6 +18,8 @@ import { EmailService } from 'src/email/email.service';
 import { EmailModule } from 'src/email/email.module';
 import { QuicklinksController } from './quicklinks/quicklinks.controller';
 import { QuicklinksModule } from './quicklinks/quicklinks.module';
+import { FeedbackController } from './feedback/feedback.controller';
+import { FeedbackModule } from './feedback/feedback.module';
 import { LimitsModule } from './limits/limits.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { TimelineModule } from './timeline/timeline.module';
@@ -51,11 +53,12 @@ import { TimelineModule } from './timeline/timeline.module';
     ShoppingListModule,
     EmailModule,
     QuicklinksModule,
+    FeedbackModule,
     LimitsModule,
     NotificationsModule,
     TimelineModule,
   ],
-  controllers: [AppController, GroupsController, QuicklinksController],
+  controllers: [AppController, GroupsController, QuicklinksController, FeedbackController],
   providers: [
     AppService,
     {

@@ -12,3 +12,4 @@ export * from "./shoppingList/index.js";
 export * from "./notification/index.js";
 export * from "./quicklink/index.js";
 export * from "./timeline/index.js";
+export * from "./feedback/index.js";
