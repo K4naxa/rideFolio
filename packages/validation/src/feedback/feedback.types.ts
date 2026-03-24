@@ -6,7 +6,6 @@ export type Feedback = {
   id: string;
   userId: string;
   type: FeedbackType;
-  title: string;
   message: string;
   images: string[] | null;
   status: FeedbackStatus;
