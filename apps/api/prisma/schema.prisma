@@ -228,7 +228,6 @@ model Feedback {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   type    FeedbackType
-  title   String
   message String
   images  String[]
   status  FeedbackStatus @default(PENDING)
