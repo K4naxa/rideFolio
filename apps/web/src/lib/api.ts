@@ -28,6 +28,36 @@ export async function fetchApi<T>(url: string): Promise<T> {
   return response.data;
 }
 
+/**
+ * Converts a data object to FormData, automatically handling File objects.
+ * - File/Blob values are appended as files
+ * - Arrays of File/Blob are appended under the same key
+ * - All other values are appended as strings
+ */
+export function toFormData(data: Record<string, unknown>): FormData {
+  const formData = new FormData();
+
+  for (const [key, value] of Object.entries(data)) {
+    if (value == null) continue;
+
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item instanceof Blob) {
+          formData.append(key, item);
+        } else {
+          formData.append(key, String(item));
+        }
+      }
+    } else if (value instanceof Blob) {
+      formData.append(key, value);
+    } else {
+      formData.append(key, String(value));
+    }
+  }
+
+  return formData;
+}
+
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiError>) => {
