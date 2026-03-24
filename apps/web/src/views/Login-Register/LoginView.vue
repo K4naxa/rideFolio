@@ -68,7 +68,7 @@ const onSubmit = form.handleSubmit(async (values) => {
 </script>
 
 <template>
-  <main class="grid min-h-dvh w-screen place-items-center p-2">
+  <main class="grid min-h-dvh place-items-center p-2">
     <div class="w-full max-w-sm md:max-w-xl">
       <div class="flex flex-col gap-4">
         <LoginTabs />
