@@ -1,5 +1,5 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { type CreateFeedbackBodyType, FeedbackImagesSchema } from '@repo/validation';
+import { Injectable, Logger } from '@nestjs/common';
+import { type CreateFeedbackBodyType } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -10,20 +10,11 @@ export class FeedbackService {
   constructor(private readonly prisma: PrismaService) {}
 
   async createFeedback(userSession: UserSession, dto: CreateFeedbackBodyType, files: Express.Multer.File[]) {
-    // Validate uploaded files with Zod (mimetype, size)
+    // Files are already validated by FileValidationPipe (magic bytes + mimetype + size)
     if (files?.length) {
-      const result = FeedbackImagesSchema.safeParse(files);
-      if (!result.success) {
-        throw new BadRequestException({
-          statusCode: 400,
-          message: 'Image validation failed',
-          errors: result.error.flatten().fieldErrors,
-        });
-      }
-
       // TODO: Upload files to S3 and store URLs in the database
       this.logger.warn(
-        `S3 is not configured - received ${files.length} image(s) but not storing them. ` +
+        `S3 is not configured - received ${files.length} validated image(s) but not storing them. ` +
           'Image upload will be available once S3 storage is set up.',
       );
     }
