@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
-import { CreateFeedbackSchema, CreateFeedbackSchemaType, Feedback } from '@repo/validation';
+import { Body, Controller, Get, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { CreateFeedbackBodySchema, type CreateFeedbackBodyType, type Feedback } from '@repo/validation';
 import { Roles, Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { FeedbackService } from 'src/feedback/feedback.service';
@@ -21,10 +22,13 @@ export class FeedbackController {
   }
 
   @Post()
+  @UseInterceptors(FilesInterceptor('images', 5))
   createFeedback(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(CreateFeedbackSchema as ZodType)) dto: CreateFeedbackSchemaType,
+    @Body(new ZodValidationPipe(CreateFeedbackBodySchema as ZodType))
+    dto: CreateFeedbackBodyType,
+    @UploadedFiles() files: Express.Multer.File[],
   ): Promise<Feedback> {
-    return this.feedbackService.createFeedback(userSession, dto);
+    return this.feedbackService.createFeedback(userSession, dto, files);
   }
 }
