@@ -17,6 +17,7 @@ import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/modals/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
 import TodoDetailsDialog from "@/modals/TodoDetailsDialog.vue";
+import FeedbackModal from "@/modals/FeedbackModal.vue";
 
 configure({});
 
@@ -53,4 +54,5 @@ const themeStore = useThemeStore();
   <RefillDetailsDialog />
   <MaintenanceDetailsDialog />
   <TodoDetailsDialog />
+  <FeedbackModal />
 </template>
