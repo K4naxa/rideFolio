@@ -10,6 +10,8 @@ import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
 import { useElementBounding } from "@vueuse/core";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
+import { Button } from "@/components/ui/button";
+import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 
 interface VehicleTab {
   to: string;
@@ -91,26 +93,31 @@ const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.valu
 
     <!-- Vehicle navigation tabs -->
     <div class="flex flex-1 flex-col">
-      <nav class="sticky top-(--app-header-height) z-10 mb-0 h-(--vehicle-navbar-height) text-sm">
+      <nav class="sticky top-(--app-header-height) z-10 mb-0 h-(--vehicle-navbar-height) md:static">
         <!-- Mobile nav -->
-        <MainContentWrapper>
-          <Tabs :model-value="activeTab" class="w-full">
-            <TabsList class="w-full">
-              <RouterLink
-                v-for="tab in VEHICLE_TABS"
-                :key="tab.id"
-                :to="tab.to"
-                v-slot="{ navigate }"
-                draggable="false"
-                custom
+        <MainContentWrapper
+          class="from-background bg-gradie flex items-center bg-linear-to-b to-transparent backdrop-blur-md"
+        >
+          <ScrollableNav class="flex gap-3">
+            <RouterLink
+              v-for="tab in VEHICLE_TABS"
+              :key="tab.id"
+              :to="tab.to"
+              v-slot="{ isExactActive, navigate }"
+              draggable="false"
+              custom
+            >
+              <Button
+                :variant="isExactActive ? 'default' : 'outline'"
+                :value="tab.id"
+                @click="navigate"
+                class="cursor-pointer rounded-full transition-colors duration-300 ease-in-out"
               >
-                <TabsTrigger :value="tab.id" @click="navigate" class="flex cursor-pointer items-center gap-2">
-                  <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
-                  <span class="hidden lg:block">{{ tab.label }}</span>
-                </TabsTrigger>
-              </RouterLink>
-            </TabsList>
-          </Tabs>
+                <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
+                <span class="">{{ tab.label }}</span>
+              </Button>
+            </RouterLink>
+          </ScrollableNav>
         </MainContentWrapper>
       </nav>
 
