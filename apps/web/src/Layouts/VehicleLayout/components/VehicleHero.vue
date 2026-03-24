@@ -37,7 +37,7 @@ defineExpose({
             class="hidden aspect-video h-28 w-fit shrink-0 shadow-md shadow-black/30 lg:block"
           />
 
-          <div class="grid h-24 w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
+          <div class="grid min-h-24 w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
             <!-- Name -->
             <div class="flex w-full place-items-end justify-between gap-4 text-white">
               <h1 id="vehicle-hero-name" ref="vehicleHeroNameEl" class="truncate text-3xl leading-tight text-inherit">
@@ -50,7 +50,7 @@ defineExpose({
             </div>
 
             <!-- Details -->
-            <div class="mt-2 flex gap-4 lg:gap-8">
+            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 overflow-hidden lg:gap-x-8">
               <!-- Make -->
               <span
                 v-if="currentVehicle?.vehicleData.make"
