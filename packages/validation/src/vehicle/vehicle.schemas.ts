@@ -1,15 +1,28 @@
 import { z } from "zod";
 import { fuelTypeCodes, odometerTypeCodes } from "./vehicle.types";
+import { imageSchema } from "../general/general.schemas";
 
 export const VehicleInputSchema = z.object({
   // Mandatory Name
-  name: z.string().min(1, "Vehicle name is required").trim().max(50, "Name can be at most 50 characters long"),
+  name: z
+    .string()
+    .min(1, "Vehicle name is required")
+    .trim()
+    .max(50, "Name can be at most 50 characters long"),
 
   // Optional Make
-  make: z.string().max(50, "Manufacturer name can be at most 50 characters long").nullable().optional(),
+  make: z
+    .string()
+    .max(50, "Manufacturer name can be at most 50 characters long")
+    .nullable()
+    .optional(),
 
   // Optional Model
-  model: z.string().max(50, "Model name can be at most 50 characters long").nullable().optional(),
+  model: z
+    .string()
+    .max(50, "Model name can be at most 50 characters long")
+    .nullable()
+    .optional(),
 
   // Mandatory Vehicle Type
   type: z.string().min(1, "Vehicle type is required").trim(),
@@ -26,7 +39,13 @@ export const VehicleInputSchema = z.object({
   }),
 
   // Optional VIN
-  vin: z.string().trim().length(17, "VIN must be exactly 17 characters long").nullable().optional().or(z.literal("")),
+  vin: z
+    .string()
+    .trim()
+    .length(17, "VIN must be exactly 17 characters long")
+    .nullable()
+    .optional()
+    .or(z.literal("")),
 
   // Optional License Plate
   licensePlate: z
@@ -41,16 +60,7 @@ export const VehicleInputSchema = z.object({
   fuelType: z.enum(fuelTypeCodes, {
     message: "Fuel type is required",
   }),
-  image: z
-    .instanceof(File)
-    .refine((file) => ["image/jpeg", "image/jpg", "image/png", "image/gif"].includes(file.type), {
-      message: "Only JPG, JPEG, PNG or GIF images are allowed.",
-    })
-    .refine((file) => file.size <= 5 * 1024 * 1024, {
-      message: "Maximum file size is 5MB.",
-    })
-    .nullable()
-    .optional(),
+  image: imageSchema.nullable().optional(),
 });
 
 export type VehicleInput = z.infer<typeof VehicleInputSchema>;
