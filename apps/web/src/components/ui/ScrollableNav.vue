@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
+import { type HTMLAttributes, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import Icon from "@/components/icons/Icon.vue";
+import { twMerge } from "tailwind-merge";
+
+const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 
 const scrollContainer = useTemplateRef("scrollContainer");
 const canScrollLeft = ref(false);
@@ -11,7 +14,7 @@ const checkScroll = () => {
 
   const { scrollLeft, scrollWidth, clientWidth } = scrollContainer.value;
 
-  // Add small threshold (1px) to handle floating point issues
+  // Add a small threshold (1px) to handle floating point issues
   canScrollLeft.value = scrollLeft > 1;
   canScrollRight.value = scrollLeft < scrollWidth - clientWidth - 1;
 };
@@ -52,7 +55,7 @@ onUnmounted(() => {
 
     <!-- Scrollable content -->
     <div ref="scrollContainer" class="scrollbar-none overflow-x-auto scroll-smooth px-4 sm:px-6 lg:px-8">
-      <div class="min-w-fit">
+      <div :class="twMerge('min-w-fit', props.class)">
         <slot />
       </div>
     </div>
