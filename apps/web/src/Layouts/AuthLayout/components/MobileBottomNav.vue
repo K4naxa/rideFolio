@@ -230,6 +230,17 @@ const themeStore = useThemeStore();
                 </Button>
               </DrawerContent>
             </Drawer>
+
+            <Button
+              variant="menu"
+              @click="
+                modalStore.onOpen('feedback');
+                isProfileDrawerOpen = false;
+              "
+            >
+              <Icon name="feedback" />
+              <span>Send Feedback</span>
+            </Button>
             <Button variant="menu" @click="handleSettingsClick">
               <Icon name="settings" />
               <span class="">Settings</span>

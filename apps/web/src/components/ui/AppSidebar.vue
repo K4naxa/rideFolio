@@ -35,6 +35,7 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useActionOptions } from "@/lib/composables/useActionOptions";
 import ActionOptionItem from "@/components/ui/ActionOptionItem.vue";
 import { Button } from "@/components/ui/button";
+import DropdownMenuItem from "./dropdown-menu/DropdownMenuItem.vue";
 
 interface MainSideBarLinks {
   label: string;
@@ -186,6 +187,12 @@ const handleCreateVehicleClick = () => {
       </SidebarGroup>
 
       <SidebarFooter class="mt-auto">
+        <SidebarMenuItem>
+          <SidebarMenuButton @click="modalStore.onOpen('feedback')">
+            <Icon name="feedback" />
+            Send Feedback
+          </SidebarMenuButton>
+        </SidebarMenuItem>
         <div v-if="user" class="bg-card my-2 space-y-2 rounded border px-3 py-2">
           <!--  headerl -->
           <div class="flex items-end justify-between gap-4">
