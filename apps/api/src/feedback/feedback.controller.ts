@@ -3,6 +3,7 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { CreateFeedbackBodySchema, type CreateFeedbackBodyType, type Feedback } from '@repo/validation';
 import { Roles, Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
+import { FileValidationPipe } from 'src/pipes/file-validation.pipe';
 import { FeedbackService } from 'src/feedback/feedback.service';
 import { ZodType } from 'zod';
 
@@ -27,7 +28,7 @@ export class FeedbackController {
     @Session() userSession: UserSession,
     @Body(new ZodValidationPipe(CreateFeedbackBodySchema as ZodType))
     dto: CreateFeedbackBodyType,
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFiles(new FileValidationPipe('images')) files: Express.Multer.File[],
   ): Promise<Feedback> {
     return this.feedbackService.createFeedback(userSession, dto, files);
   }
