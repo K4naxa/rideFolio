@@ -1,33 +1,36 @@
 import { ArgumentMetadata, BadRequestException, Logger, PipeTransform } from '@nestjs/common';
-// Import ZodError to check the error type
 import { ZodError, ZodType } from 'zod';
 
 export class ZodValidationPipe implements PipeTransform {
+  private readonly logger = new Logger(ZodValidationPipe.name);
+
   constructor(private schema: ZodType) {}
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   transform(value: unknown, metadata: ArgumentMetadata) {
     try {
-      if (!this.schema) {
-        throw new BadRequestException('No validation schema provided');
-      }
-
       return this.schema.parse(value);
     } catch (error) {
-      // Check if the error is a ZodError
       if (error instanceof ZodError) {
-        // Throw a BadRequestException with the formatted Zod errors.
-        // This gives the frontend specific details about what went wrong.
+        const flatErrors = error.flatten().fieldErrors;
+        const issuesSummary = error.issues.map((i) => `  → ${i.path.join('.')} (${i.code}): ${i.message}`).join('\n');
 
-        Logger.error('Zod validation error:', error.flatten().fieldErrors);
+        this.logger.error(
+          `Zod validation failed on "${metadata.type}" (${this.schema.description ?? 'unnamed schema'}):\n` +
+            `  Received value: ${JSON.stringify(value)}\n` +
+            `  Issues:\n${issuesSummary}`,
+        );
+
         throw new BadRequestException({
           statusCode: 400,
           message: 'Validation failed',
-          errors: error.flatten().fieldErrors,
+          errors: flatErrors,
         });
       }
-      Logger.error('Unexpected error during validation:', error);
-      // If it's not a Zod error, re-throw the error to be handled elsewhere
+
+      this.logger.error(
+        `Unexpected error during validation: ${error instanceof Error ? error.message : String(error)}`,
+        error instanceof Error ? error.stack : undefined,
+      );
       throw error;
     }
   }
