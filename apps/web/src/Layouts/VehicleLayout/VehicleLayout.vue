@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { RouterView, useRoute } from "vue-router";
+import { RouterView } from "vue-router";
 import { computed, useTemplateRef } from "vue";
 import VehicleHero from "./components/VehicleHero.vue";
 import type { IconProps } from "@/components/icons/Icon.vue";
 import Icon from "@/components/icons/Icon.vue";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
 import { useElementBounding } from "@vueuse/core";
@@ -44,14 +43,6 @@ const VEHICLE_TABS = computed<VehicleTab[]>(() => [
     id: "shopping-list",
   },
 ]);
-
-const route = useRoute();
-
-// Derive the active tab id from the current route
-const activeTab = computed(() => {
-  const matched = VEHICLE_TABS.value.find((tab) => route.path === tab.to);
-  return matched?.id ?? "overview";
-});
 
 const HEADER_HEIGHT = 48; // match your --app-header-height in px
 const FADE_WINDOW = 60;
