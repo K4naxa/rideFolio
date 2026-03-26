@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { multerFileSchema } from "../general";
+import { feedbackFileSchema } from "../file";
 
 export const FeedbackTypeEnum = z.enum([
   "FEATURE_REQUEST",
@@ -10,6 +10,7 @@ export const FeedbackTypeEnum = z.enum([
 /** Frontend schema — validates browser File objects in images array */
 export const CreateFeedbackSchema = z.object({
   type: FeedbackTypeEnum,
+  images: z.array(feedbackFileSchema).optional(),
   message: z
     .string()
     .min(1, "Message is required")

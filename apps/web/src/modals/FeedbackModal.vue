@@ -5,12 +5,10 @@ import Textarea from "@/components/ui/textarea/Textarea.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Icon from "@/components/icons/Icon.vue";
 import DrawerTabContent, { type DrawerTab } from "@/components/ui/drawer/DrawerTabContent.vue";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
-import Label from "@/components/ui/label/Label.vue";
 import { useModalStore } from "@/stores/modal";
 import { useFeedbackCreate } from "@/lib/queries/feedback/feedback-mutations";
-import { CreateFeedbackSchema, type FeedbackType } from "@repo/validation";
-import { ErrorMessage, Field, useForm } from "vee-validate";
+import { CreateFeedbackSchema } from "@repo/validation";
+import { useForm } from "vee-validate";
 import { computed, ref, watch } from "vue";
 import FormImagesMultiple from "@/components/ui/FormImagesMultiple.vue";
 
@@ -24,17 +22,11 @@ const tabs: DrawerTab[] = [{ id: "form" }, { id: "sending" }, { id: "success" }]
 
 const activeTab = ref<"form" | "sending" | "success">("form");
 
-const feedbackTypeLabels: Record<FeedbackType, { label: string; description: string }> = {
-  GENERAL: { label: "General", description: "Share your thoughts" },
-  FEATURE_REQUEST: { label: "Feature request", description: "Suggest an improvement" },
-  BUG_REPORT: { label: "Bug report", description: "Something isn't working" },
-};
-
 const { handleSubmit, resetForm } = useForm({
   validationSchema: CreateFeedbackSchema,
   name: "feedbackForm",
   initialValues: {
-    type: "GENERAL" as FeedbackType,
+    type: "GENERAL",
     message: "",
     images: [],
   },
@@ -45,7 +37,7 @@ watch(isModalOpen, (open) => {
     activeTab.value = "form";
     resetForm({
       values: {
-        type: "GENERAL" as FeedbackType,
+        type: "GENERAL",
         message: "",
         images: [],
       },
@@ -63,8 +55,6 @@ const onSubmit = handleSubmit(async (formValues) => {
     activeTab.value = "form";
   }
 });
-
-const getTypeLabel = (type: FeedbackType) => feedbackTypeLabels[type].label;
 </script>
 
 <template>
@@ -81,27 +71,6 @@ const getTypeLabel = (type: FeedbackType) => feedbackTypeLabels[type].label;
       <!-- Form tab -->
       <template #form>
         <form class="flex flex-col gap-4" @submit.prevent="onSubmit">
-          <div class="flex flex-col gap-2">
-            <Field class="flex flex-col" name="type" v-slot="{ handleChange, value }">
-              <Label class="ml-1 font-medium">Category</Label>
-              <Select :model-value="value" @update:modelValue="handleChange">
-                <SelectTrigger class="w-full">
-                  <span v-if="value">{{ getTypeLabel(value) }}</span>
-                  <spinner v-else class="text-muted-foreground">Select a category</spinner>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="(meta, key) in feedbackTypeLabels" :key="key" :value="key">
-                    <div class="flex flex-col">
-                      <span>{{ meta.label }}</span>
-                      <span class="text-muted-foreground text-xs">{{ meta.description }}</span>
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <ErrorMessage as="p" class="text-destructive mt-1 text-xs" name="type" />
-            </Field>
-          </div>
-
           <Textarea
             name="message"
             label="Message"

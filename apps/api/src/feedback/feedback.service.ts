@@ -2,14 +2,26 @@ import { Injectable, Logger } from '@nestjs/common';
 import { type CreateFeedbackBodyType } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { S3Service } from 'src/encryption/s3/s3.service';
 
 @Injectable()
 export class FeedbackService {
   private readonly logger = new Logger(FeedbackService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly s3: S3Service,
+  ) {}
 
-  async createFeedback(userSession: UserSession, dto: CreateFeedbackBodyType) {
+  async createFeedback(userSession: UserSession, dto: CreateFeedbackBodyType, files: Express.Multer.File[]) {
+    if (files?.length) {
+      for (const file of files) {
+        const key = `test/${crypto.randomUUID()}-${file.originalname}`;
+        await this.s3.upload(key, file.buffer);
+        this.logger.log(`Uploaded ${file.originalname} to S3 as ${key} (${file.size} bytes)`);
+      }
+    }
+
     return this.prisma.feedback.create({
       data: {
         userId: userSession.user.id,
