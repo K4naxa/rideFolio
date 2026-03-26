@@ -68,12 +68,6 @@ enum TimeConsumptionTypes {
   HOURS_PER_GALLON
 }
 
-enum FeedbackType {
-  FEATURE_REQUEST
-  BUG_REPORT
-  GENERAL
-}
-
 enum FeedbackStatus {
   PENDING
   REVIEWED
@@ -227,7 +221,6 @@ model Feedback {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  type    FeedbackType
   message String
   images  String[]
   status  FeedbackStatus @default(PENDING)
@@ -236,7 +229,6 @@ model Feedback {
 
   @@index([userId])
   @@index([status])
-  @@index([type])
 }
 
 //  VEHICLE PARTS AND LOCATIONS
