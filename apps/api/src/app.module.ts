@@ -20,6 +20,7 @@ import { QuicklinksController } from './quicklinks/quicklinks.controller';
 import { QuicklinksModule } from './quicklinks/quicklinks.module';
 import { FeedbackController } from './feedback/feedback.controller';
 import { FeedbackModule } from './feedback/feedback.module';
+import { EncryptionModule } from './encryption/encryption.module';
 import { LimitsModule } from './limits/limits.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { TimelineModule } from './timeline/timeline.module';
@@ -54,6 +55,7 @@ import { TimelineModule } from './timeline/timeline.module';
     EmailModule,
     QuicklinksModule,
     FeedbackModule,
+    EncryptionModule,
     LimitsModule,
     NotificationsModule,
     TimelineModule,
