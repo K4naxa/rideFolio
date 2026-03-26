@@ -117,6 +117,19 @@ const router = createRouter({
             },
           ],
         },
+        {
+          path: "/admin",
+          name: "adminLayout",
+          component: () => import("@/Layouts/AdminLayout.vue"),
+          meta: { requiresAuth: true, adminOnly: true },
+          children: [
+            {
+              path: "feedback",
+              name: "admin-feedback",
+              component: () => import("@/views/admin/feedback/FeedbackView.vue"),
+            },
+          ],
+        },
       ],
     },
     {
@@ -127,25 +140,30 @@ const router = createRouter({
   ],
 });
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to, from) => {
   try {
     const sessionResult = await authClient.getSession();
     const isAuthenticated = sessionResult.data?.user !== undefined;
+    const isAdmin = sessionResult.data?.user?.role === "admin";
+
     if (to.meta.guestOnly) {
-      if (!isAuthenticated) return next();
-      else return next({ name: "Dashboard" });
+      if (isAuthenticated) return { name: "Dashboard" };
     }
 
     if (to.meta.requiresAuth) {
-      if (isAuthenticated) return next();
-      else return next({ name: "Login" });
+      if (!isAuthenticated) return { name: "Login" };
     }
 
-    // If no meta-properties match, allow navigation
-    return next();
+    if (to.meta.adminOnly) {
+      console.log("sessionResult.data?.user?.role", sessionResult.data?.user?.role);
+      console.log("Session result:" + JSON.stringify(sessionResult.data, null, 2));
+      if (!isAdmin) return { name: "Not Found" };
+    }
+
+    return true;
   } catch (e) {
     console.error("Error checking authentication status:", e);
-    return next({ name: "Login" });
+    return { name: "Login" };
   }
 });
 

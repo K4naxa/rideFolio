@@ -35,7 +35,7 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useActionOptions } from "@/lib/composables/useActionOptions";
 import ActionOptionItem from "@/components/ui/ActionOptionItem.vue";
 import { Button } from "@/components/ui/button";
-import DropdownMenuItem from "./dropdown-menu/DropdownMenuItem.vue";
+import { useAuth } from "@/lib/authClient.ts";
 
 interface MainSideBarLinks {
   label: string;
@@ -67,6 +67,7 @@ const mainSidebarLinks: MainSideBarLinks[] = [
 ];
 
 const { actionOptions } = useActionOptions();
+const { isAdmin } = useAuth();
 
 const { data: vehicles } = useVehiclesAll();
 
@@ -187,6 +188,13 @@ const handleCreateVehicleClick = () => {
       </SidebarGroup>
 
       <SidebarFooter class="mt-auto">
+        <SidebarMenuItem v-if="isAdmin">
+          <RouterLink custom v-slot="{ isActive, navigate }" to="/admin">
+            <SidebarMenuButton :isActive="isActive" @click="navigate">
+              <Icon name="userLock" /> Admin Controls
+            </SidebarMenuButton>
+          </RouterLink>
+        </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton @click="modalStore.onOpen('feedback')">
             <Icon name="feedback" />
