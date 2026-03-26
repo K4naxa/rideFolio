@@ -222,10 +222,10 @@ model Feedback {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   message String
-  images  String[]
   status  FeedbackStatus @default(PENDING)
 
-  createdAt DateTime @default(now())
+  createdAt      DateTime        @default(now())
+  encryptedFiles EncryptedFile[]
 
   @@index([userId])
   @@index([status])
@@ -644,6 +644,61 @@ model Notification {
   expiresAt DateTime?
 
   @@index([userId, isRead])
+}
+
+enum FileVariant {
+  THUMBNAIL
+  MEDIUM
+  LARGE
+  ORIGINAL
+}
+
+model EncryptedFile {
+  id String @id @default(cuid())
+
+  // S3 location
+  s3Key String
+
+  // File metadata (plaintext, for serving)
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+
+  // Image variant support
+  variant  FileVariant @default(ORIGINAL)
+  groupId  String? // Links all variants of the same image
+  blurHash String? // BlurHash placeholder string (~30 chars)
+
+  // Encrypted DEK (needed to unwrap the per-file key)
+  encryptedDek Bytes // DEK encrypted with KEK
+  dekIv        Bytes // 12-byte IV for DEK encryption
+  dekAuthTag   Bytes // 16-byte GCM auth tag for DEK encryption
+
+  // File encryption params (needed to decrypt the S3 blob)
+  fileIv      Bytes // 12-byte IV for file encryption
+  fileAuthTag Bytes // 16-byte GCM auth tag for file encryption
+
+  // Parent entity — exactly one set per row
+  feedbackId String?
+  feedback   Feedback? @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  // refillId      String?
+  // refill        Refill?      @relation(fields: [refillId], references: [id], onDelete: Cascade)
+  // maintenanceId String?
+  // maintenance   Maintenance? @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
+  // vehicleId     String?
+  // vehicle       Vehicle?     @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  // Profile image reverse relations (1:1)
+  // vehicleImage Vehicle? @relation("VehicleImage", fields: [vehicleId], references: [id])
+  // userImage User? @relation("UserImage", fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([feedbackId])
+  // @@index([refillId])
+  // @@index([maintenanceId])
+  // @@index([vehicleId])
+  @@index([groupId])
 }
 
 // ** Authentication and Authorization **
