@@ -10,7 +10,7 @@ import { ZodType } from 'zod';
 export class FeedbackController {
   constructor(private readonly feedbackService: FeedbackService) {}
 
-  @Roles(['ADMIN'])
+  @Roles(['admin'])
   @Get('all')
   getAllFeedback(): Promise<Feedback[]> {
     return this.feedbackService.getAllFeedback();

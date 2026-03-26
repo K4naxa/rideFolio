@@ -8,11 +8,6 @@ datasource db {
   provider = "postgresql"
 }
 
-enum ROLE {
-  USER
-  ADMIN
-}
-
 enum SubscriptionStatus {
   ACTIVE
   PAST_DUE
@@ -142,7 +137,10 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  role ROLE @default(USER)
+  role       String?
+  banned     Boolean?
+  banReason  String?
+  banExpires DateTime?
 
   planId       String
   plan         SubscriptionPlan @relation(fields: [planId], references: [id])
@@ -186,6 +184,8 @@ model User {
   // OAuth and Session relations
   accounts Account[]
   sessions Session[]
+
+  @@map("User")
 }
 
 model StorageUsage {
@@ -690,5 +690,8 @@ model Session {
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  impersonatedBy String?
+
   @@index([userId])
+  @@map("table")
 }

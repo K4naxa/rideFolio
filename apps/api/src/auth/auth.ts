@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { emailOTP } from 'better-auth/plugins';
+import { admin, emailOTP } from 'better-auth/plugins';
 import { EmailService } from 'src/email/email.service';
 
 import { prisma } from 'src/lib/prisma';
@@ -64,6 +64,7 @@ export const createAuth = (emailService: EmailService) => {
       },
     },
     plugins: [
+      admin(),
       emailOTP({
         // Replace link-based email verification with OTP-based flow
         overrideDefaultEmailVerification: true,
