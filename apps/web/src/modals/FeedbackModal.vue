@@ -26,7 +26,6 @@ const { handleSubmit, resetForm } = useForm({
   validationSchema: CreateFeedbackSchema,
   name: "feedbackForm",
   initialValues: {
-    type: "GENERAL",
     message: "",
     images: [],
   },
@@ -37,7 +36,6 @@ watch(isModalOpen, (open) => {
     activeTab.value = "form";
     resetForm({
       values: {
-        type: "GENERAL",
         message: "",
         images: [],
       },

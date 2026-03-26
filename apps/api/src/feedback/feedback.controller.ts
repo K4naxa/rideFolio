@@ -23,12 +23,12 @@ export class FeedbackController {
 
   @Post()
   @UseInterceptors(FilesInterceptor('images', 5))
-  createFeedback(
+  async createFeedback(
     @Session() userSession: UserSession,
     @Body(new ZodValidationPipe(CreateFeedbackBodySchema as ZodType))
     dto: CreateFeedbackBodyType,
     @UploadedFiles() files: Express.Multer.File[],
-  ): Promise<Feedback> {
-    return this.feedbackService.createFeedback(userSession, dto, files);
+  ): Promise<void> {
+    await this.feedbackService.createFeedback(userSession, dto, files);
   }
 }
