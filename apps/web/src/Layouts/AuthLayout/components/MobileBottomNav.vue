@@ -142,7 +142,7 @@ const themeStore = useThemeStore();
       </RouterLink>
 
       <!-- Profile Drawer -->
-      <Drawer v-model:open="isProfileDrawerOpen" placement="bottom">
+      <Drawer v-model:open="isProfileDrawerOpen">
         <DrawerTrigger asChild>
           <button
             class="text-muted-foreground active:text-accent flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
