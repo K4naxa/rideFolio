@@ -5,8 +5,12 @@ import FetchError from "@/components/ui/FetchError.vue";
 import Spinner from "../../../components/ui/spinner/Spinner.vue";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import ImageLightbox from "@/modals/ImageLightbox.vue";
+import { Button } from "@/components/ui/button";
+import { useFeedbackDelete } from "@/lib/queries/feedback/feedback-mutations.ts";
+import Icon from "@/components/icons/Icon.vue";
 
 const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedbackQueryAll();
+const { mutateAsync: deleteFeedback } = useFeedbackDelete();
 </script>
 
 <template>
@@ -45,6 +49,10 @@ const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedback
             </template>
           </div>
         </div>
+
+        <Button variant="destructive" class="mt-2" @click="deleteFeedback(feedback.id)">
+          <Icon name="trash" class="size-4" />
+        </Button>
       </li>
     </ul>
   </main>
