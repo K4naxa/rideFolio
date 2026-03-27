@@ -16,11 +16,8 @@ export class FeedbackController {
     return this.feedbackService.getAllFeedback();
   }
 
-  @Get()
-  getUserFeedback(@Session() userSession: UserSession): Promise<Feedback[]> {
-    return this.feedbackService.getUserFeedback(userSession);
-  }
-
+  // Limited to 5 postings per hour
+  // @Throttle({ default: { limit: 5, ttl: 1000 * 60 * 60 } })
   @Post()
   @UseInterceptors(FilesInterceptor('images', 5))
   async createFeedback(
