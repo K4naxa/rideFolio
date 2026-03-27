@@ -167,7 +167,6 @@ const onSubmit = handleSubmit(async (values) => {
         <span v-if="creatingNew">{{ isSubmitting ? "Creating…" : "Create" }}</span>
         <span v-else>{{ isSubmitting ? "Saving…" : "Save changes" }}</span>
       </Button>
-      <Button type="button" variant="outline" @click="handleClose" data-cy="cancel-todo-btn">Cancel</Button>
     </template>
   </ResponsiveFormDialog>
 </template>

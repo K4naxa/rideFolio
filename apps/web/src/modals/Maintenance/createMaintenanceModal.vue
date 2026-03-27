@@ -167,7 +167,6 @@ const isMobile = useIsMobile();
         <Spinner v-if="isSubmitting" class="mr-1" />
         {{ isSubmitting ? "Creating…" : "Create" }}
       </Button>
-      <Button type="button" variant="outline" @click="handleClose">Cancel</Button>
     </template>
   </ResponsiveFormDialog>
 </template>

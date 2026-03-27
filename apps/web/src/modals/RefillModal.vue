@@ -218,7 +218,6 @@ const odometerPlaceholder = computed(() => {
         <Spinner v-if="isSubmitting" class="mr-1" />
         {{ isSubmitting ? "Creating…" : "Create refill" }}
       </Button>
-      <Button type="button" variant="outline" @click="handleClose" data-cy="cancel-refill-btn">Cancel</Button>
     </template>
   </ResponsiveFormDialog>
 </template>

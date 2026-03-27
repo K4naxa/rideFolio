@@ -66,7 +66,6 @@ watch(isModalOpen, (open) => {
         <Spinner v-if="isSubmitting" class="mr-1" />
         {{ isSubmitting ? "Adding…" : "Add item" }}
       </Button>
-      <Button type="button" variant="outline" @click="handleClose">Cancel</Button>
     </template>
   </ResponsiveFormDialog>
 </template>
