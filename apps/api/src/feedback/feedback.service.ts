@@ -35,13 +35,6 @@ export class FeedbackService {
         this.logger.log(`Uploaded ${file.originalname} to S3 as ${key} (${file.size} bytes)`);
       }
     }
-
-    return this.prisma.feedback.create({
-      data: {
-        userId: userSession.user.id,
-        message: dto.message,
-      },
-    });
   }
 
   getAllFeedback() {
