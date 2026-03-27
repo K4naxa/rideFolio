@@ -69,8 +69,9 @@ function handleOpenChange(value: boolean) {
 
   <!-- Mobile: Bottom sheet drawer -->
   <template v-else>
-    <Drawer :open="props.open" @update:open="handleOpenChange">
-      <DrawerContent dismiss-from-pill>
+    <!--    dismissable is quick fix to resolve drawer closing when user interacts with the drawer during animation ( counted as click outside > triggers close ) -->
+    <Drawer :open="props.open" @update:open="handleOpenChange" :dismissible="false">
+      <DrawerContent hidePill>
         <!-- Scrollable body -->
         <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain">
           <slot name="mobileHeader">
@@ -87,7 +88,7 @@ function handleOpenChange(value: boolean) {
                 </div>
                 <div class="flex shrink-0 items-center gap-1">
                   <slot name="headerActions" />
-                  <Button variant="ghost" size="icon-sm" class="shrink-0" @click="handleOpenChange(false)">
+                  <Button variant="outline" size="icon-sm" class="shrink-0" @click="handleOpenChange(false)">
                     <Icon name="close" class="size-4" />
                   </Button>
                 </div>

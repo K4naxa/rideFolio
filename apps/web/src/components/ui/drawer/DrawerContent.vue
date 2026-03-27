@@ -5,13 +5,19 @@ import { type HTMLAttributes } from "vue";
 import { DrawerContent, DrawerPortal } from "vaul-vue";
 import { cn } from "@/lib/utils";
 import DrawerOverlay from "./DrawerOverlay.vue";
+import { twMerge } from "tailwind-merge";
 
 defineOptions({
   inheritAttrs: false,
 });
 
 const props = defineProps<
-  DialogContentProps & { class?: HTMLAttributes["class"]; dismissFromPill?: boolean; scrollable?: boolean }
+  DialogContentProps & {
+    class?: HTMLAttributes["class"];
+    scrollable?: boolean;
+    hidePill?: boolean;
+    dismissFromPill?: boolean;
+  }
 >();
 const emits = defineEmits<DialogContentEmits>();
 
@@ -46,15 +52,17 @@ const forwarded = useForwardPropsEmits(props, emits);
 
       <!-- Normal pill for when whole content is draggable.-->
       <div
-        class="bg-muted mx-auto mt-4 hidden h-2 w-28 shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block"
-        :data-vaul-handle="props.dismissFromPill ? '' : undefined"
+        :class="
+          twMerge(
+            'bg-muted mx-auto mt-4 hidden h-2 w-28 shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block',
+            props.hidePill && 'hidden!',
+          )
+        "
       />
 
       <!-- When dismissFromPill is true, the content is draggable from the pill only, and the rest of the content should not interfere with dragging . -->
       <!-- Mostly used in forms-->
       <div
-        :style="props.dismissFromPill ? 'touch-action: pan-y;' : undefined"
-        :data-vaul-no-drag="props.dismissFromPill ? '' : undefined"
         class="flex min-h-0 flex-1 flex-col overflow-hidden pb-1.5"
         :class="props.scrollable ? 'overflow-y-auto overscroll-contain' : undefined"
       >
