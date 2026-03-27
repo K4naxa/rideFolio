@@ -34,7 +34,6 @@ export class FilesService {
     if (!file || !this.hasAccess(file, userSession)) {
       throw new AppNotFoundException();
     }
-
     const s3Stream = await this.s3.downloadStream(file.s3Key);
     return { stream: s3Stream, mimeType: file.mimeType, originalName: file.originalName };
   }
@@ -44,10 +43,10 @@ export class FilesService {
 
     try {
       for (const file of files) {
-        const key = crypto.randomUUID();
+        const s3Key = 'dev' + crypto.randomUUID();
 
         const metadata = {
-          s3Key: key,
+          s3Key: s3Key,
           originalName: file.originalname,
           mimeType: file.mimetype,
           sizeBytes: file.size,
@@ -61,7 +60,7 @@ export class FilesService {
           fileAuthTag: Buffer.alloc(16), // 16 bytes
         } as const;
 
-        await this.s3.upload('dev/' + key, file.buffer);
+        await this.s3.upload(s3Key, file.buffer);
         uploadedFiles.push({
           ...metadata,
           ...DUMMY_CRYPTO,

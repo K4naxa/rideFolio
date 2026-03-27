@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Res } from '@nestjs/common';
+import { Controller, Get, Logger, Param, Res } from '@nestjs/common';
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { FilesService } from './files.service';
 import { Response } from 'express';
@@ -15,6 +15,7 @@ export class FilesController {
     @Param('fileId', new ZodValidationPipe(cuid())) fileId: string,
     @Res() res: Response,
   ) {
+    Logger.debug(`Getting file ${fileId}`);
     const { stream, mimeType, originalName } = await this.filesService.getFile(fileId, userSession);
 
     res.set({

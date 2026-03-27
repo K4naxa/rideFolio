@@ -5,14 +5,13 @@ export type FileImage = {
   fileType: "IMAGE";
   originalName: string;
   blurHash: string | null;
-  thumbnail: FileInfo;
-  medium: FileInfo;
   original: FileInfo;
 };
 
 export interface FileDocument extends FileInfo {
   fileType: "VIDEO" | "AUDIO" | "PDF" | "OTHER";
   mimeType: string;
+  sizeBytes: number;
   originalName: string;
 }
 
