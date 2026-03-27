@@ -43,7 +43,7 @@ export class FilesService {
 
     try {
       for (const file of files) {
-        const s3Key = 'dev' + crypto.randomUUID();
+        const s3Key = 'userFiles/' + crypto.randomUUID();
 
         const metadata = {
           s3Key: s3Key,
