@@ -34,7 +34,18 @@ export class FilesService {
     if (!file || !this.hasAccess(file, userSession)) {
       throw new AppNotFoundException();
     }
-    const s3Stream = await this.s3.downloadStream(file.s3Key);
+
+    let s3Stream: Readable;
+    try {
+      s3Stream = await this.s3.downloadStream(file.s3Key);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'NoSuchKey') {
+        this.logger.warn(`S3 object missing for file ${fileId} (key: ${file.s3Key})`);
+        throw new AppNotFoundException();
+      }
+      throw error;
+    }
+
     return { stream: s3Stream, mimeType: file.mimeType, originalName: file.originalName };
   }
 
