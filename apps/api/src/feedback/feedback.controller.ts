@@ -1,10 +1,10 @@
-import { Body, Controller, Get, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { CreateFeedbackBodySchema, type CreateFeedbackBodyType, type Feedback } from '@repo/validation';
 import { Roles, Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { FeedbackService } from 'src/feedback/feedback.service';
-import { ZodType } from 'zod';
+import { cuid, ZodType } from 'zod';
 
 @Controller('feedback')
 export class FeedbackController {
@@ -27,5 +27,11 @@ export class FeedbackController {
     @UploadedFiles() files: Express.Multer.File[],
   ): Promise<void> {
     await this.feedbackService.createFeedback(userSession, dto, files);
+  }
+
+  @Roles(['admin'])
+  @Delete(':feedbackId')
+  async deleteFeedback(@Param('feedbackId', new ZodValidationPipe(cuid())) feedbackId: string) {
+    await this.feedbackService.deleteFeedback(feedbackId);
   }
 }

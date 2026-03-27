@@ -2,9 +2,9 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { type CreateFeedbackBodyType, Feedback } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { S3Service } from 'src/encryption/s3/s3.service';
 import { FilesService } from '../encryption/files/files.service';
 import { FileTransformerService } from '../encryption/files/file-transformer.service';
+import { AppNotFoundException } from '../exceptions';
 
 @Injectable()
 export class FeedbackService {
@@ -14,7 +14,6 @@ export class FeedbackService {
     private readonly prisma: PrismaService,
     private readonly files: FilesService,
     private readonly fileTransformer: FileTransformerService,
-    private readonly s3: S3Service,
   ) {}
 
   async createFeedback(userSession: UserSession, dto: CreateFeedbackBodyType, files: Express.Multer.File[]) {
@@ -44,5 +43,22 @@ export class FeedbackService {
         files: this.fileTransformer.toFileAttachments(feedback.encryptedFiles),
       };
     });
+  }
+
+  async deleteFeedback(feedbackId: string) {
+    const feedback = await this.prisma.feedback.findUnique({
+      where: { id: feedbackId },
+      include: { encryptedFiles: { select: { s3Key: true } } },
+    });
+
+    if (!feedback) throw new NotFoundException('Feedback with id: ' + feedbackId + ' Not found');
+
+    const s3Files = feedback.encryptedFiles;
+
+    await this.prisma.feedback.delete({ where: { id: feedbackId } });
+
+    if (s3Files.length) {
+      await this.files.deleteS3Files(s3Files);
+    }
   }
 }
