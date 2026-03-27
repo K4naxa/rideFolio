@@ -30,13 +30,6 @@ export class FeedbackService {
         await this.files.attachFiles(files, { feedbackId: newFeedback.id }, tx);
       }
     });
-    if (files?.length) {
-      for (const file of files) {
-        const key = `test/${crypto.randomUUID()}-${file.originalname}`;
-        await this.s3.upload(key, file.buffer);
-        this.logger.log(`Uploaded ${file.originalname} to S3 as ${key} (${file.size} bytes)`);
-      }
-    }
   }
 
   async getAllFeedback(): Promise<Feedback[]> {
