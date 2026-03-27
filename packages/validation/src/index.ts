@@ -13,4 +13,4 @@ export * from "./notification/index.js";
 export * from "./quicklink/index.js";
 export * from "./timeline/index.js";
 export * from "./feedback/index.js";
-export * from "./general/index.js";
+export * from "./file/index.js";

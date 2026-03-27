@@ -1,9 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { type CreateFeedbackBodyType } from '@repo/validation';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { type CreateFeedbackBodyType, Feedback } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { S3Service } from 'src/encryption/s3/s3.service';
 import { FilesService } from '../encryption/files/files.service';
+import { FileTransformerService } from '../encryption/files/file-transformer.service';
 
 @Injectable()
 export class FeedbackService {
@@ -12,6 +13,7 @@ export class FeedbackService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FilesService,
+    private readonly fileTransformer: FileTransformerService,
     private readonly s3: S3Service,
   ) {}
 
@@ -37,16 +39,17 @@ export class FeedbackService {
     }
   }
 
-  getAllFeedback() {
-    return this.prisma.feedback.findMany({
+  async getAllFeedback(): Promise<Feedback[]> {
+    const rawFeedback = await this.prisma.feedback.findMany({
+      include: this.fileTransformer.DBInclude_NestedEncryptedFiles(),
       orderBy: { createdAt: 'desc' },
     });
-  }
 
-  getUserFeedback(userSession: UserSession) {
-    return this.prisma.feedback.findMany({
-      where: { userId: userSession.user.id },
-      orderBy: { createdAt: 'desc' },
+    return rawFeedback.map((feedback) => {
+      return {
+        ...feedback,
+        files: this.fileTransformer.toFileAttachments(feedback.encryptedFiles),
+      };
     });
   }
 }
