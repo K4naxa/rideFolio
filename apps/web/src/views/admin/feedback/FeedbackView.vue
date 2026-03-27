@@ -4,6 +4,7 @@ import SectionHeader from "@/components/ui/SectionHeader.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import Spinner from "../../../components/ui/spinner/Spinner.vue";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import ImageLightbox from "@/modals/ImageLightbox.vue";
 
 const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedbackQueryAll();
 </script>
@@ -28,6 +29,22 @@ const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedback
         <p class="text-muted-foreground text-xs">
           {{ feedback.createdAt }}
         </p>
+        <div class="flex flex-wrap gap-2">
+          <div v-for="file in feedback.files" :key="file.originalName" class="rounded border">
+            <template v-if="file.fileType === 'IMAGE'">
+              <ImageLightbox
+                :url="file.original.url"
+                class="group bg-card relative aspect-square overflow-hidden rounded border"
+              >
+                <img
+                  :src="file.original.url"
+                  :alt="file.originalName"
+                  class="size-20 cursor-zoom-in object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </ImageLightbox>
+            </template>
+          </div>
+        </div>
       </li>
     </ul>
   </main>
