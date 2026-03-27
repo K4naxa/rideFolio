@@ -5,8 +5,6 @@ import type { IconProps } from "@/components/icons/Icon.vue";
 import Icon from "@/components/icons/Icon.vue";
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 
-import { Button } from "@/components/ui/button";
-import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 
 interface AdminTab {
@@ -23,7 +21,7 @@ const ADMIN_TABS = computed<AdminTab[]>(() => [
 <template>
   <div class="flex flex-1 flex-col">
     <div
-      class="sticky top-0 z-10 mb-0 flex h-(--vehicle-navbar-height) items-center gap-4 border-b px-4 md:top-0 md:px-8"
+      class="bg-background sticky top-0 z-10 mb-0 flex h-(--vehicle-navbar-height) items-center gap-4 border-b px-4 shadow-sm md:top-0 md:px-8"
     >
       <SectionHeader>Admin layout</SectionHeader>
       <RouterLink
