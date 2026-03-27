@@ -87,6 +87,15 @@ export class FilesService {
     }
   }
 
+  async deleteS3Files(files: { s3Key: string }[]) {
+    const results = await Promise.allSettled(files.map((file) => this.s3.delete(file.s3Key)));
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        this.logger.warn('Failed to delete S3 file', result.reason);
+      }
+    }
+  }
+
   private hasAccess(file: EncryptedFile, userSession: UserSession): boolean {
     if (file.feedbackId) {
       return userSession.user.role === 'admin';
