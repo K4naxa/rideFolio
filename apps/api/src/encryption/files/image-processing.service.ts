@@ -44,22 +44,26 @@ export class ImageProcessingService {
     try {
       const groupId = crypto.randomUUID();
 
-      // Run all resizes + metadata in parallel
+      // Decode once, share decoded pixels across all pipelines via clone()
       const resizeStart = performance.now();
+      const source = sharp(file.buffer);
       const [thumbnail, medium, large, originalMeta] = await Promise.all([
-        sharp(file.buffer)
+        source
+          .clone()
           .resize(THUMBNAIL_WIDTH, undefined, { withoutEnlargement: true })
           .webp({ quality: 80 })
           .toBuffer({ resolveWithObject: true }),
-        sharp(file.buffer)
+        source
+          .clone()
           .resize(MEDIUM_WIDTH, undefined, { withoutEnlargement: true })
           .webp({ quality: 85 })
           .toBuffer({ resolveWithObject: true }),
-        sharp(file.buffer)
+        source
+          .clone()
           .resize(LARGE_WIDTH, undefined, { withoutEnlargement: true })
           .webp({ quality: 90 })
           .toBuffer({ resolveWithObject: true }),
-        sharp(file.buffer).metadata(),
+        source.clone().metadata(),
       ]);
       this.logger.debug(`  all resizes + metadata: ${time(resizeStart)}`);
 
