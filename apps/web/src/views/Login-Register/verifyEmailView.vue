@@ -45,18 +45,41 @@ function startCooldown() {
   }, 1000);
 }
 
-onMounted(() => {
+async function checkSessionAndRedirect() {
+  const { data } = await authClient.getSession();
+  if (data?.user?.emailVerified) {
+    router.replace({ name: "Dashboard" });
+    return true;
+  }
+  return false;
+}
+
+function onVisibilityChange() {
+  if (document.visibilityState === "visible") {
+    checkSessionAndRedirect();
+  }
+}
+
+onMounted(async () => {
   if (!email.value) {
-    // No email in state/query — user landed here directly; send them back
     router.replace({ name: "Register" });
     return;
   }
-  // Start cooldown so they can't immediately resend
+
+  // If email was already verified (e.g. page refresh after verifying in another tab),
+  // the session cookie exists — redirect immediately
+  const alreadyVerified = await checkSessionAndRedirect();
+  if (alreadyVerified) return;
+
+  // Listen for tab focus to detect verification done in another tab
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
   startCooldown();
 });
 
 onUnmounted(() => {
   clearCooldownTimer();
+  document.removeEventListener("visibilitychange", onVisibilityChange);
 });
 
 async function onSubmit() {
