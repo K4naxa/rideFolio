@@ -653,6 +653,12 @@ enum FileVariant {
   ORIGINAL
 }
 
+enum FileProcessingStatus {
+  PENDING // Uploaded to /temp/, awaiting variant generation
+  READY // All variants processed and stored
+  FAILED // Processing failed after retries
+}
+
 model EncryptedFile {
   id String @id @default(cuid())
 
@@ -665,12 +671,14 @@ model EncryptedFile {
   sizeBytes    Int
 
   // Image variant support
-  variant    FileVariant @default(ORIGINAL)
-  groupId    String? // Links all variants of the same image
-  blurHash   String? // BlurHash placeholder string (~30 chars)
-  imageWidth Int? // Original image width in pixels
-  imageHeight Int? // Original image height in pixels
+  variant          FileVariant          @default(ORIGINAL)
+  groupId          String? // Links all variants of the same image
+  blurHash         String? // BlurHash placeholder string (~30 chars)
+  imageWidth       Int? // Original image width in pixels
+  imageHeight      Int? // Original image height in pixels
 
+  processingStatus FileProcessingStatus @default(READY)
+  
   // Encrypted DEK (needed to unwrap the per-file key)
   encryptedDek Bytes // DEK encrypted with KEK
   dekIv        Bytes // 12-byte IV for DEK encryption

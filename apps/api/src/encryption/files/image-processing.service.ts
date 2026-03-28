@@ -19,9 +19,7 @@ export type ProcessedVariant = {
 };
 
 export type ProcessedImage = {
-  groupId: string;
   blurHash: string;
-  originalName: string;
   variants: ProcessedVariant[];
 };
 
@@ -29,25 +27,18 @@ export type ProcessedImage = {
 export class ImageProcessingService {
   logger = new Logger(ImageProcessingService.name);
   /**
-   * Process an uploaded image into 3 variants:
-   *  - THUMBNAIL: 400px wide, WebP
-   *  - MEDIUM: 800px wide, WebP
-   *  - LARGE: 1920px wide, WebP
-   *  - ORIGINAL: untouched, as uploaded
-   *
-   * Also generates a BlurHash from the thumbnail for instant placeholders.
+   * Generate 3 resized WebP variants + BlurHash from a raw image buffer.
+   * Does NOT include the original — that is uploaded separately before this runs.
    */
-  async processImage(file: Express.Multer.File): Promise<ProcessedImage> {
+  async processVariants(buffer: Buffer, originalName: string): Promise<ProcessedImage> {
     const start = performance.now();
     const time = (since: number) => `${(performance.now() - since).toFixed(0)}ms`;
 
     try {
-      const groupId = crypto.randomUUID();
-
       // Decode once, share decoded pixels across all pipelines via clone()
       const resizeStart = performance.now();
-      const source = sharp(file.buffer);
-      const [thumbnail, medium, large, originalMeta] = await Promise.all([
+      const source = sharp(buffer);
+      const [thumbnail, medium, large] = await Promise.all([
         source
           .clone()
           .resize(THUMBNAIL_WIDTH, undefined, { withoutEnlargement: true })
@@ -63,20 +54,17 @@ export class ImageProcessingService {
           .resize(LARGE_WIDTH, undefined, { withoutEnlargement: true })
           .webp({ quality: 90 })
           .toBuffer({ resolveWithObject: true }),
-        source.clone().metadata(),
       ]);
-      this.logger.debug(`  all resizes + metadata: ${time(resizeStart)}`);
+      this.logger.debug(`  all resizes: ${time(resizeStart)}`);
 
       const blurhashStart = performance.now();
       const blurHash = await this.generateBlurHash(thumbnail.data);
       this.logger.debug(`  blurhash: ${time(blurhashStart)}`);
 
-      this.logger.log(`processImage "${file.originalname}" (${(file.size / 1024).toFixed(0)}KB) total: ${time(start)}`);
+      this.logger.log(`processVariants "${originalName}" (${(buffer.length / 1024).toFixed(0)}KB) total: ${time(start)}`);
 
       return {
-        groupId,
         blurHash,
-        originalName: file.originalname,
         variants: [
           {
             buffer: thumbnail.data,
@@ -102,20 +90,18 @@ export class ImageProcessingService {
             imageHeight: large.info.height,
             variant: 'LARGE',
           },
-          {
-            buffer: file.buffer,
-            mimeType: file.mimetype,
-            sizeBytes: file.size,
-            imageWidth: originalMeta.width ?? 0,
-            imageHeight: originalMeta.height ?? 0,
-            variant: 'ORIGINAL',
-          },
         ],
       };
     } catch (error) {
-      this.logger.error(`Failed to process "${file.originalname}" after ${time(start)}`, file);
+      this.logger.error(`Failed to process "${originalName}" after ${time(start)}`);
       throw error;
     }
+  }
+
+  /** Extract image dimensions from a buffer without full decode */
+  async getImageMetadata(buffer: Buffer): Promise<{ width: number; height: number }> {
+    const meta = await sharp(buffer).metadata();
+    return { width: meta.width ?? 0, height: meta.height ?? 0 };
   }
 
   /**

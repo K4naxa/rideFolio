@@ -1,6 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { type CreateFeedbackBodyType, Feedback } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
+import { EncryptedFile } from 'prisma/generated/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { FilesService } from '../encryption/files/files.service';
 import { FileTransformerService } from '../encryption/files/file-transformer.service';
@@ -16,8 +17,7 @@ export class FeedbackService {
   ) {}
 
   async createFeedback(userSession: UserSession, dto: CreateFeedbackBodyType, files: Express.Multer.File[]) {
-    // Heavy work (image processing, S3 uploads) happens before the transaction
-    const preparedFiles = files?.length ? await this.files.prepareFiles(files) : [];
+    let pendingImages: EncryptedFile[] = [];
 
     await this.prisma.$transaction(async (tx) => {
       const newFeedback = await tx.feedback.create({
@@ -27,10 +27,15 @@ export class FeedbackService {
         },
       });
 
-      if (preparedFiles.length) {
-        await this.files.insertFiles(preparedFiles, { feedbackId: newFeedback.id }, tx);
+      if (files?.length) {
+        pendingImages = await this.files.uploadOriginalFiles(files, { feedbackId: newFeedback.id }, tx);
       }
     });
+
+    // Enqueue background processing AFTER transaction commits
+    if (pendingImages.length) {
+      await this.files.enqueueImageProcessing(pendingImages);
+    }
   }
 
   async getAllFeedback(): Promise<Feedback[]> {

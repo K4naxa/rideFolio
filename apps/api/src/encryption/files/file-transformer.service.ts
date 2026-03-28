@@ -13,6 +13,7 @@ export class FileTransformerService {
       mimeType: true,
       sizeBytes: true,
       variant: true,
+      processingStatus: true,
       groupId: true,
       blurHash: true,
       imageWidth: true,
@@ -70,7 +71,10 @@ export class FileTransformerService {
     const imageGroups = new Map<string, DB_FileMetadata[]>();
 
     for (const file of files) {
-      if (file.groupId) {
+      // PENDING images have no groupId yet — treat each as its own group
+      if (file.processingStatus === 'PENDING' && file.variant === 'ORIGINAL') {
+        attachments.push(this.toPendingImage(file));
+      } else if (file.groupId) {
         const group = imageGroups.get(file.groupId) ?? [];
         group.push(file);
         imageGroups.set(file.groupId, group);
@@ -125,6 +129,7 @@ export class FileTransformerService {
       fileType: 'IMAGE',
       originalName: original.originalName,
       blurHash: thumbnail.blurHash ?? '',
+      processingStatus: original.processingStatus,
       thumbnail: {
         url: `/api/files/${thumbnail.id}`,
         sizeBytes: thumbnail.sizeBytes,
@@ -149,6 +154,27 @@ export class FileTransformerService {
         imageWidth: original.imageWidth ?? 0,
         imageHeight: original.imageHeight ?? 0,
       },
+    };
+  }
+
+  /** PENDING image: only the original exists, use it as fallback for all variant slots */
+  private toPendingImage(file: DB_FileMetadata): FileImage {
+    const imageInfo = {
+      url: `/api/files/${file.id}`,
+      sizeBytes: file.sizeBytes,
+      imageWidth: file.imageWidth ?? 0,
+      imageHeight: file.imageHeight ?? 0,
+    };
+
+    return {
+      fileType: 'IMAGE',
+      originalName: file.originalName,
+      blurHash: file.blurHash ?? '',
+      processingStatus: 'PENDING',
+      thumbnail: imageInfo,
+      medium: imageInfo,
+      large: imageInfo,
+      original: imageInfo,
     };
   }
 

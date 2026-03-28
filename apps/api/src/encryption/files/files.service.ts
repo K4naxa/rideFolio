@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { EncryptedFile, Prisma } from 'prisma/generated/client';
@@ -7,15 +9,20 @@ import { AppNotFoundException } from '../../exceptions';
 import { S3Service } from '../s3/s3.service';
 import { FileTransformerService } from './file-transformer.service';
 import { ImageProcessingService } from './image-processing.service';
+import { IMAGE_PROCESSING_QUEUE } from './image-processing.constants';
 
-type ParentRef = {
+export type ParentRef = {
   feedbackId?: string;
   refillId?: string;
   maintenanceId?: string;
   vehicleId?: string;
 };
 
-type EncryptedFileCreateInput = Prisma.EncryptedFileCreateManyInput;
+export type ImageProcessingJobData = {
+  fileId: string;
+  s3Key: string;
+  originalName: string;
+};
 
 @Injectable()
 export class FilesService {
@@ -25,10 +32,8 @@ export class FilesService {
     private readonly s3: S3Service,
     private readonly transformer: FileTransformerService,
     private readonly imageProcess: ImageProcessingService,
+    @InjectQueue(IMAGE_PROCESSING_QUEUE) private readonly imageQueue: Queue<ImageProcessingJobData>,
   ) {}
-
-  /** Max images processed in parallel — keeps peak memory manageable on the CAX21 */
-  private readonly IMAGE_CONCURRENCY = 5;
 
   DUMMY_CRYPTO = {
     encryptedDek: Buffer.alloc(32), // 32 bytes (DEK length)
@@ -65,148 +70,152 @@ export class FilesService {
   }
 
   /**
-   * Process files and upload to S3. Call this BEFORE starting a transaction.
-   * Returns prepared DB records ready for insertion.
+   * Upload all files to S3 and create DB records inside the transaction.
+   * - Images: uploaded as ORIGINAL with PENDING status (need background variant generation)
+   * - Other files: uploaded as-is with READY status (no further processing needed)
+   *
+   * Returns only the PENDING image records that need background processing.
+   * Call enqueueImageProcessing() with the result AFTER the transaction commits.
    */
-  async prepareFiles(files: Express.Multer.File[]): Promise<EncryptedFileCreateInput[]> {
+  async uploadOriginalFiles(
+    files: Express.Multer.File[],
+    parentRef: ParentRef,
+    tx: Prisma.TransactionClient,
+  ): Promise<EncryptedFile[]> {
     const start = performance.now();
-    const uploadedFiles: EncryptedFileCreateInput[] = [];
+    if (!files.length) return [];
 
-    try {
-      const imageFiles: Express.Multer.File[] = [];
+    const pendingImages: EncryptedFile[] = [];
 
-      for (const file of files) {
+    // Upload all files to S3 in parallel
+    const uploads = await Promise.all(
+      files.map(async (file) => {
         const fileType = this.transformer.getFileType(file.mimetype);
+        const s3Key = await this.s3.upload(file.buffer);
 
-        switch (fileType) {
-          case 'IMAGE':
-            imageFiles.push(file);
-            break;
-          case 'VIDEO':
-            this.logger.warn('Video files are not supported yet');
-            break;
-          case 'AUDIO':
-            this.logger.warn('Audio files are not supported yet');
-            break;
-          case 'PDF':
-            this.logger.warn('PDF files are not supported yet');
-            break;
-          case 'OTHER':
-            this.logger.warn('Other files are not supported yet');
-            break;
-          default:
-            this.logger.error(`Something went wrong and we hit a default case in fileType switch`, file);
+        if (fileType === 'IMAGE') {
+          const metadata = await this.imageProcess.getImageMetadata(file.buffer);
+          return { file, s3Key, fileType, metadata } as const;
         }
-      }
 
-      if (imageFiles.length > 0) {
-        const results = await this.processImagesWithConcurrency(imageFiles, this.IMAGE_CONCURRENCY);
-        uploadedFiles.push(...results);
+        return { file, s3Key, fileType, metadata: null } as const;
+      }),
+    );
+
+    // Create DB records inside the transaction
+    for (const { file, s3Key, fileType, metadata } of uploads) {
+      const isImage = fileType === 'IMAGE';
+
+      const record = await tx.encryptedFile.create({
+        data: {
+          s3Key,
+          originalName: file.originalname,
+          mimeType: file.mimetype,
+          sizeBytes: file.size,
+          variant: 'ORIGINAL',
+          processingStatus: isImage ? 'PENDING' : 'READY',
+          imageWidth: metadata?.width,
+          imageHeight: metadata?.height,
+          ...parentRef,
+          ...this.DUMMY_CRYPTO,
+        },
+      });
+
+      if (isImage) {
+        pendingImages.push(record);
       }
-    } catch (error) {
-      await Promise.allSettled(uploadedFiles.map((file) => this.s3.delete(file.s3Key)));
-      throw error;
     }
 
     this.logger.log(
-      `prepareFiles: ${files.length} file(s), ${uploadedFiles.length} record(s) in ${(performance.now() - start).toFixed(0)}ms`,
+      `uploadOriginalFiles: ${files.length} file(s) (${pendingImages.length} images pending) in ${(performance.now() - start).toFixed(0)}ms`,
     );
-    return uploadedFiles;
+
+    return pendingImages;
   }
 
   /**
-   * Process images in parallel with a concurrency limit.
-   * Limits how many images are decoded/resized/uploaded simultaneously
-   * to avoid memory spikes on resource-constrained environments.
+   * Enqueue background processing jobs for PENDING image records.
+   * Call this AFTER the transaction commits to avoid processing orphaned records.
    */
-  private async processImagesWithConcurrency(
-    files: Express.Multer.File[],
-    concurrency: number,
-  ): Promise<EncryptedFileCreateInput[]> {
-    const results: EncryptedFileCreateInput[] = [];
-    const executing = new Set<Promise<void>>();
-
-    for (const file of files) {
-      const task = this.uploadImageFile(file).then((uploaded) => {
-        results.push(...uploaded);
-      });
-
-      const tracked = task.then(() => {
-        executing.delete(tracked);
-      });
-      executing.add(tracked);
-
-      if (executing.size >= concurrency) {
-        await Promise.race(executing);
-      }
+  async enqueueImageProcessing(records: EncryptedFile[]) {
+    for (const record of records) {
+      await this.imageQueue.add(
+        'process-variants',
+        {
+          fileId: record.id,
+          s3Key: record.s3Key,
+          originalName: record.originalName,
+        },
+        {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+        },
+      );
     }
-
-    await Promise.all(executing);
-    return results;
+    this.logger.debug(`Enqueued ${records.length} image processing job(s)`);
   }
 
   /**
-   * Insert pre-processed file records into the database. Call this INSIDE a transaction.
-   * If insertion fails, cleans up the already-uploaded S3 objects.
+   * Background job: download original from S3, generate 3 WebP variants,
+   * upload them, and update the DB. Called by the BullMQ processor.
    */
-  async insertFiles(preparedFiles: EncryptedFileCreateInput[], parentRef: ParentRef, tx: Prisma.TransactionClient) {
+  async processAndFinalizeImage(data: ImageProcessingJobData) {
     const start = performance.now();
-    try {
-      const filesWithParent = preparedFiles.map((file) => ({
-        ...file,
-        ...parentRef,
-      }));
+    const { fileId, s3Key, originalName } = data;
 
-      await tx.encryptedFile.createMany({
-        data: filesWithParent,
-        skipDuplicates: true,
-      });
+    // Download the original from S3
+    const originalBuffer = await this.s3.downloadBuffer(s3Key);
 
-      this.logger.log(`insertFiles: ${preparedFiles.length} record(s) in ${(performance.now() - start).toFixed(0)}ms`);
-    } catch (error) {
-      await Promise.allSettled(preparedFiles.map((file) => this.s3.delete(file.s3Key)));
-      throw error;
-    }
-  }
+    // Generate 3 variants + blurhash
+    const processed = await this.imageProcess.processVariants(originalBuffer, originalName);
 
-  /**
-   * Processes an image file and uploads all variants to S3
-   * Creates THUMBNAIL, MEDIUM, LARGE, and ORIGINAL variants
-   * @returns Array of EncryptedFileCreateInput objects ready for database insertion
-   */
-  private async uploadImageFile(image: Express.Multer.File): Promise<EncryptedFileCreateInput[]> {
-    // Create variants and blurhash from the image
-    const processed = await this.imageProcess.processImage(image);
+    const groupId = crypto.randomUUID();
 
-    // Encryption logic goes here
-    const encryptedVariants = processed.variants.map((variant) => ({
-      ...this.DUMMY_CRYPTO,
-      ...variant,
-    }));
+    // Upload variants to S3 and create DB records
+    await Promise.all(
+      processed.variants.map(async (variant) => {
+        const variantS3Key = await this.s3.upload(variant.buffer);
+        await this.prisma.encryptedFile.create({
+          data: {
+            s3Key: variantS3Key,
+            originalName,
+            mimeType: variant.mimeType,
+            sizeBytes: variant.sizeBytes,
+            variant: variant.variant,
+            processingStatus: 'READY',
+            groupId,
+            blurHash: processed.blurHash,
+            imageWidth: variant.imageWidth,
+            imageHeight: variant.imageHeight,
+            // Copy parent ref from the original record
+            ...(await this.getParentRef(fileId)),
+            ...this.DUMMY_CRYPTO,
+          },
+        });
+      }),
+    );
 
-    // Upload all variants to S3 in parallel
-    const s3Start = performance.now();
-    const uploadPromises = encryptedVariants.map(async (variant) => {
-      const s3Key = await this.s3.upload(variant.buffer);
-      return {
-        s3Key,
-        originalName: processed.originalName,
-        groupId: processed.groupId,
+    // Update the original record: set groupId, blurHash, and mark READY
+    await this.prisma.encryptedFile.update({
+      where: { id: fileId },
+      data: {
+        groupId,
         blurHash: processed.blurHash,
-        mimeType: variant.mimeType,
-        sizeBytes: variant.sizeBytes,
-        imageWidth: variant.imageWidth,
-        imageHeight: variant.imageHeight,
-        variant: variant.variant,
-        ...this.DUMMY_CRYPTO,
-      };
+        processingStatus: 'READY',
+      },
     });
 
-    const results = await Promise.all(uploadPromises);
-    this.logger.debug(
-      `S3 upload (${encryptedVariants.length} variants): ${(performance.now() - s3Start).toFixed(0)}ms`,
+    this.logger.log(
+      `processAndFinalizeImage "${originalName}" completed in ${(performance.now() - start).toFixed(0)}ms`,
     );
-    return results;
+  }
+
+  private async getParentRef(fileId: string): Promise<ParentRef> {
+    const file = await this.prisma.encryptedFile.findUniqueOrThrow({
+      where: { id: fileId },
+      select: { feedbackId: true },
+    });
+    return { feedbackId: file.feedbackId ?? undefined };
   }
 
   async deleteS3Files(files: { s3Key: string }[]) {

@@ -9,6 +9,7 @@ export type FileImage = {
   fileType: "IMAGE";
   originalName: string;
   blurHash: string;
+  processingStatus: "PENDING" | "READY" | "FAILED";
 
   thumbnail: ImageInfo;
   medium: ImageInfo;

@@ -52,6 +52,35 @@ export class S3Service implements OnModuleInit {
     return s3Key;
   }
 
+  async uploadTemp(buffer: Buffer): Promise<string> {
+    const s3Key = '/temp/' + crypto.randomUUID();
+
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: s3Key,
+        Body: buffer,
+      }),
+    );
+
+    return s3Key;
+  }
+
+  async downloadBuffer(key: string): Promise<Buffer> {
+    const response = await this.client.send(
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+      }),
+    );
+
+    if (!response.Body) {
+      throw new Error(`S3 returned empty body for key: ${key}`);
+    }
+
+    return Buffer.from(await response.Body.transformToByteArray());
+  }
+
   async downloadStream(key: string): Promise<Readable> {
     const response = await this.client.send(
       new GetObjectCommand({
