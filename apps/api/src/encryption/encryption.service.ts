@@ -25,11 +25,10 @@ export class EncryptionService implements OnModuleInit {
   onModuleInit(): any {
     const masterKeyHex = this.config.get<string>('ENCRYPTION_MASTER_KEY');
     if (!masterKeyHex) {
-      this.logger.error('MASTER_KEY is not set');
-      return;
+      throw new Error('ENCRYPTION_MASTER_KEY is not set. All file operations require encryption.');
     }
     if (masterKeyHex.length !== 64) {
-      this.logger.error('MASTER_KEY is not 64 characters long');
+      throw new Error('ENCRYPTION_MASTER_KEY must be exactly 64 hex characters (32 bytes).');
     }
 
     // Convert hex string to raw bytes (64 hex chars = 32 bytes)
