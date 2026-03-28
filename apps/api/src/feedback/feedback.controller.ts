@@ -1,6 +1,12 @@
 import { Body, Controller, Delete, Get, Param, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { CreateFeedbackBodySchema, type CreateFeedbackBodyType, type Feedback } from '@repo/validation';
+import {
+  CreateFeedbackBodySchema,
+  type CreateFeedbackBodyType,
+  type Feedback,
+  MAX_FEEDBACK_FILE_SIZE,
+  MAX_FEEDBACK_FILES,
+} from '@repo/validation';
 import { Roles, Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { FeedbackService } from 'src/feedback/feedback.service';
@@ -19,7 +25,13 @@ export class FeedbackController {
   // Limited to 5 postings per hour
   // @Throttle({ default: { limit: 5, ttl: 1000 * 60 * 60 } })
   @Post()
-  @UseInterceptors(FilesInterceptor('images', 5))
+  @UseInterceptors(
+    FilesInterceptor('images', MAX_FEEDBACK_FILES, {
+      limits: {
+        fileSize: Number(MAX_FEEDBACK_FILE_SIZE),
+      },
+    }),
+  )
   async createFeedback(
     @Session() userSession: UserSession,
     @Body(new ZodValidationPipe(CreateFeedbackBodySchema as ZodType))

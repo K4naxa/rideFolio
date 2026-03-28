@@ -69,10 +69,12 @@ export const generalFileSchema = z
 // ── Context-specific schemas ──
 
 /** Feedback: images and docs, capped (platform cost, not user's storage) */
+
+export const MAX_FEEDBACK_FILE_SIZE = 1024 * 1024 * 10;
 export const feedbackFileSchema = z
   .file()
   .refine(
-    (f) => f.size <= 1024 * 1024 * 10,
+    (f) => f.size <= MAX_FEEDBACK_FILE_SIZE,
     "Feedback files must be under 10MB",
   )
   .refine(
@@ -80,7 +82,6 @@ export const feedbackFileSchema = z
       !BLOCKED_MIMETYPES.includes(f.type as (typeof BLOCKED_MIMETYPES)[number]),
     "File type not allowed",
   );
-export const MAX_FEEDBACK_FILES = 5;
 
 /** Profile picture: images only, small */
 export const profileImageSchema = z
