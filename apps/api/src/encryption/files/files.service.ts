@@ -27,6 +27,9 @@ export class FilesService {
     private readonly imageProcess: ImageProcessingService,
   ) {}
 
+  /** Max images processed in parallel — keeps peak memory manageable on the CAX21 */
+  private readonly IMAGE_CONCURRENCY = 5;
+
   DUMMY_CRYPTO = {
     encryptedDek: Buffer.alloc(32), // 32 bytes (DEK length)
     dekIv: Buffer.alloc(12), // 12 bytes
@@ -70,35 +73,35 @@ export class FilesService {
     const uploadedFiles: EncryptedFileCreateInput[] = [];
 
     try {
+      const imageFiles: Express.Multer.File[] = [];
+
       for (const file of files) {
         const fileType = this.transformer.getFileType(file.mimetype);
 
         switch (fileType) {
-          case 'IMAGE': {
-            const uploaded = await this.uploadImageFile(file);
-            uploadedFiles.push(...uploaded);
+          case 'IMAGE':
+            imageFiles.push(file);
             break;
-          }
-          case 'VIDEO': {
+          case 'VIDEO':
             this.logger.warn('Video files are not supported yet');
             break;
-          }
-          case 'AUDIO': {
+          case 'AUDIO':
             this.logger.warn('Audio files are not supported yet');
             break;
-          }
-          case 'PDF': {
+          case 'PDF':
             this.logger.warn('PDF files are not supported yet');
             break;
-          }
-          case 'OTHER': {
+          case 'OTHER':
             this.logger.warn('Other files are not supported yet');
             break;
-          }
-          default: {
+          default:
             this.logger.error(`Something went wrong and we hit a default case in fileType switch`, file);
-          }
         }
+      }
+
+      if (imageFiles.length > 0) {
+        const results = await this.processImagesWithConcurrency(imageFiles, this.IMAGE_CONCURRENCY);
+        uploadedFiles.push(...results);
       }
     } catch (error) {
       await Promise.allSettled(uploadedFiles.map((file) => this.s3.delete(file.s3Key)));
@@ -109,6 +112,37 @@ export class FilesService {
       `prepareFiles: ${files.length} file(s), ${uploadedFiles.length} record(s) in ${(performance.now() - start).toFixed(0)}ms`,
     );
     return uploadedFiles;
+  }
+
+  /**
+   * Process images in parallel with a concurrency limit.
+   * Limits how many images are decoded/resized/uploaded simultaneously
+   * to avoid memory spikes on resource-constrained environments.
+   */
+  private async processImagesWithConcurrency(
+    files: Express.Multer.File[],
+    concurrency: number,
+  ): Promise<EncryptedFileCreateInput[]> {
+    const results: EncryptedFileCreateInput[] = [];
+    const executing = new Set<Promise<void>>();
+
+    for (const file of files) {
+      const task = this.uploadImageFile(file).then((uploaded) => {
+        results.push(...uploaded);
+      });
+
+      const tracked = task.then(() => {
+        executing.delete(tracked);
+      });
+      executing.add(tracked);
+
+      if (executing.size >= concurrency) {
+        await Promise.race(executing);
+      }
+    }
+
+    await Promise.all(executing);
+    return results;
   }
 
   /**
