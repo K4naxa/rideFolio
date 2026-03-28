@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { BullModule } from '@nestjs/bullmq';
 import { UsersModule } from './user/user.module';
 import { VehiclesModule } from 'src/vehicles/vehicles.module';
 import { GroupsController } from './groups/groups.controller';
@@ -38,6 +39,15 @@ import { TimelineModule } from './timeline/timeline.module';
         limit: 60, // 100 requests per IP per window
       },
     ]),
+    BullModule.forRootAsync({
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          host: config.get('REDIS_HOST', 'localhost'),
+          port: config.get<number>('REDIS_PORT', 6379),
+        },
+      }),
+      inject: [ConfigService],
+    }),
     AuthModule.forRootAsync({
       useFactory: (emailService: EmailService) => ({
         auth: createAuth(emailService), // Create the auth instance with injected EmailService
