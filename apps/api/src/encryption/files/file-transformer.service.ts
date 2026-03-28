@@ -15,6 +15,8 @@ export class FileTransformerService {
       variant: true,
       groupId: true,
       blurHash: true,
+      imageWidth: true,
+      imageHeight: true,
     } satisfies Prisma.EncryptedFileSelect;
   }
 
@@ -122,12 +124,31 @@ export class FileTransformerService {
     return {
       fileType: 'IMAGE',
       originalName: original.originalName,
-      blurHash: thumbnail.blurHash,
-      thumbnail: { url: `/api/files/${thumbnail.id}`, sizeBytes: thumbnail.sizeBytes },
-      medium: { url: `/api/files/${medium.id}`, sizeBytes: medium.sizeBytes },
-      large: { url: `/api/files/${large.id}`, sizeBytes: medium.sizeBytes },
-
-      original: { url: `/api/files/${original.id}`, sizeBytes: original.sizeBytes },
+      blurHash: thumbnail.blurHash ?? '',
+      thumbnail: {
+        url: `/api/files/${thumbnail.id}`,
+        sizeBytes: thumbnail.sizeBytes,
+        imageWidth: thumbnail.imageWidth ?? 0,
+        imageHeight: thumbnail.imageHeight ?? 0,
+      },
+      medium: {
+        url: `/api/files/${medium.id}`,
+        sizeBytes: medium.sizeBytes,
+        imageWidth: medium.imageWidth ?? 0,
+        imageHeight: medium.imageHeight ?? 0,
+      },
+      large: {
+        url: `/api/files/${large.id}`,
+        sizeBytes: large.sizeBytes,
+        imageWidth: large.imageWidth ?? 0,
+        imageHeight: large.imageHeight ?? 0,
+      },
+      original: {
+        url: `/api/files/${original.id}`,
+        sizeBytes: original.sizeBytes,
+        imageWidth: original.imageWidth ?? 0,
+        imageHeight: original.imageHeight ?? 0,
+      },
     };
   }
 

@@ -11,13 +11,13 @@ interface Props {
   class?: HTMLAttributes["class"];
   objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
   lazy?: boolean;
-  aspectRatio?: number;
+  width?: number | null;
+  height?: number | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   objectFit: "cover",
   lazy: true,
-  aspectRatio: 1,
 });
 
 const isLoaded = ref(false);
@@ -36,7 +36,8 @@ const blurhashUrl = computed(() => {
 
   try {
     const width = 32;
-    const height = Math.round(width / props.aspectRatio);
+    const aspectRatio = props.width && props.height ? props.width / props.height : 1;
+    const height = Math.round(width / aspectRatio);
     const pixels = decode(props.blurHash, width, height);
 
     const canvas = document.createElement("canvas");
@@ -89,8 +90,12 @@ const objectFitClass = computed(() => {
 </script>
 
 <template>
-  <div :class="twMerge('relative overflow-hidden', props.class)">
+  <div
+    :class="twMerge('relative overflow-hidden', props.class)"
+    :style="props.width && props.height ? { aspectRatio: `${props.width} / ${props.height}` } : undefined"
+  >
     <!-- Blurhash placeholder -->
+
     <div
       v-if="blurHash && blurhashUrl"
       class="absolute inset-0 scale-105 blur-sm"
@@ -108,7 +113,12 @@ const objectFitClass = computed(() => {
       :alt="props.alt ?? ''"
       :loading="lazy ? 'lazy' : 'eager'"
       decoding="async"
-      :class="['image-reveal relative h-full w-full', objectFitClass, isLoaded ? 'is-loaded' : '']"
+      :class="[
+        'image-reveal relative',
+        props.objectFit === 'contain' ? 'max-h-full max-w-full' : 'h-full w-full',
+        objectFitClass,
+        isLoaded ? 'is-loaded' : '',
+      ]"
       @load="handleLoad"
       @error="handleError"
     />

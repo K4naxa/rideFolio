@@ -1,15 +1,19 @@
 export type FileType = "IMAGE" | "VIDEO" | "AUDIO" | "PDF" | "OTHER";
 export type FileInfo = { url: string; sizeBytes: number };
+export interface ImageInfo extends FileInfo {
+  imageWidth: number;
+  imageHeight: number;
+}
 
 export type FileImage = {
   fileType: "IMAGE";
   originalName: string;
-  blurHash: string | null;
+  blurHash: string;
 
-  thumbnail: FileInfo;
-  medium: FileInfo;
-  large: FileInfo;
-  original: FileInfo;
+  thumbnail: ImageInfo;
+  medium: ImageInfo;
+  large: ImageInfo;
+  original: ImageInfo;
 };
 
 export interface FileDocument extends FileInfo {

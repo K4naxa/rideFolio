@@ -38,12 +38,16 @@ const { mutateAsync: deleteFeedback } = useFeedbackDelete();
           <div v-for="file in feedback.files" :key="file.originalName" class="rounded border">
             <template v-if="file.fileType === 'IMAGE'">
               <ImageLightbox
-                :url="file.thumbnail.url"
+                :src="file.original.url"
+                :blurhash="file.blurHash"
+                :alt="file.originalName"
+                :width="file.original.imageWidth"
+                :height="file.original.imageHeight"
                 class="group bg-card relative aspect-square overflow-hidden rounded border"
               >
                 <Image
                   :blurHash="file.blurHash"
-                  :src="file.original.url"
+                  :src="file.thumbnail.url"
                   :alt="file.originalName"
                   class="size-20 cursor-zoom-in object-cover transition-transform duration-300 group-hover:scale-105"
                 />

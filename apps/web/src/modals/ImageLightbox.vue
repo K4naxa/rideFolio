@@ -1,12 +1,38 @@
 <script setup lang="ts">
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import Icon from "@/components/icons/Icon.vue";
-import type { HTMLAttributes } from "vue";
+import { computed, type HTMLAttributes } from "vue";
+import Image from "@/components/files/images/Image.vue";
 
 const props = defineProps<{
-  url: string;
+  src: string;
+  blurhash: string | null;
+  alt?: string;
+  width: number | null;
+  height: number | null;
   class?: HTMLAttributes["class"];
 }>();
+
+// Calculate the rendered size: fit the natural dimensions within 90vw x 90vh
+const containerStyle = computed(() => {
+  if (!props.width || !props.height) return {};
+
+  const maxW = window.innerWidth * 0.9;
+  const maxH = window.innerHeight * 0.9;
+  const scale = Math.min(maxW / props.width, maxH / props.height, 1);
+
+  return {
+    width: `${Math.round(props.width * scale)}px`,
+    height: `${Math.round(props.height * scale)}px`,
+  };
+});
 </script>
 
 <template>
@@ -18,12 +44,24 @@ const props = defineProps<{
     <DialogContent
       class="inset-0 flex max-w-none translate-x-0 translate-y-0 items-center justify-center border-none bg-transparent p-0 shadow-none"
     >
-      <img
-        :src="props.url"
-        alt="Image"
-        class="max-h-[90vh] max-w-[90vw] cursor-pointer object-contain"
+      <dialog-header class="sr-only">
+        <DialogTitle>Image preview</DialogTitle>
+        <DialogDescription>You can view the image preview here</DialogDescription>
+      </dialog-header>
+      <!--      Image container-->
+      <div
+        class="relative overflow-hidden rounded"
+        :style="containerStyle"
         @click="close"
-      />
+      >
+        <Image
+          :src
+          :blurHash="props.blurhash"
+          :width="props.width"
+          :height="props.height"
+          :alt="alt ?? 'Image preview'"
+        />
+      </div>
 
       <button
         class="bg-background/80 hover:bg-background fixed top-4 right-4 z-50 flex size-9 items-center justify-center rounded-full backdrop-blur-sm transition-colors"
