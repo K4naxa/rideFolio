@@ -61,7 +61,12 @@ export class FilesService {
     return { stream: s3Stream, mimeType: file.mimeType, originalName: file.originalName };
   }
 
-  async attachFiles(files: Express.Multer.File[], parentRef: ParentRef, tx: Prisma.TransactionClient) {
+  /**
+   * Process files and upload to S3. Call this BEFORE starting a transaction.
+   * Returns prepared DB records ready for insertion.
+   */
+  async prepareFiles(files: Express.Multer.File[]): Promise<EncryptedFileCreateInput[]> {
+    const start = performance.now();
     const uploadedFiles: EncryptedFileCreateInput[] = [];
 
     try {
@@ -95,9 +100,25 @@ export class FilesService {
           }
         }
       }
+    } catch (error) {
+      await Promise.allSettled(uploadedFiles.map((file) => this.s3.delete(file.s3Key)));
+      throw error;
+    }
 
-      // Add parent reference to all uploaded files
-      const filesWithParent = uploadedFiles.map((file) => ({
+    this.logger.log(
+      `prepareFiles: ${files.length} file(s), ${uploadedFiles.length} record(s) in ${(performance.now() - start).toFixed(0)}ms`,
+    );
+    return uploadedFiles;
+  }
+
+  /**
+   * Insert pre-processed file records into the database. Call this INSIDE a transaction.
+   * If insertion fails, cleans up the already-uploaded S3 objects.
+   */
+  async insertFiles(preparedFiles: EncryptedFileCreateInput[], parentRef: ParentRef, tx: Prisma.TransactionClient) {
+    const start = performance.now();
+    try {
+      const filesWithParent = preparedFiles.map((file) => ({
         ...file,
         ...parentRef,
       }));
@@ -106,8 +127,10 @@ export class FilesService {
         data: filesWithParent,
         skipDuplicates: true,
       });
+
+      this.logger.log(`insertFiles: ${preparedFiles.length} record(s) in ${(performance.now() - start).toFixed(0)}ms`);
     } catch (error) {
-      await Promise.allSettled(uploadedFiles.map((file) => this.s3.delete(file.s3Key)));
+      await Promise.allSettled(preparedFiles.map((file) => this.s3.delete(file.s3Key)));
       throw error;
     }
   }
@@ -128,6 +151,7 @@ export class FilesService {
     }));
 
     // Upload all variants to S3 in parallel
+    const s3Start = performance.now();
     const uploadPromises = encryptedVariants.map(async (variant) => {
       const s3Key = await this.s3.upload(variant.buffer);
       return {
@@ -137,12 +161,18 @@ export class FilesService {
         blurHash: processed.blurHash,
         mimeType: variant.mimeType,
         sizeBytes: variant.sizeBytes,
+        imageWidth: variant.imageWidth,
+        imageHeight: variant.imageHeight,
         variant: variant.variant,
         ...this.DUMMY_CRYPTO,
       };
     });
 
-    return await Promise.all(uploadPromises);
+    const results = await Promise.all(uploadPromises);
+    this.logger.debug(
+      `S3 upload (${encryptedVariants.length} variants): ${(performance.now() - s3Start).toFixed(0)}ms`,
+    );
+    return results;
   }
 
   async deleteS3Files(files: { s3Key: string }[]) {

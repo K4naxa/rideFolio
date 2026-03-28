@@ -16,6 +16,9 @@ export class FeedbackService {
   ) {}
 
   async createFeedback(userSession: UserSession, dto: CreateFeedbackBodyType, files: Express.Multer.File[]) {
+    // Heavy work (image processing, S3 uploads) happens before the transaction
+    const preparedFiles = files?.length ? await this.files.prepareFiles(files) : [];
+
     await this.prisma.$transaction(async (tx) => {
       const newFeedback = await tx.feedback.create({
         data: {
@@ -24,8 +27,8 @@ export class FeedbackService {
         },
       });
 
-      if (files?.length) {
-        await this.files.attachFiles(files, { feedbackId: newFeedback.id }, tx);
+      if (preparedFiles.length) {
+        await this.files.insertFiles(preparedFiles, { feedbackId: newFeedback.id }, tx);
       }
     });
   }
