@@ -44,30 +44,24 @@ export class ImageProcessingService {
     try {
       const groupId = crypto.randomUUID();
 
+      // Run all resizes + metadata in parallel
       const resizeStart = performance.now();
-      const thumbnail = await sharp(file.buffer)
-        .resize(THUMBNAIL_WIDTH, undefined, { withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toBuffer({ resolveWithObject: true });
-      this.logger.debug(`  thumbnail resize: ${time(resizeStart)}`);
-
-      const mediumStart = performance.now();
-      const medium = await sharp(file.buffer)
-        .resize(MEDIUM_WIDTH, undefined, { withoutEnlargement: true })
-        .webp({ quality: 85 })
-        .toBuffer({ resolveWithObject: true });
-      this.logger.debug(`  medium resize: ${time(mediumStart)}`);
-
-      const largeStart = performance.now();
-      const large = await sharp(file.buffer)
-        .resize(LARGE_WIDTH, undefined, { withoutEnlargement: true })
-        .webp({ quality: 90 })
-        .toBuffer({ resolveWithObject: true });
-      this.logger.debug(`  large resize: ${time(largeStart)}`);
-
-      const metaStart = performance.now();
-      const originalMeta = await sharp(file.buffer).metadata();
-      this.logger.debug(`  original metadata: ${time(metaStart)}`);
+      const [thumbnail, medium, large, originalMeta] = await Promise.all([
+        sharp(file.buffer)
+          .resize(THUMBNAIL_WIDTH, undefined, { withoutEnlargement: true })
+          .webp({ quality: 80 })
+          .toBuffer({ resolveWithObject: true }),
+        sharp(file.buffer)
+          .resize(MEDIUM_WIDTH, undefined, { withoutEnlargement: true })
+          .webp({ quality: 85 })
+          .toBuffer({ resolveWithObject: true }),
+        sharp(file.buffer)
+          .resize(LARGE_WIDTH, undefined, { withoutEnlargement: true })
+          .webp({ quality: 90 })
+          .toBuffer({ resolveWithObject: true }),
+        sharp(file.buffer).metadata(),
+      ]);
+      this.logger.debug(`  all resizes + metadata: ${time(resizeStart)}`);
 
       const blurhashStart = performance.now();
       const blurHash = await this.generateBlurHash(thumbnail.data);
@@ -80,10 +74,38 @@ export class ImageProcessingService {
         blurHash,
         originalName: file.originalname,
         variants: [
-          { buffer: thumbnail.data, mimeType: 'image/webp', sizeBytes: thumbnail.info.size, imageWidth: thumbnail.info.width, imageHeight: thumbnail.info.height, variant: 'THUMBNAIL' },
-          { buffer: medium.data, mimeType: 'image/webp', sizeBytes: medium.info.size, imageWidth: medium.info.width, imageHeight: medium.info.height, variant: 'MEDIUM' },
-          { buffer: large.data, mimeType: 'image/webp', sizeBytes: large.info.size, imageWidth: large.info.width, imageHeight: large.info.height, variant: 'LARGE' },
-          { buffer: file.buffer, mimeType: file.mimetype, sizeBytes: file.size, imageWidth: originalMeta.width ?? 0, imageHeight: originalMeta.height ?? 0, variant: 'ORIGINAL' },
+          {
+            buffer: thumbnail.data,
+            mimeType: 'image/webp',
+            sizeBytes: thumbnail.info.size,
+            imageWidth: thumbnail.info.width,
+            imageHeight: thumbnail.info.height,
+            variant: 'THUMBNAIL',
+          },
+          {
+            buffer: medium.data,
+            mimeType: 'image/webp',
+            sizeBytes: medium.info.size,
+            imageWidth: medium.info.width,
+            imageHeight: medium.info.height,
+            variant: 'MEDIUM',
+          },
+          {
+            buffer: large.data,
+            mimeType: 'image/webp',
+            sizeBytes: large.info.size,
+            imageWidth: large.info.width,
+            imageHeight: large.info.height,
+            variant: 'LARGE',
+          },
+          {
+            buffer: file.buffer,
+            mimeType: file.mimetype,
+            sizeBytes: file.size,
+            imageWidth: originalMeta.width ?? 0,
+            imageHeight: originalMeta.height ?? 0,
+            variant: 'ORIGINAL',
+          },
         ],
       };
     } catch (error) {
