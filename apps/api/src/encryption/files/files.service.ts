@@ -8,14 +8,15 @@ import { Readable } from 'stream';
 import { AppNotFoundException } from '../../exceptions';
 import { S3Service } from '../s3/s3.service';
 import { FileTransformerService } from './file-transformer.service';
-import { ImageProcessingService } from './image-processing.service';
-import { IMAGE_PROCESSING_QUEUE } from './image-processing.constants';
+import { ImageProcessingService } from '../image/image-processing.service';
+import { IMAGE_PROCESSING_QUEUE } from '../image/image-processing.constants';
+import { EncryptionService } from '../encryption.service';
 
 export type ParentRef = {
   feedbackId?: string;
-  refillId?: string;
-  maintenanceId?: string;
-  vehicleId?: string;
+  // refillId?: string;
+  // maintenanceId?: string;
+  // vehicleId?: string;
 };
 
 export type ImageProcessingJobData = {
@@ -32,16 +33,9 @@ export class FilesService {
     private readonly s3: S3Service,
     private readonly transformer: FileTransformerService,
     private readonly imageProcess: ImageProcessingService,
+    private readonly encryption: EncryptionService,
     @InjectQueue(IMAGE_PROCESSING_QUEUE) private readonly imageQueue: Queue<ImageProcessingJobData>,
   ) {}
-
-  DUMMY_CRYPTO = {
-    encryptedDek: Buffer.alloc(32), // 32 bytes (DEK length)
-    dekIv: Buffer.alloc(12), // 12 bytes
-    dekAuthTag: Buffer.alloc(16), // 16 bytes
-    fileIv: Buffer.alloc(12), // 12 bytes
-    fileAuthTag: Buffer.alloc(16), // 16 bytes
-  } as const;
 
   async getFile(
     fileId: string,
@@ -56,6 +50,7 @@ export class FilesService {
     }
 
     let s3Stream: Readable;
+
     try {
       s3Stream = await this.s3.downloadStream(file.s3Key);
     } catch (error) {
@@ -66,7 +61,36 @@ export class FilesService {
       throw error;
     }
 
-    return { stream: s3Stream, mimeType: file.mimeType, originalName: file.originalName };
+    // Decrypt the file buffer
+    const decryptStream = this.encryption.getDecryptStream(s3Stream, file);
+
+    return { stream: decryptStream, mimeType: file.mimeType, originalName: file.originalName };
+  }
+
+  async uploadFile(file: Express.Multer.File) {
+    const fileType = this.transformer.getFileType(file.mimetype);
+
+    // Encrypt the file buffer
+    const { encryptedBlob, ...encryptionData } = this.encryption.encryptBuffer(file.buffer);
+
+    //   Upload the file to S3
+    const s3Key = await this.s3.upload(encryptedBlob);
+
+    // Get metadata
+    let metadata = {
+      originalName: file.originalname,
+      mimeType: file.mimetype,
+      sizeBytes: file.size,
+    };
+
+    if (fileType === 'IMAGE') metadata = { ...metadata, ...(await this.imageProcess.getImageMetadata(file.buffer)) };
+
+    return {
+      s3Key,
+      ...metadata,
+      ...encryptionData,
+      fileType,
+    };
   }
 
   /**
@@ -88,36 +112,19 @@ export class FilesService {
     const pendingImages: EncryptedFile[] = [];
 
     // Upload all files to S3 in parallel
-    const uploads = await Promise.all(
-      files.map(async (file) => {
-        const fileType = this.transformer.getFileType(file.mimetype);
-        const s3Key = await this.s3.upload(file.buffer);
-
-        if (fileType === 'IMAGE') {
-          const metadata = await this.imageProcess.getImageMetadata(file.buffer);
-          return { file, s3Key, fileType, metadata } as const;
-        }
-
-        return { file, s3Key, fileType, metadata: null } as const;
-      }),
-    );
+    const uploads = await Promise.all(files.map((file) => this.uploadFile(file)));
 
     // Create DB records inside the transaction
-    for (const { file, s3Key, fileType, metadata } of uploads) {
+    for (const upload of uploads) {
+      const { fileType, ...data } = upload;
       const isImage = fileType === 'IMAGE';
 
       const record = await tx.encryptedFile.create({
         data: {
-          s3Key,
-          originalName: file.originalname,
-          mimeType: file.mimetype,
-          sizeBytes: file.size,
+          ...data,
+          ...parentRef,
           variant: 'ORIGINAL',
           processingStatus: isImage ? 'PENDING' : 'READY',
-          imageWidth: metadata?.width,
-          imageHeight: metadata?.height,
-          ...parentRef,
-          ...this.DUMMY_CRYPTO,
         },
       });
 
@@ -157,65 +164,60 @@ export class FilesService {
 
   /**
    * Background job: download original from S3, generate 3 WebP variants,
-   * upload them, and update the DB. Called by the BullMQ processor.
+   * encrypt + upload them, and update the DB atomically.
+   * Called by the BullMQ processor.
    */
-  async processAndFinalizeImage(data: ImageProcessingJobData) {
+  async processAndFinalizeImage(record: EncryptedFile) {
     const start = performance.now();
-    const { fileId, s3Key, originalName } = data;
 
-    // Download the original from S3
-    const originalBuffer = await this.s3.downloadBuffer(s3Key);
+    // Download and decrypt the original
+    const encryptedBuffer = await this.s3.downloadBuffer(record.s3Key);
+    const originalBuffer = this.encryption.decryptFile(encryptedBuffer, record);
 
-    // Generate 3 variants + blurhash
-    const processed = await this.imageProcess.processVariants(originalBuffer, originalName);
+    // Generate 3 WebP variants + blurhash
+    const processed = await this.imageProcess.processVariants(originalBuffer, record.originalName);
 
-    const groupId = crypto.randomUUID();
-
-    // Upload variants to S3 and create DB records
-    await Promise.all(
-      processed.variants.map(async (variant) => {
-        const variantS3Key = await this.s3.upload(variant.buffer);
-        await this.prisma.encryptedFile.create({
-          data: {
-            s3Key: variantS3Key,
-            originalName,
-            mimeType: variant.mimeType,
-            sizeBytes: variant.sizeBytes,
-            variant: variant.variant,
-            processingStatus: 'READY',
-            groupId,
-            blurHash: processed.blurHash,
-            imageWidth: variant.imageWidth,
-            imageHeight: variant.imageHeight,
-            // Copy parent ref from the original record
-            ...(await this.getParentRef(fileId)),
-            ...this.DUMMY_CRYPTO,
-          },
-        });
+    // Encrypt and upload each variant to S3
+    const uploadedVariants = await Promise.all(
+      processed.variants.map(async ({ buffer, ...variant }) => {
+        const { encryptedBlob, ...encryptData } = this.encryption.encryptBuffer(buffer);
+        const s3Key = await this.s3.upload(encryptedBlob);
+        return { ...variant, s3Key, ...encryptData };
       }),
     );
 
-    // Update the original record: set groupId, blurHash, and mark READY
-    await this.prisma.encryptedFile.update({
-      where: { id: fileId },
-      data: {
-        groupId,
-        blurHash: processed.blurHash,
-        processingStatus: 'READY',
-      },
-    });
+    // Write all DB records atomically — safe to retry without duplicates
+    const groupId = crypto.randomUUID();
+    const parentRef = this.getParentRef(record);
+
+    try {
+      await this.prisma.$transaction([
+        ...uploadedVariants.map((variant) =>
+          this.prisma.encryptedFile.create({
+            data: {
+              originalName: record.originalName,
+              blurHash: processed.blurHash,
+              processingStatus: 'READY',
+              groupId,
+              ...variant,
+              ...(parentRef.feedbackId && { feedback: { connect: { id: parentRef.feedbackId } } }),
+            },
+          }),
+        ),
+        this.prisma.encryptedFile.update({
+          where: { id: record.id },
+          data: { groupId, blurHash: processed.blurHash, processingStatus: 'READY' },
+        }),
+      ]);
+    } catch (error) {
+      // Transaction rolled back — clean up orphaned S3 objects
+      await this.deleteS3Files(uploadedVariants);
+      throw error;
+    }
 
     this.logger.log(
-      `processAndFinalizeImage "${originalName}" completed in ${(performance.now() - start).toFixed(0)}ms`,
+      `processAndFinalizeImage "${record.originalName}" completed in ${(performance.now() - start).toFixed(0)}ms`,
     );
-  }
-
-  private async getParentRef(fileId: string): Promise<ParentRef> {
-    const file = await this.prisma.encryptedFile.findUniqueOrThrow({
-      where: { id: fileId },
-      select: { feedbackId: true },
-    });
-    return { feedbackId: file.feedbackId ?? undefined };
   }
 
   async deleteS3Files(files: { s3Key: string }[]) {
@@ -233,5 +235,11 @@ export class FilesService {
     }
 
     return false;
+  }
+
+  private getParentRef(file: EncryptedFile): ParentRef {
+    return {
+      feedbackId: file.feedbackId ?? undefined,
+    };
   }
 }
