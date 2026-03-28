@@ -39,21 +39,7 @@ export class S3Service implements OnModuleInit {
   }
 
   async upload(buffer: Buffer): Promise<string> {
-    const s3Key = '/userFiles/' + crypto.randomUUID();
-
-    await this.client.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: s3Key,
-        Body: buffer,
-      }),
-    );
-
-    return s3Key;
-  }
-
-  async uploadTemp(buffer: Buffer): Promise<string> {
-    const s3Key = '/temp/' + crypto.randomUUID();
+    const s3Key = 'userFiles/' + crypto.randomUUID();
 
     await this.client.send(
       new PutObjectCommand({
