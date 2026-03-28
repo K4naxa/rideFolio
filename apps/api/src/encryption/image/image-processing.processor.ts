@@ -1,4 +1,4 @@
-import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
 import { IMAGE_PROCESSING_QUEUE } from './image-processing.constants';
@@ -19,19 +19,41 @@ export class ImageProcessingProcessor extends WorkerHost {
   async process(job: Job<ImageProcessingJobData>): Promise<void> {
     this.logger.log(`Processing job ${job.id} for "${job.data.originalName}"`);
 
-    try {
-      // Fetch the full record from DB — Buffer fields (encryption keys/IVs)
-      // don't survive JSON serialization through Redis
-      const record = await this.prisma.encryptedFile.findUniqueOrThrow({
-        where: { id: job.data.fileId },
-      });
+    const record = await this.prisma.encryptedFile.findUnique({
+      where: { id: job.data.fileId },
+    });
 
-      await this.filesService.processAndFinalizeImage(record);
-    } catch (error) {
-      this.logger.error(
-        `Job ${job.id} failed (attempt ${job.attemptsMade + 1}/${job.opts.attempts ?? 1}): ${error instanceof Error ? error.message : error}`,
-      );
-      throw error;
+    // Record was deleted before we got to it (e.g. parent feedback deleted) — skip silently
+    if (!record) {
+      this.logger.warn(`Job ${job.id}: file ${job.data.fileId} no longer exists, skipping`);
+      return;
+    }
+
+    // Already processed (e.g. duplicate job) — skip
+    if (record.processingStatus !== 'PENDING') {
+      this.logger.warn(`Job ${job.id}: file ${job.data.fileId} is ${record.processingStatus}, skipping`);
+      return;
+    }
+
+    await this.filesService.processAndFinalizeImage(record);
+  }
+
+  @OnWorkerEvent('failed')
+  async onFailed(job: Job<ImageProcessingJobData>, error: Error) {
+    this.logger.error(`Job ${job.id} failed (attempt ${job.attemptsMade}/${job.opts.attempts ?? 1}): ${error.message}`);
+
+    // Final attempt exhausted — mark as FAILED so the image doesn't stay PENDING forever
+    if (job.attemptsMade >= (job.opts.attempts ?? 1)) {
+      try {
+        await this.prisma.encryptedFile.update({
+          where: { id: job.data.fileId },
+          data: { processingStatus: 'FAILED' },
+        });
+        this.logger.error(`Job ${job.id}: marked file ${job.data.fileId} as FAILED after exhausting retries`);
+      } catch {
+        // Record may have been deleted — nothing to mark
+        this.logger.warn(`Job ${job.id}: could not mark file ${job.data.fileId} as FAILED (possibly deleted)`);
+      }
     }
   }
 }
