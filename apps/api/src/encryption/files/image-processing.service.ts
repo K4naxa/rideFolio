@@ -114,8 +114,12 @@ export class ImageProcessingService {
     }
   }
 
-  private async generateBlurHash(imageBuffer: Buffer): Promise<string> {
-    const { data, info } = await sharp(imageBuffer).raw().ensureAlpha().toBuffer({ resolveWithObject: true });
+  /**
+   * Generate a BlurHash from an already-resized thumbnail buffer.
+   * Decodes the WebP to raw RGBA (inexpensive at 200px), then encodes the blurhash.
+   */
+  private async generateBlurHash(thumbnailBuffer: Buffer): Promise<string> {
+    const { data, info } = await sharp(thumbnailBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 
     return encode(new Uint8ClampedArray(data), info.width, info.height, BLURHASH_COMPONENT_X, BLURHASH_COMPONENT_Y);
   }
