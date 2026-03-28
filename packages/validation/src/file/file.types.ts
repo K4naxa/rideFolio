@@ -1,8 +1,8 @@
 export type FileType = "IMAGE" | "VIDEO" | "AUDIO" | "PDF" | "OTHER";
 export type FileInfo = { url: string; sizeBytes: number };
 export interface ImageInfo extends FileInfo {
-  imageWidth: number;
-  imageHeight: number;
+  width: number;
+  height: number;
 }
 
 export type FileImage = {

@@ -41,8 +41,8 @@ const { mutateAsync: deleteFeedback } = useFeedbackDelete();
                 :src="file.original.url"
                 :blurhash="file.blurHash"
                 :alt="file.originalName"
-                :width="file.original.imageWidth"
-                :height="file.original.imageHeight"
+                :width="file.original.width"
+                :height="file.original.height"
                 class="group bg-card relative aspect-square overflow-hidden rounded border"
               >
                 <Image

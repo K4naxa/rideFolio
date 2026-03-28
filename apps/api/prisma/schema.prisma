@@ -671,14 +671,14 @@ model EncryptedFile {
   sizeBytes    Int
 
   // Image variant support
-  variant          FileVariant          @default(ORIGINAL)
-  groupId          String? // Links all variants of the same image
-  blurHash         String? // BlurHash placeholder string (~30 chars)
-  imageWidth       Int? // Original image width in pixels
-  imageHeight      Int? // Original image height in pixels
+  variant  FileVariant @default(ORIGINAL)
+  groupId  String? // Links all variants of the same image
+  blurHash String? // BlurHash placeholder string (~30 chars)
+  width    Int? // Original image width in pixels
+  height   Int? // Original image height in pixels
 
   processingStatus FileProcessingStatus @default(READY)
-  
+
   // Encrypted DEK (needed to unwrap the per-file key)
   encryptedDek Bytes // DEK encrypted with KEK
   dekIv        Bytes // 12-byte IV for DEK encryption

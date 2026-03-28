@@ -13,8 +13,8 @@ export type ProcessedVariant = {
   buffer: Buffer;
   mimeType: string;
   sizeBytes: number;
-  imageWidth: number;
-  imageHeight: number;
+  width: number;
+  height: number;
   variant: EncryptedFile['variant'];
 };
 
@@ -61,7 +61,9 @@ export class ImageProcessingService {
       const blurHash = await this.generateBlurHash(thumbnail.data);
       this.logger.debug(`  blurhash: ${time(blurhashStart)}`);
 
-      this.logger.log(`processVariants "${originalName}" (${(buffer.length / 1024).toFixed(0)}KB) total: ${time(start)}`);
+      this.logger.log(
+        `processVariants "${originalName}" (${(buffer.length / 1024).toFixed(0)}KB) total: ${time(start)}`,
+      );
 
       return {
         blurHash,
@@ -70,24 +72,24 @@ export class ImageProcessingService {
             buffer: thumbnail.data,
             mimeType: 'image/webp',
             sizeBytes: thumbnail.info.size,
-            imageWidth: thumbnail.info.width,
-            imageHeight: thumbnail.info.height,
+            width: thumbnail.info.width,
+            height: thumbnail.info.height,
             variant: 'THUMBNAIL',
           },
           {
             buffer: medium.data,
             mimeType: 'image/webp',
             sizeBytes: medium.info.size,
-            imageWidth: medium.info.width,
-            imageHeight: medium.info.height,
+            width: medium.info.width,
+            height: medium.info.height,
             variant: 'MEDIUM',
           },
           {
             buffer: large.data,
             mimeType: 'image/webp',
             sizeBytes: large.info.size,
-            imageWidth: large.info.width,
-            imageHeight: large.info.height,
+            width: large.info.width,
+            height: large.info.height,
             variant: 'LARGE',
           },
         ],
@@ -98,7 +100,7 @@ export class ImageProcessingService {
     }
   }
 
-  /** Extract image dimensions from a buffer without full decode */
+  /** Extract image dimensions from a buffer without full decoding */
   async getImageMetadata(buffer: Buffer): Promise<{ width: number; height: number }> {
     const meta = await sharp(buffer).metadata();
     return { width: meta.width ?? 0, height: meta.height ?? 0 };
