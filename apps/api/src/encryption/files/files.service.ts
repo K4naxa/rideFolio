@@ -25,6 +25,11 @@ export type ImageProcessingJobData = {
   originalName: string;
 };
 
+export type FileUploadContext = {
+  tx: Prisma.TransactionClient;
+  connectFiles: (parentRef: ParentRef) => void;
+};
+
 @Injectable()
 export class FilesService {
   logger = new Logger(FilesService.name);
@@ -94,57 +99,77 @@ export class FilesService {
   }
 
   /**
-   * Upload all files to S3 and create DB records inside the transaction.
-   * - Images: uploaded as ORIGINAL with PENDING status (need background variant generation)
-   * - Other files: uploaded as-is with READY status (no further processing needed)
+   * Wraps file uploads with a Prisma transaction and automatic S3 cleanup.
+   * Handles the full lifecycle: S3 upload → DB insert → enqueue image processing.
    *
-   * Returns only the PENDING image records that need background processing.
-   * Call enqueueImageProcessing() with the result AFTER the transaction commits.
+   * Usage:
+   *   await this.files.withFileUpload(files, async ({ tx, connectFiles }) => {
+   *     const entity = await tx.feedback.create({ data: { ... } });
+   *     connectFiles({ feedbackId: entity.id });
+   *   });
    */
-  async uploadOriginalFiles(
-    files: Express.Multer.File[],
-    parentRef: ParentRef,
-    tx: Prisma.TransactionClient,
-  ): Promise<EncryptedFile[]> {
-    const start = performance.now();
-    if (!files.length) return [];
+  async withFileUpload(files: Express.Multer.File[], fn: (ctx: FileUploadContext) => Promise<void>): Promise<void> {
+    if (!files.length) {
+      // No files — just run the callback in a plain transaction
+      await this.prisma.$transaction(async (tx) => {
+        await fn({ tx, connectFiles: () => {} });
+      });
+      return;
+    }
 
+    const start = performance.now();
+
+    // Upload all files to S3 in parallel (outside the transaction for speed)
+    const uploads = await Promise.all(files.map((file) => this.uploadFile(file)));
+    const s3Keys = uploads.map(({ s3Key }) => ({ s3Key }));
+
+    let parentRef: ParentRef = {};
     const pendingImages: EncryptedFile[] = [];
 
-    // Upload all files to S3 in parallel
-    const uploads = await Promise.all(files.map((file) => this.uploadFile(file)));
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        // Let the caller create its entity and tell us how to connect the files
+        await fn({
+          tx,
+          connectFiles: (ref) => {
+            parentRef = ref;
+          },
+        });
 
-    // Create DB records inside the transaction
-    for (const upload of uploads) {
-      const { fileType, ...data } = upload;
-      const isImage = fileType === 'IMAGE';
+        // Create DB records for all uploaded files
+        for (const upload of uploads) {
+          const { fileType, ...data } = upload;
+          const isImage = fileType === 'IMAGE';
 
-      const record = await tx.encryptedFile.create({
-        data: {
-          ...data,
-          ...parentRef,
-          variant: 'ORIGINAL',
-          processingStatus: isImage ? 'PENDING' : 'READY',
-        },
+          const record = await tx.encryptedFile.create({
+            data: {
+              ...data,
+              ...parentRef,
+              variant: 'ORIGINAL',
+              processingStatus: isImage ? 'PENDING' : 'READY',
+            },
+          });
+
+          if (isImage) pendingImages.push(record);
+        }
       });
-
-      if (isImage) {
-        pendingImages.push(record);
-      }
+    } catch (error) {
+      // Transaction rolled back — clean up S3 objects
+      await this.deleteS3Files(s3Keys);
+      throw error;
     }
 
     this.logger.log(
-      `uploadOriginalFiles: ${files.length} file(s) (${pendingImages.length} images pending) in ${(performance.now() - start).toFixed(0)}ms`,
+      `withFileUpload: ${files.length} file(s) (${pendingImages.length} images pending) in ${(performance.now() - start).toFixed(0)}ms`,
     );
 
-    return pendingImages;
+    // Enqueue background processing AFTER transaction commits
+    if (pendingImages.length) {
+      await this.enqueueImageProcessing(pendingImages);
+    }
   }
 
-  /**
-   * Enqueue background processing jobs for PENDING image records.
-   * Call this AFTER the transaction commits to avoid processing orphaned records.
-   */
-  async enqueueImageProcessing(records: EncryptedFile[]) {
+  private async enqueueImageProcessing(records: EncryptedFile[]) {
     for (const record of records) {
       await this.imageQueue.add(
         'process-variants',
