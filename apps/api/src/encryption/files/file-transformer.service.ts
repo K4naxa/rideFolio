@@ -36,36 +36,53 @@ export class FileTransformerService {
     };
   }
 
+  /**
+   * Transform a single entity with encryptedFiles into a clean object with formatted files
+   * @param entity - Database entity with encryptedFiles relation
+   * @returns Entity without encryptedFiles, but with formatted files array
+   */
+  transformEntityFiles<T extends { encryptedFiles: DB_FileMetadata[] }>(
+    entity: T,
+  ): Omit<T, 'encryptedFiles'> & { files: FileAttachment[] } {
+    const { encryptedFiles, ...entityWithoutFiles } = entity;
+    return {
+      ...entityWithoutFiles,
+      files: this.toFileAttachments(encryptedFiles),
+    };
+  }
+
+  /**
+   * Transform multiple entities with encryptedFiles into clean objects with formatted files
+   * @param entities - Array of database entities with encryptedFiles relation
+   * @returns Array of entities without encryptedFiles, but with formatted files arrays
+   */
+  transformManyEntitiesFiles<T extends { encryptedFiles: DB_FileMetadata[] }>(
+    entities: T[],
+  ): Array<Omit<T, 'encryptedFiles'> & { files: FileAttachment[] }> {
+    return entities.map((entity) => this.transformEntityFiles(entity));
+  }
+
   // Convert EncryptedFile rows into client-ready FileAttachment objects
   toFileAttachments(files: DB_FileMetadata[]) {
     const attachments: FileAttachment[] = [];
-    // const imageGroups = new Map<string, DB_FileMetadata[]>();
-
-    // for (const file of files) {
-    //   if (file.groupId) {
-    //     const group = imageGroups.get(file.groupId) ?? [];
-    //     group.push(file);
-    //     imageGroups.set(file.groupId, group);
-    //   } else {
-    //     attachments.push(this.toDocument(file));
-    //   }
-    // }
-
-    // imageGroups.forEach((group) => {
-    //   const image = this.toImage(group);
-    //   if (image) {
-    //     attachments.push(image);
-    //   }
-    // });
+    const imageGroups = new Map<string, DB_FileMetadata[]>();
 
     for (const file of files) {
-      const fileType = this.getFileType(file.mimeType);
-      if (fileType === 'IMAGE') {
-        attachments.push(this.toImage(file));
+      if (file.groupId) {
+        const group = imageGroups.get(file.groupId) ?? [];
+        group.push(file);
+        imageGroups.set(file.groupId, group);
       } else {
         attachments.push(this.toDocument(file));
       }
     }
+
+    imageGroups.forEach((group) => {
+      const image = this.toImage(group);
+      if (image) {
+        attachments.push(image);
+      }
+    });
 
     return attachments;
   }
@@ -91,13 +108,26 @@ export class FileTransformerService {
     };
   }
 
-  private toImage(file: DB_FileMetadata): FileImage {
+  private toImage(variants: DB_FileMetadata[]): FileImage | null {
+    const thumbnail = variants.find((v) => v.variant === 'THUMBNAIL');
+    const medium = variants.find((v) => v.variant === 'MEDIUM');
+    const large = variants.find((v) => v.variant === 'LARGE');
+    const original = variants.find((v) => v.variant === 'ORIGINAL');
+
+    if (!thumbnail || !medium || !original || !large) {
+      this.logger.error('Missing image variants in toImage', { variants });
+      return null;
+    }
+
     return {
       fileType: 'IMAGE',
-      originalName: file.originalName,
-      blurHash: file.blurHash,
+      originalName: original.originalName,
+      blurHash: thumbnail.blurHash,
+      thumbnail: { url: `/api/files/${thumbnail.id}`, sizeBytes: thumbnail.sizeBytes },
+      medium: { url: `/api/files/${medium.id}`, sizeBytes: medium.sizeBytes },
+      large: { url: `/api/files/${large.id}`, sizeBytes: medium.sizeBytes },
 
-      original: { url: `/api/files/${file.id}`, sizeBytes: file.sizeBytes },
+      original: { url: `/api/files/${original.id}`, sizeBytes: original.sizeBytes },
     };
   }
 

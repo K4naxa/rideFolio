@@ -38,14 +38,17 @@ export class S3Service implements OnModuleInit {
     this.logger.log(`S3 configured: ${endpoint} / ${this.bucket}`);
   }
 
-  async upload(key: string, buffer: Buffer): Promise<void> {
+  async upload(buffer: Buffer): Promise<string> {
+    const s3Key = crypto.randomUUID();
     await this.client.send(
       new PutObjectCommand({
         Bucket: this.bucket,
-        Key: key,
+        Key: s3Key,
         Body: buffer,
       }),
     );
+
+    return s3Key;
   }
 
   async downloadStream(key: string): Promise<Readable> {

@@ -4,7 +4,6 @@ import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { FilesService } from '../encryption/files/files.service';
 import { FileTransformerService } from '../encryption/files/file-transformer.service';
-import { AppNotFoundException } from '../exceptions';
 
 @Injectable()
 export class FeedbackService {
@@ -37,12 +36,7 @@ export class FeedbackService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return rawFeedback.map((feedback) => {
-      return {
-        ...feedback,
-        files: this.fileTransformer.toFileAttachments(feedback.encryptedFiles),
-      };
-    });
+    return this.fileTransformer.transformManyEntitiesFiles(rawFeedback);
   }
 
   async deleteFeedback(feedbackId: string) {

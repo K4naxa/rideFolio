@@ -5,6 +5,10 @@ export type FileImage = {
   fileType: "IMAGE";
   originalName: string;
   blurHash: string | null;
+
+  thumbnail: FileInfo;
+  medium: FileInfo;
+  large: FileInfo;
   original: FileInfo;
 };
 

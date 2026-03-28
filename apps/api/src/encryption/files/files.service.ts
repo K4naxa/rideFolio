@@ -5,6 +5,8 @@ import { EncryptedFile, Prisma } from 'prisma/generated/client';
 import { Readable } from 'stream';
 import { AppNotFoundException } from '../../exceptions';
 import { S3Service } from '../s3/s3.service';
+import { FileTransformerService } from './file-transformer.service';
+import { ImageProcessingService } from './image-processing.service';
 
 type ParentRef = {
   feedbackId?: string;
@@ -21,7 +23,17 @@ export class FilesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly s3: S3Service,
+    private readonly transformer: FileTransformerService,
+    private readonly imageProcess: ImageProcessingService,
   ) {}
+
+  DUMMY_CRYPTO = {
+    encryptedDek: Buffer.alloc(32), // 32 bytes (DEK length)
+    dekIv: Buffer.alloc(12), // 12 bytes
+    dekAuthTag: Buffer.alloc(16), // 16 bytes
+    fileIv: Buffer.alloc(12), // 12 bytes
+    fileAuthTag: Buffer.alloc(16), // 16 bytes
+  } as const;
 
   async getFile(
     fileId: string,
@@ -54,37 +66,83 @@ export class FilesService {
 
     try {
       for (const file of files) {
-        const s3Key = 'userFiles/' + crypto.randomUUID();
+        const fileType = this.transformer.getFileType(file.mimetype);
 
-        const metadata = {
-          s3Key: s3Key,
-          originalName: file.originalname,
-          mimeType: file.mimetype,
-          sizeBytes: file.size,
-        };
-
-        const DUMMY_CRYPTO = {
-          encryptedDek: Buffer.alloc(32), // 32 bytes (DEK length)
-          dekIv: Buffer.alloc(12), // 12 bytes
-          dekAuthTag: Buffer.alloc(16), // 16 bytes
-          fileIv: Buffer.alloc(12), // 12 bytes
-          fileAuthTag: Buffer.alloc(16), // 16 bytes
-        } as const;
-
-        await this.s3.upload(s3Key, file.buffer);
-        uploadedFiles.push({
-          ...metadata,
-          ...DUMMY_CRYPTO,
-          ...parentRef,
-        });
+        switch (fileType) {
+          case 'IMAGE': {
+            const uploaded = await this.uploadImageFile(file);
+            uploadedFiles.push(...uploaded);
+            break;
+          }
+          case 'VIDEO': {
+            this.logger.warn('Video files are not supported yet');
+            break;
+          }
+          case 'AUDIO': {
+            this.logger.warn('Audio files are not supported yet');
+            break;
+          }
+          case 'PDF': {
+            this.logger.warn('PDF files are not supported yet');
+            break;
+          }
+          case 'OTHER': {
+            this.logger.warn('Other files are not supported yet');
+            break;
+          }
+          default: {
+            this.logger.error(`Something went wrong and we hit a default case in fileType switch`, file);
+          }
+        }
       }
 
-      await tx.encryptedFile.createMany({ data: uploadedFiles });
+      // Add parent reference to all uploaded files
+      const filesWithParent = uploadedFiles.map((file) => ({
+        ...file,
+        ...parentRef,
+      }));
+
+      await tx.encryptedFile.createMany({
+        data: filesWithParent,
+        skipDuplicates: true,
+      });
     } catch (error) {
-      await Promise.allSettled(uploadedFiles.map(async (file) => this.s3.delete(file.s3Key)));
-      this.logger.error('Failed to upload files', error);
+      await Promise.allSettled(uploadedFiles.map((file) => this.s3.delete(file.s3Key)));
       throw error;
     }
+  }
+
+  /**
+   * Processes an image file and uploads all variants to S3
+   * Creates THUMBNAIL, MEDIUM, LARGE, and ORIGINAL variants
+   * @returns Array of EncryptedFileCreateInput objects ready for database insertion
+   */
+  private async uploadImageFile(image: Express.Multer.File): Promise<EncryptedFileCreateInput[]> {
+    // Create variants and blurhash from the image
+    const processed = await this.imageProcess.processImage(image);
+
+    // Encryption logic goes here
+    const encryptedVariants = processed.variants.map((variant) => ({
+      ...this.DUMMY_CRYPTO,
+      ...variant,
+    }));
+
+    // Upload all variants to S3 in parallel
+    const uploadPromises = encryptedVariants.map(async (variant) => {
+      const s3Key = await this.s3.upload(variant.buffer);
+      return {
+        s3Key,
+        originalName: processed.originalName,
+        groupId: processed.groupId,
+        blurHash: processed.blurHash,
+        mimeType: variant.mimeType,
+        sizeBytes: variant.sizeBytes,
+        variant: variant.variant,
+        ...this.DUMMY_CRYPTO,
+      };
+    });
+
+    return await Promise.all(uploadPromises);
   }
 
   async deleteS3Files(files: { s3Key: string }[]) {
