@@ -32,12 +32,12 @@ export const ALLOWED_IMAGE_TYPES = [
   "image/png",
   "image/webp",
 ] as const;
-export const MAX_IMAGE_SIZE = 1024 * 1024 * 50; // 50MB
+export const MAX_IMAGE_SIZE = 1024 * 1024 * 20; // 20MB
 
 /** Frontend schema — validates browser File objects for image uploads */
 export const imageSchema = z
   .file()
-  .refine((f) => f.size <= MAX_IMAGE_SIZE, "Image must be under 50MB")
+  .refine((f) => f.size <= MAX_IMAGE_SIZE, "Image must be under 20MB")
   .refine(
     (f) =>
       ALLOWED_IMAGE_TYPES.includes(
