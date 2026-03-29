@@ -81,6 +81,11 @@ import {
   WrenchIcon,
   X,
   DownloadIcon,
+  Film,
+  Music,
+  PaperclipIcon,
+  Pause,
+  Play,
 } from "lucide-vue-next";
 import { twMerge } from "tailwind-merge";
 import TooltipTrigger from "../ui/tooltip/TooltipTrigger.vue";
@@ -167,11 +172,16 @@ type IconName =
   | "database"
   | "help"
   | "timeline"
+  | "paperclip"
   | "location"
   | "preferences"
   | "systemMode"
   | "circleCheck"
-  | "feedback";
+  | "feedback"
+  | "play"
+  | "pause"
+  | "video"
+  | "music";
 
 export interface IconProps {
   name: IconName;
@@ -225,6 +235,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   home: Home,
   timeline: RouteIcon,
   settings: Settings,
+  paperclip: PaperclipIcon,
   location: MapPinIcon,
   search: Search,
   files: Files,
@@ -273,6 +284,10 @@ const iconMap: Record<IconName, LucideIcon> = {
   preferences: Settings2Icon,
   help: HelpCircleIcon,
   feedback: MessageSquareText,
+  play: Play,
+  pause: Pause,
+  video: Film,
+  music: Music,
 };
 
 const iconComponent = computed(() => iconMap[props.name]);
