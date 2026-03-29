@@ -71,9 +71,13 @@ export class FileTransformerService {
     const imageGroups = new Map<string, DB_FileMetadata[]>();
 
     for (const file of files) {
+      const fileType = this.getFileType(file.mimeType);
+
       // PENDING images have no groupId yet — treat each as its own group
       if (file.processingStatus === 'PENDING' && file.variant === 'ORIGINAL') {
         attachments.push(this.toPendingImage(file));
+      } else if (file.processingStatus === 'FAILED' && fileType === 'IMAGE') {
+        attachments.push(this.toFailedImage(file));
       } else if (file.groupId) {
         const group = imageGroups.get(file.groupId) ?? [];
         group.push(file);
@@ -154,6 +158,27 @@ export class FileTransformerService {
         width: original.width ?? 0,
         height: original.height ?? 0,
       },
+    };
+  }
+
+  /** FAILED image: processing exhausted all retries, return original as fallback */
+  private toFailedImage(file: DB_FileMetadata): FileImage {
+    const imageInfo = {
+      url: `/api/files/${file.id}`,
+      sizeBytes: file.sizeBytes,
+      width: file.width ?? 0,
+      height: file.height ?? 0,
+    };
+
+    return {
+      fileType: 'IMAGE',
+      originalName: file.originalName,
+      blurHash: '',
+      processingStatus: 'FAILED',
+      thumbnail: imageInfo,
+      medium: imageInfo,
+      large: imageInfo,
+      original: imageInfo,
     };
   }
 
