@@ -11,8 +11,7 @@ import DrawerHeader from "@/components/ui/drawer/DrawerHeader.vue";
 import DrawerTitle from "@/components/ui/drawer/DrawerTitle.vue";
 import DrawerDescription from "@/components/ui/drawer/DrawerDescription.vue";
 import { RouteIcon } from "lucide-vue-next";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
-import VehicleItem from "@/components/vehicles/VehicleItem.vue";
+import VehicleNav from "@/components/vehicles/VehicleNav.vue";
 
 import Avatar from "@/components/ui/avatar/Avatar.vue";
 import AvatarImage from "@/components/ui/avatar/AvatarImage.vue";
@@ -33,7 +32,6 @@ const isCreateDrawerOpen = ref(false);
 const isVehicleDrawerOpen = ref(false);
 const isProfileDrawerOpen = ref(false);
 const isMobile = useIsMobile();
-const { data: vehicles } = useVehiclesAll();
 
 function handleSettingsClick() {
   modalStore.onOpen("settings");
@@ -74,20 +72,11 @@ const themeStore = useThemeStore();
           </button>
         </DrawerTrigger>
         <DrawerContent>
-          <DrawerHeader>
+          <DrawerHeader class="sr-only">
             <DrawerTitle>Your Vehicles</DrawerTitle>
             <DrawerDescription>Navigate to a vehicle page</DrawerDescription>
           </DrawerHeader>
-          <div class="scrollbar-none flex max-h-[70vh] flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-5">
-            <RouterLink
-              v-for="vehicle in vehicles"
-              :key="vehicle.vehicleData.id"
-              :to="`/vehicles/${vehicle.vehicleData.id}`"
-              @click="isVehicleDrawerOpen = false"
-            >
-              <VehicleItem :vehicle="vehicle.vehicleData" />
-            </RouterLink>
-          </div>
+          <VehicleNav @navigate="isVehicleDrawerOpen = false" />
         </DrawerContent>
       </Drawer>
 
