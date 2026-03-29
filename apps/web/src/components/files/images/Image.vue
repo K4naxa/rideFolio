@@ -3,10 +3,16 @@ import { decode } from "blurhash";
 import { computed, ref, watch, type HTMLAttributes } from "vue";
 import { twMerge } from "tailwind-merge";
 import Icon from "@/components/icons/Icon.vue";
+import type { FileImage } from "@repo/validation";
 
 interface Props {
+  /** Pass a FileImage to enable responsive srcset with all variants. */
+  image?: FileImage;
+  /** Fallback single src — used when no FileImage is available (e.g. local object URLs). */
+  src?: string;
+  /** The sizes attribute for srcset. Defaults to 100vw. */
+  sizes?: string;
   blurHash?: string | null;
-  src: string;
   alt?: string;
   class?: HTMLAttributes["class"];
   objectFit?: "cover" | "contain" | "fill" | "none" | "scale-down";
@@ -20,11 +26,31 @@ const props = withDefaults(defineProps<Props>(), {
   lazy: true,
 });
 
+const resolvedSrc = computed(() => {
+  if (props.image) return props.image.medium.url;
+  return props.src ?? "";
+});
+
+const resolvedSrcset = computed(() => {
+  if (!props.image) return undefined;
+  const { thumbnail, medium, large, original } = props.image;
+  return [
+    `${thumbnail.url} ${thumbnail.width}w`,
+    `${medium.url} ${medium.width}w`,
+    `${large.url} ${large.width}w`,
+    `${original.url} ${original.width}w`,
+  ].join(", ");
+});
+
+const resolvedBlurHash = computed(() => props.image?.blurHash ?? props.blurHash);
+const resolvedWidth = computed(() => props.image?.original.width ?? props.width);
+const resolvedHeight = computed(() => props.image?.original.height ?? props.height);
+
 const isLoaded = ref(false);
 const hasError = ref(false);
 
 watch(
-  () => props.src,
+  resolvedSrc,
   () => {
     isLoaded.value = false;
     hasError.value = false;
@@ -32,13 +58,14 @@ watch(
 );
 
 const blurhashUrl = computed(() => {
-  if (!props.blurHash) return null;
+  if (!resolvedBlurHash.value) return null;
 
   try {
     const width = 32;
-    const aspectRatio = props.width && props.height ? props.width / props.height : 1;
+    const aspectRatio =
+      resolvedWidth.value && resolvedHeight.value ? resolvedWidth.value / resolvedHeight.value : 1;
     const height = Math.round(width / aspectRatio);
-    const pixels = decode(props.blurHash, width, height);
+    const pixels = decode(resolvedBlurHash.value, width, height);
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -92,12 +119,14 @@ const objectFitClass = computed(() => {
 <template>
   <div
     :class="twMerge('relative overflow-hidden', props.class)"
-    :style="props.width && props.height ? { aspectRatio: `${props.width} / ${props.height}` } : undefined"
+    :style="
+      resolvedWidth && resolvedHeight ? { aspectRatio: `${resolvedWidth} / ${resolvedHeight}` } : undefined
+    "
   >
     <!-- Blurhash placeholder -->
 
     <div
-      v-if="blurHash && blurhashUrl"
+      v-if="resolvedBlurHash && blurhashUrl"
       class="absolute inset-0 scale-105 blur-sm"
       :style="{
         backgroundImage: `url(${blurhashUrl})`,
@@ -109,7 +138,9 @@ const objectFitClass = computed(() => {
 
     <!-- Image -->
     <img
-      :src="props.src"
+      :src="resolvedSrc"
+      :srcset="resolvedSrcset"
+      :sizes="resolvedSrcset ? (props.sizes ?? '100vw') : undefined"
       :alt="props.alt ?? ''"
       :loading="lazy ? 'lazy' : 'eager'"
       decoding="async"

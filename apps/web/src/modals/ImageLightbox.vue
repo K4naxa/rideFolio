@@ -11,30 +11,48 @@ import Icon from "@/components/icons/Icon.vue";
 import { computed, type HTMLAttributes } from "vue";
 import { useWindowSize } from "@vueuse/core";
 import Image from "@/components/files/images/Image.vue";
+import type { FileImage } from "@repo/validation";
 
 const props = defineProps<{
-  src: string;
-  blurhash: string | null;
+  /** Pass a FileImage for responsive variant selection. */
+  image?: FileImage;
+  /** Fallback single src — used when no FileImage is available. */
+  src?: string;
+  blurhash?: string | null;
   alt?: string;
-  width: number | null;
-  height: number | null;
+  width?: number | null;
+  height?: number | null;
   class?: HTMLAttributes["class"];
 }>();
+
+const resolvedWidth = computed(() => props.image?.original.width ?? props.width ?? null);
+const resolvedHeight = computed(() => props.image?.original.height ?? props.height ?? null);
 
 const { width: viewportW, height: viewportH } = useWindowSize();
 
 // Calculate the rendered size: fit the natural dimensions within 90vw x 90vh
 const containerStyle = computed(() => {
-  if (!props.width || !props.height) return {};
+  if (!resolvedWidth.value || !resolvedHeight.value) return {};
 
   const maxW = viewportW.value * 0.9;
   const maxH = viewportH.value * 0.9;
-  const scale = Math.min(maxW / props.width, maxH / props.height, 1);
+  const scale = Math.min(maxW / resolvedWidth.value, maxH / resolvedHeight.value, 1);
 
   return {
-    width: `${Math.round(props.width * scale)}px`,
-    height: `${Math.round(props.height * scale)}px`,
+    width: `${Math.round(resolvedWidth.value * scale)}px`,
+    height: `${Math.round(resolvedHeight.value * scale)}px`,
   };
+});
+
+// Tell the browser the exact rendered CSS pixel width so srcset picks the right variant
+const imageSizes = computed(() => {
+  if (!resolvedWidth.value || !resolvedHeight.value) return undefined;
+
+  const maxW = viewportW.value * 0.9;
+  const maxH = viewportH.value * 0.9;
+  const scale = Math.min(maxW / resolvedWidth.value, maxH / resolvedHeight.value, 1);
+
+  return `${Math.round(resolvedWidth.value * scale)}px`;
 });
 </script>
 
@@ -54,11 +72,14 @@ const containerStyle = computed(() => {
       <!--      Image container-->
       <div class="relative overflow-hidden rounded" :style="containerStyle" @click="close">
         <Image
-          :src
+          :image="props.image"
+          :src="props.src"
+          :sizes="imageSizes"
           :blurHash="props.blurhash"
           :width="props.width"
           :height="props.height"
           :alt="alt ?? 'Image preview'"
+          :lazy="false"
         />
       </div>
 

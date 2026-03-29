@@ -111,17 +111,14 @@ function otherFiles(files?: FileAttachment[]) {
             <ImageLightbox
               v-for="file in imageFiles(feedback.files)"
               :key="file.originalName"
-              :src="file.original.url"
-              :blurhash="file.blurHash"
+              :image="file"
               :alt="file.originalName"
-              :width="file.original.width"
-              :height="file.original.height"
               class="group relative aspect-square overflow-hidden rounded-lg border bg-muted"
             >
               <Image
-                :blurHash="file.blurHash"
-                :src="file.thumbnail.url"
+                :image="file"
                 :alt="file.originalName"
+                sizes="(min-width: 768px) 16vw, 25vw"
                 class="size-full cursor-zoom-in object-cover transition-transform duration-300 group-hover:scale-105"
               />
             </ImageLightbox>
