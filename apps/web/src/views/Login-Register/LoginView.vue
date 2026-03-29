@@ -165,7 +165,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           class="text-muted-foreground [&_a:hover]:text-primary mt-6 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
         >
           By using this service, you agree to our
-          <RouterLink to="#">Terms of Service</RouterLink> and <RouterLink to="#">Privacy Policy</RouterLink>.
+          <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
         </div>
       </div>
     </div>

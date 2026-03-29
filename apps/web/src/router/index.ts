@@ -18,6 +18,17 @@ const router = createRouter({
     },
 
     {
+      path: "/privacy",
+      name: "Privacy Policy",
+      component: () => import("@/views/Legal/PrivacyPolicyView.vue"),
+    },
+    {
+      path: "/terms",
+      name: "Terms of Service",
+      component: () => import("@/views/Legal/TermsOfServiceView.vue"),
+    },
+
+    {
       path: "/verify-email",
       name: "Verify Email",
       component: () => import("@/views/Login-Register/verifyEmailView.vue"),
@@ -140,7 +151,7 @@ const router = createRouter({
   ],
 });
 
-router.beforeEach(async (to, from) => {
+router.beforeEach(async (to) => {
   try {
     const sessionResult = await authClient.getSession();
     const isAuthenticated = sessionResult.data?.user !== undefined;
