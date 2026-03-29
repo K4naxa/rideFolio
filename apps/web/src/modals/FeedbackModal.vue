@@ -7,10 +7,11 @@ import Icon from "@/components/icons/Icon.vue";
 import DrawerTabContent, { type DrawerTab } from "@/components/ui/drawer/DrawerTabContent.vue";
 import { useModalStore } from "@/stores/modal";
 import { useFeedbackCreate } from "@/lib/queries/feedback/feedback-mutations";
-import { CreateFeedbackSchema } from "@repo/validation";
+import { CreateFeedbackSchema, MAX_FEEDBACK_FILE_SIZE } from "@repo/validation";
 import { useForm } from "vee-validate";
 import { computed, ref, watch } from "vue";
-import FormImagesMultiple from "@/components/ui/FormImagesMultiple.vue";
+import { toast } from "vue-sonner";
+import FormFilesInput from "@/components/forms/FormFilesInput.vue";
 
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "feedback");
@@ -47,7 +48,11 @@ const onSubmit = handleSubmit(async (formValues) => {
   activeTab.value = "sending";
 
   try {
-    await createFeedback(formValues);
+    await createFeedback(formValues, {
+      onError: (error) => {
+        toast.error(error.message);
+      },
+    });
     activeTab.value = "success";
   } catch {
     activeTab.value = "form";
@@ -77,7 +82,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             :maxlength="5000"
           />
 
-          <FormImagesMultiple name="images" variant="compact" />
+          <FormFilesInput name="images" :maxSize="MAX_FEEDBACK_FILE_SIZE" />
         </form>
       </template>
 
