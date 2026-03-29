@@ -13,7 +13,7 @@ export const createAuth = (emailService: EmailService) => {
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,
-      requireEmailVerification: process.env.NODE_ENV === 'production',
+      requireEmailVerification: process.env.NODE_ENV !== 'development',
       minPasswordLength: 8,
       revokeSessionsOnPasswordReset: true,
     },
