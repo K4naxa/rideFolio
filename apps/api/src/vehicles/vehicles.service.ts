@@ -3,7 +3,14 @@ import { VehicleTransformerService } from './vehicleTransformer.service';
 import { VehicleRepository } from './vehicleRepository';
 import { Injectable, Logger } from '@nestjs/common';
 import { AppBadRequestException, AppNotFoundException } from 'src/exceptions';
-import { ActivityItem, BasicVehicle, TAccessibleVehicle, VehicleDetails, VehicleInput, VehicleType } from '@repo/validation';
+import {
+  ActivityItem,
+  BasicVehicle,
+  CreateVehicleBodySchemaType,
+  TAccessibleVehicle,
+  VehicleDetails,
+  VehicleType,
+} from '@repo/validation';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthValidationService } from 'src/utils/authValidation.service';
 import { UserSession } from '@thallesp/nestjs-better-auth';
@@ -11,6 +18,7 @@ import { LimitsService } from 'src/limits/limits.service';
 import { TodoFormatterService } from 'src/todos/todoFormatter.service';
 import { Vehicle } from 'prisma/generated/client';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
+import { Express } from 'express';
 
 @Injectable()
 export class VehiclesService {
@@ -26,7 +34,11 @@ export class VehiclesService {
 
   // ***       Management       ***
 
-  async create(userSession: UserSession, vehicleData: VehicleInput): Promise<{ newVehicleId: string }> {
+  async create(
+    userSession: UserSession,
+    vehicleData: CreateVehicleBodySchemaType,
+    image: Express.Multer.File,
+  ): Promise<{ newVehicleId: string }> {
     try {
       // Validate that the vehicle type exists
       await this.validateVehicleType(vehicleData.type);
@@ -40,8 +52,7 @@ export class VehiclesService {
 
       // Extract and remove the odometer value from vehicleData
       // TODO: add image logic later
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { odometer, image, ...formattedVehicleData } = vehicleData;
+      const { odometer, ...formattedVehicleData } = vehicleData;
       formattedDistanceOdometer = odometer ? odometer : null;
 
       // Change the odometer values based on type
@@ -81,20 +92,19 @@ export class VehiclesService {
     }
   }
 
-  async update(userSession: UserSession, vehicleId: string, vehicleData: VehicleInput) {
+  async update(userSession: UserSession, vehicleId: string, vehicleData: CreateVehicleBodySchemaType) {
     await this.validateVehicleType(vehicleData.type);
 
     // Extract image to handle separately
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { image, odometer, odometerType, ...updateData } = vehicleData;
+    const { odometer, odometerType, ...updateData } = vehicleData;
 
     const result = await this.prisma.vehicle.update({
       where: { id: vehicleId, ownerId: userSession.user.id },
       data: updateData,
     });
 
-    if (!result)
-      throw new AppNotFoundException();
+    if (!result) throw new AppNotFoundException();
   }
 
   async delete(userSession: UserSession, vehicleId: string) {
@@ -112,8 +122,7 @@ export class VehiclesService {
       this.prisma.shoppingListItem.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
     ]);
 
-    if (!vehicle)
-      throw new AppNotFoundException();
+    if (!vehicle) throw new AppNotFoundException();
 
     const vehicleBytes = vehicle.sizeBytes;
     const refillsBytes = refillsSum._sum.sizeBytes ?? 0;

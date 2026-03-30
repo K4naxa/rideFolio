@@ -7,7 +7,7 @@ import UploadImage from "@/components/ui/UploadImage.vue";
 import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
 import { useVehicleByIdQuery, useVehiclesAll, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
-import { FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES, VehicleInputSchema } from "@repo/validation";
+import { CreateVehicleSchema, FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
 import { ErrorMessage, Field, useForm } from "vee-validate";
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -36,7 +36,7 @@ const { mutateAsync: updateVehicleAsync } = useVehicleUpdate();
 const { data: vehicles } = useVehiclesAll();
 const { data: vehicleTypes } = useVehicleTypes({ enabled: isModalOpen });
 
-const clientSchema = VehicleInputSchema.extend({
+const clientSchema = CreateVehicleSchema.extend({
   licensePlate: z
     .string()
     .optional()

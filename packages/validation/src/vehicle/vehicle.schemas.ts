@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { fuelTypeCodes, odometerTypeCodes } from "./vehicle.types";
-import { imageSchema } from "../general/general.schemas";
+import { imageSchema } from "../file";
 
-export const VehicleInputSchema = z.object({
-  // Mandatory Name
+export const CreateVehicleBodySchema = z.object({
   name: z
     .string()
     .min(1, "Vehicle name is required")
@@ -60,7 +59,13 @@ export const VehicleInputSchema = z.object({
   fuelType: z.enum(fuelTypeCodes, {
     message: "Fuel type is required",
   }),
-  image: imageSchema.nullable().optional(),
 });
 
-export type VehicleInput = z.infer<typeof VehicleInputSchema>;
+export const CreateVehicleSchema = CreateVehicleBodySchema.extend({
+  image: imageSchema.optional(),
+});
+
+export type CreateVehicleSchemaType = z.infer<typeof CreateVehicleSchema>;
+export type CreateVehicleBodySchemaType = z.infer<
+  typeof CreateVehicleBodySchema
+>;

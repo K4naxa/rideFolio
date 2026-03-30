@@ -1,18 +1,20 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFiles, UseInterceptors } from '@nestjs/common';
 
 import { VehiclesService } from 'src/vehicles/vehicles.service';
 
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import {
   BasicVehicle,
+  CreateVehicleBodySchema,
+  CreateVehicleBodySchemaType,
+  MAX_IMAGE_SIZE,
   TAccessibleVehicle,
   VehicleDetails,
-  VehicleInput,
-  VehicleInputSchema,
   VehicleType,
 } from '@repo/validation';
 import z, { ZodType } from 'zod';
 import { AllowAnonymous, Session, UserSession } from '@thallesp/nestjs-better-auth';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('vehicles')
 export class VehiclesController {
@@ -25,19 +27,27 @@ export class VehiclesController {
   }
 
   @Post('')
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: {
+        fileSize: Number(MAX_IMAGE_SIZE),
+      },
+    }),
+  )
   async createVehicle(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(VehicleInputSchema as ZodType))
-    vehicleDto: VehicleInput,
+    @Body(new ZodValidationPipe(CreateVehicleBodySchema as ZodType))
+    vehicleDto: CreateVehicleBodySchemaType,
+    @UploadedFiles() image: Express.Multer.File,
   ) {
-    return await this.vehiclesService.create(userSession, vehicleDto);
+    return await this.vehiclesService.create(userSession, vehicleDto, image);
   }
 
   @Put(':vehicleId')
   async updateVehicle(
     @Session() userSession: UserSession,
     @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
-    @Body(new ZodValidationPipe(VehicleInputSchema as ZodType)) vehicleDTO: VehicleInput,
+    @Body(new ZodValidationPipe(CreateVehicleBodySchema as ZodType)) vehicleDTO: CreateVehicleBodySchemaType,
   ) {
     return await this.vehiclesService.update(userSession, vehicleId, vehicleDTO);
   }

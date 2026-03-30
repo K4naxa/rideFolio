@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { AppForbiddenException } from 'src/exceptions';
-import { MaintenanceInput, VehicleInput } from '@repo/validation';
+import { CreateVehicleBodySchemaType, MaintenanceInput } from '@repo/validation';
 import { Prisma, StorageUsageCategory } from 'prisma/generated/client';
 import { MaintenancePartTransformer } from 'src/logs/maintenance/maintenance-part.transformer';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -132,7 +132,7 @@ export class LimitsService {
   }
 
   // COMBINED VALIDATORS
-  async canCreateVehicle(userId: string, data: VehicleInput): Promise<number> {
+  async canCreateVehicle(userId: string, data: CreateVehicleBodySchemaType): Promise<number> {
     const sizeBytes = this.calculateSizeBytes(data) + CREATION_SYSTEM_OVERHEAD_BUFFER;
 
     await this.enforceVehicleLimit(userId);
