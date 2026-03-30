@@ -8,7 +8,6 @@ import { useModalStore } from "@/stores/modal";
 import Icon from "@/components/icons/Icon.vue";
 import { twMerge } from "tailwind-merge";
 import AccountTab from "@/modals/Settings/tabs/AccountTab.vue";
-import StorageUsageTab from "@/modals/Settings/tabs/StorageUsageTab.vue";
 import SessionsTab from "@/modals/Settings/tabs/SessionsTab.vue";
 import PreferencesTab from "@/modals/Settings/tabs/PreferencesTab.vue";
 import Avatar from "@/components/ui/avatar/Avatar.vue";
@@ -94,7 +93,6 @@ watch(
               <AccountTab v-if="activeTab === 'account'" />
               <PreferencesTab v-else-if="activeTab === 'preferences'" />
               <SessionsTab v-else-if="activeTab === 'sessions'" />
-              <StorageUsageTab v-else-if="activeTab === 'storage'" />
             </div>
           </div>
         </template>
@@ -154,7 +152,6 @@ watch(
               <AccountTab v-if="activeTab === 'account'" />
               <PreferencesTab v-else-if="activeTab === 'preferences'" />
               <SessionsTab v-else-if="activeTab === 'sessions'" />
-              <StorageUsageTab v-else-if="activeTab === 'storage'" />
             </div>
           </div>
         </template>
