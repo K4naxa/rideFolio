@@ -1,13 +1,13 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { AppForbiddenException } from 'src/exceptions';
-import { MaintenanceInput, StorageBreakdown, VehicleInput } from '@repo/validation';
+import { MaintenanceInput, VehicleInput } from '@repo/validation';
 import { Prisma, StorageUsageCategory } from 'prisma/generated/client';
 import { MaintenancePartTransformer } from 'src/logs/maintenance/maintenance-part.transformer';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UnitConversionService } from 'src/utils/unit-conversion.service';
 
 const CREATION_SYSTEM_OVERHEAD_BUFFER: number = 250; // Estimated overhead per database row in bytes
-const STORAGE_SYNC_THRESHOLD_BYTES: number = 250; // Used for high frequency updates ( Notes )
+const STORAGE_SYNC_THRESHOLD_BYTES: number = 250; // Used for high-frequency updates (Notes)
 
 @Injectable()
 export class LimitsService {
@@ -35,11 +35,13 @@ export class LimitsService {
       select: {
         id: true,
         role: true,
-        storageUsageBytes: true,
+        databaseStorageBytes: true,
+        maxDatabaseStorageBytes: true,
+        fileStorageBytes: true,
         plan: {
           select: {
-            maxStorageBytes: true,
             maxVehicles: true,
+            maxFileStorageBytes: true,
           },
         },
         _count: {
@@ -63,23 +65,57 @@ export class LimitsService {
 
   // enforcer to check and enforce limits
   // Throws ForbiddenException if limit exceeded
-  private async enforceStorageLimit(userId: string, storageOwnerId: string, bytesToAdd: number): Promise<void> {
+  private async enforceDatabaseLimit(userId: string, storageOwnerId: string, bytesToAdd: number): Promise<void> {
     const isStorageOwner = userId === storageOwnerId;
-
     const storageOwner = await this.getUserWithPlan(storageOwnerId);
-    // Admin or unlimited plan === always allowed
-    if (this.isUnlimited(storageOwner.plan.maxStorageBytes)) return;
 
-    const projectedUsage = storageOwner.storageUsageBytes + BigInt(bytesToAdd);
-    if (projectedUsage > storageOwner.plan.maxStorageBytes) {
-      const usedMB = this.unitConversion.getMBFromBytes(storageOwner.storageUsageBytes);
-      const limitMB = this.unitConversion.getMBFromBytes(storageOwner.plan.maxStorageBytes);
-      throw new ForbiddenException({
-        code: 'STORAGE_LIMIT_EXCEEDED',
-        message: isStorageOwner
-          ? `Storage limit exceeded (${usedMB.toFixed(2)} MB / ${limitMB.toFixed(2)} MB). Please upgrade your plan.`
-          : `Vehicle owner's storage limit exceeded. The owner needs to upgrade their plan or free up space.`,
-      });
+    const projectedUsage = storageOwner.databaseStorageBytes + BigInt(bytesToAdd);
+
+    if (projectedUsage > storageOwner.maxDatabaseStorageBytes) {
+      // TODO: Alert admin for unusual activity
+
+      if (isStorageOwner) {
+        // Owner hitting their own limit
+        throw new ForbiddenException({
+          code: 'DATABASE_LIMIT_EXCEEDED',
+          message: `Fair-use storage limit reached. This limit prevents abuse and should rarely be reached in normal use. Please contact support to review your account.`,
+          action: 'CONTACT_SUPPORT',
+          supportEmail: 'support@ridefolio.com',
+        });
+      } else {
+        // Collaborator hitting owner's limit
+        throw new ForbiddenException({
+          code: 'OWNER_DATABASE_LIMIT_EXCEEDED',
+          message: `Vehicle owner has reached their fair-use storage limit. Please ask the owner to contact support.`,
+          action: 'NOTIFY_OWNER',
+          ownerAction: 'The owner should contact support@ridefolio.com for assistance.',
+        });
+      }
+    }
+  }
+
+  private async enforceFileStorageLimit(userId: string, storageOwnerId: string, bytesToAdd: number): Promise<void> {
+    const isStorageOwner = userId === storageOwnerId;
+    const storageOwner = await this.getUserWithPlan(storageOwnerId);
+
+    const projectedUsage = storageOwner.fileStorageBytes + BigInt(bytesToAdd);
+    const ownerMaxFileStorageBytes = storageOwner.plan.maxFileStorageBytes;
+    if (projectedUsage > ownerMaxFileStorageBytes) {
+      if (isStorageOwner) {
+        // Owner hitting their own limit
+        throw new ForbiddenException({
+          code: 'STORAGE_LIMIT_EXCEEDED',
+          message: `Storage limit reached. Please upgrade your plan.`,
+          action: 'SUBSCRIBE',
+        });
+      } else {
+        // Collaborator hitting owner's limit
+        throw new ForbiddenException({
+          code: 'OWNER_STORAGE_LIMIT_EXCEEDED',
+          message: `Vehicle owner has reached storage limit.`,
+          action: 'NOTIFY_OWNER',
+        });
+      }
     }
   }
 
@@ -97,29 +133,10 @@ export class LimitsService {
 
   // COMBINED VALIDATORS
   async canCreateVehicle(userId: string, data: VehicleInput): Promise<number> {
-    const user = await this.getUserWithPlan(userId);
-
-    // Check vehicle limit
-    if (!this.isUnlimited(user.plan.maxVehicles) && user.vehicleCount >= user.plan.maxVehicles) {
-      throw new ForbiddenException({
-        code: 'VEHICLE_LIMIT_EXCEEDED',
-        message: `Vehicle limit reached (${user.vehicleCount}/${user.plan.maxVehicles}). Please upgrade your plan.`,
-      });
-    }
-
-    // Check storage limit
     const sizeBytes = this.calculateSizeBytes(data) + CREATION_SYSTEM_OVERHEAD_BUFFER;
-    if (!this.isUnlimited(user.plan.maxStorageBytes)) {
-      const projectedUsage = user.storageUsageBytes + BigInt(sizeBytes);
-      if (projectedUsage > user.plan.maxStorageBytes) {
-        const usedMB = this.unitConversion.getMBFromBytes(user.storageUsageBytes);
-        const limitMB = this.unitConversion.getMBFromBytes(user.plan.maxStorageBytes);
-        throw new ForbiddenException({
-          code: 'STORAGE_LIMIT_EXCEEDED',
-          message: `Storage limit exceeded (${usedMB.toFixed(2)} MB / ${limitMB.toFixed(2)} MB). Please upgrade your plan.`,
-        });
-      }
-    }
+
+    await this.enforceVehicleLimit(userId);
+    await this.enforceDatabaseLimit(userId, userId, sizeBytes);
 
     return sizeBytes;
   }
@@ -132,13 +149,13 @@ export class LimitsService {
 
     const sizeBytes =
       this.calculateSizeWithChildrenBytes(maintenanceData, partsDbFormat) + CREATION_SYSTEM_OVERHEAD_BUFFER;
-    await this.enforceStorageLimit(userId, storageOwnerId, sizeBytes);
+    await this.enforceDatabaseLimit(userId, storageOwnerId, sizeBytes);
     return sizeBytes;
   }
 
   async canCreateLog(userId: string, storageOwnerId: string, data: unknown): Promise<number> {
     const sizeBytes = this.calculateSizeBytes(data) + CREATION_SYSTEM_OVERHEAD_BUFFER;
-    await this.enforceStorageLimit(userId, storageOwnerId, sizeBytes);
+    await this.enforceDatabaseLimit(userId, storageOwnerId, sizeBytes);
     return sizeBytes;
   }
 
@@ -147,7 +164,7 @@ export class LimitsService {
     const newSize = this.calculateSizeBytes(data);
     const delta = newSize - oldSizeBytes;
     // Enforce only if size is increasing
-    if (delta > 0) await this.enforceStorageLimit(userId, storageOwnerId, delta);
+    if (delta > 0) await this.enforceDatabaseLimit(userId, storageOwnerId, delta);
     return newSize;
   }
 
@@ -230,31 +247,4 @@ export class LimitsService {
       }),
     ]);
   };
-
-  // USAGE SUMMARY FOR FRONTEND
-  async getStorageBreakdown(userId: string): Promise<StorageBreakdown> {
-    const user = await this.getUserWithPlan(userId);
-
-    const storageUsage = await this.prisma.storageUsage.findMany({
-      where: { userId },
-      select: {
-        category: true,
-        bytes: true,
-      },
-    });
-
-    const formattedUsage = storageUsage
-      .map((usage) => {
-        return {
-          category: usage.category,
-          bytes: Number(usage.bytes),
-        };
-      })
-      .sort((a, b) => b.bytes - a.bytes);
-
-    return {
-      usage: Number(user.storageUsageBytes),
-      breakdown: formattedUsage,
-    };
-  }
 }

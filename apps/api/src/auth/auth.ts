@@ -52,11 +52,12 @@ export const createAuth = (emailService: EmailService) => {
                 data: {
                   ...user,
                   planId: freePlan.id,
-                  maxStorageBytes: Number(freePlan.maxStorageBytes),
+                  maxStorageBytes: Number(freePlan.maxFileStorageBytes),
                 },
               };
             } catch (error) {
               console.error('❌ Error assigning FREE subscription plan to new user:', error);
+              throw new Error('something went wrong');
             }
           },
         },

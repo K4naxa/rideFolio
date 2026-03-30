@@ -29,12 +29,12 @@ export class UsersService {
             id: true,
             code: true,
             nameKey: true,
-            maxStorageBytes: true,
+            maxFileStorageBytes: true,
             maxVehicles: true,
             priceCents: true,
           },
         },
-        storageUsageBytes: true,
+        fileStorageBytes: true,
         _count: {
           select: {
             ownedVehicles: true,
@@ -48,14 +48,17 @@ export class UsersService {
       throw new AppNotFoundException();
     }
 
+    const canUpload = user.plan.maxFileStorageBytes !== BigInt(0);
+
     return {
       id: user.id,
       name: user.name,
       email: user.email,
       image: user.image,
-      usedStorageBytes: Number(user.storageUsageBytes),
+      usedStorageBytes: Number(user.fileStorageBytes),
       usedVehicles: user._count.ownedVehicles,
       createdAt: user.createdAt,
+      canUpload: canUpload,
       preferences: {
         volumeUnit: user.volumeUnit,
         consumptionUnitCode_distance: user.consumptionUnitCode_distance,
@@ -66,7 +69,7 @@ export class UsersService {
         id: user.plan.id,
         code: user.plan.code,
         nameKey: user.plan.nameKey,
-        maxStorageBytes: Number(user.plan.maxStorageBytes),
+        maxStorageBytes: Number(user.plan.maxFileStorageBytes),
         maxVehicles: user.plan.maxVehicles,
         priceCents: user.plan.priceCents,
       },

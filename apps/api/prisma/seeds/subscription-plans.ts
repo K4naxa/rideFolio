@@ -21,8 +21,7 @@ export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promi
       interval: 'MONTH',
       ctaText: 'Start Free',
 
-      fileUploadAllowed: false,
-      maxStorageBytes: 0,
+      maxFileStorageBytes: 0,
       maxVehicles: 1,
 
       features: [
@@ -76,8 +75,7 @@ export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promi
       interval: 'MONTH',
       ctaText: 'Get Started',
 
-      fileUploadAllowed: true,
-      maxStorageBytes: 5 * GB,
+      maxFileStorageBytes: 5 * GB,
       maxVehicles: 3,
 
       features: [
@@ -147,8 +145,7 @@ export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promi
       interval: 'MONTH',
       ctaText: 'Go Pro',
 
-      fileUploadAllowed: true,
-      maxStorageBytes: 100 * GB,
+      maxFileStorageBytes: 100 * GB,
       maxVehicles: 10,
 
       features: [
@@ -209,8 +206,7 @@ export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promi
       interval: 'MONTH',
       ctaText: 'Go Unlimited',
 
-      fileUploadAllowed: true,
-      maxStorageBytes: 240 * GB,
+      maxFileStorageBytes: 240 * GB,
       maxVehicles: -1,
 
       features: [
@@ -278,8 +274,7 @@ export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promi
       interval: 'MONTH',
       ctaText: 'Internal',
 
-      fileUploadAllowed: true,
-      maxStorageBytes: -1,
+      maxFileStorageBytes: -1,
       maxVehicles: -1,
 
       features: [],

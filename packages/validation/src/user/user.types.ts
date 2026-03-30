@@ -158,6 +158,7 @@ export type TBasicProfile = {
   email: string;
   image: string | null;
   createdAt: Date;
+  canUpload: boolean;
   subscriptionPlan: ActiveSubscriptionPlan;
   usedStorageBytes: number;
   usedVehicles: number;
@@ -168,14 +169,4 @@ export type TBasicProfile = {
     consumptionUnitCode_hour: string;
     currency: CurrencyCode;
   };
-};
-
-type StorageCategoryBreakdown = {
-  category: string;
-  bytes: number;
-};
-
-export type StorageBreakdown = {
-  usage: number;
-  breakdown: StorageCategoryBreakdown[];
 };

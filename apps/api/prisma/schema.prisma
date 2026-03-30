@@ -112,9 +112,8 @@ model SubscriptionPlan {
   interval   String @default("MONTH")
 
   // Limits
-  fileUploadAllowed Boolean @default(false)
-  maxStorageBytes   BigInt //  Use -1 for Unlimited.
-  maxVehicles       Int // Use -1 for Unlimited.
+  maxFileStorageBytes BigInt //  Use -1 for Unlimited.
+  maxVehicles         Int // Use -1 for Unlimited.
 
   // Features (dynamic)
   features Json?
@@ -174,8 +173,15 @@ model User {
   plan         SubscriptionPlan @relation(fields: [planId], references: [id])
   subscription Subscription?
 
+  // FILE STORAGE (counts against plan limits)
+  fileStorageBytes BigInt @default(0) // Only uploaded files
+
+  // TEXT STORAGE (for abuse protection only)
+  databaseStorageBytes    BigInt @default(0) // Logs, notes, metadata
+  maxDatabaseStorageBytes BigInt @default(3145728) // 3MB default
+
   maxStorageBytes   BigInt         @default(0) // synced from plan limits, but stored here for quick access
-  storageUsageBytes BigInt         @default(0)
+  storageUsageBytes BigInt         @default(0) // !IMPORTANT  TO BE REPLACED WITH NEW FILE AND database STORAGE
   storageUsage      StorageUsage[]
 
   volumeUnit VolumeUnitType @default(LITER)

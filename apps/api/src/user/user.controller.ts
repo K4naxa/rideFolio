@@ -25,9 +25,4 @@ export class UsersController {
   ): Promise<TBasicProfile> {
     return this.usersService.updatePreferences(session.user.id, data);
   }
-
-  @Get('storageBreakdown')
-  async getStorageBreakdown(@Session() session: UserSession) {
-    return this.limitsService.getStorageBreakdown(session.user.id);
-  }
 }
