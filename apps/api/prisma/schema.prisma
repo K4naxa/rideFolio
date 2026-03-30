@@ -83,29 +83,57 @@ enum GroupInviteStatus {
 }
 
 model SubscriptionPlan {
-  id       String  @id @default(cuid())
-  code     String  @unique // e.g. 'FREE', 'PRO', 'ENTERPRISE'
-  nameKey  String // i18n key for plan name
-  isPublic Boolean @default(true) // Can users select this plan?
+  id   String @id @default(cuid())
+  code String @unique
 
-  // Pricing for display purposes
-  priceCents Int    @default(0) // Price in cents
-  currency   String @default("EUR") // Currency code, e.g. "EUR", "USD"
-  interval   String @default("MONTH") // e.g. "MONTH", "YEAR"
+  // Display
+  name         String
+  nameKey      String
+  tagline      String?
+  displayOrder Int     @default(0)
+  ctaText      String  @default("Get Started")
+
+  // Badge
+  badge      String?
+  badgeColor String? @default("#22c55e")
+
+  // Colors (optional theming)
+  primaryColor String?
+  accentColor  String?
+
+  // Visibility
+  isPublic      Boolean @default(true) // Users can see it?
+  isActive      Boolean @default(false) // Can be purchased now
+  isRecommended Boolean @default(false)
+
+  // Pricing
+  priceCents Int
+  currency   String @default("EUR")
+  interval   String @default("MONTH")
 
   // Limits
-  maxStorageBytes BigInt //  Use -1 for Unlimited.
-  maxVehicles     Int // Use -1 for Unlimited.
+  fileUploadAllowed Boolean @default(false)
+  maxStorageBytes   BigInt //  Use -1 for Unlimited.
+  maxVehicles       Int // Use -1 for Unlimited.
 
-  // PAYMENT PROVIDER MAPPING
-  // ID To link DB to payment provider plans
+  // Features (dynamic)
+  features Json?
+
+  // Payment
   stripePriceId String? @unique
 
+  // Soft delete
+  deletedAt DateTime?
+
+  // Relations
   subscriptions Subscription[]
-  users         User[] // users on this plan
+  users         User[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([isPublic, isActive, displayOrder])
+  @@index([deletedAt])
 }
 
 model Subscription {
