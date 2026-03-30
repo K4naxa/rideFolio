@@ -8,6 +8,7 @@ export class S3Service implements OnModuleInit {
   private readonly logger = new Logger(S3Service.name);
   private client: S3Client;
   private bucket: string;
+  private s3Prefix: string;
 
   constructor(private readonly config: ConfigService) {}
 
@@ -17,11 +18,12 @@ export class S3Service implements OnModuleInit {
     const bucket = this.config.get<string>('S3_BUCKET');
     const accessKeyId = this.config.get<string>('S3_ACCESS_KEY_ID');
     const secretAccessKey = this.config.get<string>('S3_SECRET_ACCESS_KEY');
+    const prefix = this.config.get<string>('S3_PREFIX');
 
-    if (!endpoint || !region || !bucket || !accessKeyId || !secretAccessKey) {
+    if (!endpoint || !region || !bucket || !accessKeyId || !secretAccessKey || !prefix) {
       this.logger.warn(
         'S3 is not configured — file uploads will fail.' +
-          ' Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.',
+          ' Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_PREFIX, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.',
       );
       return;
     }
@@ -35,11 +37,13 @@ export class S3Service implements OnModuleInit {
       forcePathStyle: true, // Required for Hetzner S3-compatible storage
     });
 
+    this.s3Prefix = prefix;
+
     this.logger.log(`S3 configured: ${endpoint} / ${this.bucket}`);
   }
 
   async upload(buffer: Buffer): Promise<string> {
-    const s3Key = 'userFiles/' + crypto.randomUUID();
+    const s3Key = this.s3Prefix + '/userFiles/' + crypto.randomUUID();
 
     await this.client.send(
       new PutObjectCommand({
