@@ -25,10 +25,4 @@ export const settingTabs: SettingTab[] = [
     description: "Devices & active logins",
     icon: "key",
   },
-  {
-    id: "storage",
-    icon: "database",
-    label: "Cloud Storage",
-    description: "Usage & plan limits",
-  },
 ] as const;
