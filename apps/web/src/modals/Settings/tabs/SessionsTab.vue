@@ -2,7 +2,6 @@
 import DialogDescription from "@/components/ui/dialog/DialogDescription.vue";
 import DialogHeader from "@/components/ui/dialog/DialogHeader.vue";
 import DialogTitle from "@/components/ui/dialog/DialogTitle.vue";
-import Label from "@/components/ui/label/Label.vue";
 import { authClient } from "@/lib/authClient";
 
 import SessionItem from "@/modals/Settings/components/SessionItem.vue";
@@ -45,8 +44,8 @@ function handleSessionRevoke(sessionToken: string) {
       onSuccess: async () => {
         toast.success("Session logged out successfully");
 
-        // Update the sessions list
-        refreshSessions();
+        // Update the session list
+        await refreshSessions();
       },
       onError: () => {
         toast.error("Failed to log out session. Please try again.");
