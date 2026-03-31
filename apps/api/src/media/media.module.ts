@@ -4,11 +4,12 @@ import { S3Service } from './s3/s3.service';
 import { FilesService } from './files/files.service';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { FileTransformerService } from './files/file-transformer.service';
+import { FileAccessService } from './files/file-access.service';
 import { FilesController } from './files/files.controller';
 import { ImageProcessingService } from './image/image-processing.service';
 import { ImageProcessingProcessor } from './image/image-processing.processor';
 import { IMAGE_PROCESSING_QUEUE } from './image/image-processing.constants';
-import { EncryptionService } from './encryption.service';
+import { EncryptionService } from './encryption/encryption.service';
 
 @Global()
 @Module({
@@ -17,6 +18,7 @@ import { EncryptionService } from './encryption.service';
     S3Service,
     FilesService,
     FileTransformerService,
+    FileAccessService,
     ImageProcessingService,
     ImageProcessingProcessor,
     EncryptionService,
@@ -24,4 +26,4 @@ import { EncryptionService } from './encryption.service';
   controllers: [FilesController],
   exports: [S3Service, FilesService, FileTransformerService],
 })
-export class EncryptionModule {}
+export class MediaModule {}

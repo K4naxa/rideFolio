@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppNotFoundException } from 'src/exceptions';
-import { FileTransformerService } from 'src/encryption/files/file-transformer.service';
+import { FileTransformerService } from 'src/media/files/file-transformer.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CurrencyCode, TBasicProfile, UpdatePreferenceValues } from '@repo/validation';
 

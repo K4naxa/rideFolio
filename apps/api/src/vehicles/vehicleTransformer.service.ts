@@ -3,7 +3,7 @@ import { Prisma } from 'prisma/generated/client';
 
 import { BasicVehicle, TAccessibleVehicle, VehicleMinimal } from '@repo/validation';
 import { OdometerService } from 'src/utils/odometer.service';
-import { FileTransformerService } from 'src/encryption/files/file-transformer.service';
+import { FileTransformerService } from 'src/media/files/file-transformer.service';
 
 @Injectable()
 export class VehicleTransformerService {

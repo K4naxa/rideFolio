@@ -7,7 +7,7 @@ import { LimitsService } from 'src/limits/limits.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthValidationService } from 'src/utils/authValidation.service';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
-import { FileTransformerService } from '../encryption/files/file-transformer.service';
+import { FileTransformerService } from '../media/files/file-transformer.service';
 
 @Injectable()
 export class NoteService {

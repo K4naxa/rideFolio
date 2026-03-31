@@ -8,10 +8,10 @@ import { Readable } from 'stream';
 import { AppNotFoundException } from '../../exceptions';
 import { S3Service } from '../s3/s3.service';
 import { FileTransformerService } from './file-transformer.service';
+import { FileAccessService } from './file-access.service';
 import { ImageProcessingService } from '../image/image-processing.service';
 import { IMAGE_PROCESSING_QUEUE } from '../image/image-processing.constants';
-import { EncryptionService } from '../encryption.service';
-import { VehicleAccessPrisma } from '../../auth/vehicle-access.prisma';
+import { EncryptionService } from '../encryption/encryption.service';
 
 export type AssetRef = {
   parentType: MediaParentType;
@@ -37,6 +37,7 @@ export class FilesService {
     private readonly prisma: PrismaService,
     private readonly s3: S3Service,
     private readonly transformer: FileTransformerService,
+    private readonly access: FileAccessService,
     private readonly imageProcess: ImageProcessingService,
     private readonly encryption: EncryptionService,
     @InjectQueue(IMAGE_PROCESSING_QUEUE) private readonly imageQueue: Queue<ImageProcessingJobData>,
@@ -51,7 +52,7 @@ export class FilesService {
       include: { asset: true },
     });
 
-    if (!file || !(await this.hasAccess(file.asset, userSession))) {
+    if (!file || !(await this.access.hasAccess(file.asset, userSession))) {
       throw new AppNotFoundException();
     }
 
@@ -342,67 +343,5 @@ export class FilesService {
     }
   }
 
-  private async hasAccess(asset: MediaAsset, userSession: UserSession): Promise<boolean> {
-    switch (asset.accessScope) {
-      case 'ADMIN_ONLY':
-        return userSession.user.role === 'admin';
-      case 'OWNER_ONLY':
-        return this.isOwner(asset.parentType, asset.parentId, userSession.user.id);
-      case 'GROUP_SHARED':
-        return this.hasParentAccess(asset.parentType, asset.parentId, userSession.user.id);
-      default:
-        return false;
-    }
-  }
-
-  private async isOwner(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
-    switch (parentType) {
-      case 'VEHICLE': {
-        const vehicle = await this.prisma.vehicle.findUnique({
-          where: { id: parentId, ownerId: userId },
-        });
-        return !!vehicle;
-      }
-      case 'USER':
-        return parentId === userId;
-      case 'FEEDBACK':
-        return false;
-      default:
-        return false;
-    }
-  }
-
-  private async hasParentAccess(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
-    switch (parentType) {
-      case 'VEHICLE': {
-        const vehicle = await this.prisma.vehicle.findFirst({
-          where: { id: parentId, ...VehicleAccessPrisma.forUser(userId) },
-        });
-        return !!vehicle;
-      }
-      case 'USER': {
-        if (parentId === userId) return true;
-        // User is in a group with this person (both must be members or invitees)
-        const group = await this.prisma.group.findFirst({
-          where: {
-            OR: [
-              // Both are members
-              {
-                AND: [{ members: { some: { userId: userId } } }, { members: { some: { userId: parentId } } }],
-              },
-              // Current user is a member, file owner is invited
-              {
-                AND: [{ members: { some: { userId: userId } } }, { invites: { some: { receiverId: parentId } } }],
-              },
-            ],
-          },
-        });
-        return !!group;
-      }
-      case 'FEEDBACK':
-        return false;
-      default:
-        return false;
-    }
-  }
 }
+

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { UnitConversionService } from '../../utils/unit-conversion.service';
 import { RefillSelect } from '../../../prisma/generated/models/Refill';
 import { Prisma, User } from '../../../prisma/generated/client';
-import { FileTransformerService } from 'src/encryption/files/file-transformer.service';
+import { FileTransformerService } from 'src/media/files/file-transformer.service';
 import { TRefillForClient } from '@repo/validation';
 
 @Injectable()

@@ -14,7 +14,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { LimitsService } from 'src/limits/limits.service';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
-import { FilesService } from 'src/encryption/files/files.service';
+import { FilesService } from 'src/media/files/files.service';
 
 @Injectable()
 export class VehiclesService {

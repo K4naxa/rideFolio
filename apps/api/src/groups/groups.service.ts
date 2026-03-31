@@ -13,7 +13,7 @@ import {
   GROUP_ROLE_UPDATED_NOTIFICATION,
   GROUP_VEHICLE_REMOVED_NOTIFICATION,
 } from 'src/notifications/definitions/group.notifications';
-import { FileTransformerService } from '../encryption/files/file-transformer.service';
+import { FileTransformerService } from '../media/files/file-transformer.service';
 
 @Injectable()
 export class GroupsService {
