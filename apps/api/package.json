@@ -34,7 +34,7 @@
     "@nestjs/platform-express": "^11.1.17",
     "@nestjs/throttler": "^6.5.0",
     "@prisma/adapter-pg": "^7.6.0",
-    "@prisma/client": "7.4.2",
+    "@prisma/client": "^7.6.0",
     "@prisma/client-runtime-utils": "^7.6.0",
     "@repo/validation": "workspace:*",
     "@thallesp/nestjs-better-auth": "^2.5.3",
