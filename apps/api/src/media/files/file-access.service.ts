@@ -1,21 +1,44 @@
-import { Injectable } from '@nestjs/common';
-import { MediaAccessScope, MediaAsset, MediaParentType } from 'prisma/generated/client';
+import { Inject, Injectable } from '@nestjs/common';
+import { MediaAsset, MediaAccessScope, MediaParentType } from 'prisma/generated/client';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from '../../prisma/prisma.service';
 import { VehicleAccessPrisma } from '../../auth/vehicle-access.prisma';
+import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
 export class FileAccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CACHE_MANAGER) private readonly cache: Cache,
+  ) {}
 
   async hasAccess(asset: MediaAsset, userSession: UserSession): Promise<boolean> {
-    switch (asset.accessScope) {
-      case 'ADMIN_ONLY':
-        return userSession.user.role === 'admin';
+    if (asset.accessScope === 'ADMIN_ONLY') {
+      return userSession.user.role === 'admin';
+    }
+
+    // Create cache key and check cache
+    const cacheKey = `file-access:${userSession.user.id}:${asset.accessScope}:${asset.parentType}:${asset.parentId}`;
+    const cached = await this.cache.get<boolean>(cacheKey);
+    if (cached !== null && cached !== undefined) return cached;
+
+    // Cache miss, calculate and store new value
+    const result = await this.checkAccess(asset.accessScope, asset.parentType, asset.parentId, userSession.user.id);
+    await this.cache.set(cacheKey, result, 300000);
+    return result;
+  }
+
+  private async checkAccess(
+    accessScope: MediaAccessScope,
+    parentType: MediaParentType,
+    parentId: string,
+    userId: string,
+  ): Promise<boolean> {
+    switch (accessScope) {
       case 'OWNER_ONLY':
-        return this.isOwner(asset.parentType, asset.parentId, userSession.user.id);
+        return this.isOwner(parentType, parentId, userId);
       case 'GROUP_SHARED':
-        return this.hasParentAccess(asset.parentType, asset.parentId, userSession.user.id);
+        return this.hasParentAccess(parentType, parentId, userId);
       default:
         return false;
     }
@@ -31,14 +54,13 @@ export class FileAccessService {
       }
       case 'USER':
         return parentId === userId;
-      case 'FEEDBACK':
-        return false;
       default:
         return false;
     }
   }
 
   private async hasParentAccess(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
+    // Validate that user has access to the parent item: VEHICLE / USER (private only visible for user)
     switch (parentType) {
       case 'VEHICLE': {
         const vehicle = await this.prisma.vehicle.findFirst({
@@ -65,8 +87,6 @@ export class FileAccessService {
         });
         return !!group;
       }
-      case 'FEEDBACK':
-        return false;
       default:
         return false;
     }

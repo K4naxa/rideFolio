@@ -25,12 +25,30 @@ import { MediaModule } from './media/media.module';
 import { LimitsModule } from './limits/limits.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { TimelineModule } from './timeline/timeline.module';
+import { CacheModule } from '@nestjs/cache-manager';
+import Keyv from 'keyv';
+import { CacheableMemory } from 'cacheable';
+import KeyvRedis from '@keyv/redis';
 
 @Module({
   imports: [
     // isGlobal: true makes the ConfigService available everywhere.
     ConfigModule.forRoot({
       isGlobal: true,
+    }),
+    CacheModule.registerAsync({
+      isGlobal: true,
+      useFactory: (config: ConfigService) => ({
+        stores: [
+          // L1: in-memory for hot data (avoids Redis round-trip)
+          new Keyv({
+            store: new CacheableMemory({ ttl: 60_000, lruSize: 5000 }),
+          }),
+          // L2: Redis for persistence across restarts/instances
+          new KeyvRedis(`redis://${config.get('REDIS_HOST', 'localhost')}:${config.get('REDIS_PORT', 6379)}`),
+        ],
+      }),
+      inject: [ConfigService],
     }),
     ThrottlerModule.forRoot([
       {
