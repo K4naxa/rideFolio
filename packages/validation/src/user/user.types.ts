@@ -160,7 +160,7 @@ export type TBasicProfile = {
   createdAt: Date;
   canUpload: boolean;
   subscriptionPlan: ActiveSubscriptionPlan;
-  usedStorageBytes: number;
+  usedFileStorageBytes: number;
   usedVehicles: number;
 
   preferences: {

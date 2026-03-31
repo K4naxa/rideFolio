@@ -5,7 +5,7 @@ export type ActiveSubscriptionPlan = {
   id: string;
   code: string;
   nameKey: string;
-  maxStorageBytes: number; // Use -1 for Unlimited.
+  maxFileStorageBytes: number; // Use -1 for Unlimited.
   maxVehicles: number; // Use -1 for Unlimited.
   priceCents: number;
 };
@@ -13,7 +13,7 @@ export type ActiveSubscriptionPlan = {
 /**
  * Subscription Plan Feature Types
  */
-export type FeatureType = 'boolean' | 'limit' | 'text';
+export type FeatureType = "boolean" | "limit" | "text";
 
 /**
  * Base feature properties shared across all types
@@ -30,7 +30,7 @@ interface BaseFeature {
  * Example: "Priority support" ✓ or ✗
  */
 export interface BooleanFeature extends BaseFeature {
-  type: 'boolean';
+  type: "boolean";
   included: boolean; // true = checkmark, false = X or hide
 }
 
@@ -39,7 +39,7 @@ export interface BooleanFeature extends BaseFeature {
  * Example: "File storage: 5GB" or "Vehicles: 3"
  */
 export interface LimitFeature extends BaseFeature {
-  type: 'limit';
+  type: "limit";
   value: string; // Display value: "5GB", "3 vehicles", "Unlimited"
 }
 
@@ -48,7 +48,7 @@ export interface LimitFeature extends BaseFeature {
  * Example: "Everything in Starter, plus:" or "24/7 support"
  */
 export interface TextFeature extends BaseFeature {
-  type: 'text';
+  type: "text";
   value: string; // Custom text to display
 }
 

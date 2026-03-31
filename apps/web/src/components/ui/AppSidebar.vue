@@ -202,18 +202,18 @@ const handleCreateVehicleClick = () => {
           </SidebarMenuButton>
         </SidebarMenuItem>
         <div v-if="user" class="bg-card my-2 space-y-2 rounded border px-3 py-2">
-          <!--  headerl -->
+          <!--  header -->
           <div class="flex items-end justify-between gap-4">
             <Label class="text-muted-foreground wfu">Current Plan </Label>
             <Badge variant="secondary" class="ml-auto capitalize">{{ capitalize(user.subscriptionPlan.code) }}</Badge>
           </div>
 
           <!--  progress bar -->
-          <Progressbar :percent="(user.usedStorageBytes / user.subscriptionPlan.maxStorageBytes) * 100" />
+          <Progressbar :percent="(user.usedFileStorageBytes / user.subscriptionPlan.maxFileStorageBytes) * 100" />
           <div class="flex justify-between">
-            <span class="text-muted-foreground text-xs"> {{ formatBytesToMB(user.usedStorageBytes) }}MB used </span>
-            <span v-if="user.subscriptionPlan.maxStorageBytes !== -1" class="text-muted-foreground text-xs">
-              {{ formatBytesToMB(user.subscriptionPlan.maxStorageBytes) }}MB limit
+            <span class="text-muted-foreground text-xs"> {{ formatBytesToMB(user.usedFileStorageBytes) }}MB used </span>
+            <span v-if="user.subscriptionPlan.maxFileStorageBytes !== -1" class="text-muted-foreground text-xs">
+              {{ formatBytesToMB(user.subscriptionPlan.maxFileStorageBytes) }}MB limit
             </span>
             <span v-else class="text-muted-foreground text-xs"> unlimited </span>
           </div>
