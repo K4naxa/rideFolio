@@ -10,7 +10,7 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import DrawerHeader from "@/components/ui/drawer/DrawerHeader.vue";
 import DrawerTitle from "@/components/ui/drawer/DrawerTitle.vue";
 import DrawerDescription from "@/components/ui/drawer/DrawerDescription.vue";
-import { RouteIcon } from "lucide-vue-next";
+import { RouteIcon } from "@lucide/vue";
 import VehicleNav from "@/components/vehicles/VehicleNav.vue";
 
 import Avatar from "@/components/ui/avatar/Avatar.vue";

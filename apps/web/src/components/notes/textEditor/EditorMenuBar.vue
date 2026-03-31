@@ -17,7 +17,7 @@ import {
   List,
   ListOrdered,
   Strikethrough,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 
 interface MenuOptions {

@@ -16,7 +16,7 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { getInitials } from "@/lib/utils";
 import { useModalStore } from "@/stores/modal";
-import { EllipsisVerticalIcon } from "lucide-vue-next";
+import { EllipsisVerticalIcon } from "@lucide/vue";
 import { ref } from "vue";
 import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@/components/ui/dropdown-menu";
 import { useThemeStore } from "@/stores/theme.ts";

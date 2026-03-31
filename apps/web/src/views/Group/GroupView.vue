@@ -38,7 +38,7 @@ import {
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
-import { PlusIcon } from "lucide-vue-next";
+import { PlusIcon } from "@lucide/vue";
 
 import GroupAddVehicleForm from "./components/GroupAddVehicleForm.vue";
 import GroupSendInviteModal from "./components/GroupSendInviteModal.vue";

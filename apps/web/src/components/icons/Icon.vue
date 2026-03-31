@@ -86,7 +86,7 @@ import {
   PaperclipIcon,
   Pause,
   Play,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import { twMerge } from "tailwind-merge";
 import TooltipTrigger from "../ui/tooltip/TooltipTrigger.vue";
 import Tooltip from "../ui/tooltip/Tooltip.vue";

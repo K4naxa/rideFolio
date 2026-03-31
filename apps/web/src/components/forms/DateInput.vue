@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DateValue } from "@internationalized/date";
 import { DateFormatter, fromDate, getLocalTimeZone } from "@internationalized/date";
-import { CalendarIcon } from "lucide-vue-next";
+import { CalendarIcon } from "@lucide/vue";
 
 import { computed, ref, watch } from "vue";
 import { Button } from "@/components/ui/button";

@@ -3,7 +3,7 @@ import type { CalendarNextProps } from "reka-ui";
 import { CalendarNext, useForwardProps } from "reka-ui";
 import type { HTMLAttributes } from "vue";
 import { reactiveOmit } from "@vueuse/core";
-import { ChevronRight } from "lucide-vue-next";
+import { ChevronRight } from "@lucide/vue";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 

@@ -3,7 +3,7 @@ import Icon from "@/components/icons/Icon.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import Button from "@/components/ui/button/Button.vue";
 
-import { MonitorIcon, SmartphoneIcon, TabletIcon } from "lucide-vue-next";
+import { MonitorIcon, SmartphoneIcon, TabletIcon } from "@lucide/vue";
 import { UAParser } from "ua-parser-js";
 import { computed } from "vue";
 
@@ -70,9 +70,7 @@ function formatDate(date: Date) {
           <span class="text-sm font-medium">{{ browserInformation }}</span>
           <Badge v-if="props.isCurrent" variant="default" class="text-xs">Current</Badge>
         </div>
-        <p class="text-muted-foreground mt-0.5 text-xs">
-          Last active {{ formatDate(props.session.updatedAt) }}
-        </p>
+        <p class="text-muted-foreground mt-0.5 text-xs">Last active {{ formatDate(props.session.updatedAt) }}</p>
       </div>
 
       <Button

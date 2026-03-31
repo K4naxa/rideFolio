@@ -9,7 +9,7 @@ import { useVehicleShopping } from "@/lib/queries/shopping/shopping-queries";
 import { useShoppingDelete, useShoppingToggle } from "@/lib/queries/shopping/shopping-mutations";
 import Button from "@/components/ui/button/Button.vue";
 import Label from "@/components/ui/label/Label.vue";
-import { BrushCleaningIcon } from "lucide-vue-next";
+import { BrushCleaningIcon } from "@lucide/vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import Icon from "@/components/icons/Icon.vue";
 import Checkbox from "@/components/ui/checkbox/Checkbox.vue";

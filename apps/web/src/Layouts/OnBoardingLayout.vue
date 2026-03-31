@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Car, Settings } from "lucide-vue-next";
+import { Car, Settings } from "@lucide/vue";
 import { useRoute } from "vue-router";
 import { computed } from "vue";
 import { twMerge } from "tailwind-merge";

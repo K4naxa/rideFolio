@@ -16,7 +16,7 @@ import Separator from "@/components/ui/separator/Separator.vue";
 import { ref } from "vue";
 import { useQuicklinkDelete } from "@/lib/queries/quicklinks/quicklink-mutation";
 import { getFaviconUrl } from "@/lib/utils";
-import { ExternalLinkIcon } from "lucide-vue-next";
+import { ExternalLinkIcon } from "@lucide/vue";
 import { Skeleton } from "@/components/ui/skeleton";
 import FetchError from "@/components/ui/FetchError.vue";
 

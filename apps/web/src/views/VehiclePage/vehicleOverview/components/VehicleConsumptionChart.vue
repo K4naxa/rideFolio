@@ -14,7 +14,7 @@ import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useVehicleConsumptionChart } from "@/lib/queries/vehicles/vehicle-queries";
 import Icon from "@/components/icons/Icon.vue";
 import FetchError from "@/components/ui/FetchError.vue";
-import { EllipsisVerticalIcon } from "lucide-vue-next";
+import { EllipsisVerticalIcon } from "@lucide/vue";
 import Button from "@/components/ui/button/Button.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { onClickOutside } from "@vueuse/core";

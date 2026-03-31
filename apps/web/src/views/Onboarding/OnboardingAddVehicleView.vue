@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 import { ErrorMessage, Field, useForm } from "vee-validate";
-import { Car, Lock } from "lucide-vue-next";
+import { Car, Lock } from "@lucide/vue";
 
 import Button from "@/components/ui/button/Button.vue";
 import Card from "@/components/ui/card/Card.vue";

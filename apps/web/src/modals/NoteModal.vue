@@ -5,7 +5,7 @@ import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Button from "@/components/ui/button/Button.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Icon from "@/components/icons/Icon.vue";
-import { CheckIcon, SaveIcon } from "lucide-vue-next";
+import { CheckIcon, SaveIcon } from "@lucide/vue";
 import NoteSection from "@/views/VehiclePage/VehicleNotes/components/NoteSection.vue";
 
 import { useModalStore } from "@/stores/modal";
