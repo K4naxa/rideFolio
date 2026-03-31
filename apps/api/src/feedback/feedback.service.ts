@@ -16,7 +16,7 @@ export class FeedbackService {
   ) {}
 
   async createFeedback(userSession: UserSession, dto: CreateFeedbackBodyType, files: Express.Multer.File[]) {
-    await this.files.withFileUpload(files, async ({ tx, connectFiles }) => {
+    await this.files.withFileUpload(files, async ({ tx, connectAssets }) => {
       const newFeedback = await tx.feedback.create({
         data: {
           userId: userSession.user.id,
@@ -24,28 +24,29 @@ export class FeedbackService {
         },
       });
 
-      connectFiles({ feedbackId: newFeedback.id });
+      connectAssets({ feedbackId: newFeedback.id });
     });
   }
 
   async getAllFeedback(): Promise<Feedback[]> {
     const rawFeedback = await this.prisma.feedback.findMany({
-      include: this.fileTransformer.DBInclude_NestedEncryptedFiles(),
+      include: this.fileTransformer.DBInclude_NestedAssets(),
       orderBy: { createdAt: 'desc' },
     });
 
-    return this.fileTransformer.transformManyEntitiesFiles(rawFeedback);
+    return this.fileTransformer.transformManyEntitiesAssets(rawFeedback);
   }
 
   async deleteFeedback(feedbackId: string) {
     const feedback = await this.prisma.feedback.findUnique({
       where: { id: feedbackId },
-      include: { encryptedFiles: { select: { s3Key: true } } },
+      include: { assets: { include: { files: { select: { s3Key: true } } } } },
     });
 
     if (!feedback) throw new NotFoundException('Feedback with id: ' + feedbackId + ' Not found');
 
-    const s3Files = feedback.encryptedFiles;
+    // Collect all S3 keys across all assets and their files
+    const s3Files = feedback.assets.flatMap((asset) => asset.files);
 
     await this.prisma.feedback.delete({ where: { id: feedbackId } });
 

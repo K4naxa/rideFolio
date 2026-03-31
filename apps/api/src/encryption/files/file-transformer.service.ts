@@ -1,139 +1,124 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { type FileAttachment, type FileDocument, type FileImage, FileType } from '@repo/validation';
+import { type MediaAsset, type FileAsset, type ImageAsset, type AssetType } from '@repo/validation';
 import { Prisma } from 'prisma/generated/client';
 
 @Injectable()
 export class FileTransformerService {
   logger = new Logger(FileTransformerService.name);
-  // Only select public file metadata - NEVER expose crypto fields
-  DBSelect_FileMetadata() {
+
+  // Select public metadata from MediaAsset + nested MediaFile
+  DBSelect_AssetWithFiles() {
     return {
       id: true,
+      assetType: true,
       originalName: true,
       mimeType: true,
       sizeBytes: true,
-      variant: true,
-      processingStatus: true,
-      groupId: true,
       blurHash: true,
-      width: true,
-      height: true,
-    } satisfies Prisma.EncryptedFileSelect;
-  }
-
-  // For singular relation (e.g., entity has one encryptedFile)
-  DBInclude_NestedEncryptedFile() {
-    return {
-      encryptedFile: {
-        select: this.DBSelect_FileMetadata(),
+      processingStatus: true,
+      files: {
+        select: {
+          id: true,
+          variant: true,
+          mimeType: true,
+          sizeBytes: true,
+          width: true,
+          height: true,
+        },
       },
-    };
+    } satisfies Prisma.MediaAssetSelect;
   }
 
-  // For plural relation (e.g., Feedback.encryptedFiles)
-  DBInclude_NestedEncryptedFiles() {
+  // For plural relation (e.g., Feedback.assets)
+  DBInclude_NestedAssets() {
     return {
-      encryptedFiles: {
-        select: this.DBSelect_FileMetadata(),
+      assets: {
+        select: this.DBSelect_AssetWithFiles(),
       },
     };
   }
 
   /**
-   * Transform a single entity with encryptedFiles into a clean object with formatted files
-   * @param entity - Database entity with encryptedFiles relation
-   * @returns Entity without encryptedFiles, but with formatted files array
+   * Transform a single entity with assets into a clean object with formatted files
    */
-  transformEntityFiles<T extends { encryptedFiles: DB_FileMetadata[] }>(
+  transformEntityAssets<T extends { assets: DB_AssetWithFiles[] }>(
     entity: T,
-  ): Omit<T, 'encryptedFiles'> & { files: FileAttachment[] } {
-    const { encryptedFiles, ...entityWithoutFiles } = entity;
+  ): Omit<T, 'assets'> & { files: MediaAsset[] } {
+    const { assets, ...entityWithoutAssets } = entity;
     return {
-      ...entityWithoutFiles,
-      files: this.toFileAttachments(encryptedFiles),
+      ...entityWithoutAssets,
+      files: this.toMediaAssets(assets),
     };
   }
 
   /**
-   * Transform multiple entities with encryptedFiles into clean objects with formatted files
-   * @param entities - Array of database entities with encryptedFiles relation
-   * @returns Array of entities without encryptedFiles, but with formatted files arrays
+   * Transform multiple entities with assets into clean objects with formatted files
    */
-  transformManyEntitiesFiles<T extends { encryptedFiles: DB_FileMetadata[] }>(
+  transformManyEntitiesAssets<T extends { assets: DB_AssetWithFiles[] }>(
     entities: T[],
-  ): Array<Omit<T, 'encryptedFiles'> & { files: FileAttachment[] }> {
-    return entities.map((entity) => this.transformEntityFiles(entity));
+  ): Array<Omit<T, 'assets'> & { files: MediaAsset[] }> {
+    return entities.map((entity) => this.transformEntityAssets(entity));
   }
 
-  // Convert EncryptedFile rows into client-ready FileAttachment objects
-  toFileAttachments(files: DB_FileMetadata[]) {
-    const attachments: FileAttachment[] = [];
-    const imageGroups = new Map<string, DB_FileMetadata[]>();
+  // Convert DB MediaAsset rows into client-ready MediaAsset objects
+  toMediaAssets(assets: DB_AssetWithFiles[]): MediaAsset[] {
+    const attachments: MediaAsset[] = [];
 
-    for (const file of files) {
-      const fileType = this.getFileType(file.mimeType);
-
-      // PENDING images have no groupId yet — treat each as its own group
-      if (file.processingStatus === 'PENDING' && file.variant === 'ORIGINAL') {
-        attachments.push(this.toPendingImage(file));
-      } else if (file.processingStatus === 'FAILED' && fileType === 'IMAGE') {
-        attachments.push(this.toFailedImage(file));
-      } else if (file.groupId) {
-        const group = imageGroups.get(file.groupId) ?? [];
-        group.push(file);
-        imageGroups.set(file.groupId, group);
+    for (const asset of assets) {
+      if (asset.assetType === 'IMAGE') {
+        const image = this.toImage(asset);
+        if (image) attachments.push(image);
       } else {
-        attachments.push(this.toDocument(file));
+        const doc = this.toDocument(asset);
+        if (doc) attachments.push(doc);
       }
     }
-
-    imageGroups.forEach((group) => {
-      const image = this.toImage(group);
-      if (image) {
-        attachments.push(image);
-      }
-    });
 
     return attachments;
   }
 
-  private toDocument(file: DB_FileMetadata): FileDocument {
-    const fileType = this.getFileType(file.mimeType);
-
-    // Should never happen
-    if (fileType === 'IMAGE') {
-      this.logger.error('Unexpected image file in toDocument ', {
-        fileId: file.id,
-        mimeType: file.mimeType,
-      });
-      throw new Error('Unexpected image file in toDocument');
-    }
-
-    return {
-      fileType: fileType,
-      originalName: file.originalName,
-      mimeType: file.mimeType,
-      url: `/api/files/${file.id}`,
-      sizeBytes: file.sizeBytes,
-    };
-  }
-
-  private toImage(variants: DB_FileMetadata[]): FileImage | null {
-    const thumbnail = variants.find((v) => v.variant === 'THUMBNAIL');
-    const medium = variants.find((v) => v.variant === 'MEDIUM');
-    const large = variants.find((v) => v.variant === 'LARGE');
-    const original = variants.find((v) => v.variant === 'ORIGINAL');
-
-    if (!thumbnail || !medium || !original || !large) {
-      this.logger.error('Missing image variants in toImage', { variants });
+  private toDocument(asset: DB_AssetWithFiles): FileAsset | null {
+    const original = asset.files.find((f) => f.variant === 'ORIGINAL');
+    if (!original) {
+      this.logger.error('Missing ORIGINAL file for document asset', { assetId: asset.id });
       return null;
     }
 
     return {
-      fileType: 'IMAGE',
-      originalName: original.originalName,
-      blurHash: thumbnail.blurHash ?? '',
-      processingStatus: original.processingStatus,
+      assetType: asset.assetType as FileAsset['assetType'],
+      originalName: asset.originalName,
+      mimeType: asset.mimeType,
+      url: `/api/files/${original.id}`,
+      sizeBytes: asset.sizeBytes,
+    };
+  }
+
+  private toImage(asset: DB_AssetWithFiles): ImageAsset | null {
+    // PENDING: only original exists, use it as fallback for all variant slots
+    if (asset.processingStatus === 'PENDING') {
+      return this.toPendingImage(asset);
+    }
+
+    // FAILED: use original as fallback
+    if (asset.processingStatus === 'FAILED') {
+      return this.toFailedImage(asset);
+    }
+
+    const thumbnail = asset.files.find((f) => f.variant === 'THUMBNAIL');
+    const medium = asset.files.find((f) => f.variant === 'MEDIUM');
+    const large = asset.files.find((f) => f.variant === 'LARGE');
+    const original = asset.files.find((f) => f.variant === 'ORIGINAL');
+
+    if (!thumbnail || !medium || !large || !original) {
+      this.logger.error('Missing image variants for READY asset', { assetId: asset.id });
+      return null;
+    }
+
+    return {
+      assetType: 'IMAGE',
+      originalName: asset.originalName,
+      blurHash: asset.blurHash ?? '',
+      processingStatus: asset.processingStatus,
       thumbnail: {
         url: `/api/files/${thumbnail.id}`,
         sizeBytes: thumbnail.sizeBytes,
@@ -162,17 +147,23 @@ export class FileTransformerService {
   }
 
   /** FAILED image: processing exhausted all retries, return original as fallback */
-  private toFailedImage(file: DB_FileMetadata): FileImage {
+  private toFailedImage(asset: DB_AssetWithFiles): ImageAsset | null {
+    const original = asset.files.find((f) => f.variant === 'ORIGINAL');
+    if (!original) {
+      this.logger.error('Missing ORIGINAL file for failed image asset', { assetId: asset.id });
+      return null;
+    }
+
     const imageInfo = {
-      url: `/api/files/${file.id}`,
-      sizeBytes: file.sizeBytes,
-      width: file.width ?? 0,
-      height: file.height ?? 0,
+      url: `/api/files/${original.id}`,
+      sizeBytes: original.sizeBytes,
+      width: original.width ?? 0,
+      height: original.height ?? 0,
     };
 
     return {
-      fileType: 'IMAGE',
-      originalName: file.originalName,
+      assetType: 'IMAGE',
+      originalName: asset.originalName,
       blurHash: '',
       processingStatus: 'FAILED',
       thumbnail: imageInfo,
@@ -183,18 +174,24 @@ export class FileTransformerService {
   }
 
   /** PENDING image: only the original exists, use it as fallback for all variant slots */
-  private toPendingImage(file: DB_FileMetadata): FileImage {
+  private toPendingImage(asset: DB_AssetWithFiles): ImageAsset | null {
+    const original = asset.files.find((f) => f.variant === 'ORIGINAL');
+    if (!original) {
+      this.logger.error('Missing ORIGINAL file for pending image asset', { assetId: asset.id });
+      return null;
+    }
+
     const imageInfo = {
-      url: `/api/files/${file.id}`,
-      sizeBytes: file.sizeBytes,
-      width: file.width ?? 0,
-      height: file.height ?? 0,
+      url: `/api/files/${original.id}`,
+      sizeBytes: original.sizeBytes,
+      width: original.width ?? 0,
+      height: original.height ?? 0,
     };
 
     return {
-      fileType: 'IMAGE',
-      originalName: file.originalName,
-      blurHash: file.blurHash ?? '',
+      assetType: 'IMAGE',
+      originalName: asset.originalName,
+      blurHash: asset.blurHash ?? '',
       processingStatus: 'PENDING',
       thumbnail: imageInfo,
       medium: imageInfo,
@@ -203,8 +200,8 @@ export class FileTransformerService {
     };
   }
 
-  /** Derive a file type from mimeType for API responses */
-  getFileType(mimeType: string): FileType {
+  /** Derive asset type from mimeType */
+  getAssetType(mimeType: string): AssetType {
     if (mimeType.startsWith('image/')) return 'IMAGE';
     if (mimeType.startsWith('video/')) return 'VIDEO';
     if (mimeType.startsWith('audio/')) return 'AUDIO';
@@ -213,6 +210,6 @@ export class FileTransformerService {
   }
 }
 
-export type DB_FileMetadata = Prisma.EncryptedFileGetPayload<{
-  select: ReturnType<FileTransformerService['DBSelect_FileMetadata']>;
+export type DB_AssetWithFiles = Prisma.MediaAssetGetPayload<{
+  select: ReturnType<FileTransformerService['DBSelect_AssetWithFiles']>;
 }>;

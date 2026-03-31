@@ -3,7 +3,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserSession } from '@thallesp/nestjs-better-auth';
-import { EncryptedFile, Prisma } from 'prisma/generated/client';
+import { MediaAsset, MediaFile, Prisma } from 'prisma/generated/client';
 import { Readable } from 'stream';
 import { AppNotFoundException } from '../../exceptions';
 import { S3Service } from '../s3/s3.service';
@@ -14,20 +14,19 @@ import { EncryptionService } from '../encryption.service';
 
 export type ParentRef = {
   feedbackId?: string;
-  // refillId?: string;
-  // maintenanceId?: string;
   // vehicleId?: string;
 };
 
 export type ImageProcessingJobData = {
-  fileId: string;
+  assetId: string;
+  originalFileId: string;
   s3Key: string;
   originalName: string;
 };
 
 export type FileUploadContext = {
   tx: Prisma.TransactionClient;
-  connectFiles: (parentRef: ParentRef) => void;
+  connectAssets: (parentRef: ParentRef) => void;
 };
 
 @Injectable()
@@ -46,11 +45,12 @@ export class FilesService {
     fileId: string,
     userSession: UserSession,
   ): Promise<{ stream: Readable; mimeType: string; originalName: string }> {
-    const file = await this.prisma.encryptedFile.findUnique({
+    const file = await this.prisma.mediaFile.findUnique({
       where: { id: fileId },
+      include: { asset: true },
     });
 
-    if (!file || !this.hasAccess(file, userSession)) {
+    if (!file || !this.hasAccess(file.asset, userSession)) {
       throw new AppNotFoundException();
     }
 
@@ -69,32 +69,32 @@ export class FilesService {
     // Decrypt the file buffer
     const decryptStream = this.encryption.getDecryptStream(s3Stream, file);
 
-    return { stream: decryptStream, mimeType: file.mimeType, originalName: file.originalName };
+    return { stream: decryptStream, mimeType: file.mimeType, originalName: file.asset.originalName };
   }
 
   async uploadFile(file: Express.Multer.File) {
-    const fileType = this.transformer.getFileType(file.mimetype);
+    const assetType = this.transformer.getAssetType(file.mimetype);
 
     // Encrypt the file buffer
     const { encryptedBlob, ...encryptionData } = this.encryption.encryptBuffer(file.buffer);
 
-    //   Upload the file to S3
+    // Upload the file to S3
     const s3Key = await this.s3.upload(encryptedBlob);
 
     // Get metadata
-    let metadata = {
-      originalName: file.originalname,
-      mimeType: file.mimetype,
-      sizeBytes: file.size,
-    };
-
-    if (fileType === 'IMAGE') metadata = { ...metadata, ...(await this.imageProcess.getImageMetadata(file.buffer)) };
+    let metadata: { width?: number; height?: number } = {};
+    if (assetType === 'IMAGE') {
+      metadata = await this.imageProcess.getImageMetadata(file.buffer);
+    }
 
     return {
       s3Key,
+      originalName: file.originalname,
+      mimeType: file.mimetype,
+      sizeBytes: file.size,
       ...metadata,
       ...encryptionData,
-      fileType,
+      assetType,
     };
   }
 
@@ -103,16 +103,16 @@ export class FilesService {
    * Handles the full lifecycle: S3 upload → DB insert → enqueue image processing.
    *
    * Usage:
-   *   await this.files.withFileUpload(files, async ({ tx, connectFiles }) => {
+   *   await this.files.withFileUpload(files, async ({ tx, connectAssets }) => {
    *     const entity = await tx.feedback.create({ data: { ... } });
-   *     connectFiles({ feedbackId: entity.id });
+   *     connectAssets({ feedbackId: entity.id });
    *   });
    */
   async withFileUpload(files: Express.Multer.File[], fn: (ctx: FileUploadContext) => Promise<void>): Promise<void> {
     if (!files.length) {
       // No files — just run the callback in a plain transaction
       await this.prisma.$transaction(async (tx) => {
-        await fn({ tx, connectFiles: () => {} });
+        await fn({ tx, connectAssets: () => {} });
       });
       return;
     }
@@ -124,33 +124,54 @@ export class FilesService {
     const s3Keys = uploads.map(({ s3Key }) => ({ s3Key }));
 
     let parentRef: ParentRef = {};
-    const pendingImages: EncryptedFile[] = [];
+    const pendingAssets: { assetId: string; originalFileId: string; s3Key: string; originalName: string }[] = [];
 
     try {
       await this.prisma.$transaction(async (tx) => {
-        // Let the caller create its entity and tell us how to connect the files
+        // Let the caller create its entity and tell us how to connect the assets
         await fn({
           tx,
-          connectFiles: (ref) => {
+          connectAssets: (ref) => {
             parentRef = ref;
           },
         });
 
-        // Create DB records for all uploaded files
+        // Create MediaAsset + MediaFile records for each uploaded file
         for (const upload of uploads) {
-          const { fileType, ...data } = upload;
-          const isImage = fileType === 'IMAGE';
+          const { assetType, s3Key, originalName, mimeType, sizeBytes, width, height, ...encryptionData } = upload;
+          const isImage = assetType === 'IMAGE';
 
-          const record = await tx.encryptedFile.create({
+          const asset = await tx.mediaAsset.create({
             data: {
-              ...data,
-              ...parentRef,
-              variant: 'ORIGINAL',
+              assetType,
+              originalName,
+              mimeType,
+              sizeBytes,
               processingStatus: isImage ? 'PENDING' : 'READY',
+              ...parentRef,
+              files: {
+                create: {
+                  s3Key,
+                  mimeType,
+                  sizeBytes,
+                  variant: 'ORIGINAL',
+                  width: width ?? null,
+                  height: height ?? null,
+                  ...encryptionData,
+                },
+              },
             },
+            include: { files: true },
           });
 
-          if (isImage) pendingImages.push(record);
+          if (isImage) {
+            pendingAssets.push({
+              assetId: asset.id,
+              originalFileId: asset.files[0].id,
+              s3Key,
+              originalName,
+            });
+          }
         }
       });
     } catch (error) {
@@ -160,47 +181,39 @@ export class FilesService {
     }
 
     this.logger.log(
-      `withFileUpload: ${files.length} file(s) (${pendingImages.length} images pending) in ${(performance.now() - start).toFixed(0)}ms`,
+      `withFileUpload: ${files.length} file(s) (${pendingAssets.length} images pending) in ${(performance.now() - start).toFixed(0)}ms`,
     );
 
     // Enqueue background processing AFTER transaction commits
-    if (pendingImages.length) {
-      await this.enqueueImageProcessing(pendingImages);
+    if (pendingAssets.length) {
+      await this.enqueueImageProcessing(pendingAssets);
     }
   }
 
-  private async enqueueImageProcessing(records: EncryptedFile[]) {
-    for (const record of records) {
-      await this.imageQueue.add(
-        'process-variants',
-        {
-          fileId: record.id,
-          s3Key: record.s3Key,
-          originalName: record.originalName,
-        },
-        {
-          attempts: 3,
-          backoff: { type: 'exponential', delay: 5000 },
-        },
-      );
+  private async enqueueImageProcessing(pendingAssets: ImageProcessingJobData[]) {
+    for (const job of pendingAssets) {
+      await this.imageQueue.add('process-variants', job, {
+        attempts: 3,
+        backoff: { type: 'exponential', delay: 5000 },
+      });
     }
-    this.logger.debug(`Enqueued ${records.length} image processing job(s)`);
+    this.logger.debug(`Enqueued ${pendingAssets.length} image processing job(s)`);
   }
 
   /**
    * Background job: download original from S3, generate 3 WebP variants,
-   * encrypt + upload them, and update the DB atomically.
+   * encrypt and upload them, and update the DB atomically.
    * Called by the BullMQ processor.
    */
-  async processAndFinalizeImage(record: EncryptedFile) {
+  async processAndFinalizeImage(asset: MediaAsset, originalFile: MediaFile) {
     const start = performance.now();
 
     // Download and decrypt the original
-    const encryptedBuffer = await this.s3.downloadBuffer(record.s3Key);
-    const originalBuffer = this.encryption.decryptFile(encryptedBuffer, record);
+    const encryptedBuffer = await this.s3.downloadBuffer(originalFile.s3Key);
+    const originalBuffer = this.encryption.decryptFile(encryptedBuffer, originalFile);
 
     // Generate 3 WebP variants + blurhash
-    const processed = await this.imageProcess.processVariants(originalBuffer, record.originalName);
+    const processed = await this.imageProcess.processVariants(originalBuffer, asset.originalName);
 
     // Encrypt and upload each variant to S3
     const uploadedVariants = await Promise.all(
@@ -211,27 +224,21 @@ export class FilesService {
       }),
     );
 
-    // Write all DB records atomically — safe to retry without duplicates
-    const groupId = crypto.randomUUID();
-    const parentRef = this.getParentRef(record);
-
     try {
       await this.prisma.$transaction([
+        // Create variant MediaFile rows under the same asset
         ...uploadedVariants.map((variant) =>
-          this.prisma.encryptedFile.create({
+          this.prisma.mediaFile.create({
             data: {
-              originalName: record.originalName,
-              blurHash: processed.blurHash,
-              processingStatus: 'READY',
-              groupId,
+              assetId: asset.id,
               ...variant,
-              ...(parentRef.feedbackId && { feedback: { connect: { id: parentRef.feedbackId } } }),
             },
           }),
         ),
-        this.prisma.encryptedFile.update({
-          where: { id: record.id },
-          data: { groupId, blurHash: processed.blurHash, processingStatus: 'READY' },
+        // Mark asset as READY with blurHash
+        this.prisma.mediaAsset.update({
+          where: { id: asset.id },
+          data: { blurHash: processed.blurHash, processingStatus: 'READY' },
         }),
       ]);
     } catch (error) {
@@ -241,7 +248,7 @@ export class FilesService {
     }
 
     this.logger.log(
-      `processAndFinalizeImage "${record.originalName}" completed in ${(performance.now() - start).toFixed(0)}ms`,
+      `processAndFinalizeImage "${asset.originalName}" completed in ${(performance.now() - start).toFixed(0)}ms`,
     );
   }
 
@@ -254,17 +261,17 @@ export class FilesService {
     }
   }
 
-  private hasAccess(file: EncryptedFile, userSession: UserSession): boolean {
-    if (file.feedbackId) {
+  private hasAccess(asset: MediaAsset, userSession: UserSession): boolean {
+    if (asset.feedbackId) {
       return userSession.user.role === 'admin';
     }
 
     return false;
   }
 
-  private getParentRef(file: EncryptedFile): ParentRef {
+  private getParentRef(asset: MediaAsset): ParentRef {
     return {
-      feedbackId: file.feedbackId ?? undefined,
+      feedbackId: asset.feedbackId ?? undefined,
     };
   }
 }

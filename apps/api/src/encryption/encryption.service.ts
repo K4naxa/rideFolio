@@ -1,9 +1,17 @@
 import { Injectable, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
-import { EncryptedFile } from 'prisma/generated/client';
 import { Decipheriv } from 'node:crypto';
 import { Readable } from 'stream';
+
+/** The encryption fields needed to decrypt a file — any model with these fields works */
+export type EncryptedFileData = {
+  encryptedDek: Uint8Array;
+  dekIv: Uint8Array;
+  dekAuthTag: Uint8Array;
+  fileIv: Uint8Array;
+  fileAuthTag: Uint8Array;
+};
 
 // --- DO NOT TOUCH — changing these breaks decryption of all existing files ---
 const ALGORITHM = 'aes-256-gcm'; // Authenticated encryption: encrypts + detects tampering
@@ -70,17 +78,17 @@ export class EncryptionService implements OnModuleInit {
     };
   }
 
-  decryptFile(buffer: Buffer, encryptedFile: EncryptedFile) {
+  decryptFile(buffer: Buffer, encryptedFile: EncryptedFileData) {
     const fileDecipher = this.getDecipherer(encryptedFile);
     return Buffer.concat([fileDecipher.update(buffer), fileDecipher.final()]);
   }
 
-  getDecryptStream(s3Stream: Readable, encryptedFile: EncryptedFile): Readable {
+  getDecryptStream(s3Stream: Readable, encryptedFile: EncryptedFileData): Readable {
     const fileDecipher = this.getDecipherer(encryptedFile);
     return s3Stream.pipe(fileDecipher);
   }
 
-  private getDecipherer(encryptedFile: EncryptedFile): Decipheriv {
+  private getDecipherer(encryptedFile: EncryptedFileData): Decipheriv {
     const kek = this.ensureReady();
 
     const dekIv = Buffer.from(encryptedFile.dekIv);

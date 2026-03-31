@@ -13,7 +13,7 @@ import FileVideoTile from "@/components/files/FileVideoTile.vue";
 import FileAudioPlayer from "@/components/files/FileAudioPlayer.vue";
 import FilePdfItem from "@/components/files/FilePdfItem.vue";
 import FileGenericItem from "@/components/files/FileGenericItem.vue";
-import type { Feedback, FeedbackStatus, FileAttachment } from "@repo/validation";
+import type { Feedback, FeedbackStatus, MediaAsset } from "@repo/validation";
 
 const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedbackQueryAll();
 const { mutateAsync: deleteFeedback } = useFeedbackDelete();
@@ -42,24 +42,24 @@ function formatDate(date: string | Date) {
   });
 }
 
-function imageFiles(files?: FileAttachment[]) {
-  return files?.filter((f) => f.fileType === "IMAGE") ?? [];
+function imageFiles(files?: MediaAsset[]) {
+  return files?.filter((f) => f.assetType === "IMAGE") ?? [];
 }
 
-function videoFiles(files?: FileAttachment[]) {
-  return files?.filter((f) => f.fileType === "VIDEO") ?? [];
+function videoFiles(files?: MediaAsset[]) {
+  return files?.filter((f) => f.assetType === "VIDEO") ?? [];
 }
 
-function audioFiles(files?: FileAttachment[]) {
-  return files?.filter((f) => f.fileType === "AUDIO") ?? [];
+function audioFiles(files?: MediaAsset[]) {
+  return files?.filter((f) => f.assetType === "AUDIO") ?? [];
 }
 
-function pdfFiles(files?: FileAttachment[]) {
-  return files?.filter((f) => f.fileType === "PDF") ?? [];
+function pdfFiles(files?: MediaAsset[]) {
+  return files?.filter((f) => f.assetType === "PDF") ?? [];
 }
 
-function otherFiles(files?: FileAttachment[]) {
-  return files?.filter((f) => f.fileType === "OTHER") ?? [];
+function otherFiles(files?: MediaAsset[]) {
+  return files?.filter((f) => f.assetType === "OTHER") ?? [];
 }
 </script>
 

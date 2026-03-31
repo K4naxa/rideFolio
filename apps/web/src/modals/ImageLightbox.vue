@@ -11,12 +11,12 @@ import Icon from "@/components/icons/Icon.vue";
 import { computed, type HTMLAttributes } from "vue";
 import { useWindowSize } from "@vueuse/core";
 import Image from "@/components/files/images/Image.vue";
-import type { FileImage } from "@repo/validation";
+import type { ImageAsset } from "@repo/validation";
 
 const props = defineProps<{
-  /** Pass a FileImage for responsive variant selection. */
-  image?: FileImage;
-  /** Fallback single src — used when no FileImage is available. */
+  /** Pass a ImageAsset for responsive variant selection. */
+  image?: ImageAsset;
+  /** Fallback single src — used when no ImageAsset is available. */
   src?: string;
   blurhash?: string | null;
   alt?: string;

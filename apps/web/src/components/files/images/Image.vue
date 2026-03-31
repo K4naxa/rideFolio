@@ -3,14 +3,14 @@ import { decode } from "blurhash";
 import { computed, ref, watch, type HTMLAttributes } from "vue";
 import { twMerge } from "tailwind-merge";
 import Icon from "@/components/icons/Icon.vue";
-import type { FileImage } from "@repo/validation";
+import type { ImageAsset } from "@repo/validation";
 
 interface Props {
-  /** Pass a FileImage to enable responsive srcset with all variants. */
-  image?: FileImage;
-  /** Fallback single src — used when no FileImage is available (e.g. local object URLs). */
+  /** Pass a ImageAsset to enable responsive srcset with all variants. */
+  image?: ImageAsset;
+  /** Fallback single src — used when no ImageAsset is available (e.g., local object URLs). */
   src?: string;
-  /** The sizes attribute for srcset. Defaults to 100vw. */
+  /** The size attribute for srcset. Defaults to 100 vw. */
   sizes?: string;
   blurHash?: string | null;
   alt?: string;

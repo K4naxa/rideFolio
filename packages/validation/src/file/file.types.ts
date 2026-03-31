@@ -1,27 +1,29 @@
-export type FileType = "IMAGE" | "VIDEO" | "AUDIO" | "PDF" | "OTHER";
-export type FileInfo = { url: string; sizeBytes: number };
-export interface ImageInfo extends FileInfo {
+export type AssetType = "IMAGE" | "VIDEO" | "AUDIO" | "PDF" | "OTHER";
+
+export type VariantInfo = {
+  url: string;
+  sizeBytes: number;
   width: number;
   height: number;
-}
+};
 
-export type FileImage = {
-  fileType: "IMAGE";
+export type ImageAsset = {
+  assetType: "IMAGE";
   originalName: string;
   blurHash: string;
   processingStatus: "PENDING" | "READY" | "FAILED";
-
-  thumbnail: ImageInfo;
-  medium: ImageInfo;
-  large: ImageInfo;
-  original: ImageInfo;
+  thumbnail: VariantInfo;
+  medium: VariantInfo;
+  large: VariantInfo;
+  original: VariantInfo;
 };
 
-export interface FileDocument extends FileInfo {
-  fileType: "VIDEO" | "AUDIO" | "PDF" | "OTHER";
+export type FileAsset = {
+  assetType: "VIDEO" | "AUDIO" | "PDF" | "OTHER";
+  originalName: string;
   mimeType: string;
   sizeBytes: number;
-  originalName: string;
-}
+  url: string;
+};
 
-export type FileAttachment = FileImage | FileDocument;
+export type MediaAsset = ImageAsset | FileAsset;

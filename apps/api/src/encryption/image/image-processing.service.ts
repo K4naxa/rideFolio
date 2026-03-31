@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { EncryptedFile } from 'prisma/generated/client';
+import { FileVariant } from 'prisma/generated/client';
 import * as sharp from 'sharp';
 import { encode } from 'blurhash';
 
@@ -15,7 +15,7 @@ export type ProcessedVariant = {
   sizeBytes: number;
   width: number;
   height: number;
-  variant: EncryptedFile['variant'];
+  variant: FileVariant;
 };
 
 export type ProcessedImage = {

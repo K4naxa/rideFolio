@@ -1,4 +1,4 @@
-import { FileAttachment } from "../file";
+import { MediaAsset } from "../file";
 
 export type FeedbackStatus = "PENDING" | "REVIEWED" | "RESOLVED" | "CLOSED";
 
@@ -8,5 +8,5 @@ export type Feedback = {
   message: string;
   status: FeedbackStatus;
   createdAt: Date;
-  files?: FileAttachment[];
+  files?: MediaAsset[];
 };

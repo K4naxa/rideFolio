@@ -1,5 +1,4 @@
 import z from "zod";
-import type { FileType } from "./file.types";
 
 // ── Blocked types (universal — never allow executables) ──
 export const BLOCKED_EXTENSIONS = [
@@ -47,7 +46,6 @@ export const imageSchema = z
   );
 
 // ── General file validation (documents, audio, video, etc.) ──
-
 export const MAX_GENERAL_FILE_SIZE = 1024 * 1024 * 100; // 100MB
 
 /** Frontend schema — validates browser File objects, blocks executables */
