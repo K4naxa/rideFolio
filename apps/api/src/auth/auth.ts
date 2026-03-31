@@ -4,12 +4,20 @@ import { admin, emailOTP } from 'better-auth/plugins';
 import { EmailService } from 'src/email/email.service';
 
 import { prisma } from 'src/lib/prisma';
+import Redis from 'ioredis';
+import { redisStorage } from '@better-auth/redis-storage';
+
+const redis = new Redis({
+  host: process.env.REDIS_HOST ?? 'localhost',
+  port: Number(process.env.REDIS_PORT ?? 6379),
+});
 
 export const createAuth = (emailService: EmailService) => {
   return betterAuth({
     database: prismaAdapter(prisma, {
       provider: 'postgresql',
     }),
+    secondaryStorage: redisStorage({ client: redis }),
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,
@@ -21,9 +29,6 @@ export const createAuth = (emailService: EmailService) => {
       additionalFields: {
         planId: {
           type: 'string',
-        },
-        maxStorageBytes: {
-          type: 'number',
         },
       },
 
