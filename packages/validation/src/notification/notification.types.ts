@@ -6,7 +6,7 @@ export interface GroupNotificationMeta {
     groupDescription: string | null;
     membersCanAddVehicles: boolean;
     inviteId: string;
-    sender: { name: string; image: string | null };
+    sender: { name: string };
     roleToGrant: string;
     memberCount: number;
     vehicleCount: number;

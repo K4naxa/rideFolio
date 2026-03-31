@@ -8,7 +8,8 @@ describe('RefillsTransformerService', () => {
 
   beforeEach(() => {
     unitConversion = new UnitConversionService();
-    service = new RefillsTransformerService(unitConversion);
+    const fileTransformer = { DBSelect_UserImage: () => ({}), resolveUserImage: () => null } as any;
+    service = new RefillsTransformerService(unitConversion, fileTransformer);
   });
 
   // ── DB_refill_select ────────────────────────────────────────────────
@@ -48,7 +49,7 @@ describe('RefillsTransformerService', () => {
       consumption_L_per_100km: 7.5,
       consumption_L_per_hour: null,
       notes: 'Test note',
-      user: { id: 'user-1', name: 'Test User', image: null },
+      user: { id: 'user-1', name: 'Test User', externalImage: null, imageAsset: null },
       vehicle: { id: 'vehicle-1', odometer_km: 15000, odometer_hour: null, odometerType: 'KILOMETER' },
     };
 

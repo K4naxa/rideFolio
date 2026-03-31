@@ -8,7 +8,8 @@ describe('VehicleTransformerService', () => {
   beforeEach(() => {
     const unitConversion = new UnitConversionService();
     const odometerService = new OdometerService(unitConversion, null as any);
-    service = new VehicleTransformerService(odometerService);
+    const fileTransformer = { DBSelect_AssetWithFiles: () => ({}), toMediaAssets: () => [], resolveUserImage: () => null } as any;
+    service = new VehicleTransformerService(odometerService, fileTransformer);
   });
 
   const baseVehicle: DB_BasicVehicle = {

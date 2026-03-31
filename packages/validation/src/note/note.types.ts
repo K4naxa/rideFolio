@@ -1,5 +1,3 @@
-import { NoteSchemaType } from "./note.shemas";
-
 export type Note = {
   id: string;
   title: string | null;
@@ -14,7 +12,6 @@ export type Note = {
     model: string | null;
     year: number | null;
     type: string | null;
-    image?: string | null;
   };
 };
 

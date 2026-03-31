@@ -29,37 +29,6 @@ export class FileTransformerService {
     } satisfies Prisma.MediaAssetSelect;
   }
 
-  // For plural relation (e.g., Feedback.assets)
-  DBInclude_NestedAssets() {
-    return {
-      assets: {
-        select: this.DBSelect_AssetWithFiles(),
-      },
-    };
-  }
-
-  /**
-   * Transform a single entity with assets into a clean object with formatted files
-   */
-  transformEntityAssets<T extends { assets: DB_AssetWithFiles[] }>(
-    entity: T,
-  ): Omit<T, 'assets'> & { files: MediaAsset[] } {
-    const { assets, ...entityWithoutAssets } = entity;
-    return {
-      ...entityWithoutAssets,
-      files: this.toMediaAssets(assets),
-    };
-  }
-
-  /**
-   * Transform multiple entities with assets into clean objects with formatted files
-   */
-  transformManyEntitiesAssets<T extends { assets: DB_AssetWithFiles[] }>(
-    entities: T[],
-  ): Array<Omit<T, 'assets'> & { files: MediaAsset[] }> {
-    return entities.map((entity) => this.transformEntityAssets(entity));
-  }
-
   // Convert DB MediaAsset rows into client-ready MediaAsset objects
   toMediaAssets(assets: DB_AssetWithFiles[]): MediaAsset[] {
     const attachments: MediaAsset[] = [];
@@ -200,7 +169,46 @@ export class FileTransformerService {
     };
   }
 
-  /** Derive asset type from mimeType */
+  /**
+   * Prisma select fragment for user image fields.
+   * Use in any User select to get the data needed for resolveUserImage().
+   */
+  DBSelect_UserImage() {
+    return {
+      externalImage: true,
+      imageAsset: { select: this.DBSelect_AssetWithFiles() },
+    } satisfies Prisma.UserSelect;
+  }
+
+  /**
+   * Resolves a user's profile image from either an uploaded asset or an external URL (OAuth).
+   * Prioritizes the uploaded imageAsset over the externalImage.
+   */
+  resolveUserImage(user: { externalImage: string | null; imageAsset: DB_AssetWithFiles | null }): ImageAsset | null {
+    if (user.imageAsset) {
+      const assets = this.toMediaAssets([user.imageAsset]);
+      const image = assets[0];
+      if (image?.assetType === 'IMAGE') return image;
+    }
+
+    if (user.externalImage) {
+      const variant = { url: user.externalImage, sizeBytes: 0, width: 0, height: 0 };
+      return {
+        assetType: 'IMAGE',
+        originalName: 'external',
+        blurHash: '',
+        processingStatus: 'READY',
+        thumbnail: variant,
+        medium: variant,
+        large: variant,
+        original: variant,
+      };
+    }
+
+    return null;
+  }
+
+  /** Derive an asset type from mimeType */
   getAssetType(mimeType: string): AssetType {
     if (mimeType.startsWith('image/')) return 'IMAGE';
     if (mimeType.startsWith('video/')) return 'VIDEO';

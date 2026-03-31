@@ -1,3 +1,4 @@
+import type { ImageAsset } from "../file/file.types";
 import { ActiveSubscriptionPlan } from "../subscription";
 
 // Volume units
@@ -149,14 +150,14 @@ export type TSessionUser = {
 export type UserMinimal = {
   id: string;
   name: string;
-  image: string | null;
+  image: ImageAsset | null;
 };
 
 export type TBasicProfile = {
   id: string;
   name: string;
   email: string;
-  image: string | null;
+  image: ImageAsset | null;
   createdAt: Date;
   canUpload: boolean;
   subscriptionPlan: ActiveSubscriptionPlan;

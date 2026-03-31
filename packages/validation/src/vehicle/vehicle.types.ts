@@ -1,3 +1,5 @@
+import type { ImageAsset } from "../file";
+
 // Vehicle Fuel Types
 export const FUEL_TYPES = {
   GASOLINE: {
@@ -72,7 +74,7 @@ export type VehicleMinimal = {
   make: string | null;
   model: string | null;
   type: string;
-  image: string | null;
+  image: ImageAsset | null;
 };
 
 export type BasicVehicle = {
@@ -80,7 +82,7 @@ export type BasicVehicle = {
   name: string;
 
   type: VehicleType;
-  image: string | null;
+  image: ImageAsset | null;
 
   make: string | null;
   model: string | null;

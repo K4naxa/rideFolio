@@ -13,6 +13,7 @@ import {
   GROUP_ROLE_UPDATED_NOTIFICATION,
   GROUP_VEHICLE_REMOVED_NOTIFICATION,
 } from 'src/notifications/definitions/group.notifications';
+import { FileTransformerService } from '../encryption/files/file-transformer.service';
 
 @Injectable()
 export class GroupsService {
@@ -21,6 +22,7 @@ export class GroupsService {
     private readonly authValidationService: AuthValidationService,
     private readonly notificationService: NotificationService,
     private readonly groupTransformer: GroupsTransformerService,
+    private readonly fileTransformer: FileTransformerService,
   ) {}
 
   async createNewGroup(userSession: UserSession, newGroupDto: GroupSchemaValues): Promise<{ newGroupId: string }> {
@@ -239,7 +241,8 @@ export class GroupsService {
     // Prevent removing the owner of the group
     const memberToRemove = group?.members.find((member) => member.userId === userId);
     if (!memberToRemove) throw new AppNotFoundException();
-    if (memberToRemove.role === 'OWNER') throw AppBadRequestException.formError('Cannot remove the owner of the group.');
+    if (memberToRemove.role === 'OWNER')
+      throw AppBadRequestException.formError('Cannot remove the owner of the group.');
 
     const leavingUserVehicles = group?.vehicles.filter((v) => v.vehicle.ownerId === userId) || [];
 
@@ -435,7 +438,8 @@ export class GroupsService {
         sender: {
           select: {
             name: true,
-            image: true,
+            externalImage: true,
+            imageAsset: true,
           },
         },
         group: {

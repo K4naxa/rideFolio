@@ -4,7 +4,6 @@ import { VehicleRepository } from './vehicleRepository';
 import { Injectable, Logger } from '@nestjs/common';
 import { AppBadRequestException, AppNotFoundException } from 'src/exceptions';
 import {
-  ActivityItem,
   BasicVehicle,
   CreateVehicleBodySchemaType,
   TAccessibleVehicle,
@@ -12,13 +11,10 @@ import {
   VehicleType,
 } from '@repo/validation';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { AuthValidationService } from 'src/utils/authValidation.service';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { LimitsService } from 'src/limits/limits.service';
-import { TodoFormatterService } from 'src/todos/todoFormatter.service';
-import { Vehicle } from 'prisma/generated/client';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
-import { Express } from 'express';
+import { FilesService } from 'src/encryption/files/files.service';
 
 @Injectable()
 export class VehiclesService {
@@ -27,9 +23,8 @@ export class VehiclesService {
     private unitConversion: UnitConversionService,
     private vehicleRepository: VehicleRepository,
     private vehicleTransformer: VehicleTransformerService,
-    private authValidationService: AuthValidationService,
     private limitsService: LimitsService,
-    private todoFormatter: TodoFormatterService,
+    private filesService: FilesService,
   ) {}
 
   // ***       Management       ***
@@ -37,7 +32,7 @@ export class VehiclesService {
   async create(
     userSession: UserSession,
     vehicleData: CreateVehicleBodySchemaType,
-    image: Express.Multer.File,
+    image?: Express.Multer.File,
   ): Promise<{ newVehicleId: string }> {
     try {
       // Validate that the vehicle type exists
@@ -46,46 +41,48 @@ export class VehiclesService {
       // Validate that user can create more vehicles
       const byteSize = await this.limitsService.canCreateVehicle(userSession.user.id, vehicleData);
 
-      // ** 1. Create the vehicle
       const odometer_is_distance_type = vehicleData.odometerType !== 'HOUR';
       let formattedDistanceOdometer: number | null = vehicleData.odometer || null;
 
-      // Extract and remove the odometer value from vehicleData
-      // TODO: add image logic later
       const { odometer, ...formattedVehicleData } = vehicleData;
       formattedDistanceOdometer = odometer ? odometer : null;
 
-      // Change the odometer values based on type
-      // Only necessary if the odometer type is miles
       if (vehicleData.odometerType === 'MILE') {
         formattedDistanceOdometer = this.unitConversion.milesToKm(vehicleData.odometer);
       }
 
-      const vehicle = await this.prisma.$transaction(async (tx) => {
-        // Create vehicle
+      let vehicleId: string | undefined;
+
+      await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
+        // 1. Create the vehicle
         const vehicle = await tx.vehicle.create({
           data: {
             ...formattedVehicleData,
-
             ownerId: userSession.user.id,
             sizeBytes: byteSize,
-
             initialOdometer_km: odometer_is_distance_type ? formattedDistanceOdometer : null,
             odometer_km: odometer_is_distance_type ? formattedDistanceOdometer : null,
-
             initialOdometer_hour: !odometer_is_distance_type ? formattedDistanceOdometer : null,
             odometer_hour: !odometer_is_distance_type ? formattedDistanceOdometer : null,
           },
         });
 
-        // Update user's storage usage
+        // 2. Create the asset and link it back to the vehicle
+        const assetId = await linkAsset({ parentType: 'VEHICLE', parentId: vehicle.id, accessScope: 'GROUP_SHARED' });
+        if (assetId) {
+          await tx.vehicle.update({ where: { id: vehicle.id }, data: { imageAssetId: assetId } });
+        }
+
         await this.limitsService.incrementStorageUsage(tx, userSession.user.id, 'VEHICLE', byteSize);
-
-        return vehicle;
+        vehicleId = vehicle.id;
       });
-      return { newVehicleId: vehicle.id };
 
-      // Link the vehicle to the user's private group
+      if (!vehicleId) {
+        Logger.error('Vehicle ID was not assigned after creation');
+        throw new Error('Failed to create vehicle');
+      }
+
+      return { newVehicleId: vehicleId };
     } catch (error) {
       Logger.error('Error creating vehicle:', error);
       throw AppBadRequestException.unknown();
@@ -113,7 +110,7 @@ export class VehiclesService {
     const [vehicle, refillsSum, maintenancesSum, todosSum, notesSum, shoppingSum] = await Promise.all([
       this.prisma.vehicle.findUnique({
         where: { id: vehicleId, ownerId: userSession.user.id },
-        select: { sizeBytes: true, id: true, image: true },
+        include: { imageAsset: { include: { files: true } } },
       }),
       this.prisma.refill.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
       this.prisma.maintenance.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
@@ -130,6 +127,9 @@ export class VehiclesService {
     const todosBytes = todosSum._sum.sizeBytes ?? 0;
     const notesBytes = notesSum._sum.sizeBytes ?? 0;
     const shoppingListItemsBytes = shoppingSum._sum.sizeBytes ?? 0;
+
+    // Delete imageAsset from s3
+    const s3Files = vehicle.imageAsset?.files;
 
     await this.prisma.$transaction(async (tx) => {
       await Promise.all([
@@ -152,7 +152,12 @@ export class VehiclesService {
           : Promise.resolve(),
       ]);
     });
+
+    if (s3Files && s3Files.length) {
+      await this.filesService.deleteS3Files(s3Files);
+    }
   }
+
   async getVehicleDetails(userSession: UserSession, vehicleId: string): Promise<VehicleDetails> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: {
@@ -267,41 +272,6 @@ export class VehiclesService {
     });
 
     return this.vehicleTransformer.toBasicVehicle(vehicle!);
-  }
-
-  async getUpcomingActivity(userSession: UserSession, vehicleId?: string): Promise<ActivityItem[]> {
-    // If vehicleId is provided, validate access to that vehicle
-    // If no vehicleId is provided, fetch upcoming events for all accessible vehicles
-    let vehicles: Vehicle[] = [];
-
-    if (vehicleId) vehicles.push(await this.authValidationService.hasAccessToVehicle(userSession.user.id, vehicleId));
-    else vehicles = await this.vehicleRepository.findAccessibleVehicles(userSession.user.id);
-
-    if (!vehicles || vehicles.length === 0) return [];
-
-    const vehicleIds = vehicles.map((v) => v.id);
-
-    const upcomingTodos = await this.prisma.todo.findMany({
-      where: {
-        vehicleId: { in: vehicleIds },
-        OR: [
-          { dueDate: { not: null } }, // either dueDate is set
-          { dueOdometer_hour: { not: null, gt: 0 } }, // or dueOdometer_hour is set and greater than 0
-          { dueOdometer_km: { not: null, gt: 0 } }, // or dueOdometer_km is set and greater than 0
-        ],
-        isCompleted: false,
-      },
-      orderBy: { dueDate: 'asc' },
-      include: this.todoFormatter.DB_include_todoWithVehicle(),
-    });
-
-    return upcomingTodos.map((todo) => {
-      return {
-        type: 'todo',
-        data: this.todoFormatter.toBaseTodo(todo),
-        vehicle: this.vehicleTransformer.toMinimalVehicle(todo.vehicle),
-      };
-    });
   }
 
   private async validateVehicleType(typeCode: string): Promise<void> {

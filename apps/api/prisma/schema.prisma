@@ -160,9 +160,12 @@ model User {
   name          String
   email         String   @unique
   emailVerified Boolean  @default(false)
-  image         String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  externalImage String?
+  imageAssetId  String?
+  imageAsset    MediaAsset? @relation("UserProfileImage", fields: [imageAssetId], references: [id])
 
   role       String?
   banned     Boolean?
@@ -258,8 +261,7 @@ model Feedback {
   message String
   status  FeedbackStatus @default(PENDING)
 
-  createdAt DateTime     @default(now())
-  assets    MediaAsset[]
+  createdAt DateTime @default(now())
 
   @@index([userId])
   @@index([status])
@@ -342,7 +344,9 @@ model Vehicle {
   year         Int?
   vin          String?
   licensePlate String?
-  image        String?
+
+  imageAssetId String?
+  imageAsset   MediaAsset? @relation("VehicleProfileImage", fields: [imageAssetId], references: [id])
 
   // Initial odometer (Set once, during vehicle creation or when changing the odometer type distance / hour)
   initialOdometer_km   Float?
@@ -680,6 +684,18 @@ model Notification {
   @@index([userId, isRead])
 }
 
+enum MediaParentType {
+  VEHICLE
+  USER
+  FEEDBACK
+}
+
+enum MediaAccessScope {
+  GROUP_SHARED // Parent owner + group members
+  OWNER_ONLY   // Parent owner only
+  ADMIN_ONLY   // Admin only
+}
+
 enum AssetType {
   IMAGE // Variant processing (THUMBNAIL, MEDIUM, LARGE, ORIGINAL)
   VIDEO
@@ -717,18 +733,19 @@ model MediaAsset {
   // Physical files (1 for documents, up to 4 for processed images)
   files MediaFile[]
 
-  // Parent entity — exactly one set per row
-  feedbackId String?
-  feedback   Feedback? @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
-  // vehicleId  String?
-  // vehicle    Vehicle?  @relation("VehicleAssets", fields: [vehicleId], references: [id], onDelete: Cascade)
+  // Parent relationship — which entity owns this asset
+  parentType MediaParentType
+  parentId   String
+
+  // Access control — how strict the access rules are
+  accessScope MediaAccessScope
 
   createdAt DateTime @default(now())
 
-  // Reverse 1:1 relations for profile images
-  // vehicleProfileImage Vehicle? @relation("VehicleProfileImage")
-  @@index([feedbackId])
-  // @@index([vehicleId])
+  vehicleProfiles Vehicle[] @relation("VehicleProfileImage")
+  userProfiles    User[]    @relation("UserProfileImage")
+
+  @@index([parentType, parentId])
 }
 
 // Physical file — one per S3 object (each independently encrypted)

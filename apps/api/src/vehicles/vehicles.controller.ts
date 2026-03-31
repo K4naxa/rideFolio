@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors } from '@nestjs/common';
 
 import { VehiclesService } from 'src/vehicles/vehicles.service';
 
@@ -38,7 +38,7 @@ export class VehiclesController {
     @Session() userSession: UserSession,
     @Body(new ZodValidationPipe(CreateVehicleBodySchema as ZodType))
     vehicleDto: CreateVehicleBodySchemaType,
-    @UploadedFiles() image: Express.Multer.File,
+    @UploadedFile() image?: Express.Multer.File,
   ) {
     return await this.vehiclesService.create(userSession, vehicleDto, image);
   }
@@ -81,18 +81,5 @@ export class VehiclesController {
   @Get('accessible')
   async getAccessibleVehicles(@Session() userSession: UserSession): Promise<TAccessibleVehicle[]> {
     return this.vehiclesService.getAccessibleVehicles(userSession);
-  }
-
-  @Get('upcoming-activity')
-  async getUpcomingActivity(@Session() userSession: UserSession) {
-    return await this.vehiclesService.getUpcomingActivity(userSession);
-  }
-
-  @Get('upcoming-activity/:vehicleId')
-  async getUpcomingActivityForVehicle(
-    @Session() userSession: UserSession,
-    @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
-  ) {
-    return await this.vehiclesService.getUpcomingActivity(userSession, vehicleId);
   }
 }

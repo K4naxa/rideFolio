@@ -3,7 +3,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserSession } from '@thallesp/nestjs-better-auth';
-import { MediaAsset, MediaFile, Prisma } from 'prisma/generated/client';
+import { MediaAccessScope, MediaAsset, MediaFile, MediaParentType, Prisma } from 'prisma/generated/client';
 import { Readable } from 'stream';
 import { AppNotFoundException } from '../../exceptions';
 import { S3Service } from '../s3/s3.service';
@@ -11,10 +11,12 @@ import { FileTransformerService } from './file-transformer.service';
 import { ImageProcessingService } from '../image/image-processing.service';
 import { IMAGE_PROCESSING_QUEUE } from '../image/image-processing.constants';
 import { EncryptionService } from '../encryption.service';
+import { VehicleAccessPrisma } from '../../auth/vehicle-access.prisma';
 
-export type ParentRef = {
-  feedbackId?: string;
-  // vehicleId?: string;
+export type AssetRef = {
+  parentType: MediaParentType;
+  parentId: string;
+  accessScope: MediaAccessScope;
 };
 
 export type ImageProcessingJobData = {
@@ -26,7 +28,6 @@ export type ImageProcessingJobData = {
 
 export type FileUploadContext = {
   tx: Prisma.TransactionClient;
-  connectAssets: (parentRef: ParentRef) => void;
 };
 
 @Injectable()
@@ -50,7 +51,7 @@ export class FilesService {
       include: { asset: true },
     });
 
-    if (!file || !this.hasAccess(file.asset, userSession)) {
+    if (!file || !(await this.hasAccess(file.asset, userSession))) {
       throw new AppNotFoundException();
     }
 
@@ -99,20 +100,109 @@ export class FilesService {
   }
 
   /**
+   * Uploads a file, creates MediaAsset + MediaFile, and returns the asset ID.
+   * Use for profile images where the FK lives on the consumer (Vehicle/User).
+   *
+   * Caller is responsible for linking the returned assetId and cleaning up
+   * any previous asset.
+   */
+  /**
+   * Wraps a single file upload with a Prisma transaction and automatic S3 cleanup.
+   * The callback receives `tx` and a `linkAsset` function. Call `linkAsset` with
+   * the AssetRef to create the asset and get back its ID for linking.
+   *
+   * Flow: S3 upload → callback creates entity → linkAsset creates asset → link back
+   *
+   * Usage:
+   *   await this.files.withProfileImage(file, async (tx, linkAsset) => {
+   *     const vehicle = await tx.vehicle.create({ data: { ... } });
+   *     await linkAsset({ parentType: 'VEHICLE', parentId: vehicle.id, accessScope: 'GROUP_SHARED' });
+   *   });
+   */
+  async withProfileImage(
+    file: Express.Multer.File | undefined,
+    fn: (tx: Prisma.TransactionClient, linkAsset: (entityRef: AssetRef) => Promise<string | null>) => Promise<void>,
+  ): Promise<void> {
+    if (!file) {
+      await this.prisma.$transaction(async (tx) => {
+        await fn(tx, () => Promise.resolve(null));
+      });
+      return;
+    }
+
+    const upload = await this.uploadFile(file);
+    const { assetType, s3Key, originalName, mimeType, sizeBytes, width, height, ...encryptionData } = upload;
+    const isImage = assetType === 'IMAGE';
+
+    let pendingAsset: ImageProcessingJobData | null = null;
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const linkAsset = async (entityRef: AssetRef): Promise<string | null> => {
+          const asset = await tx.mediaAsset.create({
+            data: {
+              assetType,
+              originalName,
+              mimeType,
+              sizeBytes,
+              processingStatus: isImage ? 'PENDING' : 'READY',
+              ...entityRef,
+              files: {
+                create: {
+                  s3Key,
+                  mimeType,
+                  sizeBytes,
+                  variant: 'ORIGINAL',
+                  width: width ?? null,
+                  height: height ?? null,
+                  ...encryptionData,
+                },
+              },
+            },
+            include: { files: true },
+          });
+
+          if (isImage) {
+            pendingAsset = {
+              assetId: asset.id,
+              originalFileId: asset.files[0].id,
+              s3Key,
+              originalName,
+            };
+          }
+
+          return asset.id;
+        };
+
+        await fn(tx, linkAsset);
+      });
+    } catch (error) {
+      await this.deleteS3Files([{ s3Key }]);
+      throw error;
+    }
+
+    if (pendingAsset) {
+      await this.enqueueImageProcessing([pendingAsset]);
+    }
+  }
+
+  /**
    * Wraps file uploads with a Prisma transaction and automatic S3 cleanup.
    * Handles the full lifecycle: S3 upload → DB insert → enqueue image processing.
    *
+   * The callback must return the AssetRef so assets know which entity owns them
+   * and what access rules apply.
+   *
    * Usage:
-   *   await this.files.withFileUpload(files, async ({ tx, connectAssets }) => {
-   *     const entity = await tx.feedback.create({ data: { ... } });
-   *     connectAssets({ feedbackId: entity.id });
+   *   await this.files.withFileUpload(files, async ({ tx }) => {
+   *     const feedback = await tx.feedback.create({ data: { ... } });
+   *     return { parentType: 'FEEDBACK', parentId: feedback.id, accessScope: 'ADMIN_ONLY' };
    *   });
    */
-  async withFileUpload(files: Express.Multer.File[], fn: (ctx: FileUploadContext) => Promise<void>): Promise<void> {
+  async withFileUpload(files: Express.Multer.File[], fn: (ctx: FileUploadContext) => Promise<AssetRef>): Promise<void> {
     if (!files.length) {
-      // No files — just run the callback in a plain transaction
       await this.prisma.$transaction(async (tx) => {
-        await fn({ tx, connectAssets: () => {} });
+        await fn({ tx });
       });
       return;
     }
@@ -123,18 +213,11 @@ export class FilesService {
     const uploads = await Promise.all(files.map((file) => this.uploadFile(file)));
     const s3Keys = uploads.map(({ s3Key }) => ({ s3Key }));
 
-    let parentRef: ParentRef = {};
-    const pendingAssets: { assetId: string; originalFileId: string; s3Key: string; originalName: string }[] = [];
+    const pendingAssets: ImageProcessingJobData[] = [];
 
     try {
       await this.prisma.$transaction(async (tx) => {
-        // Let the caller create its entity and tell us how to connect the assets
-        await fn({
-          tx,
-          connectAssets: (ref) => {
-            parentRef = ref;
-          },
-        });
+        const entityRef = await fn({ tx });
 
         // Create MediaAsset + MediaFile records for each uploaded file
         for (const upload of uploads) {
@@ -148,7 +231,7 @@ export class FilesService {
               mimeType,
               sizeBytes,
               processingStatus: isImage ? 'PENDING' : 'READY',
-              ...parentRef,
+              ...entityRef,
               files: {
                 create: {
                   s3Key,
@@ -175,7 +258,6 @@ export class FilesService {
         }
       });
     } catch (error) {
-      // Transaction rolled back — clean up S3 objects
       await this.deleteS3Files(s3Keys);
       throw error;
     }
@@ -184,7 +266,6 @@ export class FilesService {
       `withFileUpload: ${files.length} file(s) (${pendingAssets.length} images pending) in ${(performance.now() - start).toFixed(0)}ms`,
     );
 
-    // Enqueue background processing AFTER transaction commits
     if (pendingAssets.length) {
       await this.enqueueImageProcessing(pendingAssets);
     }
@@ -261,17 +342,67 @@ export class FilesService {
     }
   }
 
-  private hasAccess(asset: MediaAsset, userSession: UserSession): boolean {
-    if (asset.feedbackId) {
-      return userSession.user.role === 'admin';
+  private async hasAccess(asset: MediaAsset, userSession: UserSession): Promise<boolean> {
+    switch (asset.accessScope) {
+      case 'ADMIN_ONLY':
+        return userSession.user.role === 'admin';
+      case 'OWNER_ONLY':
+        return this.isOwner(asset.parentType, asset.parentId, userSession.user.id);
+      case 'GROUP_SHARED':
+        return this.hasParentAccess(asset.parentType, asset.parentId, userSession.user.id);
+      default:
+        return false;
     }
-
-    return false;
   }
 
-  private getParentRef(asset: MediaAsset): ParentRef {
-    return {
-      feedbackId: asset.feedbackId ?? undefined,
-    };
+  private async isOwner(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
+    switch (parentType) {
+      case 'VEHICLE': {
+        const vehicle = await this.prisma.vehicle.findUnique({
+          where: { id: parentId, ownerId: userId },
+        });
+        return !!vehicle;
+      }
+      case 'USER':
+        return parentId === userId;
+      case 'FEEDBACK':
+        return false;
+      default:
+        return false;
+    }
+  }
+
+  private async hasParentAccess(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
+    switch (parentType) {
+      case 'VEHICLE': {
+        const vehicle = await this.prisma.vehicle.findFirst({
+          where: { id: parentId, ...VehicleAccessPrisma.forUser(userId) },
+        });
+        return !!vehicle;
+      }
+      case 'USER': {
+        if (parentId === userId) return true;
+        // User is in a group with this person (both must be members or invitees)
+        const group = await this.prisma.group.findFirst({
+          where: {
+            OR: [
+              // Both are members
+              {
+                AND: [{ members: { some: { userId: userId } } }, { members: { some: { userId: parentId } } }],
+              },
+              // Current user is a member, file owner is invited
+              {
+                AND: [{ members: { some: { userId: userId } } }, { invites: { some: { receiverId: parentId } } }],
+              },
+            ],
+          },
+        });
+        return !!group;
+      }
+      case 'FEEDBACK':
+        return false;
+      default:
+        return false;
+    }
   }
 }

@@ -133,6 +133,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
   } else {
     resetForm({
       values: {
+        image: undefined,
         name: "",
         type: "",
         make: "",
@@ -163,8 +164,9 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
   >
     <form @submit="onSubmit" class="space-y-8">
       <!-- Image Upload -->
+
       <Field v-slot="{ value, handleChange }" name="image">
-        <UploadImage disabled title="Upload a picture" :value="value" @change="handleChange" data-cy="image" />
+        <UploadImage title="Upload a picture" :value="value" @change="handleChange" data-cy="image" />
         <ErrorMessage name="image" class="text-destructive mt-1 ml-1 text-sm" />
       </Field>
 
@@ -283,6 +285,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
             placeholder="ABC-123"
             toUpperCase
             name="licensePlate"
+            initialValue=""
             type="text"
             autocomplete="off"
             data-cy="license-plate"

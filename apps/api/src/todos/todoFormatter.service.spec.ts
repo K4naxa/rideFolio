@@ -7,7 +7,8 @@ describe('TodoFormatterService', () => {
 
   beforeEach(() => {
     const unitConversion = new UnitConversionService();
-    service = new TodoFormatterService(unitConversion);
+    const fileTransformer = { DBSelect_UserImage: () => ({}), resolveUserImage: () => null } as any;
+    service = new TodoFormatterService(unitConversion, fileTransformer);
   });
 
   // ── formatDueDate ───────────────────────────────────────────────────

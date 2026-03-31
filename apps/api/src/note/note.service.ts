@@ -7,6 +7,7 @@ import { LimitsService } from 'src/limits/limits.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthValidationService } from 'src/utils/authValidation.service';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
+import { FileTransformerService } from '../encryption/files/file-transformer.service';
 
 @Injectable()
 export class NoteService {
@@ -14,6 +15,7 @@ export class NoteService {
     private readonly validation: AuthValidationService,
     private readonly limitsService: LimitsService,
     private prisma: PrismaService,
+    private readonly fileTransformer: FileTransformerService,
   ) {}
 
   async createNote(userSession: UserSession, data: NoteSchemaType): Promise<Note> {
@@ -170,7 +172,6 @@ export class NoteService {
         model: note.vehicle.model ?? '',
         year: note.vehicle.year ?? 0,
         type: note.vehicle.type,
-        image: note.vehicle.image,
       },
     };
   }

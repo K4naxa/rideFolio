@@ -1,19 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { BaseTodo } from '@repo/validation';
 import { Todo, Vehicle } from 'prisma/generated/client';
+import { FileTransformerService } from 'src/encryption/files/file-transformer.service';
 import { UnitConversionService } from 'src/utils/unit-conversion.service';
 import { TodoGetPayload, TodoInclude } from '../../prisma/generated/models/Todo';
 
 @Injectable()
 export class TodoFormatterService {
-  constructor(private readonly unitConversion: UnitConversionService) {}
+  constructor(
+    private readonly unitConversion: UnitConversionService,
+    private readonly fileTransformer: FileTransformerService,
+  ) {}
 
   DB_include_baseTodo() {
     return {
       createdBy: {
         select: {
+          id: true,
           name: true,
-          image: true,
+          ...this.fileTransformer.DBSelect_UserImage(),
         },
       },
       vehicle: {
@@ -27,7 +32,7 @@ export class TodoFormatterService {
         select: {
           id: true,
           name: true,
-          image: true,
+          ...this.fileTransformer.DBSelect_UserImage(),
         },
       },
     } satisfies TodoInclude;
@@ -37,8 +42,9 @@ export class TodoFormatterService {
     return {
       createdBy: {
         select: {
+          id: true,
           name: true,
-          image: true,
+          ...this.fileTransformer.DBSelect_UserImage(),
         },
       },
       vehicle: {
@@ -56,7 +62,7 @@ export class TodoFormatterService {
         select: {
           id: true,
           name: true,
-          image: true,
+          ...this.fileTransformer.DBSelect_UserImage(),
         },
       },
     };
@@ -86,7 +92,7 @@ export class TodoFormatterService {
         ? {
             id: todo.completedBy.id,
             name: todo.completedBy.name,
-            image: todo.completedBy.image ?? null,
+            image: this.fileTransformer.resolveUserImage(todo.completedBy),
           }
         : null,
       date: todo.completedAt_date,
@@ -99,11 +105,11 @@ export class TodoFormatterService {
 
   private formatCreatedData(todo: DB_baseTodo): BaseTodo['createdData'] {
     return {
-      user: todo.completedBy
+      user: todo.createdBy
         ? {
-            id: todo.completedBy.id,
-            name: todo.completedBy.name,
-            image: todo.completedBy.image ?? null,
+            id: todo.createdBy.id,
+            name: todo.createdBy.name,
+            image: this.fileTransformer.resolveUserImage(todo.createdBy),
           }
         : null,
       date: todo.createdAt,

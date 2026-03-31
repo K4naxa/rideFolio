@@ -3,20 +3,29 @@ import { Prisma } from 'prisma/generated/client';
 
 import { BasicVehicle, TAccessibleVehicle, VehicleMinimal } from '@repo/validation';
 import { OdometerService } from 'src/utils/odometer.service';
+import { FileTransformerService } from 'src/encryption/files/file-transformer.service';
 
 @Injectable()
 export class VehicleTransformerService {
-  constructor(private odometerService: OdometerService) {}
+  constructor(
+    private odometerService: OdometerService,
+    private fileTransformer: FileTransformerService,
+  ) {}
 
-  DBInclude_BasicVehicle = {
-    vehicleType: {
-      select: {
-        code: true,
-        nameKey: true,
-        icon: true,
+  get DBInclude_BasicVehicle() {
+    return {
+      vehicleType: {
+        select: {
+          code: true,
+          nameKey: true,
+          icon: true,
+        },
       },
-    },
-  } satisfies Prisma.VehicleInclude;
+      imageAsset: {
+        select: this.fileTransformer.DBSelect_AssetWithFiles(),
+      },
+    } satisfies Prisma.VehicleInclude;
+  }
 
   DBInclude_BasicVehicleWithGroups(userId: string) {
     return {
@@ -39,6 +48,13 @@ export class VehicleTransformerService {
     } satisfies Prisma.VehicleInclude;
   }
 
+  private toImage(rawVehicle: DB_BasicVehicle) {
+    if (!rawVehicle.imageAsset) return null;
+    const assets = this.fileTransformer.toMediaAssets([rawVehicle.imageAsset]);
+    const image = assets[0];
+    return image?.assetType === 'IMAGE' ? image : null;
+  }
+
   toMinimalVehicle(rawVehicle: DB_BasicVehicle): VehicleMinimal {
     return {
       id: rawVehicle.id,
@@ -46,7 +62,7 @@ export class VehicleTransformerService {
       make: rawVehicle.make,
       model: rawVehicle.model,
       type: rawVehicle.vehicleType.code,
-      image: rawVehicle.image,
+      image: this.toImage(rawVehicle),
     };
   }
 
@@ -60,7 +76,7 @@ export class VehicleTransformerService {
         nameKey: rawVehicle.vehicleType.nameKey,
         icon: rawVehicle.vehicleType.icon,
       },
-      image: rawVehicle.image,
+      image: this.toImage(rawVehicle),
       vin: rawVehicle.vin,
       make: rawVehicle.make,
       model: rawVehicle.model,

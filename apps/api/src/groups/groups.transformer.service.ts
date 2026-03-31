@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { GroupDetails, GroupMemberRoleCode } from '@repo/validation';
 import { Prisma } from 'prisma/generated/client';
+import { FileTransformerService } from 'src/encryption/files/file-transformer.service';
 import { VehicleRepository } from 'src/vehicles/vehicleRepository';
 import { VehicleTransformerService } from 'src/vehicles/vehicleTransformer.service';
 
@@ -9,6 +10,7 @@ export class GroupsTransformerService {
   constructor(
     private readonly vehicleTransformer: VehicleTransformerService,
     private readonly vehicleRepository: VehicleRepository,
+    private readonly fileTransformer: FileTransformerService,
   ) {}
 
   DB_GroupDetails_Include() {
@@ -22,7 +24,7 @@ export class GroupsTransformerService {
               id: true,
               name: true,
               email: true,
-              image: true,
+              ...this.fileTransformer.DBSelect_UserImage(),
             },
           },
         },
@@ -72,7 +74,13 @@ export class GroupsTransformerService {
     }));
 
     const groupMembers = group.members.map((member) => {
-      return userCanManageGroup ? member : { ...member, user: { ...member.user, email: undefined } };
+      const user = {
+        id: member.user.id,
+        name: member.user.name,
+        email: userCanManageGroup ? member.user.email : undefined,
+        image: this.fileTransformer.resolveUserImage(member.user),
+      };
+      return { role: member.role, createdAt: member.createdAt, user };
     });
 
     return {

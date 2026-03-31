@@ -1,3 +1,4 @@
+import type { ImageAsset } from "../file";
 import { BasicVehicle, TVehicleOwner } from "../vehicle";
 
 // Group member roles
@@ -92,7 +93,7 @@ export type GroupInvites = {
 export type GroupMember = {
   role: GroupMemberRoleCode;
   createdAt: Date;
-  user: { id: string; name: string; email?: string; image: string | null };
+  user: { id: string; name: string; email?: string; image: ImageAsset | null };
 };
 
 export type GroupVehicle = {

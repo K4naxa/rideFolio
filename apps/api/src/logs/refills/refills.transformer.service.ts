@@ -2,11 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { UnitConversionService } from '../../utils/unit-conversion.service';
 import { RefillSelect } from '../../../prisma/generated/models/Refill';
 import { Prisma, User } from '../../../prisma/generated/client';
+import { FileTransformerService } from 'src/encryption/files/file-transformer.service';
 import { TRefillForClient } from '@repo/validation';
 
 @Injectable()
 export class RefillsTransformerService {
-  constructor(private readonly unitConversion: UnitConversionService) {}
+  constructor(
+    private readonly unitConversion: UnitConversionService,
+    private readonly fileTransformer: FileTransformerService,
+  ) {}
 
   DB_refill_select() {
     return {
@@ -26,7 +30,7 @@ export class RefillsTransformerService {
         select: {
           id: true,
           name: true,
-          image: true,
+          ...this.fileTransformer.DBSelect_UserImage(),
         },
       },
       vehicle: {
@@ -40,7 +44,10 @@ export class RefillsTransformerService {
     } satisfies RefillSelect;
   }
 
-  toClientRefill(refill: DB_ClientRefill, user: Pick<User, 'volumeUnit' | 'consumptionUnitCode_distance' | 'consumptionUnitCode_hour'>): TRefillForClient {
+  toClientRefill(
+    refill: DB_ClientRefill,
+    user: Pick<User, 'volumeUnit' | 'consumptionUnitCode_distance' | 'consumptionUnitCode_hour'>,
+  ): TRefillForClient {
     const isVehicleHourly = refill.vehicle.odometerType === 'HOUR';
     const userConsumptionUnit = isVehicleHourly ? user.consumptionUnitCode_hour : user.consumptionUnitCode_distance;
     const odometerBaseValue = isVehicleHourly ? refill.vehicle.odometer_hour : refill.vehicle.odometer_km;
@@ -62,9 +69,9 @@ export class RefillsTransformerService {
       consumption: this.unitConversion.getConsumptionData(consumptionBaseValue, userConsumptionUnit, hourOrDistance),
       creator: refill.user
         ? {
-            name: refill.user.name,
             id: refill.user.id,
-            image: refill.user.image,
+            name: refill.user.name,
+            image: this.fileTransformer.resolveUserImage(refill.user),
           }
         : null,
     };

@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { AppNotFoundException } from 'src/exceptions';
+import { FileTransformerService } from 'src/encryption/files/file-transformer.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CurrencyCode, TBasicProfile, UpdatePreferenceValues } from '@repo/validation';
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private fileTransformer: FileTransformerService,
+  ) {}
 
   // =================================================================
   // ==  GET USER PROFILE DATA ==
@@ -18,7 +22,7 @@ export class UsersService {
         id: true,
         name: true,
         email: true,
-        image: true,
+        ...this.fileTransformer.DBSelect_UserImage(),
         createdAt: true,
         volumeUnit: true,
         consumptionUnitCode_distance: true,
@@ -54,7 +58,7 @@ export class UsersService {
       id: user.id,
       name: user.name,
       email: user.email,
-      image: user.image,
+      image: this.fileTransformer.resolveUserImage(user),
       usedFileStorageBytes: Number(user.fileStorageBytes),
       usedVehicles: user._count.ownedVehicles,
       createdAt: user.createdAt,
@@ -86,4 +90,5 @@ export class UsersService {
 
     return this.getBasicProfile(userId);
   }
+
 }
