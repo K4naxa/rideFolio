@@ -36,7 +36,7 @@ const isMobile = useIsMobile();
 
     <div v-else class="flex w-full items-center gap-4 rounded p-1" v-bind="$attrs">
       <VehicleAvatar
-        :src="props.vehicle?.image"
+        :src="props.vehicle?.image?.medium.url"
         :type="props.vehicle?.type.code"
         :class="twMerge('aspect-video h-16 w-fit shrink-0 rounded-sm', props.variant === 'small' && 'h-14')"
       />
@@ -62,7 +62,7 @@ const isMobile = useIsMobile();
   <template v-else>
     <div class="flex w-full items-center gap-3 p-1" v-bind="$attrs">
       <VehicleAvatar
-        :src="props.vehicle?.image"
+        :src="props.vehicle?.image?.medium.url"
         :type="props.vehicle?.type.code"
         :vehicle="props.vehicle"
         class="aspect-video h-14 w-fit"

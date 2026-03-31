@@ -41,7 +41,7 @@ const props = defineProps<{
         <!-- Vehicle image / type icon -->
         <div class="relative flex h-3/4 flex-col">
           <VehicleAvatar
-            :src="vehicle.vehicleData.image"
+            :src="vehicle.vehicleData.image?.medium.url"
             :type="vehicle.vehicleData.type.code"
             hover-effect
             class="bg-card relative overflow-hidden rounded-b-none"
