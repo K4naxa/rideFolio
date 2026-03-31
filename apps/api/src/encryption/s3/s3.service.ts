@@ -1,6 +1,12 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadBucketCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { Readable } from 'stream';
 
 @Injectable()
@@ -12,7 +18,7 @@ export class S3Service implements OnModuleInit {
 
   constructor(private readonly config: ConfigService) {}
 
-  onModuleInit() {
+  async onModuleInit() {
     const endpoint = this.config.get<string>('S3_ENDPOINT');
     const region = this.config.get<string>('S3_REGION');
     const bucket = this.config.get<string>('S3_BUCKET');
@@ -39,7 +45,14 @@ export class S3Service implements OnModuleInit {
 
     this.s3Prefix = prefix;
 
-    this.logger.log(`S3 configured: ${endpoint} / ${this.bucket}`);
+    try {
+      await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
+      this.logger.log(`S3 connected: ${endpoint} / ${this.bucket}`);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`S3 connection check failed for bucket "${this.bucket}": ${message}`);
+      throw error;
+    }
   }
 
   async upload(buffer: Buffer): Promise<string> {
