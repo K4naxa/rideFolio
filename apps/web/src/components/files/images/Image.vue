@@ -49,21 +49,17 @@ const resolvedHeight = computed(() => props.image?.original.height ?? props.heig
 const isLoaded = ref(false);
 const hasError = ref(false);
 
-watch(
-  resolvedSrc,
-  () => {
-    isLoaded.value = false;
-    hasError.value = false;
-  },
-);
+watch(resolvedSrc, () => {
+  isLoaded.value = false;
+  hasError.value = false;
+});
 
 const blurhashUrl = computed(() => {
   if (!resolvedBlurHash.value) return null;
 
   try {
     const width = 32;
-    const aspectRatio =
-      resolvedWidth.value && resolvedHeight.value ? resolvedWidth.value / resolvedHeight.value : 1;
+    const aspectRatio = resolvedWidth.value && resolvedHeight.value ? resolvedWidth.value / resolvedHeight.value : 1;
     const height = Math.round(width / aspectRatio);
     const pixels = decode(resolvedBlurHash.value, width, height);
 
@@ -119,9 +115,7 @@ const objectFitClass = computed(() => {
 <template>
   <div
     :class="twMerge('relative overflow-hidden', props.class)"
-    :style="
-      resolvedWidth && resolvedHeight ? { aspectRatio: `${resolvedWidth} / ${resolvedHeight}` } : undefined
-    "
+    :style="resolvedWidth && resolvedHeight ? { aspectRatio: `${resolvedWidth} / ${resolvedHeight}` } : undefined"
   >
     <!-- Blurhash placeholder -->
 
