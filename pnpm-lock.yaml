@@ -27,8 +27,8 @@ importers:
         specifier: ^3.1020.0
         version: 3.1020.0
       '@getbrevo/brevo':
-        specifier: ^4.0.1
-        version: 4.0.1
+        specifier: ^5.0.3
+        version: 5.0.3
       '@nestjs/bullmq':
         specifier: ^11.0.4
         version: 11.0.4(@nestjs/common@11.1.17(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.17)(bullmq@5.71.1)
@@ -1251,8 +1251,8 @@ packages:
   '@formkit/auto-animate@0.9.0':
     resolution: {integrity: sha512-VhP4zEAacXS3dfTpJpJ88QdLqMTcabMg0jwpOSxZ/VzfQVfl3GkZSCZThhGC5uhq/TxPHPzW0dzr4H9Bb1OgKA==}
 
-  '@getbrevo/brevo@4.0.1':
-    resolution: {integrity: sha512-U1xOsr5e7pfRTdngrt9VWmPV8SQD/LayTOp55/Wnb4aW33IkBWypDJ8jOpQtxn6xL4t8aBw1thRisvQY4+/Edw==}
+  '@getbrevo/brevo@5.0.3':
+    resolution: {integrity: sha512-AIAFXiUkk5fpl8cVttGWZfxt84PFPS7DnB0+fRqd70kFsbwPvNfdYhrnD0tXL5jLmGrSeLv2pfACkzFD7gYeeA==}
     engines: {node: '>=18.0.0'}
 
   '@graphql-tools/merge@9.1.1':
@@ -9096,7 +9096,7 @@ snapshots:
 
   '@formkit/auto-animate@0.9.0': {}
 
-  '@getbrevo/brevo@4.0.1': {}
+  '@getbrevo/brevo@5.0.3': {}
 
   '@graphql-tools/merge@9.1.1(graphql@16.12.0)':
     dependencies:
