@@ -36,6 +36,7 @@ import { useActionOptions } from "@/lib/composables/useActionOptions";
 import ActionOptionItem from "@/components/ui/ActionOptionItem.vue";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/authClient.ts";
+import { Separator } from "@/components/ui/separator";
 
 interface MainSideBarLinks {
   label: string;
@@ -201,7 +202,10 @@ const handleCreateVehicleClick = () => {
             Send Feedback
           </SidebarMenuButton>
         </SidebarMenuItem>
-        <div v-if="user" class="bg-card my-2 space-y-2 rounded border px-3 py-2">
+        <div
+          v-if="user && user.subscriptionPlan.maxFileStorageBytes !== 0"
+          class="bg-card my-2 space-y-2 rounded border px-3 py-2"
+        >
           <!--  header -->
           <div class="flex items-end justify-between gap-4">
             <Label class="text-muted-foreground wfu">Current Plan </Label>
@@ -219,6 +223,7 @@ const handleCreateVehicleClick = () => {
           </div>
         </div>
 
+        <Separator />
         <NavUser />
       </SidebarFooter>
     </SidebarContent>
