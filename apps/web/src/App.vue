@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
-import { VueQueryDevtools } from "@tanstack/vue-query-devtools";
 import { Toaster } from "@/components/ui/sonner";
 import VehicleFormModal from "./modals/VehicleFormModal.vue";
-import { configure } from "vee-validate";
 import { useThemeStore } from "./stores/theme";
 import RefillModal from "./modals/RefillModal.vue";
 import NoteModal from "./modals/NoteModal.vue";
@@ -18,8 +16,6 @@ import RefillDetailsDialog from "@/modals/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
 import TodoDetailsDialog from "@/modals/TodoDetailsDialog.vue";
 import FeedbackModal from "@/modals/FeedbackModal.vue";
-
-configure({});
 
 const themeStore = useThemeStore();
 </script>
@@ -38,7 +34,6 @@ const themeStore = useThemeStore();
       },
     }"
   />
-  <VueQueryDevtools />
 
   <!-- Modals -->
   <VehicleFormModal />
