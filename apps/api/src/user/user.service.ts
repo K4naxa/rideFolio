@@ -36,6 +36,7 @@ export class UsersService {
           select: {
             id: true,
             code: true,
+            name: true,
             nameKey: true,
             maxFileStorageBytes: true,
             maxVehicles: true,
@@ -76,6 +77,7 @@ export class UsersService {
       subscriptionPlan: {
         id: user.plan.id,
         code: user.plan.code,
+        name: user.plan.name,
         nameKey: user.plan.nameKey,
         maxFileStorageBytes: Number(user.plan.maxFileStorageBytes),
         maxVehicles: user.plan.maxVehicles,

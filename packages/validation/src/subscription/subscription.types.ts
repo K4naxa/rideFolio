@@ -4,6 +4,7 @@
 export type ActiveSubscriptionPlan = {
   id: string;
   code: string;
+  name: string;
   nameKey: string;
   maxFileStorageBytes: number; // Use -1 for Unlimited.
   maxVehicles: number; // Use -1 for Unlimited.
