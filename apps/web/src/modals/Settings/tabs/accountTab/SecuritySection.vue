@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import Button from "@/components/ui/button/Button.vue";
-import Checkbox from "@/components/ui/checkbox/Checkbox.vue";
-import Label from "@/components/ui/label/Label.vue";
-import Spinner from "@/components/ui/spinner/Spinner.vue";
-import { authClient } from "@/lib/authClient";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import Button from "../../../../components/ui/button/Button.vue";
+import Checkbox from "../../../../components/ui/checkbox/Checkbox.vue";
+import Label from "../../../../components/ui/label/Label.vue";
+import Spinner from "../../../../components/ui/spinner/Spinner.vue";
+import { authClient } from "@/lib/authClient.ts";
+import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { passwordUpdateSchema, type PasswordUpdateValues } from "@repo/validation";
 import { Field, Form } from "vee-validate";
 import { ref } from "vue";
@@ -30,7 +30,7 @@ async function onPasswordChangeSubmit(values: PasswordUpdateValues) {
   isPasswordChanging.value = true;
 
   try {
-    const { data, error } = await authClient.changePassword(
+    await authClient.changePassword(
       { ...values },
       {
         onError: (error) => {
