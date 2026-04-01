@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import DialogDescription from "@/components/ui/dialog/DialogDescription.vue";
-import DialogHeader from "@/components/ui/dialog/DialogHeader.vue";
-import DialogTitle from "@/components/ui/dialog/DialogTitle.vue";
+import DialogDescription from "../../../../components/ui/dialog/DialogDescription.vue";
+import DialogHeader from "../../../../components/ui/dialog/DialogHeader.vue";
+import DialogTitle from "../../../../components/ui/dialog/DialogTitle.vue";
 
-import AccountSection from "@/modals/Settings/components/AccountSection.vue";
+import AccountSection from "@/modals/Settings/tabs/accountTab/AccountSection.vue";
 import DangerSection from "@/modals/Settings/components/DangerSection.vue";
-import SecuritySection from "@/modals/Settings/components/SecuritySection.vue";
+import SecuritySection from "@/modals/Settings/tabs/accountTab/SecuritySection.vue";
 </script>
 
 <template>

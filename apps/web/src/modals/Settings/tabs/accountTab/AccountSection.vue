@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import Button from "@/components/ui/button/Button.vue";
-import Label from "@/components/ui/label/Label.vue";
-import Spinner from "@/components/ui/spinner/Spinner.vue";
-import { authClient } from "@/lib/authClient";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
-import { queryKeys } from "@/lib/queries/queryKeys";
+import Button from "../../../../components/ui/button/Button.vue";
+import Label from "../../../../components/ui/label/Label.vue";
+import Spinner from "../../../../components/ui/spinner/Spinner.vue";
+import { authClient } from "@/lib/authClient.ts";
+import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { nameSchema } from "@repo/validation";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useForm } from "vee-validate";
@@ -13,8 +13,9 @@ import { ref } from "vue";
 import { toast } from "vue-sonner";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import FormInput from "@/components/forms/FormInput.vue";
+import AccountTabChangeAvatar from "@/modals/Settings/tabs/accountTab/components/accountTabChangeAvatar.vue";
 
-const user = useCurrentUser();
+const { currentUser } = useCurrentUser();
 const queryClient = useQueryClient();
 const showUsernameChangeDialog = ref(false);
 
@@ -49,18 +50,12 @@ const onUsernameSubmit = handleUsernameSubmit(async (values) => {
   <div class="flex flex-col gap-6">
     <section-header>Account</section-header>
 
-    <div class="flex items-center justify-between gap-4">
-      <div class="flex flex-col">
-        <Label>Avatar</Label>
-        <span class="text-muted-foreground text-sm"> Your avatar is visible to other users </span>
-      </div>
-      <Button variant="outline" disabled type="button" size="sm">Coming soon</Button>
-    </div>
+    <AccountTabChangeAvatar />
 
     <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Username</Label>
-        <span class="text-muted-foreground text-sm">{{ user?.currentUser.value?.name }}</span>
+        <span class="text-muted-foreground text-sm">{{ currentUser?.name }}</span>
       </div>
       <Button variant="outline" @click="showUsernameChangeDialog = true" type="button" size="sm"> Change </Button>
     </div>
@@ -73,7 +68,7 @@ const onUsernameSubmit = handleUsernameSubmit(async (values) => {
       description="Update your account username."
     >
       <form @submit="onUsernameSubmit" class="flex flex-col gap-4">
-        <FormInput type="text" name="name" :placeholder="user?.currentUser.value?.name || 'Username'" />
+        <FormInput type="text" name="name" :placeholder="currentUser?.name || 'Username'" />
       </form>
 
       <template #footer>
