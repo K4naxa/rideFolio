@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
-import Avatar from "@/components/ui/avatar/Avatar.vue";
-import AvatarFallback from "@/components/ui/avatar/AvatarFallback.vue";
-import AvatarImage from "@/components/ui/avatar/AvatarImage.vue";
 import DropdownMenu from "@/components/ui/dropdown-menu/DropdownMenu.vue";
 import DropdownMenuContent from "@/components/ui/dropdown-menu/DropdownMenuContent.vue";
 import DropdownMenuGroup from "@/components/ui/dropdown-menu/DropdownMenuGroup.vue";
@@ -14,12 +11,12 @@ import SidebarMenuButton from "@/components/ui/sidebar/SidebarMenuButton.vue";
 import { useAuth } from "@/lib/authClient";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
-import { getInitials } from "@/lib/utils";
 import { useModalStore } from "@/stores/modal";
 import { EllipsisVerticalIcon } from "@lucide/vue";
 import { ref } from "vue";
 import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@/components/ui/dropdown-menu";
 import { useThemeStore } from "@/stores/theme.ts";
+import UserAvatar from "@/components/ui/UserAvatar.vue";
 
 const isMobile = useIsMobile();
 const { currentUser: user } = useCurrentUser();
@@ -35,16 +32,12 @@ const isOpen = ref(false);
   <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
     <DropdownMenuTrigger asChild>
       <SidebarMenuButton class="h-fit py-2">
-        <Avatar class="h-9 w-9">
-          <AvatarImage v-if="user?.image" :src="user?.image || ''" :alt="user?.name" />
-          <AvatarFallback v-else class="bg-accent text-accent-foreground">
-            {{ getInitials(user?.name) }}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar :name="user?.name" :image="user?.image" />
+
         <div class="grid flex-1 text-left text-sm leading-tight">
           <span class="truncate font-medium">{{ user?.name }}</span>
           <span class="text-muted-foreground truncate text-xs">
-            {{ user?.email }}
+            {{ user?.subscriptionPlan.name }}
           </span>
         </div>
         <EllipsisVerticalIcon class="ml-auto" />
@@ -53,14 +46,10 @@ const isOpen = ref(false);
     <DropdownMenuContent class="min-w-56" side="right" align="end" :sideOffset="4">
       <DropdownMenuLabel class="p-0 font-normal">
         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-          <Avatar class="h-8 w-8">
-            <AvatarImage v-if="user?.image" :src="user?.image || ''" :alt="user?.name" />
-            <AvatarFallback v-else class="bg-accent text-accent-foreground">
-              {{ getInitials(user?.name) }}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar class="size-9" :name="user?.name" :image="user?.image" />
+
           <div class="grid flex-1 text-left text-sm leading-tight">
-            <span class="truncate font-medium">{{ user?.name }}</span>
+            <span class="text-foreground truncate font-medium">{{ user?.name }}</span>
             <span class="text-muted-foreground truncate text-xs"> {{ user?.email }} </span>
           </div>
         </div>
@@ -99,6 +88,7 @@ const isOpen = ref(false);
           Settings
         </DropdownMenuItem>
       </DropdownMenuGroup>
+      <DropdownMenuSeparator />
       <DropdownMenuItem @click="auth.signOut()">
         <Icon name="logout" />
         Log out
