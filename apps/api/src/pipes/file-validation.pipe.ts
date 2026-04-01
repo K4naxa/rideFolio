@@ -1,50 +1,49 @@
 import { BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
-import { validateFileMagicBytes } from 'src/lib/file-validation';
+import { validateImageAllowedType, validateFileNotBlocked, type FileValidationResult } from 'src/lib/file-validation';
 
-const FILE_PRESETS = {
-  images: ['image/jpeg', 'image/png', 'image/webp'],
-  pdf: ['application/pdf'],
-  files: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-} as const;
+type FilePreset = 'images' | 'files';
 
-type FilePreset = keyof typeof FILE_PRESETS;
+type ValidatorFn = (file: Express.Multer.File) => Promise<FileValidationResult>;
+
+const VALIDATORS: Record<FilePreset, ValidatorFn> = {
+  images: validateImageAllowedType,
+  files: validateFileNotBlocked,
+};
 
 /**
- * Validates uploaded files by checking magic bytes against claimed mimetypes.
+ * Validates uploaded files using magic bytes detection (file-type library).
+ * Works with both single files (@UploadedFile) and arrays (@UploadedFiles).
  *
  * Usage:
- *   @UploadedFiles(new FileValidationPipe('images'))
- *   @UploadedFiles(new FileValidationPipe('pdf'))
- *   @UploadedFiles(new FileValidationPipe('files'))
+ *   @UploadedFile(new FileValidationPipe('images')) — allowlist (jpeg/png/webp only)
+ *   @UploadedFiles(new FileValidationPipe('files')) — blocklist (reject executables)
  */
 @Injectable()
 export class FileValidationPipe implements PipeTransform {
-  private readonly allowedMimetypes: readonly string[];
+  private readonly validate: ValidatorFn;
+  private readonly isRequired: boolean;
 
-  constructor(preset: FilePreset) {
-    this.allowedMimetypes = FILE_PRESETS[preset];
+  constructor(preset: FilePreset, options?: { required?: boolean }) {
+    this.validate = VALIDATORS[preset];
+    this.isRequired = options?.required ?? false;
   }
 
-  transform(files: Express.Multer.File[]): Express.Multer.File[] {
-    if (!files?.length) return files;
-
-    const errors: string[] = [];
-
-    for (const file of files) {
-      const result = validateFileMagicBytes(file, this.allowedMimetypes);
-      if (!result.valid) {
-        errors.push(`${result.file}: ${result.reason}`);
-      }
+  async transform(
+    value: Express.Multer.File | Express.Multer.File[],
+  ): Promise<Express.Multer.File | Express.Multer.File[]> {
+    if (!value) {
+      if (this.isRequired) throw new BadRequestException('File is required');
+      return value;
     }
 
-    if (errors.length) {
-      throw new BadRequestException({
-        statusCode: 400,
-        message: 'File validation failed',
-        errors,
-      });
-    }
+    const isArray = Array.isArray(value);
+    const files = isArray ? value : [value];
 
-    return files;
+    const results = await Promise.all(files.map((file) => this.validate(file)));
+    const errors = results.filter((r) => !r.valid).map((r) => ('reason' in r ? `${r.file}: ${r.reason}` : ''));
+
+    if (errors.length > 0) throw new BadRequestException(errors);
+
+    return value;
   }
 }

@@ -1,13 +1,4 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Patch,
-  UploadedFile,
-  UseInterceptors,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { UsersService } from 'src/user/user.service';
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { TBasicProfile, UpdatePreferenceSchema, UpdatePreferenceValues } from '@repo/validation';
@@ -15,6 +6,7 @@ import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { ZodType } from 'zod';
 import { LimitsService } from 'src/limits/limits.service';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { FileValidationPipe } from '../pipes/file-validation.pipe';
 
 @Controller('users')
 export class UsersController {
@@ -46,9 +38,13 @@ export class UsersController {
   )
   async updateUserImage(
     @Session() userSession: UserSession,
-    @UploadedFile() image: Express.Multer.File,
+    @UploadedFile(
+      new FileValidationPipe('images', {
+        required: true,
+      }),
+    )
+    image: Express.Multer.File,
   ): Promise<TBasicProfile> {
-    if (!image) throw new BadRequestException('image is required');
     return await this.usersService.updateUserImage(image, userSession);
   }
 

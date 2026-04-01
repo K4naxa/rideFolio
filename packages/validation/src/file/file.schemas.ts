@@ -17,20 +17,19 @@ export const BLOCKED_EXTENSIONS = [
   ".dmg",
   ".deb",
   ".rpm",
-] as const;
+  ".elf",
+  ".macho",
+  ".dll",
+];
 
 export const BLOCKED_MIMETYPES = [
   "application/x-msdownload",
   "application/x-executable",
   "application/x-msdos-program",
-] as const;
+];
 
 // ── Image validation (reusable) ──
-export const ALLOWED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-] as const;
+export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const MAX_IMAGE_SIZE = 1024 * 1024 * 20; // 20MB
 
 /** Frontend schema — validates browser File objects for image uploads */
