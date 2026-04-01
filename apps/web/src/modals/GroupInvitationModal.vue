@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { Avatar } from "@/components/ui/avatar";
-import AvatarFallback from "@/components/ui/avatar/AvatarFallback.vue";
-import AvatarImage from "@/components/ui/avatar/AvatarImage.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import Button from "@/components/ui/button/Button.vue";
 import Checkbox from "@/components/ui/checkbox/Checkbox.vue";
@@ -21,12 +18,12 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { userNotificationMarkAsRead } from "@/lib/queries/notifications/notification-mutations";
 import { useGroupAddVehicles, useGroupInviteAccept, useGroupInviteDeny } from "@/lib/queries/groups/group-mutations";
-import { getInitials } from "@/lib/utils";
 import type { Notification } from "@repo/validation";
 import { useForm } from "vee-validate";
 import { array, cuid, object } from "zod";
 import { toast } from "vue-sonner";
 import { twMerge } from "tailwind-merge";
+import UserAvatar from "@/components/ui/UserAvatar.vue";
 
 const props = defineProps<{
   notification: Notification<"GROUP_INVITE">;
@@ -203,12 +200,8 @@ watch(
 
             <!-- Sender attribution -->
             <div class="flex items-center gap-2">
-              <Avatar class="size-6">
-                <AvatarImage v-if="notification.metadata.sender.image" :src="notification.metadata.sender.image" />
-                <AvatarFallback class="text-xs">
-                  {{ getInitials(notification.metadata.sender.name) }}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar :name="notification.metadata.sender.name" :image="notification.metadata.sender.image" />
+
               <p class="text-muted-foreground text-xs">
                 Invited by
                 <span class="text-foreground font-medium">{{ notification.metadata.sender.name }}</span>
@@ -352,12 +345,8 @@ watch(
 
                 <!-- Sender attribution -->
                 <div class="flex items-center gap-2">
-                  <Avatar class="size-6">
-                    <AvatarImage v-if="notification.metadata.sender.image" :src="notification.metadata.sender.image" />
-                    <AvatarFallback class="text-xs">
-                      {{ getInitials(notification.metadata.sender.name) }}
-                    </AvatarFallback>
-                  </Avatar>
+                  <UserAvatar :name="notification.metadata.sender.name" :image="notification.metadata.sender.image" />
+
                   <p class="text-muted-foreground text-sm">
                     Invited by
                     <span class="text-foreground font-medium">{{ notification.metadata.sender.name }}</span>

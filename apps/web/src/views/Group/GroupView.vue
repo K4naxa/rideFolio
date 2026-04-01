@@ -16,10 +16,7 @@ import Select from "@/components/ui/select/Select.vue";
 import SelectTrigger from "@/components/ui/select/SelectTrigger.vue";
 import SelectValue from "@/components/ui/select/SelectValue.vue";
 
-import Avatar from "@/components/ui/avatar/Avatar.vue";
-import AvatarImage from "@/components/ui/avatar/AvatarImage.vue";
-import AvatarFallback from "@/components/ui/avatar/AvatarFallback.vue";
-import { capitalize, getInitials } from "@/lib/utils";
+import { capitalize } from "@/lib/utils";
 import Badge from "@/components/ui/badge/Badge.vue";
 
 import { toast } from "vue-sonner";
@@ -56,6 +53,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import UserAvatar from "@/components/ui/UserAvatar.vue";
 
 const isMobile = useIsMobile();
 
@@ -198,12 +196,8 @@ async function handleRemoveMember() {
             <!-- Active members -->
             <li v-for="member in data?.members" :key="member.user.id" class="card gaps-sm flex flex-col px-4 py-3">
               <div class="flex items-center gap-3">
-                <Avatar class="h-9 w-9 shrink-0 rounded-lg">
-                  <AvatarImage :src="member.user.image ?? ''" :alt="member.user.name ?? 'user'" />
-                  <AvatarFallback class="rounded-lg text-sm">
-                    {{ getInitials(member.user.name) }}
-                  </AvatarFallback>
-                </Avatar>
+                <UserAvatar :name="member.user.name" :image="member.user.image" />
+
                 <div class="min-w-0 flex-1">
                   <p class="truncate font-medium">{{ member.user.name }}</p>
                   <p v-if="member.user.email" class="text-muted-foreground truncate text-xs">{{ member.user.email }}</p>
@@ -221,12 +215,7 @@ async function handleRemoveMember() {
                       <template #floatingItem>
                         <div class="card flex flex-col gap-4 p-3">
                           <div class="flex items-center gap-3">
-                            <Avatar class="h-9 w-9 shrink-0 rounded-lg">
-                              <AvatarImage :src="member.user.image ?? ''" :alt="member.user.name ?? 'user'" />
-                              <AvatarFallback class="rounded-lg text-sm">
-                                {{ getInitials(member.user.name) }}
-                              </AvatarFallback>
-                            </Avatar>
+                            <UserAvatar :name="member.user.name" :image="member.user.image" />
 
                             <div class="min-w-0 flex-1">
                               <p class="truncate font-medium">{{ member.user.name }}</p>
@@ -302,9 +291,8 @@ async function handleRemoveMember() {
             <!-- Pending invites (mobile) -->
             <li v-for="invite in data?.invites" :key="invite.id" class="card gaps-sm flex flex-col px-4 py-3">
               <div class="flex items-center gap-3">
-                <Avatar class="h-9 w-9 shrink-0 rounded-lg">
-                  <AvatarFallback class="rounded-lg text-sm">{{ getInitials(invite.email) }}</AvatarFallback>
-                </Avatar>
+                <UserAvatar :name="invite.email" />
+
                 <div class="min-w-0 flex-1">
                   <p class="text-muted-foreground truncate text-sm">{{ invite.email }}</p>
                 </div>
@@ -368,12 +356,7 @@ async function handleRemoveMember() {
                     : 'grid-cols-[2rem_minmax(12rem,1fr)_9rem]',
                 ]"
               >
-                <Avatar class="h-8 w-8 rounded-lg">
-                  <AvatarImage :src="member.user.image ?? ''" :alt="member.user.name ?? 'user'" />
-                  <AvatarFallback class="rounded-lg text-center text-sm">
-                    {{ getInitials(member.user.name) }}
-                  </AvatarFallback>
-                </Avatar>
+                <UserAvatar class="size-10" :name="member.user.name" :image="member.user.image" />
 
                 <div>
                   <p>{{ member.user.name }}</p>
@@ -426,12 +409,8 @@ async function handleRemoveMember() {
                     </template>
                     <template #header>
                       <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                        <Avatar class="h-8 w-8 rounded-lg">
-                          <AvatarImage :src="member.user.image ?? ''" :alt="member.user.name ?? 'user'" />
-                          <AvatarFallback class="bg-accent rounded-lg">
-                            {{ getInitials(member?.user?.name) }}
-                          </AvatarFallback>
-                        </Avatar>
+                        <UserAvatar class="size-10" :name="member.user.name" :image="member.user.image" />
+
                         <div class="grid flex-1 text-left text-sm leading-tight">
                           <span class="truncate font-medium">{{ member?.user?.name }}</span>
                           <span class="text-muted-foreground truncate text-xs">{{ member?.user?.email }}</span>
@@ -448,9 +427,7 @@ async function handleRemoveMember() {
                 :key="invite.id"
                 class="listHover gaps-md grid min-w-fit grid-cols-[2rem_minmax(15rem,1fr)_7rem_9rem_3rem] items-center px-3 py-2.5"
               >
-                <Avatar class="h-8 w-8 rounded-lg">
-                  <AvatarFallback class="rounded-lg">{{ getInitials(invite.email) }}</AvatarFallback>
-                </Avatar>
+                <UserAvatar :name="invite.email" />
 
                 <p class="text-muted-foreground text-sm">{{ invite.email }}</p>
 
@@ -580,15 +557,11 @@ async function handleRemoveMember() {
         <div class="space-y-2">
           <p>You are about to remove the following member:</p>
           <div class="flex items-center gap-2 rounded border px-1 py-1.5 text-left text-sm">
-            <Avatar class="h-8 w-8 rounded-lg">
-              <AvatarImage
-                :src="pendingMemberRemoval?.member.user.image ?? ''"
-                :alt="pendingMemberRemoval?.member.user.name ?? 'user'"
-              />
-              <AvatarFallback class="bg-accent rounded-lg">
-                {{ getInitials(pendingMemberRemoval?.member.user.name) }}
-              </AvatarFallback>
-            </Avatar>
+            <UserAvatar
+              :name="pendingMemberRemoval?.member.user.name"
+              :image="pendingMemberRemoval?.member.user.image"
+            />
+
             <div class="grid flex-1 text-left text-sm leading-tight">
               <span class="truncate font-medium">{{ pendingMemberRemoval?.member.user.name }}</span>
               <span class="text-muted-foreground truncate text-xs">

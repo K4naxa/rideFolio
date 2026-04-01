@@ -13,17 +13,16 @@ import DrawerDescription from "@/components/ui/drawer/DrawerDescription.vue";
 import { RouteIcon } from "@lucide/vue";
 import VehicleNav from "@/components/vehicles/VehicleNav.vue";
 
-import Avatar from "@/components/ui/avatar/Avatar.vue";
-import AvatarImage from "@/components/ui/avatar/AvatarImage.vue";
-import AvatarFallback from "@/components/ui/avatar/AvatarFallback.vue";
-import { getInitials } from "@/lib/utils";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import DrawerFooter from "@/components/ui/drawer/DrawerFooter.vue";
 import { useAuth } from "@/lib/authClient";
 import { useThemeStore } from "@/stores/theme.ts";
+import UserAvatar from "@/components/ui/UserAvatar.vue";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 
 const modalStore = useModalStore();
-const { currentUser: user } = useCurrentUser();
+const { currentUser } = useCurrentUser();
 const auth = useAuth();
 
 const { actionOptions } = useActionOptions();
@@ -142,24 +141,27 @@ const themeStore = useThemeStore();
         </DrawerTrigger>
 
         <DrawerContent>
-          <DrawerHeader class="pb-3">
+          <DrawerHeader>
             <DrawerTitle class="sr-only">Profile</DrawerTitle>
             <DrawerDescription class="sr-only">Profile navigation menu</DrawerDescription>
 
             <!-- User identity card -->
-            <div class="bg-sidebar-accent flex items-center gap-3 rounded-xl p-3">
-              <Avatar class="size-14 rounded-xl">
-                <AvatarImage v-if="user?.image" :src="user?.image" :alt="user?.name" />
-                <AvatarFallback v-else class="bg-primary/15 text-primary rounded-xl text-xl font-bold">
-                  {{ getInitials(user?.name) }}
-                </AvatarFallback>
-              </Avatar>
-              <div class="min-w-0">
-                <p class="text-foreground truncate text-base leading-tight font-semibold">{{ user?.name }}</p>
-                <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ user?.email }}</p>
+            <div class="flex items-center gap-4">
+              <UserAvatar class="size-12" :name="currentUser?.name" :image="currentUser?.image" />
+
+              <div class="w-full">
+                <div class="flex w-full items-center justify-between gap-4">
+                  <p class="text-foreground truncate text-lg leading-tight font-semibold">
+                    {{ currentUser?.name }}
+                  </p>
+                  <Badge variant="muted">{{ currentUser?.subscriptionPlan.name }}</Badge>
+                </div>
+                <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ currentUser?.email }}</p>
               </div>
             </div>
           </DrawerHeader>
+
+          <Separator />
 
           <!-- Menu items -->
           <nav class="flex flex-col">
@@ -235,8 +237,9 @@ const themeStore = useThemeStore();
               <span class="">Settings</span>
             </Button>
           </nav>
+          <Separator />
 
-          <DrawerFooter class="h-fit border-t p-0">
+          <DrawerFooter class="p-0">
             <Button variant="menu" @click="handleLogout">
               <Icon name="logout" />
               <span class="">Log out</span>

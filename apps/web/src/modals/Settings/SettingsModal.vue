@@ -7,19 +7,17 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useModalStore } from "@/stores/modal";
 import Icon from "@/components/icons/Icon.vue";
 import { twMerge } from "tailwind-merge";
-import AccountTab from "@/modals/Settings/tabs/AccountTab.vue";
+import AccountTab from "@/modals/Settings/tabs/accountTab/AccountTab.vue";
 import SessionsTab from "@/modals/Settings/tabs/SessionsTab.vue";
 import PreferencesTab from "@/modals/Settings/tabs/PreferencesTab.vue";
-import Avatar from "@/components/ui/avatar/Avatar.vue";
-import AvatarImage from "@/components/ui/avatar/AvatarImage.vue";
-import AvatarFallback from "@/components/ui/avatar/AvatarFallback.vue";
-import { getInitials } from "@/lib/utils";
+
 import { settingTabs } from "@/modals/Settings/SettingTypes.ts";
 import MobileSettingsNav from "@/modals/Settings/components/MobileSettingsNav.vue";
+import UserAvatar from "@/components/ui/UserAvatar.vue";
 
 // Responsive check
 const isMobile = useIsMobile();
-const user = useCurrentUser();
+const { currentUser } = useCurrentUser();
 const modalStore = useModalStore();
 const isOpen = computed(() => modalStore.isOpen && modalStore.type === "settings");
 
@@ -105,22 +103,13 @@ watch(
               <!-- User identity -->
               <div class="border-b px-4 py-5 lg:px-5">
                 <div class="flex items-center gap-3">
-                  <Avatar class="size-9 rounded-lg">
-                    <AvatarImage
-                      v-if="user.currentUser.value?.image"
-                      :src="user.currentUser.value?.image"
-                      :alt="user.currentUser.value?.name"
-                    />
-                    <AvatarFallback class="bg-primary/12 text-primary rounded-lg text-xs font-semibold">
-                      {{ getInitials(user.currentUser.value?.name) }}
-                    </AvatarFallback>
-                  </Avatar>
+                  <UserAvatar :name="currentUser?.name" :image="currentUser?.image" />
                   <div class="min-w-0">
                     <p class="text-foreground truncate text-sm leading-tight font-medium">
-                      {{ user.currentUser.value?.name }}
+                      {{ currentUser?.name }}
                     </p>
                     <p class="text-muted-foreground truncate text-xs">
-                      {{ user.currentUser.value?.email }}
+                      {{ currentUser?.email }}
                     </p>
                   </div>
                 </div>
