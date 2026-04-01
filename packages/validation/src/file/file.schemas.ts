@@ -84,7 +84,7 @@ export const feedbackFileSchema = z
 /** Profile picture: images only, small */
 export const profileImageSchema = z
   .file()
-  .refine((f) => f.size <= 1024 * 1024 * 5, "Profile image must be under 5MB")
+  .refine((f) => f.size <= 1024 * 1024 * 10, "Profile image must be under 10MB")
   .refine(
     (f) =>
       ALLOWED_IMAGE_TYPES.includes(

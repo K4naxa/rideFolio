@@ -6,7 +6,7 @@ import {
   volumeUnitCodes,
 } from "./user.types";
 import { odometerTypeCodes } from "../vehicle";
-import { imageSchema } from "../file";
+import { imageSchema, profileImageSchema } from "../file";
 
 export const nameSchema = z.object({
   name: z
@@ -31,9 +31,7 @@ export const RegisterSchema = z
 export type RegisterSchemaType = z.infer<typeof RegisterSchema>;
 
 export const userImageSchema = z.object({
-  image: imageSchema.refine((file) => file.size <= 10 * 1024 * 1024, {
-    message: "Image size must be less than 10MB",
-  }),
+  image: profileImageSchema,
 });
 export type UserImageSchemaType = z.infer<typeof userImageSchema>;
 
