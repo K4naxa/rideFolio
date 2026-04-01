@@ -42,7 +42,7 @@ function handleOpenChange(value: boolean) {
   <!-- Desktop: Dialog modal -->
   <template v-if="!isMobile">
     <Dialog :open="props.open" @update:open="handleOpenChange">
-      <DialogScrollContent :class="['w-full', contentClass ?? 'max-w-lg']">
+      <DialogScrollContent class="w-full max-w-lg" :class="contentClass">
         <DialogHeader>
           <DialogTitle>
             <Icon v-if="icon" :name="icon" />
