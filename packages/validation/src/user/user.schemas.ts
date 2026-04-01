@@ -6,6 +6,7 @@ import {
   volumeUnitCodes,
 } from "./user.types";
 import { odometerTypeCodes } from "../vehicle";
+import { imageSchema } from "../file";
 
 export const nameSchema = z.object({
   name: z
@@ -21,7 +22,6 @@ export const RegisterSchema = z
     password: z
       .string("required")
       .min(8, { message: "Password must be atleast 8 characters" }),
-    image: z.string().nullable().optional(),
   })
   .refine((data) => data.password, {
     message: "Password required",
@@ -29,6 +29,13 @@ export const RegisterSchema = z
   });
 
 export type RegisterSchemaType = z.infer<typeof RegisterSchema>;
+
+export const userImageSchema = z.object({
+  image: imageSchema.refine((file) => file.size <= 10 * 1024 * 1024, {
+    message: "Image size must be less than 10MB",
+  }),
+});
+export type UserImageSchemaType = z.infer<typeof userImageSchema>;
 
 export const LoginSchema = z.object({
   email: z.email({ message: "Invalid email" }),

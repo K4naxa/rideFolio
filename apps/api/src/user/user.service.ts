@@ -1,13 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { AppNotFoundException } from 'src/exceptions';
 import { FileTransformerService } from 'src/media/files/file-transformer.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CurrencyCode, TBasicProfile, UpdatePreferenceValues } from '@repo/validation';
+import { UserSession } from '@thallesp/nestjs-better-auth';
+import { FilesService } from '../media/files/files.service';
 
 @Injectable()
 export class UsersService {
+  private logger = new Logger(UsersService.name);
   constructor(
     private prisma: PrismaService,
+    private readonly files: FilesService,
     private fileTransformer: FileTransformerService,
   ) {}
 
@@ -91,4 +95,84 @@ export class UsersService {
     return this.getBasicProfile(userId);
   }
 
+  async updateUserImage(image: Express.Multer.File, userSession: UserSession) {
+    try {
+      const oldImageAsset = await this.prisma.user
+        .findUnique({
+          where: { id: userSession.user.id },
+          select: {
+            imageAsset: {
+              select: {
+                id: true,
+                files: {
+                  select: {
+                    s3Key: true,
+                  },
+                },
+              },
+            },
+          },
+        })
+        .then((user) => user?.imageAsset);
+
+      await this.files.withProfileImage(image, async (tx, linkAsset) => {
+        //  Create new asset and link to user image
+        const assetId = await linkAsset({
+          parentType: 'USER',
+          parentId: userSession.user.id,
+          accessScope: 'GROUP_SHARED',
+        });
+        if (!assetId) throw new Error('Failed to link asset to user');
+
+        await tx.user.update({
+          where: { id: userSession.user.id },
+          data: { imageAssetId: assetId },
+        });
+
+        // Clean up old image if exists
+        if (oldImageAsset) {
+          await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
+          await this.files.deleteS3Files(oldImageAsset.files);
+        }
+      });
+
+      return this.getBasicProfile(userSession.user.id);
+    } catch (error) {
+      this.logger.error(`Failed to update user image`, {
+        userId: userSession.user.id,
+        mimetype: image.mimetype,
+      });
+      throw error;
+    }
+  }
+
+  async deleteUserImage(userSession: UserSession) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userSession.user.id },
+      select: {
+        imageAsset: {
+          select: {
+            id: true,
+            files: {
+              select: {
+                s3Key: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) throw new AppNotFoundException();
+    if (!user.imageAsset) return;
+
+    const asset = user.imageAsset;
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: userSession.user.id }, data: { imageAssetId: null } });
+      await tx.mediaAsset.delete({ where: { id: asset.id } });
+    });
+
+    await this.files.deleteS3Files(asset.files);
+  }
 }
