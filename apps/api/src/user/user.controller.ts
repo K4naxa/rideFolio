@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Patch, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Patch,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import { UsersService } from 'src/user/user.service';
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { TBasicProfile, UpdatePreferenceSchema, UpdatePreferenceValues } from '@repo/validation';
@@ -39,6 +48,7 @@ export class UsersController {
     @Session() userSession: UserSession,
     @UploadedFile() image: Express.Multer.File,
   ): Promise<TBasicProfile> {
+    if (!image) throw new BadRequestException('image is required');
     return await this.usersService.updateUserImage(image, userSession);
   }
 
