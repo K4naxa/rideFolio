@@ -18,7 +18,9 @@ pinia.use(piniaPluginPersistedstate);
 
 app.use(pinia);
 app.use(router);
-app.use(VueQueryPlugin);
+app.use(VueQueryPlugin, {
+  enableDevtoolsV6Plugin: true,
+});
 app.use(autoAnimatePlugin);
 
 const themeStore = useThemeStore();
