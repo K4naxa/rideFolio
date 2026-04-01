@@ -23,7 +23,7 @@ import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useVehicleCreate } from "@/lib/queries/vehicles/vehicle-mutations";
 import { useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 
-import { FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES, VehicleInputSchema } from "@repo/validation";
+import { CreateVehicleSchema, FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 
 const router = useRouter();
@@ -33,7 +33,7 @@ const { mutateAsync: createVehicleAsync, isPending: isCreatingVehicle } = useVeh
 const { data: vehicleTypes } = useVehicleTypes();
 
 const { handleSubmit, values } = useForm({
-  validationSchema: VehicleInputSchema,
+  validationSchema: CreateVehicleSchema,
 });
 
 const vehicleTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
