@@ -11,6 +11,7 @@ import { Roles, Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { FeedbackService } from 'src/feedback/feedback.service';
 import { cuid, ZodType } from 'zod';
+import { FileValidationPipe } from '../pipes/file-validation.pipe';
 
 @Controller('feedback')
 export class FeedbackController {
@@ -27,16 +28,20 @@ export class FeedbackController {
   @Post()
   @UseInterceptors(
     FilesInterceptor('images', MAX_FEEDBACK_FILES, {
-      limits: {
-        fileSize: Number(MAX_FEEDBACK_FILE_SIZE),
-      },
+      limits: { fileSize: MAX_FEEDBACK_FILE_SIZE },
     }),
   )
   async createFeedback(
     @Session() userSession: UserSession,
     @Body(new ZodValidationPipe(CreateFeedbackBodySchema as ZodType))
     dto: CreateFeedbackBodyType,
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFiles(
+      new FileValidationPipe('files', {
+        maxFiles: MAX_FEEDBACK_FILES,
+        maxSize: MAX_FEEDBACK_FILE_SIZE,
+      }),
+    )
+    files: Express.Multer.File[],
   ): Promise<void> {
     await this.feedbackService.createFeedback(userSession, dto, files);
   }
