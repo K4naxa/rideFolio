@@ -29,6 +29,8 @@ import { CacheModule } from '@nestjs/cache-manager';
 import Keyv from 'keyv';
 import { CacheableMemory } from 'cacheable';
 import KeyvRedis from '@keyv/redis';
+import { MulterModule } from '@nestjs/platform-express';
+import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
 
 @Module({
   imports: [
@@ -57,6 +59,11 @@ import KeyvRedis from '@keyv/redis';
         limit: 60, // 100 requests per IP per window
       },
     ]),
+    MulterModule.register({
+      limits: {
+        fileSize: MAX_GENERAL_FILE_SIZE,
+      },
+    }),
     BullModule.forRootAsync({
       useFactory: (config: ConfigService) => ({
         connection: {
