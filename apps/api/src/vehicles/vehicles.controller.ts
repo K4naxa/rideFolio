@@ -13,7 +13,7 @@ import {
   VehicleType,
 } from '@repo/validation';
 import z, { ZodType } from 'zod';
-import { AllowAnonymous, Session, UserSession } from '@thallesp/nestjs-better-auth';
+import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { FileValidationPipe } from '../pipes/file-validation.pipe';
 
@@ -21,7 +21,6 @@ import { FileValidationPipe } from '../pipes/file-validation.pipe';
 export class VehiclesController {
   constructor(private vehiclesService: VehiclesService) {}
 
-  @AllowAnonymous()
   @Get('types')
   async getVehicleTypes(): Promise<VehicleType[]> {
     return await this.vehiclesService.getVehicleTypes();
@@ -43,10 +42,16 @@ export class VehiclesController {
   }
 
   @Put(':vehicleId')
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: { fileSize: MAX_IMAGE_SIZE },
+    }),
+  )
   async updateVehicle(
     @Session() userSession: UserSession,
     @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
     @Body(new ZodValidationPipe(CreateVehicleBodySchema as ZodType)) vehicleDTO: CreateVehicleBodySchemaType,
+    @UploadedFile(new FileValidationPipe('images', { required: false })) image?: Express.Multer.File,
   ) {
     return await this.vehiclesService.update(userSession, vehicleId, vehicleDTO);
   }

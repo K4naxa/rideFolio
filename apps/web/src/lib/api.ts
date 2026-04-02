@@ -1,4 +1,3 @@
-import router from "@/router";
 import axios, { AxiosError } from "axios";
 import { toast } from "vue-sonner";
 
@@ -13,48 +12,20 @@ export const ErrorCodes = {
   VEHICLE_LIMIT_EXCEEDED: "VEHICLE_LIMIT_EXCEEDED",
   FORBIDDEN: "FORBIDDEN",
 } as const;
-export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
 
 const baseAPI = import.meta.env.VITE_API_URL || "";
 
 export const api = axios.create({
   baseURL: `${baseAPI}/api`,
   withCredentials: true,
+
+  // Multer expects file fields to have identical field names and not be indexed
+  formSerializer: { indexes: null },
 });
 
 export async function fetchApi<T>(url: string): Promise<T> {
   const response = await api.get(url);
   return response.data;
-}
-
-/**
- * Converts a data object to FormData, automatically handling File objects.
- * - File/Blob values are appended as files
- * - Arrays of File/Blob are appended under the same key
- * - All other values are appended as strings
- */
-export function toFormData(data: Record<string, unknown>): FormData {
-  const formData = new FormData();
-
-  for (const [key, value] of Object.entries(data)) {
-    if (value == null) continue;
-
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        if (item instanceof Blob) {
-          formData.append(key, item);
-        } else {
-          formData.append(key, String(item));
-        }
-      }
-    } else if (value instanceof Blob) {
-      formData.append(key, value);
-    } else {
-      formData.append(key, String(value));
-    }
-  }
-
-  return formData;
 }
 
 api.interceptors.response.use(

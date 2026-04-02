@@ -1,4 +1,4 @@
-import { api, toFormData } from "@/lib/api";
+import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { type CreateVehicleSchemaType } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
@@ -8,7 +8,7 @@ export function useVehicleCreate() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: CreateVehicleSchemaType) => {
-      const response = await api.post("/vehicles", toFormData(data));
+      const response = await api.postForm("/vehicles", data);
       return response.data;
     },
     onSuccess: () => {
@@ -26,7 +26,7 @@ export function useVehicleUpdate() {
   return useMutation({
     mutationKey: ["updateVehicle"],
     mutationFn: async ({ vehicleId, data }: { vehicleId: string; data: CreateVehicleSchemaType }) => {
-      const response = await api.put(`/vehicles/${vehicleId}`, data);
+      const response = await api.putForm(`/vehicles/${vehicleId}`, data);
       return response.data;
     },
     onError: (error) => {

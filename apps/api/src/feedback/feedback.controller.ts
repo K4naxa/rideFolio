@@ -27,7 +27,7 @@ export class FeedbackController {
   // @Throttle({ default: { limit: 5, ttl: 1000 * 60 * 60 } })
   @Post()
   @UseInterceptors(
-    FilesInterceptor('images', MAX_FEEDBACK_FILES, {
+    FilesInterceptor('files', MAX_FEEDBACK_FILES, {
       limits: { fileSize: MAX_FEEDBACK_FILE_SIZE },
     }),
   )

@@ -1,4 +1,4 @@
-import { api, toFormData } from "@/lib/api";
+import { api } from "@/lib/api";
 import type { CreateFeedbackSchemaType } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { toast } from "vue-sonner";
@@ -9,7 +9,7 @@ export function useFeedbackCreate() {
     mutationKey: ["create-feedback"],
     mutationFn: async (data: CreateFeedbackSchemaType) => {
       await addNetworkDelay(500);
-      const response = await api.post("/feedback", toFormData(data));
+      const response = await api.postForm("/feedback", data);
       return response.data;
     },
     onError: (error) => {

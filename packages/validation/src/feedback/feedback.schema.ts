@@ -5,7 +5,7 @@ export const MAX_FEEDBACK_FILES = 5;
 
 /** Frontend schema — validates browser File objects in an image array */
 export const CreateFeedbackSchema = z.object({
-  images: z.array(feedbackFileSchema).max(MAX_FEEDBACK_FILES).optional(),
+  files: z.array(feedbackFileSchema).max(MAX_FEEDBACK_FILES).optional(),
   message: z
     .string()
     .min(1, "Message is required")

@@ -28,7 +28,7 @@ const { handleSubmit, resetForm } = useForm({
   name: "feedbackForm",
   initialValues: {
     message: "",
-    images: [],
+    files: [],
   },
 });
 
@@ -38,7 +38,7 @@ watch(isModalOpen, (open) => {
     resetForm({
       values: {
         message: "",
-        images: [],
+        files: [],
       },
     });
   }
@@ -82,7 +82,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             :maxlength="5000"
           />
 
-          <FormFilesInput name="images" :maxSize="MAX_FEEDBACK_FILE_SIZE" />
+          <FormFilesInput name="files" :maxSize="MAX_FEEDBACK_FILE_SIZE" />
         </form>
       </template>
 
