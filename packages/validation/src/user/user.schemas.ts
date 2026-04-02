@@ -30,11 +30,6 @@ export const RegisterSchema = z
 
 export type RegisterSchemaType = z.infer<typeof RegisterSchema>;
 
-export const userImageSchema = z.object({
-  image: profileImageSchema,
-});
-export type UserImageSchemaType = z.infer<typeof userImageSchema>;
-
 export const LoginSchema = z.object({
   email: z.email({ message: "Invalid email" }),
   password: z.string("required").min(1, "Password is required"),
