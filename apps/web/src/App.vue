@@ -16,6 +16,7 @@ import RefillDetailsDialog from "@/modals/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
 import TodoDetailsDialog from "@/modals/TodoDetailsDialog.vue";
 import FeedbackModal from "@/modals/FeedbackModal.vue";
+import PwaUpdatePrompt from "@/components/PwaUpdatePrompt.vue";
 
 const themeStore = useThemeStore();
 </script>
@@ -50,4 +51,5 @@ const themeStore = useThemeStore();
   <MaintenanceDetailsDialog />
   <TodoDetailsDialog />
   <FeedbackModal />
+  <PwaUpdatePrompt />
 </template>

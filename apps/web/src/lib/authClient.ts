@@ -4,6 +4,7 @@ import { adminClient } from "better-auth/client/plugins";
 import { emailOTPClient } from "better-auth/client/plugins";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
+import { clearSwCaches } from "@/lib/composables/usePwa";
 
 export const authClient = createAuthClient({
   plugins: [emailOTPClient(), adminClient()],
@@ -23,6 +24,7 @@ export function useAuth() {
         onSuccess: () => {
           router.push({ name: "Login" });
           queryClient.clear();
+          clearSwCaches();
         },
       },
     });
