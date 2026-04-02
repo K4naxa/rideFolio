@@ -17,7 +17,7 @@ const route = useRoute();
 const router = useRouter();
 
 async function socialSignIn(provider: string) {
-  await authClient.signIn.social({ provider: provider, callbackURL: "/dashboard" });
+  await authClient.signIn.social({ provider: provider, callbackURL: callbackUrl.value });
 }
 
 type LoginFormValues = Pick<LoginSchemaType, "email" | "password">;
