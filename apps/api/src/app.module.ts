@@ -31,13 +31,15 @@ import { CacheableMemory } from 'cacheable';
 import KeyvRedis from '@keyv/redis';
 import { MulterModule } from '@nestjs/platform-express';
 import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
-    // isGlobal: true makes the ConfigService available everywhere.
+    // To access .env variables inside the server
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    // Redis caching
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: (config: ConfigService) => ({
@@ -52,6 +54,7 @@ import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
       }),
       inject: [ConfigService],
     }),
+    // Throtting requests
     ThrottlerModule.forRoot([
       {
         name: 'default',
@@ -59,11 +62,13 @@ import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
         limit: 60, // 100 requests per IP per window
       },
     ]),
+    // Accepting Express.Multer.Files from forms
     MulterModule.register({
       limits: {
         fileSize: MAX_GENERAL_FILE_SIZE,
       },
     }),
+    // Job queueing ( used for background image-processing )
     BullModule.forRootAsync({
       useFactory: (config: ConfigService) => ({
         connection: {
@@ -73,6 +78,7 @@ import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
       }),
       inject: [ConfigService],
     }),
+    // Better-Auth authmodule
     AuthModule.forRootAsync({
       useFactory: (emailService: EmailService) => ({
         auth: createAuth(emailService), // Create the auth instance with injected EmailService
@@ -80,6 +86,8 @@ import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
       imports: [EmailModule],
       inject: [EmailService],
     }),
+    // Background job scheduling (s3 cleanup)
+    ScheduleModule.forRoot(),
     UsersModule,
     VehiclesModule,
     GroupsModule,
