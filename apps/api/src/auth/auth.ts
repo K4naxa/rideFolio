@@ -32,6 +32,9 @@ export const createAuth = (emailService: EmailService) => {
       },
     },
     user: {
+      fields: {
+        image: 'externalImage',
+      },
       additionalFields: {
         planId: {
           type: 'string',

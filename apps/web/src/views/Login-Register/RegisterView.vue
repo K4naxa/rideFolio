@@ -23,7 +23,10 @@ const refinedSchema = RegisterSchema.safeExtend({
 });
 
 async function socialSignIn(provider: string) {
-  await authClient.signIn.social({ provider: provider, callbackURL: "/dashboard" });
+  await authClient.signIn.social({
+    provider,
+    callbackURL: `${window.location.origin}/onboarding`,
+  });
 }
 
 const router = useRouter();

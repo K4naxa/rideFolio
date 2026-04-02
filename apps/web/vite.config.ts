@@ -33,7 +33,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\/api\/.*/,
+            urlPattern: /\/api\/(?!auth\/).*/,
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "default-cache",
