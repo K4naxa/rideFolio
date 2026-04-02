@@ -166,8 +166,6 @@ router.beforeEach(async (to) => {
     }
 
     if (to.meta.adminOnly) {
-      console.log("sessionResult.data?.user?.role", sessionResult.data?.user?.role);
-      console.log("Session result:" + JSON.stringify(sessionResult.data, null, 2));
       if (!isAdmin) return { name: "Not Found" };
     }
 
