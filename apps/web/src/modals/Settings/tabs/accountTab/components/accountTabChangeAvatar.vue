@@ -7,19 +7,29 @@ import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 import Label from "../../../../../components/ui/label/Label.vue";
 import Button from "../../../../../components/ui/button/Button.vue";
+import { safeParse, treeifyError } from "zod";
+import { profileImageSchema } from "@repo/validation";
 
 const { currentUser } = useCurrentUser();
 const hasAvatar = computed(() => !!currentUser.value?.image);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 
-const { mutate: updateImage } = useUserImageUpdate();
+const { mutateAsync: updateImage } = useUserImageUpdate();
 const { mutate: deleteImage } = useUserImageDelete();
 
-function onFileSelected(event: Event) {
+async function onFileSelected(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0];
   if (!file) return;
 
-  updateImage(
+  // Validate the file against the schema
+  const result = safeParse(profileImageSchema, file);
+  if (!result.success) {
+    const message = treeifyError(result.error).errors[0];
+    toast.error(message);
+    return;
+  }
+
+  await updateImage(
     { image: file },
     {
       onError: () => toast.error("Failed to update avatar. Please try again."),
