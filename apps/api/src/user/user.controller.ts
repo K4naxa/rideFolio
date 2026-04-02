@@ -1,7 +1,12 @@
 import { Body, Controller, Delete, Get, Patch, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { UsersService } from 'src/user/user.service';
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
-import { TBasicProfile, UpdatePreferenceSchema, UpdatePreferenceValues } from '@repo/validation';
+import {
+  MAX_PROFILE_IMAGE_SIZE,
+  TBasicProfile,
+  UpdatePreferenceSchema,
+  UpdatePreferenceValues,
+} from '@repo/validation';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { ZodType } from 'zod';
 import { LimitsService } from 'src/limits/limits.service';
@@ -31,18 +36,12 @@ export class UsersController {
   @Patch('image')
   @UseInterceptors(
     FileInterceptor('image', {
-      limits: {
-        fileSize: 1024 * 1024 * 10,
-      },
+      limits: { fileSize: Number(MAX_PROFILE_IMAGE_SIZE) },
     }),
   )
   async updateUserImage(
     @Session() userSession: UserSession,
-    @UploadedFile(
-      new FileValidationPipe('images', {
-        required: true,
-      }),
-    )
+    @UploadedFile(new FileValidationPipe('images', { required: true }))
     image: Express.Multer.File,
   ): Promise<TBasicProfile> {
     return await this.usersService.updateUserImage(image, userSession);
