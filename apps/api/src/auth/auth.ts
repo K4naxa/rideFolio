@@ -25,6 +25,12 @@ export const createAuth = (emailService: EmailService) => {
       minPasswordLength: 8,
       revokeSessionsOnPasswordReset: true,
     },
+    socialProviders: {
+      google: {
+        clientId: process.env.GOOGLE_CLIENT_ID || '',
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      },
+    },
     user: {
       additionalFields: {
         planId: {
