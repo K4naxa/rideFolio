@@ -692,8 +692,8 @@ enum MediaParentType {
 
 enum MediaAccessScope {
   GROUP_SHARED // Parent owner + group members
-  OWNER_ONLY   // Parent owner only
-  ADMIN_ONLY   // Admin only
+  OWNER_ONLY // Parent owner only
+  ADMIN_ONLY // Admin only
 }
 
 enum AssetType {
@@ -777,6 +777,7 @@ model MediaFile {
   createdAt DateTime @default(now())
 
   @@index([assetId])
+  @@index([s3Key])
 }
 
 // ** Authentication and Authorization **
