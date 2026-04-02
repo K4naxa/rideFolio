@@ -4,6 +4,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -106,5 +107,28 @@ export class S3Service implements OnModuleInit {
         Key: key,
       }),
     );
+  }
+
+  /**
+   * Lists objects in the bucket under the configured prefix.
+   * Returns one page (up to 1000 keys) per call.
+   * Pass `continuationToken` from the previous result to get the next page.
+   */
+  async listObjects(continuationToken?: string) {
+    const response = await this.client.send(
+      new ListObjectsV2Command({
+        Bucket: this.bucket,
+        Prefix: this.s3Prefix,
+        ContinuationToken: continuationToken,
+      }),
+    );
+
+    return {
+      objects: (response.Contents ?? []).map((obj) => ({
+        key: obj.Key!,
+        lastModified: obj.LastModified!,
+      })),
+      nextToken: response.IsTruncated ? response.NextContinuationToken : undefined,
+    };
   }
 }
