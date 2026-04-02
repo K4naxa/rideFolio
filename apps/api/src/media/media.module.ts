@@ -10,6 +10,7 @@ import { ImageProcessingService } from './image/image-processing.service';
 import { ImageProcessingProcessor } from './image/image-processing.processor';
 import { IMAGE_PROCESSING_QUEUE } from './image/image-processing.constants';
 import { EncryptionService } from './encryption/encryption.service';
+import { S3CleanupService } from './s3/s3-cleanup.service';
 
 @Global()
 @Module({
@@ -22,6 +23,7 @@ import { EncryptionService } from './encryption/encryption.service';
     ImageProcessingService,
     ImageProcessingProcessor,
     EncryptionService,
+    S3CleanupService,
   ],
   controllers: [FilesController],
   exports: [S3Service, FilesService, FileTransformerService],
