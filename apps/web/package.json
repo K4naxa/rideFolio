@@ -63,12 +63,12 @@
   "devDependencies": {
     "@repo/oxlint-config": "workspace:*",
     "@tanstack/eslint-plugin-query": "^5.95.2",
+    "@tanstack/vue-query-devtools": "^6.1.10",
     "@tsconfig/node22": "^22.0.5",
     "@types/jsdom": "^28.0.1",
     "@types/node": "^25.5.0",
     "@vitejs/plugin-vue": "^6.0.5",
     "@vitejs/plugin-vue-jsx": "^5.1.5",
-    "@tanstack/vue-query-devtools": "^6.1.10",
     "@vitest/eslint-plugin": "^1.6.13",
     "@vue/eslint-config-typescript": "^14.7.0",
     "@vue/test-utils": "^2.4.6",
@@ -84,6 +84,7 @@
     "prettier-plugin-tailwindcss": "^0.7.2",
     "typescript": "~5.9.3",
     "vite": "^7.3.1",
+    "vite-plugin-pwa": "^1.2.0",
     "vite-plugin-vue-devtools": "^8.1.1",
     "vitest": "^4.1.2",
     "vue-tsc": "^3.2.6"
