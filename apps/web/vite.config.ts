@@ -6,7 +6,6 @@ import vueJsx from "@vitejs/plugin-vue-jsx";
 import tailwindcss from "@tailwindcss/vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { VitePWA } from "vite-plugin-pwa";
-import mkcert from "vite-plugin-mkcert";
 
 export default defineConfig({
   plugins: [
@@ -14,7 +13,6 @@ export default defineConfig({
     vueJsx(),
     tailwindcss(),
     vueDevTools(),
-    mkcert(),
     VitePWA({
       registerType: "prompt",
       manifest: false,
@@ -37,16 +35,11 @@ export default defineConfig({
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "default-cache",
-              expiration: { maxAgeSeconds: 60 * 60 * 24 },
+              expiration: { maxAgeSeconds: 60 * 60 * 24 * 7 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },
         ],
-      },
-      devOptions: {
-        enabled: true,
-        type: "module",
-        navigateFallback: "/index.html",
       },
     }),
   ],
