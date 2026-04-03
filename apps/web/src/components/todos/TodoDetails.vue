@@ -3,11 +3,10 @@ import Badge from "@/components/ui/badge/Badge.vue";
 import Icon from "@/components/icons/Icon.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useVehicles } from "@/lib/composables/useVehicles";
-import type { BaseTodo } from "@repo/validation";
+import type { BaseTodo, ImageAsset } from "@repo/validation";
 import { computed } from "vue";
 import { useTimeAgoIntl } from "@vueuse/core";
 import DetailRow from "@/components/ui/DetailRow.vue";
-import StatCard from "@/components/ui/StatCard.vue";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
@@ -19,7 +18,7 @@ const props = withDefaults(
     /** Show vehicle info (name/avatar) */
     showVehicle?: boolean;
     /** Vehicle image src (for full variant) */
-    vehicleImage?: string | null;
+    vehicleImage?: ImageAsset | null;
     /** Vehicle type code (for full variant avatar fallback) */
     vehicleType?: string | null;
   }>(),
@@ -146,7 +145,7 @@ const vehicleName = computed(() => getVehicleNameById(props.todo.vehicleId));
   <div v-else class="todo-details-full flex flex-col gap-5">
     <!-- Vehicle identity -->
     <div v-if="showVehicle && vehicleName" class="flex items-center gap-3.5">
-      <VehicleAvatar :src="vehicleImage" :type="vehicleType" class="h-14 w-20 shrink-0 rounded-lg" />
+      <VehicleAvatar :image="vehicleImage" :type="vehicleType" class="h-14 w-20 shrink-0 rounded-lg" />
       <div class="flex min-w-0 flex-col gap-0.5">
         <span class="text-foreground truncate text-[15px] leading-tight font-medium">{{ vehicleName }}</span>
         <span class="text-muted-foreground text-xs">{{ createdDate }}</span>

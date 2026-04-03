@@ -1,32 +1,31 @@
 <script setup lang="ts">
 import VehicleTypeIcon from "@/components/icons/VehicleTypeIcon.vue";
 import { twMerge } from "tailwind-merge";
+import type { ImageAsset } from "@repo/validation";
+import Image from "@/components/files/images/Image.vue";
+import { computed } from "vue";
 
 const props = defineProps<{
-  src: string | null | undefined;
+  image?: ImageAsset | null;
+  src?: string;
   type: string | null | undefined;
   imgShadow?: boolean;
-  alt?: string;
   class?: string;
   hoverEffect?: boolean;
 }>();
+
+const imageClass = computed(() =>
+  twMerge(
+    "h-full w-full",
+    props.hoverEffect ? "scale-100 transition-transform duration-500 group-hover:scale-105" : "",
+  ),
+);
 </script>
 
 <template>
   <div :class="twMerge('bg-muted group relative h-full w-full overflow-hidden rounded', props.class)">
-    <img
-      v-if="props.src"
-      :src="props.src"
-      loading="lazy"
-      decoding="async"
-      :alt="props.alt || 'Vehicle Image'"
-      :class="
-        twMerge(
-          'h-full w-full object-cover object-center',
-          props.hoverEffect ? 'scale-100 transition-transform duration-500 group-hover:scale-105' : '',
-        )
-      "
-    />
+    <Image v-if="props.image || props.src" :image="props.image" :src="props.src" :class="imageClass" />
+
     <div v-else class="grid h-full place-items-center rounded">
       <VehicleTypeIcon
         v-if="props.type"

@@ -20,6 +20,8 @@ import Badge from "@/components/ui/badge/Badge.vue";
 import { onClickOutside } from "@vueuse/core";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { getConsumptionUnitNamekey } from "@repo/validation";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
 
 // Register ECharts components
 use([CanvasRenderer, LineChart, TooltipComponent, GridComponent]);
@@ -260,9 +262,13 @@ onClickOutside(chartContainer, () => {
           </div>
         </template>
       </VChart>
-      <div v-if="chartData && chartData.length < 1" class="absolute inset-0 grid place-items-center">
-        <p class="text-muted-foreground m-auto text-center">Not enough data to display consumption chart.</p>
-      </div>
+      <Empty v-if="chartData && chartData.length < 1" class="card absolute inset-0 grid place-items-center">
+        <EmptyContent>
+          <EmptyTitle>Not enough data</EmptyTitle>
+
+          <p class="text-muted-foreground m-auto text-center">Not enough data to display consumption chart.</p>
+        </EmptyContent>
+      </Empty>
     </div>
   </div>
 </template>

@@ -21,7 +21,7 @@ defineExpose({
   <div class="mb-2 w-full md:mb-3 lg:mb-6" data-cy="vehicle-hero">
     <div class="relative h-60 overflow-hidden">
       <VehicleAvatar
-        :src="currentVehicle?.vehicleData.image?.medium.url"
+        :image="currentVehicle?.vehicleData.image"
         :type="currentVehicle?.vehicleData.type.code"
         class="absolute inset-0 h-60 w-full rounded-none"
       />
@@ -32,7 +32,7 @@ defineExpose({
       <MainContentWrapper class="flex w-full justify-between">
         <div class="flex w-full gap-8">
           <VehicleAvatar
-            :src="currentVehicle?.vehicleData.image?.large.url"
+            :image="currentVehicle?.vehicleData.image"
             :type="currentVehicle?.vehicleData.type.code"
             class="hidden aspect-video h-28 w-fit shrink-0 shadow-md shadow-black/30 lg:block"
           />

@@ -72,7 +72,7 @@ function handleEdit() {
     <template v-else-if="maintenance">
       <!-- Vehicle identity -->
       <div class="flex items-start gap-4">
-        <VehicleAvatar :src="vehicle?.image" :type="vehicle?.type.code" class="h-16 w-22 shrink-0 rounded-lg" />
+        <VehicleAvatar :image="vehicle?.image" :type="vehicle?.type.code" class="h-16 w-22 shrink-0 rounded-lg" />
         <div class="flex min-w-0 flex-col gap-1">
           <h3 class="truncate text-lg leading-tight font-medium">{{ vehicle?.name }}</h3>
           <div class="flex flex-wrap items-center gap-1.5">
