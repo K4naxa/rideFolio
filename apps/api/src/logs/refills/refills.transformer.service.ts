@@ -50,7 +50,7 @@ export class RefillsTransformerService {
   ): TRefillForClient {
     const isVehicleHourly = refill.vehicle.odometerType === 'HOUR';
     const userConsumptionUnit = isVehicleHourly ? user.consumptionUnitCode_hour : user.consumptionUnitCode_distance;
-    const odometerBaseValue = isVehicleHourly ? refill.vehicle.odometer_hour : refill.vehicle.odometer_km;
+    const odometerBaseValue = isVehicleHourly ? refill.odometer_hour : refill.odometer_km;
     const consumptionBaseValue = isVehicleHourly ? refill.consumption_L_per_hour : refill.consumption_L_per_100km;
     const hourOrDistance = isVehicleHourly ? 'HOUR' : 'DISTANCE';
 
