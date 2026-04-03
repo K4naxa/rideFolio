@@ -161,7 +161,7 @@ export class RefillsService {
       });
 
       // Update user's storage usage
-      await this.limitsService.incrementStorageUsage(tx, vehicle.ownerId, 'REFILL', byteSize);
+      await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, byteSize);
     });
   }
 
@@ -259,7 +259,7 @@ export class RefillsService {
       });
 
       // Decrement storage
-      await this.limitsService.decrementStorageUsage(tx, vehicle.ownerId, 'REFILL', existingRefill.sizeBytes);
+      await this.limitsService.decrementDatabaseStorageUsage(tx, vehicle.ownerId, existingRefill.sizeBytes);
     });
   }
 
@@ -357,7 +357,7 @@ export class RefillsService {
         ? await this.calculateConsumption(tx, updatedRefill, normalizedOdometer, fuelLiters, isHourly)
         : null;
 
-      // Persist new self consumption
+      // Persist new self-consumption
       await tx.refill.update({
         where: { id: refillId },
         data: {
@@ -437,7 +437,7 @@ export class RefillsService {
       });
 
       // Phase 7: Sync storage
-      await this.limitsService.syncStorageUsage(tx, vehicle.ownerId, 'REFILL', existingRefill.sizeBytes, newByteSize);
+      await this.limitsService.syncDatabaseStorageUsage(tx, vehicle.ownerId, existingRefill.sizeBytes, newByteSize);
     });
   }
 

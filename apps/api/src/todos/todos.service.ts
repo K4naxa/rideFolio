@@ -33,7 +33,7 @@ export class TodosService {
     const { dueOdometer_km, dueOdometer_hour } = this.normalizeOdometerForStorage(todoDto.dueOdometer, vehicle);
 
     const newTodo = await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.incrementStorageUsage(tx, vehicle.ownerId, 'TODO', sizeBytes);
+      await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, sizeBytes);
       return tx.todo.create({
         data: {
           vehicleId: todoDto.vehicleId,
@@ -152,7 +152,7 @@ export class TodosService {
       });
 
       // Decrement vehicle owner's storage usage
-      await this.limitsService.decrementStorageUsage(tx, todo.vehicle.ownerId, 'TODO', todo.sizeBytes);
+      await this.limitsService.decrementDatabaseStorageUsage(tx, todo.vehicle.ownerId, todo.sizeBytes);
     });
   }
 
@@ -174,7 +174,7 @@ export class TodosService {
     const { dueOdometer_km, dueOdometer_hour } = this.normalizeOdometerForStorage(dueOdometer, oldTodo.vehicle);
 
     const updatedTodo = await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.syncStorageUsage(tx, ownerId, 'TODO', oldTodo.sizeBytes, newSizeBytes);
+      await this.limitsService.syncDatabaseStorageUsage(tx, ownerId, oldTodo.sizeBytes, newSizeBytes);
       return tx.todo.update({
         where: { id: todoId },
         data: {

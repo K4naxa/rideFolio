@@ -141,7 +141,7 @@ export class MaintenanceService {
         });
 
         // Update user's storage usage
-        await this.limitsService.incrementStorageUsage(tx, vehicle.ownerId, 'MAINTENANCE', sizeBytes);
+        await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, sizeBytes);
       }
     });
   }
@@ -176,12 +176,7 @@ export class MaintenanceService {
       }
 
       // Decrement storage
-      await this.limitsService.decrementStorageUsage(
-        tx,
-        maintenance.vehicle.ownerId,
-        'MAINTENANCE',
-        maintenance.sizeBytes,
-      );
+      await this.limitsService.incrementDatabaseStorageUsage(tx, maintenance.vehicle.ownerId, maintenance.sizeBytes);
     });
   }
 

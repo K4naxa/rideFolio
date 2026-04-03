@@ -197,21 +197,13 @@ export class LimitsService {
   async decrementStorageUsage(
     tx: Prisma.TransactionClient,
     storageOwnerId: string | null | undefined,
-    category: StorageUsageCategory,
     bytesToSubtract: number,
   ): Promise<void> {
     if (!storageOwnerId) return;
     await tx.user.update({
       where: { id: storageOwnerId },
       data: {
-        storageUsageBytes: { decrement: BigInt(bytesToSubtract) },
-      },
-    });
-
-    await tx.storageUsage.update({
-      where: { userId_category: { userId: storageOwnerId, category } },
-      data: {
-        bytes: { decrement: BigInt(bytesToSubtract) },
+        databaseStorageBytes: { decrement: BigInt(bytesToSubtract) },
       },
     });
   }
@@ -236,13 +228,6 @@ export class LimitsService {
         where: { id: storageOwnerId },
         data: {
           storageUsageBytes: delta > 0 ? { increment: BigInt(delta) } : { decrement: BigInt(-delta) },
-        },
-      }),
-
-      tx.storageUsage.update({
-        where: { userId_category: { userId: storageOwnerId, category } },
-        data: {
-          bytes: delta > 0 ? { increment: BigInt(delta) } : { decrement: BigInt(-delta) },
         },
       }),
     ]);

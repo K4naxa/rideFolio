@@ -20,7 +20,7 @@ export class ShoppingListService {
     const sizeBytes = await this.limitsService.canCreateLog(userSession.user.id, vehicle.ownerId, itemDto);
 
     return await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.incrementStorageUsage(tx, vehicle.ownerId, 'SHOPPING_LIST', sizeBytes);
+      await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, sizeBytes);
       return tx.shoppingListItem.create({
         data: {
           ...itemDto,
@@ -73,7 +73,7 @@ export class ShoppingListService {
     if (!item) throw new AppNotFoundException();
 
     await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.decrementStorageUsage(tx, item.vehicle.ownerId, 'SHOPPING_LIST', item.sizeBytes);
+      await this.limitsService.decrementDatabaseStorageUsage(tx, item.vehicle.ownerId, item.sizeBytes);
       await tx.shoppingListItem.delete({ where: { id: item.id } });
     });
   }

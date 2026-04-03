@@ -19,7 +19,7 @@ export class QuicklinksService {
     const sizeBytes = await this.limitsService.canCreateLog(userSession.user.id, userSession.user.id, quickLink);
 
     return await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.incrementStorageUsage(tx, userSession.user.id, 'QUICK_LINK', sizeBytes);
+      await this.limitsService.incrementDatabaseStorageUsage(tx, userSession.user.id, sizeBytes);
       return tx.quickLink.create({
         data: {
           userId: userSession.user.id,
@@ -37,7 +37,7 @@ export class QuicklinksService {
     if (!quicklink) throw new Error('Quicklink not found');
 
     return await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.decrementStorageUsage(tx, userSession.user.id, 'QUICK_LINK', quicklink.sizeBytes);
+      await this.limitsService.decrementDatabaseStorageUsage(tx, userSession.user.id, quicklink.sizeBytes);
       return tx.quickLink.delete({
         where: {
           userId: userSession.user.id,

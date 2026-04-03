@@ -73,7 +73,7 @@ export class VehiclesService {
           await tx.vehicle.update({ where: { id: vehicle.id }, data: { imageAssetId: assetId } });
         }
 
-        await this.limitsService.incrementStorageUsage(tx, userSession.user.id, 'VEHICLE', byteSize);
+        await this.limitsService.incrementDatabaseStorageUsage(tx, userSession.user.id, byteSize);
         vehicleId = vehicle.id;
       });
 
@@ -128,28 +128,18 @@ export class VehiclesService {
     const notesBytes = notesSum._sum.sizeBytes ?? 0;
     const shoppingListItemsBytes = shoppingSum._sum.sizeBytes ?? 0;
 
+    const totalBytes =
+      vehicleBytes + refillsBytes + maintenancesBytes + todosBytes + notesBytes + shoppingListItemsBytes;
+
     // Delete imageAsset from s3
     const s3Files = vehicle.imageAsset?.files;
 
     await this.prisma.$transaction(async (tx) => {
       await Promise.all([
         tx.vehicle.delete({ where: { id: vehicle.id } }),
-        this.limitsService.decrementStorageUsage(tx, userSession.user.id, 'VEHICLE', vehicleBytes),
-        refillsBytes > 0
-          ? this.limitsService.decrementStorageUsage(tx, userSession.user.id, 'REFILL', refillsBytes)
-          : Promise.resolve(),
-        maintenancesBytes > 0
-          ? this.limitsService.decrementStorageUsage(tx, userSession.user.id, 'MAINTENANCE', maintenancesBytes)
-          : Promise.resolve(),
-        todosBytes > 0
-          ? this.limitsService.decrementStorageUsage(tx, userSession.user.id, 'TODO', todosBytes)
-          : Promise.resolve(),
-        notesBytes > 0
-          ? this.limitsService.decrementStorageUsage(tx, userSession.user.id, 'NOTE', notesBytes)
-          : Promise.resolve(),
-        shoppingListItemsBytes > 0
-          ? this.limitsService.decrementStorageUsage(tx, userSession.user.id, 'SHOPPING_LIST', shoppingListItemsBytes)
-          : Promise.resolve(),
+
+        // update the user's database storage
+        this.limitsService.decrementDatabaseStorageUsage(tx, userSession.user.id, totalBytes),
       ]);
     });
 

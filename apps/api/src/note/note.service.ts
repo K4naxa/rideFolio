@@ -23,7 +23,7 @@ export class NoteService {
     const sizeBytes = await this.limitsService.canCreateLog(userSession.user.id, vehicle.ownerId, data);
 
     const newNote = await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.incrementStorageUsage(tx, vehicle.ownerId, 'NOTE', sizeBytes);
+      await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, sizeBytes);
       return tx.note.create({
         data: {
           ...data,
@@ -66,7 +66,7 @@ export class NoteService {
     // Perform update (with or without storage sync)
     if (shouldSync) {
       return await this.prisma.$transaction(async (tx) => {
-        await this.limitsService.syncStorageUsage(tx, vehicle.ownerId, 'NOTE', note.sizeBytes, newSize);
+        await this.limitsService.syncDatabaseStorageUsage(tx, vehicle.ownerId, note.sizeBytes, newSize);
 
         const updatedNote = await tx.note.update({
           where: { id: noteId },
@@ -112,7 +112,7 @@ export class NoteService {
     if (!note) throw new AppNotFoundException();
 
     await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.decrementStorageUsage(tx, note.vehicle.ownerId, 'NOTE', note.sizeBytes);
+      await this.limitsService.decrementDatabaseStorageUsage(tx, note.vehicle.ownerId, note.sizeBytes);
       await tx.note.delete({ where: { id: note.id } });
     });
   }
