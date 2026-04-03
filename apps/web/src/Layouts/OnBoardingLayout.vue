@@ -2,7 +2,7 @@
 import { Car, Settings } from "@lucide/vue";
 import { useRoute } from "vue-router";
 import { computed } from "vue";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/lib/utils.ts";
 
 const route = useRoute();
 const totalSteps = 2;
@@ -18,7 +18,7 @@ const step = computed(() => {
   <div class="flex min-h-screen items-center justify-center">
     <div
       :class="
-        twMerge(
+        cn(
           'mx-auto w-full space-y-6 overflow-hidden transition-all duration-300',
           step === 0 ? 'max-w-lg' : 'max-w-2xl',
         )

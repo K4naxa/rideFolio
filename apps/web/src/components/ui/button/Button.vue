@@ -4,7 +4,7 @@ import { Primitive } from "reka-ui";
 import type { HTMLAttributes } from "vue";
 import type { ButtonVariants } from ".";
 import { buttonVariants } from ".";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/lib/utils.ts";
 
 interface Props extends PrimitiveProps {
   variant?: ButtonVariants["variant"];
@@ -22,7 +22,7 @@ const props = withDefaults(defineProps<Props>(), {
     data-slot="button"
     :as="as"
     :as-child="asChild"
-    :class="twMerge(buttonVariants({ variant, size }), props.class)"
+    :class="cn(buttonVariants({ variant, size }), props.class)"
   >
     <slot />
   </Primitive>

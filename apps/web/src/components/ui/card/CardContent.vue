@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   class?: HTMLAttributes["class"];
@@ -8,7 +8,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div data-slot="card-content" :class="twMerge('px-4 lg:px-6', props.class)">
+  <div data-slot="card-content" :class="cn('px-4 lg:px-6', props.class)">
     <slot />
   </div>
 </template>

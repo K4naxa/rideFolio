@@ -22,8 +22,8 @@ import {
   type PartLocation,
 } from "@repo/validation";
 import { timestamp } from "@vueuse/core";
-import { twMerge } from "tailwind-merge";
 import { computed, ref } from "vue";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   partCategories: MaintenanceCategoryWithParts[] | undefined;
@@ -63,11 +63,7 @@ const selectedCategory = ref<MaintenanceCategoryWithParts | null>(null);
 const selectedPart = ref<MaintenanceCategoryPart | null>(null);
 const isDrawerOpen = ref(false);
 
-const tabs: DrawerTab[] = [
-  { id: "category" },
-  { id: "part" },
-  { id: "details" },
-];
+const tabs: DrawerTab[] = [{ id: "category" }, { id: "part" }, { id: "details" }];
 
 const activeTab = computed(() => {
   if (!selectedCategory.value) return "category";
@@ -210,7 +206,9 @@ function handleCancel() {
         <template #details>
           <section class="space-y-4 px-4" v-if="selectedPart">
             <div class="mb-4 flex items-center gap-4">
-              <Button variant="outline" type="button" @click="selectPart(null)"> <Icon name="chevronLeft" /> Back</Button>
+              <Button variant="outline" type="button" @click="selectPart(null)">
+                <Icon name="chevronLeft" /> Back</Button
+              >
               <Label class="text-muted-foreground text-base"> {{ selectedPart.code }} </Label>
             </div>
 
@@ -224,7 +222,7 @@ function handleCancel() {
                   type="button"
                   variant="outline"
                   :class="
-                    twMerge(
+                    cn(
                       'flex-1 justify-center',
                       newPart.locations.includes(location) ? 'bg-primary! text-primary-foreground!' : '',
                     )

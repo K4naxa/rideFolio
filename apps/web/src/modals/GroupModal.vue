@@ -21,12 +21,12 @@ import { useGroupCreate, useGroupUpdate } from "@/lib/queries/groups/group-mutat
 import { useGroupDetails } from "@/lib/queries/groups/group-queries";
 import { useModalStore } from "@/stores/modal";
 import { GroupSchema } from "@repo/validation";
-import { twMerge } from "tailwind-merge";
 import { ErrorMessage, Field, useForm } from "vee-validate";
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 import FormInput from "@/components/forms/FormInput.vue";
+import { cn } from "@/lib/utils.ts";
 
 const router = useRouter();
 const { mutateAsync: createGroup } = useGroupCreate();
@@ -184,7 +184,7 @@ const onSubmit = handleSubmit(async (values) => {
                     )
                   "
                   :class="
-                    twMerge(
+                    cn(
                       'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
                       value?.includes(vehicleData.id) ? 'border-primary!' : 'border-border',
                     )
@@ -208,7 +208,7 @@ const onSubmit = handleSubmit(async (values) => {
                     )
                   "
                   :class="
-                    twMerge(
+                    cn(
                       'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
                       value?.includes(data.id) ? 'border-primary!' : 'border-border',
                     )

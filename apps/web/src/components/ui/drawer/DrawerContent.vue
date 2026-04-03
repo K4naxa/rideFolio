@@ -5,7 +5,6 @@ import { type HTMLAttributes } from "vue";
 import { DrawerContent, DrawerPortal } from "vaul-vue";
 import { cn } from "@/lib/utils";
 import DrawerOverlay from "./DrawerOverlay.vue";
-import { twMerge } from "tailwind-merge";
 
 defineOptions({
   inheritAttrs: false,
@@ -53,7 +52,7 @@ const forwarded = useForwardPropsEmits(props, emits);
       <!-- Normal pill for when whole content is draggable.-->
       <div
         :class="
-          twMerge(
+          cn(
             'bg-muted mx-auto mt-4 hidden h-2 w-28 shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block',
             props.hidePill && 'hidden!',
           )

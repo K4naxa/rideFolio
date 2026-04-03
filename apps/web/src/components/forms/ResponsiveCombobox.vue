@@ -16,8 +16,8 @@ import ScrollArea from "@/components/ui/scroll-area/ScrollArea.vue";
 import { Separator } from "@/components/ui/separator";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
-import { twMerge } from "tailwind-merge";
 import { computed, ref, watch } from "vue";
+import { cn } from "@/lib/utils.ts";
 
 interface Props {
   modelValue?: T | null;
@@ -185,7 +185,7 @@ watch(
             :key="getKey(item)"
             @click="select(item)"
             :class="
-              twMerge(
+              cn(
                 'flex w-full items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-start',
                 'hover:bg-accent',
                 item === props.modelValue ? 'bg-accent/50 font-medium' : '',
@@ -228,7 +228,7 @@ watch(
             :key="getKey(item)"
             @click="select(item)"
             :class="
-              twMerge(
+              cn(
                 'flex w-full items-center gap-3 rounded-sm px-2 py-1.5 text-start',
                 'hover:bg-accent',
                 isSelected(item) ? 'bg-accent/50 font-medium' : '',

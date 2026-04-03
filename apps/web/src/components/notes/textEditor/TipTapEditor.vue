@@ -5,10 +5,10 @@ import TextAlign from "@tiptap/extension-text-align";
 import Highlight from "@tiptap/extension-highlight";
 import Placeholder from "@tiptap/extension-placeholder";
 import { computed, type HTMLAttributes, watch } from "vue";
-import { twMerge } from "tailwind-merge";
 import { CharacterCount } from "@tiptap/extension-character-count";
 import EditorMenuBar from "./EditorMenuBar.vue";
 import Icon from "@/components/icons/Icon.vue";
+import { cn } from "@/lib/utils.ts";
 
 const CHARACTER_LIMIT = 25000;
 
@@ -123,7 +123,7 @@ defineExpose({
 
     <div
       :class="
-        twMerge(
+        cn(
           'scrollbar bg-input [&_input]: [&_input]: flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-y-auto rounded border-0 p-4 [&_input]:focus-visible:ring-0! [&_input]:focus-visible:outline-0! ' +
             '[&_input]:text-foreground/90',
           characterCountIsAtLimit ? 'border-destructive rounded border' : '',

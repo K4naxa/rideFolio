@@ -9,11 +9,11 @@ import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useGroupAddVehicles } from "@/lib/queries/groups/group-mutations";
 import type { GroupDetails } from "@repo/validation";
-import { twMerge } from "tailwind-merge";
 import { ErrorMessage, Field, useForm } from "vee-validate";
 import { computed } from "vue";
 import { toast } from "vue-sonner";
 import { array, cuid, object } from "zod";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   open: boolean;
@@ -76,7 +76,7 @@ const submit = handleSubmit(async (values) => {
                 )
               "
               :class="
-                twMerge(
+                cn(
                   'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
                   value?.includes(vehicleData.id) ? 'border-primary!' : 'border-border',
                 )

@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { computed, type HTMLAttributes, ref } from "vue";
-import { twMerge } from "tailwind-merge";
 import Label from "../ui/label/Label.vue";
+import { cn } from "@/lib/utils.ts";
 
 export interface ResponsiveSelectOption<T> {
   value: T;
@@ -81,7 +81,7 @@ function fromSelectValue(value: string): T {
     :disabled="disabled"
     @update:model-value="(value) => handleSelect(fromSelectValue(String(value)))"
   >
-    <SelectTrigger :class="twMerge('w-full', inputStyle ? 'bg-input border-border text-base' : '', triggerClass)">
+    <SelectTrigger :class="cn('w-full', inputStyle ? 'bg-input border-border text-base' : '', triggerClass)">
       <template v-if="selectedOption">
         <span class="placeholder:text-muted-foreground text-foreground flex items-center gap-2">
           <Icon :name="selectedOption.icon" v-if="selectedOption.icon" class="h-4 w-4" />
@@ -115,7 +115,7 @@ function fromSelectValue(value: string): T {
         :disabled="disabled"
         variant="outline"
         :class="
-          twMerge(
+          cn(
             'h-fit w-full justify-between truncate text-base font-normal',
             !modelValue && 'text-muted-foreground',
             inputStyle ? 'bg-input! border-border! border px-3 py-2! text-base' : '',
@@ -146,7 +146,7 @@ function fromSelectValue(value: string): T {
           :key="String(option.value)"
           :aria-selected="modelValue === option.value"
           :disabled="option.disabled"
-          :class="twMerge('flex h-12 items-center justify-start text-base', modelValue === option.value && '')"
+          :class="cn('flex h-12 items-center justify-start text-base', modelValue === option.value && '')"
           @click="handleSelect(option.value)"
         >
           <Icon :name="option.icon" v-if="option.icon" />

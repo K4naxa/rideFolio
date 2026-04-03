@@ -3,8 +3,8 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import type { HTMLAttributes } from "vue";
-import { twMerge } from "tailwind-merge";
 import { useNotifications } from "@/lib/composables/useNotifications.ts";
+import { cn } from "@/lib/utils.ts";
 
 defineProps<{
   wrapperClass?: HTMLAttributes["class"];
@@ -21,7 +21,7 @@ const { hasUnreadNotifications } = useNotifications();
   <header
     v-if="isMobile"
     class="sticky top-0 z-20 flex h-(--app-header-height) w-full items-center gap-2 border-none px-4"
-    :class="twMerge('bg-background border-b', wrapperClass)"
+    :class="cn('bg-background border-b', wrapperClass)"
     :style="headerStyle"
   >
     <!-- Left: always the sidebar trigger -->

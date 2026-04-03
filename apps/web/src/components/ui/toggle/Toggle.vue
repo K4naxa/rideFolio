@@ -5,7 +5,7 @@ import type { HTMLAttributes } from "vue";
 import type { ToggleVariants } from ".";
 import { toggleVariants } from ".";
 import { reactiveOmit } from "@vueuse/core";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/lib/utils.ts";
 
 const props = withDefaults(
   defineProps<
@@ -33,7 +33,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
     v-slot="slotProps"
     data-slot="toggle"
     v-bind="forwarded"
-    :class="twMerge(toggleVariants({ variant, size }), props.class)"
+    :class="cn(toggleVariants({ variant, size }), props.class)"
   >
     <slot v-bind="slotProps" />
   </Toggle>

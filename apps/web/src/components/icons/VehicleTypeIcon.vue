@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from "vue";
-import { twMerge } from "tailwind-merge";
 import Icon from "./Icon.vue";
 import type { IconProps } from "@/components/icons/Icon.vue";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   type: string;
@@ -15,5 +15,5 @@ const iconName = computed<IconProps["name"]>(() =>
 </script>
 
 <template>
-  <Icon :name="iconName" :class="twMerge(`size-4`, props.class)" />
+  <Icon :name="iconName" :class="cn(`size-4`, props.class)" />
 </template>

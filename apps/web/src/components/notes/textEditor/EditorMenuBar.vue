@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { type Component, computed, h } from "vue";
-import { twMerge } from "tailwind-merge";
 import { type Editor } from "@tiptap/vue-3";
 import Toggle from "@/components/ui/toggle/Toggle.vue";
 import {
@@ -19,6 +18,7 @@ import {
   Strikethrough,
 } from "@lucide/vue";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
+import { cn } from "@/lib/utils.ts";
 
 interface MenuOptions {
   icon: Component;
@@ -175,7 +175,7 @@ const menuOptions = computed<MenuOptions[]>(() => {
   <ScrollableNav class="mb-2">
     <div
       v-if="props.editor"
-      :class="twMerge('bg-background flex w-full min-w-fit items-center gap-1.5 rounded border p-1', props.class)"
+      :class="cn('bg-background flex w-full min-w-fit items-center gap-1.5 rounded border p-1', props.class)"
     >
       <Toggle
         v-for="option in menuOptions"

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { MaintenanceCategoryWithParts, MaintenancePartInput, PartLocation } from "@repo/validation";
-import { twMerge } from "tailwind-merge";
 import PopoverTrigger from "../../../components/ui/popover/PopoverTrigger.vue";
 import PopoverContent from "../../../components/ui/popover/PopoverContent.vue";
 import { Badge } from "@/components/ui/badge";
 import Icon from "@/components/icons/Icon.vue";
 import Button from "../../../components/ui/button/Button.vue";
 import { Popover } from "@/components/ui/popover";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   part: MaintenancePartInput;
@@ -60,10 +60,7 @@ function isLocationSelected(location: PartLocation, part: MaintenancePartInput):
               type="button"
               variant="outline"
               :class="
-                twMerge(
-                  'flex-1 justify-center',
-                  isLocationSelected(loc, part) ? 'bg-primary! text-primary-foreground!' : '',
-                )
+                cn('flex-1 justify-center', isLocationSelected(loc, part) ? 'bg-primary! text-primary-foreground!' : '')
               "
               @click="emit('locationToggle', loc, part)"
               :key="loc.id"
@@ -111,10 +108,7 @@ function isLocationSelected(location: PartLocation, part: MaintenancePartInput):
           type="button"
           variant="outline"
           :class="
-            twMerge(
-              'flex-1 justify-center',
-              isLocationSelected(loc, part) ? 'bg-primary! text-primary-foreground!' : '',
-            )
+            cn('flex-1 justify-center', isLocationSelected(loc, part) ? 'bg-primary! text-primary-foreground!' : '')
           "
           @click="emit('locationToggle', loc, part)"
           :key="loc.id"

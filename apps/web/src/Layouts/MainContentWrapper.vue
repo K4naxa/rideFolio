@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { twMerge } from "tailwind-merge";
 import type { HtmlHTMLAttributes } from "vue";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   class?: HtmlHTMLAttributes["class"];
@@ -10,7 +10,7 @@ const props = defineProps<{
 <template>
   <div data-slot="main-content-wrapper" class="h-full w-full">
     <slot name="mobile-header" />
-    <div :class="[twMerge('mainContentPadding mx-auto h-full w-full max-w-370', props.class)]">
+    <div :class="cn('mainContentPadding mx-auto h-full w-full max-w-370', props.class)">
       <slot />
     </div>
   </div>

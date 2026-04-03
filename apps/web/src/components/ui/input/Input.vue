@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { type HTMLAttributes, useTemplateRef, type InputHTMLAttributes } from "vue";
-import { twMerge } from "tailwind-merge";
 import Label from "../label/Label.vue";
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
+import { cn } from "@/lib/utils.ts";
 
 defineOptions({
   inheritAttrs: true,
@@ -86,7 +86,7 @@ const inputRef = useTemplateRef("inputRef");
         @input="handleInput"
         @blur="handleBlur"
         :class="
-          twMerge(
+          cn(
             'file:text-foreground selection:bg-primary selection:text-primary-foreground flex-1 bg-transparent outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium',
             props.inputClass,
           )

@@ -3,7 +3,7 @@ import type { TabsListProps } from "reka-ui";
 import { TabsList } from "reka-ui";
 import type { HTMLAttributes } from "vue";
 import { reactiveOmit } from "@vueuse/core";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<TabsListProps & { class?: HTMLAttributes["class"] }>();
 
@@ -15,10 +15,7 @@ const delegatedProps = reactiveOmit(props, "class");
     data-slot="tabs-list"
     v-bind="delegatedProps"
     :class="
-      twMerge(
-        'bg-muted text-muted-foreground inline-flex w-fit items-center justify-center rounded-lg p-1',
-        props.class,
-      )
+      cn('bg-muted text-muted-foreground inline-flex w-fit items-center justify-center rounded-lg p-1', props.class)
     "
   >
     <slot />

@@ -87,12 +87,12 @@ import {
   Pause,
   Play,
 } from "@lucide/vue";
-import { twMerge } from "tailwind-merge";
 import TooltipTrigger from "../ui/tooltip/TooltipTrigger.vue";
 import Tooltip from "../ui/tooltip/Tooltip.vue";
 import TooltipContent from "../ui/tooltip/TooltipContent.vue";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { onClickOutside } from "@vueuse/core";
+import { cn } from "@/lib/utils.ts";
 
 type IconSize = "sm" | "md" | "lg" | "xl" | "2xl";
 
@@ -291,7 +291,7 @@ const iconMap: Record<IconName, LucideIcon> = {
 };
 
 const iconComponent = computed(() => iconMap[props.name]);
-const iconClass = computed(() => twMerge(iconSizes[props.size], "stroke-current text-current", props.class));
+const iconClass = computed(() => cn(iconSizes[props.size], "stroke-current text-current", props.class));
 
 const tooltipOpen = ref(false);
 

@@ -18,7 +18,7 @@ import DrawerDescription from "@/components/ui/drawer/DrawerDescription.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import DrawerFooter from "@/components/ui/drawer/DrawerFooter.vue";
 import DrawerClose from "@/components/ui/drawer/DrawerClose.vue";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/lib/utils.ts";
 
 interface VehicleSelectProps {
   value?: string;
@@ -68,14 +68,12 @@ function handleSelect(value: string) {
         <button
           v-if="selectedVehicle"
           type="button"
-          :class="
-            twMerge('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)
-          "
+          :class="cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)"
         >
           <VehicleItem :vehicle="selectedVehicle.vehicleData" variant="small" />
           <Icon name="chevronDown" class="text-muted-foreground mr-2" />
         </button>
-        <button v-else type="button" :class="twMerge('inputField justify-between', props.triggerClass)">
+        <button v-else type="button" :class="cn('inputField justify-between', props.triggerClass)">
           <span class="text-muted-foreground py-2">{{ placeholder }}</span>
           <Icon name="chevronDown" class="text-muted-foreground" />
         </button>
@@ -117,14 +115,12 @@ function handleSelect(value: string) {
         <button
           v-if="selectedVehicle"
           type="button"
-          :class="
-            twMerge('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)
-          "
+          :class="cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)"
         >
           <VehicleItem :vehicle="selectedVehicle.vehicleData" variant="small" />
           <Icon name="chevronDown" class="text-muted-foreground mr-2" />
         </button>
-        <button v-else type="button" :class="twMerge('inputField justify-between', props.triggerClass)">
+        <button v-else type="button" :class="cn('inputField justify-between', props.triggerClass)">
           <span class="text-muted-foreground py-2">{{ placeholder }}</span>
           <Icon name="chevronDown" class="text-muted-foreground" />
         </button>

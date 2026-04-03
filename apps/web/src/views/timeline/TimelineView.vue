@@ -7,7 +7,6 @@ import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import { useTimelineQuery } from "@/lib/queries/timeline/timeline-query.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import type { TimelineEventType, TimelineItem, TimelineQueryInput } from "@repo/validation";
-import { twMerge } from "tailwind-merge";
 import { computed, ref } from "vue";
 import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 import DateInput from "@/components/forms/DateInput.vue";
@@ -19,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useVehicles } from "@/lib/composables/useVehicles.ts";
 import { useModalStore } from "@/stores/modal.ts";
+import { cn } from "@/lib/utils.ts";
 
 // ─── Filters state ──────────────────────────────────────────────────────────
 
@@ -238,7 +238,7 @@ function handleItemClick(item: TimelineItem) {
         <div class="flex items-center gap-2 overflow-x-auto">
           <button
             :class="
-              twMerge(
+              cn(
                 'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
                 allTypesActive
                   ? 'border-primary bg-primary text-primary-foreground'
@@ -254,7 +254,7 @@ function handleItemClick(item: TimelineItem) {
             v-for="tf in typeFilters"
             :key="tf.type"
             :class="
-              twMerge(
+              cn(
                 'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
                 isTypeActive(tf.type)
                   ? 'border-primary bg-primary text-primary-foreground'
@@ -383,7 +383,7 @@ function handleItemClick(item: TimelineItem) {
           <!-- Date-group divider -->
           <div
             :class="
-              twMerge(
+              cn(
                 'from-background mobileOffScreenScroll sticky top-(--app-header-height) z-10 mb-4 flex items-center gap-3 bg-linear-to-b to-transparent py-1 backdrop-blur-sm md:top-14',
                 groupIdx > 0 && 'mt-8',
               )
@@ -408,24 +408,19 @@ function handleItemClick(item: TimelineItem) {
               <div class="flex w-8 shrink-0 flex-col items-center">
                 <div
                   class="w-px flex-1"
-                  :class="twMerge('mb-1 w-px flex-1', itemIdx === 0 ? 'bg-transparent' : 'bg-border')"
+                  :class="cn('mb-1 w-px flex-1', itemIdx === 0 ? 'bg-transparent' : 'bg-border')"
                   style="min-height: 1.5rem"
                 />
                 <div
                   :class="
-                    twMerge(
-                      'flex size-8 shrink-0 items-center justify-center rounded-full',
-                      typeConfig[item.type].bgClass,
-                    )
+                    cn('flex size-8 shrink-0 items-center justify-center rounded-full', typeConfig[item.type].bgClass)
                   "
                 >
                   <Icon :name="typeConfig[item.type].icon" size="sm" :class="typeConfig[item.type].iconClass" />
                 </div>
                 <!-- Connector line to next item -->
                 <div
-                  :class="
-                    twMerge('mt-1 w-px flex-1', itemIdx === groupItems.length - 1 ? 'bg-transparent' : 'bg-border')
-                  "
+                  :class="cn('mt-1 w-px flex-1', itemIdx === groupItems.length - 1 ? 'bg-transparent' : 'bg-border')"
                   style="min-height: 1.5rem"
                 />
               </div>

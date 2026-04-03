@@ -6,7 +6,6 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useModalStore } from "@/stores/modal";
 import Icon from "@/components/icons/Icon.vue";
-import { twMerge } from "tailwind-merge";
 import AccountTab from "@/modals/Settings/tabs/accountTab/AccountTab.vue";
 import SessionsTab from "@/modals/Settings/tabs/SessionsTab.vue";
 import PreferencesTab from "@/modals/Settings/tabs/PreferencesTab.vue";
@@ -14,6 +13,7 @@ import PreferencesTab from "@/modals/Settings/tabs/PreferencesTab.vue";
 import { settingTabs } from "@/modals/Settings/SettingTypes.ts";
 import MobileSettingsNav from "@/modals/Settings/components/MobileSettingsNav.vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
+import { cn } from "@/lib/utils.ts";
 
 // Responsive check
 const isMobile = useIsMobile();
@@ -122,7 +122,7 @@ watch(
                   :key="tab.id"
                   @click="setActiveTab(tab.id)"
                   :class="
-                    twMerge(
+                    cn(
                       'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
                       activeTab === tab.id
                         ? 'sidebar-active-item font-medium'
@@ -130,7 +130,7 @@ watch(
                     )
                   "
                 >
-                  <Icon :name="tab.icon" :class="twMerge('size-4 shrink-0')" />
+                  <Icon :name="tab.icon" class="size-4 shrink-0" />
                   {{ tab.label }}
                 </button>
               </nav>

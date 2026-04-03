@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { BaseTodo } from "@repo/validation";
 import { computed } from "vue";
-import { twMerge } from "tailwind-merge";
 import { useTimeAgo } from "@vueuse/core";
 import Badge from "../ui/badge/Badge.vue";
 import Checkbox from "../ui/checkbox/Checkbox.vue";
@@ -9,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import Icon from "@/components/icons/Icon.vue";
 import { useTodoToggle } from "@/lib/queries/todos/todo-mutations.ts";
 import { useVehicles } from "@/lib/composables/useVehicles.ts";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   todo: BaseTodo;
@@ -37,7 +37,7 @@ const odometerText = computed(() => {
 <template>
   <div
     :class="
-      twMerge(
+      cn(
         'card group cardHover cursor-pointer px-3 py-2 transition-colors duration-150 md:max-h-full md:w-full',
         isOverdue && 'border-l-destructive! border-l-3!',
       )

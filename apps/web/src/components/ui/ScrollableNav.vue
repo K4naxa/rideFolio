@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type HTMLAttributes, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import Icon from "@/components/icons/Icon.vue";
-import { twMerge } from "tailwind-merge";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 
@@ -55,7 +55,7 @@ onUnmounted(() => {
 
     <!-- Scrollable content -->
     <div ref="scrollContainer" class="scrollbar-none overflow-x-auto scroll-smooth px-4 sm:px-6 lg:px-8">
-      <div :class="twMerge('min-w-fit', props.class)">
+      <div :class="cn('min-w-fit', props.class)">
         <slot />
       </div>
     </div>

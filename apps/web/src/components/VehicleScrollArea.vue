@@ -3,11 +3,11 @@ import Button from "./ui/button/Button.vue";
 import { useModalStore } from "@/stores/modal";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
-import { twMerge } from "tailwind-merge";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import Label from "@/components/ui/label/Label.vue";
 import Icon from "./icons/Icon.vue";
+import { cn } from "@/lib/utils.ts";
 
 const { data: vehicles } = useVehiclesAll();
 const modalStore = useModalStore();
@@ -29,7 +29,7 @@ const props = defineProps<{
         v-for="vehicle in vehicles"
         :key="vehicle.vehicleData.id"
         :class="
-          twMerge(
+          cn(
             'group cardBackground focus-visible:ring-ring/50 transition-[size, shadow] flex aspect-4/3 shrink-0 cursor-pointer flex-col overflow-hidden rounded border duration-200 outline-none hover:shadow-md focus-visible:ring-[3px] dark:bg-transparent',
             props.size === 'sm' && 'w-16',
             props.size === 'md' && 'w-42',

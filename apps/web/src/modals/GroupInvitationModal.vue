@@ -22,8 +22,8 @@ import type { Notification } from "@repo/validation";
 import { useForm } from "vee-validate";
 import { array, cuid, object } from "zod";
 import { toast } from "vue-sonner";
-import { twMerge } from "tailwind-merge";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   notification: Notification<"GROUP_INVITE">;
@@ -252,7 +252,7 @@ watch(
                 @keydown.enter.prevent="toggleVehicle(vehicleData.id)"
                 @keydown.space.prevent="toggleVehicle(vehicleData.id)"
                 :class="
-                  twMerge(
+                  cn(
                     'listHover flex cursor-pointer items-center gap-3 rounded-lg border p-2',
                     values.vehicleIds?.includes(vehicleData.id) ? 'border-primary bg-primary/5' : 'border-border',
                   )
@@ -406,7 +406,7 @@ watch(
                   @keydown.enter.prevent="toggleVehicle(vehicleData.id)"
                   @keydown.space.prevent="toggleVehicle(vehicleData.id)"
                   :class="
-                    twMerge(
+                    cn(
                       'listHover flex cursor-pointer items-center gap-3 rounded-lg border p-2',
                       values.vehicleIds?.includes(vehicleData.id) ? 'border-primary bg-primary/5' : 'border-border',
                     )
