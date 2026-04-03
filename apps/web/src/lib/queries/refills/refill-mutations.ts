@@ -13,6 +13,7 @@ export function useRefillCreate() {
       return response.data;
     },
     onSuccess(_, variables) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
       queryClient.setQueryData<TAccessibleVehicle[]>(queryKeys.vehicles.all, (old) => {
         if (!old) return old;
         return old.map((vehicle) => {
