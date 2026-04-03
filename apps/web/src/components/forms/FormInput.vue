@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HTMLAttributes, InputHTMLAttributes } from "vue";
+import type { HTMLAttributes } from "vue";
 import { useField } from "vee-validate";
 import Input from "@/components/ui/input/Input.vue";
 import type { IconProps } from "@/components/icons/Icon.vue";
@@ -7,13 +7,17 @@ import type { IconProps } from "@/components/icons/Icon.vue";
 /**
  * FormInput — vee-validate bridge component.
  */
+defineOptions({
+  inheritAttrs: true,
+});
+
 const props = defineProps<{
   /** Field name — must match your vee-validate schema key */
   name: string;
   type: "text" | "email" | "password" | "number" | "date" | "url";
   label?: string;
   placeholder?: string;
-  autocomplete?: InputHTMLAttributes["autocomplete"];
+  autocomplete?: string;
   required?: boolean;
 
   dataCy?: string;

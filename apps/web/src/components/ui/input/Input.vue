@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type HTMLAttributes, useTemplateRef, type InputHTMLAttributes } from "vue";
+import { type HTMLAttributes, useTemplateRef } from "vue";
 import Label from "../label/Label.vue";
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import { cn } from "@/lib/utils.ts";
@@ -15,7 +15,7 @@ interface InputProps {
   label?: string;
   icon?: IconProps["name"];
   placeholder?: string;
-  autocomplete?: InputHTMLAttributes["autocomplete"];
+  autocomplete?: string;
   required?: boolean;
 
   dataCy?: string;
