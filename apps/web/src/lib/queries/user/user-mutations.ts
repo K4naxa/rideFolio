@@ -1,7 +1,7 @@
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
-import type { TBasicProfile, UserImageSchemaType } from "@repo/validation";
+import { type ProfileImageSchemaType, type TBasicProfile } from "@repo/validation";
 
 export function useUserPreferenceUpdate() {
   const queryClient = useQueryClient();
@@ -31,7 +31,7 @@ export function useUserPreferenceUpdate() {
 export function useUserImageUpdate() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (image: UserImageSchemaType) => {
+    mutationFn: async (image: { image: ProfileImageSchemaType }) => {
       const res = await api.patchForm<TBasicProfile>("/users/image", image);
       return res.data;
     },

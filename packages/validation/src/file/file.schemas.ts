@@ -96,6 +96,8 @@ export const profileImageSchema = z
     "Must be JPEG, PNG, or WebP",
   );
 
+export type ProfileImageSchemaType = z.infer<typeof profileImageSchema>;
+
 /** Vehicle documents: general files, user's storage */
 export const vehicleDocumentSchema = generalFileSchema;
 
