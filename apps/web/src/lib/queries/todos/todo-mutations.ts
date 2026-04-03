@@ -44,6 +44,8 @@ export function useTodoUpdate() {
     },
     onSuccess: (updatedTodo) => {
       // update vehicle todos cache
+      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
+
       queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(updatedTodo.vehicleId), (old) => {
         if (!old) return old;
         return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
@@ -82,6 +84,7 @@ export function useTodoToggle() {
     },
     onSuccess: (data) => {
       // update vehicle todos cache
+
       queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(data.vehicleId), (old) => {
         if (!old) return old;
         return old.map((todo) => (todo.id === data.id ? data : todo));
@@ -92,8 +95,8 @@ export function useTodoToggle() {
         return old.map((todo) => (todo.id === data.id ? data : todo));
       });
 
-      // update upcoming activity cache if the toggled todo is part of it
       queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
+      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
     },
     onError: (error) => {
       console.error("Todo API: Toggle Error  ", error);
