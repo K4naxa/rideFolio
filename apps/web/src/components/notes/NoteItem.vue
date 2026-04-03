@@ -31,7 +31,7 @@ const selectNote = (note: Note) => {
     @click="selectNote(props.note)"
     @keydown.enter="selectNote(props.note)"
     @keydown.space.prevent="selectNote(props.note)"
-    class="card group cardHover flex cursor-pointer flex-col gap-2 p-5 transition-colors"
+    class="card group cardHover flex w-full cursor-pointer flex-col gap-1 p-5 transition-colors"
   >
     <!--      Header-->
     <span class="relative flex justify-between gap-4 font-medium">
@@ -49,6 +49,6 @@ const selectNote = (note: Note) => {
     </span>
 
     <!--      footer-->
-    <span class="text-muted-foreground mt-auto ml-auto text-xs">Last edited: {{ formatDate(note.updatedAt) }}</span>
+    <span class="text-muted-foreground mt-3 ml-auto text-xs">Last edited: {{ formatDate(note.updatedAt) }}</span>
   </button>
 </template>
