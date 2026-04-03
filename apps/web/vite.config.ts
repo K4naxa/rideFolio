@@ -17,6 +17,9 @@ export default defineConfig({
       registerType: "prompt",
       manifest: false,
       includeAssets: ["favicon.ico", "logo.svg"],
+      devOptions: {
+        enabled: false,
+      },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
         navigateFallbackDenylist: [/\/api\/auth\/.*$/],
@@ -32,7 +35,7 @@ export default defineConfig({
           },
           {
             urlPattern: /\/api\/(?!auth\/).*/,
-            handler: "StaleWhileRevalidate",
+            handler: "NetworkOnly",
             options: {
               cacheName: "default-cache",
               expiration: { maxAgeSeconds: 60 * 60 * 24 * 7 },
