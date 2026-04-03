@@ -200,7 +200,7 @@ watch(
 
             <!-- Sender attribution -->
             <div class="flex items-center gap-2">
-              <UserAvatar :name="notification.metadata.sender.name" :image="notification.metadata.sender.image" />
+              <UserAvatar :name="notification.metadata.sender.name" />
 
               <p class="text-muted-foreground text-xs">
                 Invited by
@@ -345,7 +345,7 @@ watch(
 
                 <!-- Sender attribution -->
                 <div class="flex items-center gap-2">
-                  <UserAvatar :name="notification.metadata.sender.name" :image="notification.metadata.sender.image" />
+                  <UserAvatar :name="notification.metadata.sender.name" />
 
                   <p class="text-muted-foreground text-sm">
                     Invited by

@@ -438,8 +438,6 @@ export class GroupsService {
         sender: {
           select: {
             name: true,
-            externalImage: true,
-            imageAsset: true,
           },
         },
         group: {
