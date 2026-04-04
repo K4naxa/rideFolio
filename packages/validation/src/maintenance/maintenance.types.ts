@@ -40,7 +40,6 @@ export type ClientMaintenance = {
   serviceProvider: string | null;
   vehicleId: string;
   notes: string | null;
-  image: string | null;
   costTotal: number | null;
 
   parts: MaintenancePartDisplay[];
