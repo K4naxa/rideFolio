@@ -159,10 +159,12 @@ export type TBasicProfile = {
   email: string;
   image: ImageAsset | null;
   createdAt: Date;
-  canUpload: boolean;
-  subscriptionPlan: ActiveSubscriptionPlan;
-  usedFileStorageBytes: number;
-  usedVehicles: number;
+
+  subscriptionPlan: {
+    code: string;
+    name: string;
+    nameKey: string;
+  };
 
   preferences: {
     volumeUnit: VolumeUnitCode;
@@ -170,4 +172,12 @@ export type TBasicProfile = {
     consumptionUnitCode_hour: string;
     currency: CurrencyCode;
   };
+};
+
+export type UserEntitlements = {
+  maxVehicles: number;
+  maxFileStorageBytes: number;
+  usedVehicles: number;
+  usedFileStorageBytes: number;
+  canUploadFiles: boolean;
 };

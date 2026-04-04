@@ -75,7 +75,7 @@ const { data: vehicles } = useVehiclesAll();
 const { data: groups } = useGroupsAll();
 const { currentGroupId } = useCurrentGroup();
 
-const { currentUser: user, canCreateVehicle } = useCurrentUser();
+const { user, canCreateVehicle, entitlements } = useCurrentUser();
 
 const isMobile = useIsMobile();
 
@@ -118,7 +118,7 @@ const handleCreateVehicleClick = () => {
                   Add Activity
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" class="flex flex-col gap-1 p-1">
+              <PopoverContent side="right" align="start" class="flex flex-col gap-1 p-1">
                 <ActionOptionItem v-for="option in actionOptions" :key="option.label" :option="option" />
               </PopoverContent>
             </Popover>
@@ -203,7 +203,7 @@ const handleCreateVehicleClick = () => {
           </SidebarMenuButton>
         </SidebarMenuItem>
         <div
-          v-if="user && user.subscriptionPlan.maxFileStorageBytes !== 0"
+          v-if="user && entitlements && entitlements.maxFileStorageBytes !== 0"
           class="bg-card my-2 space-y-2 rounded border px-3 py-2"
         >
           <!--  header -->
@@ -213,11 +213,13 @@ const handleCreateVehicleClick = () => {
           </div>
 
           <!--  progress bar -->
-          <Progressbar :percent="(user.usedFileStorageBytes / user.subscriptionPlan.maxFileStorageBytes) * 100" />
+          <Progressbar :percent="(entitlements.usedFileStorageBytes / entitlements.maxFileStorageBytes) * 100" />
           <div class="flex justify-between">
-            <span class="text-muted-foreground text-xs"> {{ formatBytesToMB(user.usedFileStorageBytes) }}MB used </span>
-            <span v-if="user.subscriptionPlan.maxFileStorageBytes !== -1" class="text-muted-foreground text-xs">
-              {{ formatBytesToMB(user.subscriptionPlan.maxFileStorageBytes) }}MB limit
+            <span class="text-muted-foreground text-xs">
+              {{ formatBytesToMB(entitlements.usedFileStorageBytes) }}MB used
+            </span>
+            <span v-if="entitlements.maxFileStorageBytes !== -1" class="text-muted-foreground text-xs">
+              {{ formatBytesToMB(entitlements.maxFileStorageBytes) }}MB limit
             </span>
             <span v-else class="text-muted-foreground text-xs"> unlimited </span>
           </div>

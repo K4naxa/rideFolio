@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils.ts";
 
 // Responsive check
 const isMobile = useIsMobile();
-const { currentUser } = useCurrentUser();
+const { user } = useCurrentUser();
 const modalStore = useModalStore();
 const isOpen = computed(() => modalStore.isOpen && modalStore.type === "settings");
 
@@ -103,13 +103,13 @@ watch(
               <!-- User identity -->
               <div class="border-b px-4 py-5 lg:px-5">
                 <div class="flex items-center gap-3">
-                  <UserAvatar :name="currentUser?.name" :image="currentUser?.image" />
+                  <UserAvatar :name="user?.name" :image="user?.image" />
                   <div class="min-w-0">
                     <p class="text-foreground truncate text-sm leading-tight font-medium">
-                      {{ currentUser?.name }}
+                      {{ user?.name }}
                     </p>
                     <p class="text-muted-foreground truncate text-xs">
-                      {{ currentUser?.email }}
+                      {{ user?.email }}
                     </p>
                   </div>
                 </div>

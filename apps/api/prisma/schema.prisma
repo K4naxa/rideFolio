@@ -375,8 +375,8 @@ model ShoppingListItem {
   price       Float?
   isPurchased Boolean @default(false)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   purchasedAt DateTime?
 
   sizeBytes   Int

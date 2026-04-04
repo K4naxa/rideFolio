@@ -90,6 +90,7 @@ const onSubmit = handleSubmit(async (values) => {
         },
       );
     } catch (error) {
+      console.error("Error updating group:", error);
       toast.error("Something went wrong, please try again.");
     }
   } else {

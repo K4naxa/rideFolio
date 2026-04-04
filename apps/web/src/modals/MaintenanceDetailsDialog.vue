@@ -29,7 +29,7 @@ const vehicle = computed(
   () => vehicles.value?.find((v) => v.vehicleData.id === maintenance.value?.vehicleId)?.vehicleData,
 );
 
-const { preferredCurrencySymbol } = useCurrentUser();
+const { currencySymbol } = useCurrentUser();
 
 const formattedDate = computed(() => {
   if (!maintenance.value?.date) return "";
@@ -119,7 +119,7 @@ function handleEdit() {
           <DetailRow
             v-if="maintenance.costTotal"
             label="Total cost"
-            :value="`${preferredCurrencySymbol}${maintenance.costTotal.toFixed(2)}`"
+            :value="`${currencySymbol}${maintenance.costTotal.toFixed(2)}`"
           />
           <DetailRow v-if="maintenance.serviceProvider" label="Service provider" :value="maintenance.serviceProvider" />
         </div>
@@ -153,18 +153,13 @@ function handleEdit() {
       </template>
 
       <!-- Maintenance image -->
-      <template v-if="maintenance.image">
-        <Separator />
-        <section class="flex flex-col gap-3">
-          <h4 class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Photo</h4>
-          <img
-            :src="maintenance.image"
-            alt="Maintenance photo"
-            class="w-full rounded-lg object-cover"
-            style="max-height: 280px"
-          />
-        </section>
-      </template>
+      <!--      <template >-->
+      <!--        <Separator />-->
+      <!--        <section class="flex flex-col gap-3">-->
+      <!--          <h4 class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Photo</h4>-->
+
+      <!--        </section>-->
+      <!--      </template>-->
 
       <!-- Attachments (future) -->
       <template v-if="false">

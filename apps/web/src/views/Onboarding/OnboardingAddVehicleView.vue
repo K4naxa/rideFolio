@@ -28,7 +28,7 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 
 const router = useRouter();
 
-const { currentUser, canCreateVehicle, isLoading: isLoadingUser } = useCurrentUser();
+const { canCreateVehicle, isLoadingUser, entitlements } = useCurrentUser();
 const { mutateAsync: createVehicleAsync, isPending: isCreatingVehicle } = useVehicleCreate();
 const { data: vehicleTypes } = useVehicleTypes();
 
@@ -91,8 +91,8 @@ const onSubmitVehicle = handleSubmit(async (inputValues) => {
       <p class="font-medium">Vehicle limit reached</p>
       <p class="text-muted-foreground text-sm">
         Your current plan allows up to
-        {{ currentUser?.subscriptionPlan.maxVehicles }}
-        {{ currentUser?.subscriptionPlan.maxVehicles === 1 ? "vehicle" : "vehicles" }}. Upgrade your plan to add more.
+        {{ entitlements?.maxVehicles }}
+        {{ entitlements?.maxVehicles === 1 ? "vehicle" : "vehicles" }}. Upgrade your plan to add more.
       </p>
       <Button variant="outline" @click="skipOnboarding">Go to Dashboard</Button>
     </CardContent>

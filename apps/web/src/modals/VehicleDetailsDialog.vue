@@ -4,7 +4,6 @@ import Badge from "@/components/ui/badge/Badge.vue";
 import Separator from "@/components/ui/separator/Separator.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useVehicleDetailsQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
-import { formatBytesToMB } from "@/lib/utils.ts";
 import { FUEL_TYPES, type FuelTypeCode, getOdometerUnit } from "@repo/validation";
 import { computed } from "vue";
 import { useUserQuery } from "@/lib/queries/user/user-queries.ts";
@@ -41,21 +40,6 @@ const formattedDate = computed(() => {
   });
 });
 
-const storageItems = computed(() => {
-  if (!details.value) return [];
-  const s = details.value.storage;
-  return [
-    { label: "Vehicle data", bytes: s.vehicleBytes },
-    { label: "Refills", bytes: s.refillBytes },
-    { label: "Maintenances", bytes: s.maintenanceBytes },
-    { label: "To-dos", bytes: s.todoBytes },
-    { label: "Notes", bytes: s.noteBytes },
-    { label: "Shopping list", bytes: s.shoppingBytes },
-  ].filter((item) => item.bytes > 0);
-});
-
-const totalStorageMB = computed(() => formatBytesToMB(details.value?.storage.totalBytes));
-
 const totalEntries = computed(() => {
   if (!details.value) return 0;
   const c = details.value.counts;
@@ -80,7 +64,11 @@ const totalEntries = computed(() => {
     <template v-else-if="details">
       <!-- Vehicle Identity -->
       <div class="flex items-start gap-4">
-        <VehicleAvatar :src="vehicle?.image" :type="vehicle?.type.code" class="h-20 w-28 shrink-0 rounded-lg" />
+        <VehicleAvatar
+          :image="details.vehicle.image"
+          :type="details.vehicle.type.code"
+          class="h-20 w-28 shrink-0 rounded-lg"
+        />
         <div class="flex min-w-0 flex-col gap-1.5">
           <h3 class="truncate text-lg leading-tight font-medium">{{ vehicle?.name }}</h3>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -104,16 +92,16 @@ const totalEntries = computed(() => {
       <section class="flex flex-col gap-3">
         <SectionHeader>Information</SectionHeader>
         <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
-          <DetailRow label="Type" :value="vehicle?.type.code" />
-          <DetailRow label="Fuel type" :value="FUEL_TYPES[vehicle?.fuelType as FuelTypeCode]?.label ?? ''" />
-          <DetailRow v-if="vehicle?.licensePlate" label="License plate" :value="vehicle.licensePlate" />
-          <DetailRow v-if="vehicle?.vin" label="VIN" :value="vehicle.vin" />
-          <DetailRow label="Odometer type" :value="vehicle?.odometerData.type ?? ''" />
+          <DetailRow label="Type" :value="details.vehicle.type.code" />
+          <DetailRow label="Fuel type" :value="FUEL_TYPES[details.vehicle.fuelType as FuelTypeCode]?.label ?? ''" />
+          <DetailRow v-if="details.vehicle.licensePlate" label="License plate" :value="details.vehicle.licensePlate" />
+          <DetailRow v-if="details.vehicle.vin" label="VIN" :value="details.vehicle.vin" />
+          <DetailRow label="Odometer type" :value="details.vehicle.odometerData.type ?? ''" />
           <DetailRow
             label="Current reading"
             :value="
-              vehicle?.odometerData.value != null
-                ? `${vehicle.odometerData.value.toLocaleString()} ${odometerUnit}`
+              details.vehicle.odometerData.value != null
+                ? `${details.vehicle.odometerData.value.toLocaleString()} ${odometerUnit}`
                 : 'Not set'
             "
           />
@@ -168,35 +156,6 @@ const totalEntries = computed(() => {
             label="Hours tracked"
             :value="`${details.lifetimeStats.totalTrackedHours.toLocaleString(undefined, { maximumFractionDigits: 1 })} h`"
           />
-        </div>
-      </section>
-
-      <Separator />
-
-      <!-- Storage -->
-      <section class="flex flex-col gap-3">
-        <div class="flex items-baseline justify-between">
-          <SectionHeader>Cloud Storage</SectionHeader>
-          <span class="text-foreground text-sm font-medium tabular-nums">{{ totalStorageMB }} MB</span>
-        </div>
-
-        <!-- Storage bar -->
-        <div class="bg-muted h-2 w-full overflow-hidden rounded-full">
-          <div
-            class="bg-primary h-full rounded-full transition-all duration-500"
-            :style="{ width: details.storage.totalBytes > 0 ? '100%' : '0%' }"
-          />
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <div
-            v-for="item in storageItems"
-            :key="item.label"
-            class="text-muted-foreground flex items-center justify-between text-xs"
-          >
-            <span>{{ item.label }}</span>
-            <span class="tabular-nums">{{ formatBytesToMB(item.bytes) }} MB</span>
-          </div>
         </div>
       </section>
     </template>

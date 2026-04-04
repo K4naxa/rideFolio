@@ -14,13 +14,9 @@ import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useVehicleConsumptionChart } from "@/lib/queries/vehicles/vehicle-queries";
 import Icon from "@/components/icons/Icon.vue";
 import FetchError from "@/components/ui/FetchError.vue";
-import { EllipsisVerticalIcon } from "@lucide/vue";
-import Button from "@/components/ui/button/Button.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { onClickOutside } from "@vueuse/core";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { getConsumptionUnitNamekey } from "@repo/validation";
-import { Card } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
 
 // Register ECharts components

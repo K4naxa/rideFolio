@@ -21,7 +21,7 @@ interface ShoppingTableProps {
   size?: "sm" | "md";
 }
 const props = defineProps<ShoppingTableProps>();
-const { preferredCurrencySymbol } = useCurrentUser();
+const { currencySymbol } = useCurrentUser();
 const { currentVehicleId } = useCurrentVehicle();
 
 const { data: vehicleShoppingList, isLoading } = useVehicleShopping(currentVehicleId);
@@ -136,7 +136,7 @@ watch(() => filteredItems.value.length, updateLongestPriceWidth);
 
           <!-- Price -->
           <span v-if="item.price" class="ShoppingItemPriceContainer my-auto truncate overflow-hidden">
-            {{ item.price }} {{ preferredCurrencySymbol }}
+            {{ item.price }} {{ currencySymbol }}
           </span>
           <span v-else />
 

@@ -13,7 +13,7 @@ import DashboardSection from "./DashboardSection.vue";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
 const modalStore = useModalStore();
-const { preferredCurrencySymbol: cu } = useCurrentUser();
+const { currencySymbol } = useCurrentUser();
 const initialRenderTime = ref(Date.now());
 
 const { data: shoppingList, isLoading, isError, isFetching, refetch } = useShoppingAll();
@@ -66,7 +66,9 @@ const MAX_ITEMS = 8;
             <span class="shopping-strike text-sm" :class="item.isPurchased && 'text-muted-foreground purchased'">
               {{ item.name }}
             </span>
-            <span class="text-muted-foreground shrink-0 text-xs" v-if="item.price"> {{ item.price }} {{ cu }} </span>
+            <span class="text-muted-foreground shrink-0 text-xs" v-if="item.price">
+              {{ item.price }} {{ currencySymbol }}
+            </span>
           </div>
         </li>
       </ul>

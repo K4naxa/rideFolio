@@ -13,7 +13,7 @@ import { useShoppingToggle } from "@/lib/queries/shopping/shopping-mutations.ts"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
 const { currentVehicleId } = useCurrentVehicle();
-const { preferredCurrencySymbol: cu } = useCurrentUser();
+const { currencySymbol } = useCurrentUser();
 const modalStore = useModalStore();
 
 // used for showing purchased items that have been toggled in this render
@@ -86,7 +86,9 @@ const displayedItems = computed(() =>
             <span class="line-through" :class="item.isPurchased && 'text-muted-foreground purchased'">
               {{ item.name }}
             </span>
-            <span class="text-muted-foreground shrink-0" v-if="item.price"> {{ item.price }} {{ cu }} </span>
+            <span class="text-muted-foreground shrink-0" v-if="item.price">
+              {{ item.price }} {{ currencySymbol }}
+            </span>
           </div>
         </li>
       </ul>

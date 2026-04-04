@@ -28,7 +28,7 @@ const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createMaintenance");
 // Vehicle info
 const { currentVehicleId } = useCurrentVehicle();
-const { preferredCurrencySymbol } = useCurrentUser();
+const { currencySymbol } = useCurrentUser();
 // Maintenance queries
 const { mutateAsync: createMaintenanceAsync } = useMaintenanceCreate();
 
@@ -103,13 +103,7 @@ const isMobile = useIsMobile();
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <FormInput name="title" type="text" label="Title" placeholder="Oil change" :maxlength="100" />
-          <FormInput
-            name="totalCost"
-            type="number"
-            label="Total cost"
-            :suffix="preferredCurrencySymbol"
-            placeholder="0.00"
-          />
+          <FormInput name="totalCost" type="number" label="Total cost" :suffix="currencySymbol" placeholder="0.00" />
         </div>
 
         <FormInput

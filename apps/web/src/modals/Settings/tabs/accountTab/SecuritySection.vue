@@ -14,7 +14,7 @@ import z from "zod";
 import FormInput from "@/components/forms/FormInput.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 
-const user = useCurrentUser();
+const { user } = useCurrentUser();
 const redirectUrl = import.meta.env.VITE_FRONTEND_URL + "/dashboard";
 
 const showPasswordChangeDialog = ref(false);
@@ -83,7 +83,7 @@ async function onEmailChangeSubmit(values: z.infer<typeof emailSchema>) {
       <div>
         <Label>Email</Label>
         <span class="text-muted-foreground text-sm">
-          {{ user?.currentUser?.value?.email }}
+          {{ user?.email }}
         </span>
       </div>
       <Button variant="outline" @click="showEmailChangeDialog = true" type="button" size="sm">Change</Button>

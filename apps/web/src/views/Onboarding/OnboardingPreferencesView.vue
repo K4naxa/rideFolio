@@ -28,7 +28,7 @@ import {
 } from "@repo/validation";
 
 const router = useRouter();
-const { currentUser } = useCurrentUser();
+const { user } = useCurrentUser();
 const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 
 const volumeUnits = computed(() =>
@@ -82,7 +82,7 @@ function skipOnboarding() {
             <Label>Fuel Volume</Label>
             <ResponsiveSelect
               :options="volumeUnits"
-              :modelValue="currentUser?.preferences.volumeUnit"
+              :modelValue="user?.preferences.volumeUnit"
               @select="(v) => handlePreferenceChange('volumeUnit', v)"
               placeholder="Select unit"
               title="Fuel volume unit"
@@ -95,7 +95,7 @@ function skipOnboarding() {
             <Label>Distance consumption</Label>
             <ResponsiveSelect
               :options="distanceConsumptionUnits"
-              :modelValue="currentUser?.preferences.consumptionUnitCode_distance"
+              :modelValue="user?.preferences.consumptionUnitCode_distance"
               @select="(v) => handlePreferenceChange('consumptionUnitCode_distance', v)"
               placeholder="Select unit"
               title="Distance consumption units"
@@ -108,7 +108,7 @@ function skipOnboarding() {
             <Label>Hourly consumption</Label>
             <ResponsiveSelect
               :options="hourlyConsumptionUnits"
-              :modelValue="currentUser?.preferences.consumptionUnitCode_hour"
+              :modelValue="user?.preferences.consumptionUnitCode_hour"
               @select="(v) => handlePreferenceChange('consumptionUnitCode_hour', v)"
               placeholder="Select unit"
               title="Hourly consumption units"
@@ -127,7 +127,7 @@ function skipOnboarding() {
           <Label>Currency</Label>
           <ResponsiveSelect
             :options="currencies"
-            :modelValue="currentUser?.preferences.currency"
+            :modelValue="user?.preferences.currency"
             @select="(v) => handlePreferenceChange('currency', v)"
             placeholder="Select currency"
             title="Currency"

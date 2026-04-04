@@ -22,7 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 
 const modalStore = useModalStore();
-const { currentUser } = useCurrentUser();
+const { user } = useCurrentUser();
 const auth = useAuth();
 
 const { actionOptions } = useActionOptions();
@@ -147,16 +147,16 @@ const themeStore = useThemeStore();
 
             <!-- User identity card -->
             <div class="flex items-center gap-4">
-              <UserAvatar class="size-12" :name="currentUser?.name" :image="currentUser?.image" />
+              <UserAvatar class="size-12" :name="user?.name" :image="user?.image" />
 
               <div class="w-full">
                 <div class="flex w-full items-center justify-between gap-4">
                   <p class="text-foreground truncate text-lg leading-tight font-semibold">
-                    {{ currentUser?.name }}
+                    {{ user?.name }}
                   </p>
-                  <Badge variant="muted">{{ currentUser?.subscriptionPlan.name }}</Badge>
+                  <Badge variant="muted">{{ user?.subscriptionPlan.name }}</Badge>
                 </div>
-                <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ currentUser?.email }}</p>
+                <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ user?.email }}</p>
               </div>
             </div>
           </DrawerHeader>

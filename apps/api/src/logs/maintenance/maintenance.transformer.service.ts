@@ -39,7 +39,6 @@ export class MaintenanceTransformerService {
       notes: maintenance.notes,
       vehicleId: maintenance.vehicleId,
       serviceProvider: maintenance.serviceProvider,
-      image: maintenance.image,
       costTotal: maintenance.costTotal,
       odometerData,
       parts: this.partTransformer.toDisplayFormat(maintenance.parts),

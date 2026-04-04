@@ -3,6 +3,7 @@ import { AppNotFoundException } from 'src/exceptions';
 import { FileTransformerService } from 'src/media/files/file-transformer.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CurrencyCode, TBasicProfile, UpdatePreferenceValues } from '@repo/validation';
+
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { FilesService } from '../media/files/files.service';
 
@@ -34,19 +35,9 @@ export class UsersService {
         currency: true,
         plan: {
           select: {
-            id: true,
             code: true,
             name: true,
             nameKey: true,
-            maxFileStorageBytes: true,
-            maxVehicles: true,
-            priceCents: true,
-          },
-        },
-        fileStorageBytes: true,
-        _count: {
-          select: {
-            ownedVehicles: true,
           },
         },
       },
@@ -57,17 +48,12 @@ export class UsersService {
       throw new AppNotFoundException();
     }
 
-    const canUpload = user.plan.maxFileStorageBytes !== BigInt(0);
-
     return {
       id: user.id,
       name: user.name,
       email: user.email,
       image: this.fileTransformer.resolveUserImage(user),
-      usedFileStorageBytes: Number(user.fileStorageBytes),
-      usedVehicles: user._count.ownedVehicles,
       createdAt: user.createdAt,
-      canUpload: canUpload,
       preferences: {
         volumeUnit: user.volumeUnit,
         consumptionUnitCode_distance: user.consumptionUnitCode_distance,
@@ -75,13 +61,9 @@ export class UsersService {
         currency: user.currency as CurrencyCode,
       },
       subscriptionPlan: {
-        id: user.plan.id,
         code: user.plan.code,
         name: user.plan.name,
         nameKey: user.plan.nameKey,
-        maxFileStorageBytes: Number(user.plan.maxFileStorageBytes),
-        maxVehicles: user.plan.maxVehicles,
-        priceCents: user.plan.priceCents,
       },
     };
   }

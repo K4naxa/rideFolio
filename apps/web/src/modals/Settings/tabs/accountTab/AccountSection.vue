@@ -15,7 +15,7 @@ import SectionHeader from "@/components/ui/SectionHeader.vue";
 import FormInput from "@/components/forms/FormInput.vue";
 import AccountTabChangeAvatar from "@/modals/Settings/tabs/accountTab/components/accountTabChangeAvatar.vue";
 
-const { currentUser } = useCurrentUser();
+const { user } = useCurrentUser();
 const queryClient = useQueryClient();
 const showUsernameChangeDialog = ref(false);
 
@@ -55,7 +55,7 @@ const onUsernameSubmit = handleUsernameSubmit(async (values) => {
     <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Username</Label>
-        <span class="text-muted-foreground text-sm">{{ currentUser?.name }}</span>
+        <span class="text-muted-foreground text-sm">{{ user?.name }}</span>
       </div>
       <Button variant="outline" @click="showUsernameChangeDialog = true" type="button" size="sm"> Change </Button>
     </div>
@@ -68,7 +68,7 @@ const onUsernameSubmit = handleUsernameSubmit(async (values) => {
       description="Update your account username."
     >
       <form @submit="onUsernameSubmit" class="flex flex-col gap-4">
-        <FormInput type="text" name="name" :placeholder="currentUser?.name || 'Username'" />
+        <FormInput type="text" name="name" :placeholder="user?.name || 'Username'" />
       </form>
 
       <template #footer>

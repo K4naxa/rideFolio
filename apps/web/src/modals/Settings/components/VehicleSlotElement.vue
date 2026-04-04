@@ -5,26 +5,26 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useModalStore } from "@/stores/modal";
 import { cn } from "@/lib/utils.ts";
 
-const { currentUser, isLoading } = useCurrentUser();
+const { user, isLoadingUser, entitlements } = useCurrentUser();
 const modalStore = useModalStore();
 </script>
 <template>
-  <section v-if="isLoading || !currentUser" class="grid flex-1 place-items-center">
+  <section v-if="isLoadingUser || !user || !entitlements" class="grid flex-1 place-items-center">
     <Spinner class="size-20" />
   </section>
-  <section v-else-if="currentUser" class="flex flex-1 flex-col gap-4">
+  <section v-else-if="user" class="flex flex-1 flex-col gap-4">
     <header>
       <h3>Vehicle slots</h3>
-      <p v-if="currentUser.subscriptionPlan.maxVehicles > 0" class="text-muted-foreground mt-0.5 text-sm">
-        {{ currentUser.subscriptionPlan.maxVehicles - currentUser.usedVehicles }} slots left in your plan
+      <p v-if="entitlements.maxVehicles > 0" class="text-muted-foreground mt-0.5 text-sm">
+        {{ entitlements.maxVehicles - entitlements.usedVehicles }} slots left in your plan
       </p>
       <p v-else class="text-muted-foreground mt-0.5 text-sm">You have unlimited vehicle slots in your plan</p>
     </header>
 
     <!-- Unlimited Vehicles -->
-    <section v-if="currentUser.subscriptionPlan.maxVehicles === -1" class="flex flex-wrap gap-3">
+    <section v-if="entitlements.maxVehicles === -1" class="flex flex-wrap gap-3">
       <div
-        v-for="index in currentUser?.usedVehicles"
+        v-for="index in entitlements?.usedVehicles"
         :key="`inactive-${index}`"
         :class="
           cn(
@@ -64,7 +64,7 @@ const modalStore = useModalStore();
     <section v-else :class="cn('flex flex-wrap gap-3')">
       <!-- Active vehicle slots -->
       <div
-        v-for="index in currentUser.subscriptionPlan.maxVehicles"
+        v-for="index in entitlements.maxVehicles"
         :key="`active-${index}`"
         :class="
           cn(
@@ -79,7 +79,7 @@ const modalStore = useModalStore();
 
       <!-- Inactive vehicle slots -->
       <div
-        v-for="index in (currentUser?.subscriptionPlan?.maxVehicles ?? 0) - (currentUser?.usedVehicles ?? 0)"
+        v-for="index in (entitlements.maxVehicles ?? 0) - (entitlements.usedVehicles ?? 0)"
         :key="`inactive-${index}`"
         :class="
           cn(

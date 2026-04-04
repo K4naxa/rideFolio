@@ -13,7 +13,7 @@ const emit = defineEmits<{
 }>();
 
 const { data: vehicles, isLoading, isError } = useVehiclesAll();
-const { canCreateVehicle, currentUser } = useCurrentUser();
+const { canCreateVehicle, entitlements } = useCurrentUser();
 const modalStore = useModalStore();
 
 function handleCreateVehicleClick() {
@@ -33,10 +33,10 @@ function handleVehicleClick() {
 }
 
 const vehicleLimitText = () => {
-  if (!currentUser.value) return "";
-  const max = currentUser.value.subscriptionPlan.maxVehicles;
+  if (!entitlements.value) return "";
+  const max = entitlements.value.maxVehicles;
   if (max === -1) return "";
-  return `${currentUser.value.usedVehicles} / ${max} vehicles`;
+  return `${entitlements.value.usedVehicles} / ${max} vehicles`;
 };
 </script>
 
@@ -63,7 +63,7 @@ const vehicleLimitText = () => {
 
   <!-- Vehicle limit indicator -->
   <div
-    v-if="currentUser && currentUser.subscriptionPlan.maxVehicles !== -1"
+    v-if="entitlements && entitlements.maxVehicles !== -1"
     class="mx-3 mb-3 flex items-center gap-2 rounded-lg px-3 py-2"
     :class="canCreateVehicle ? 'bg-muted/50' : 'bg-destructive/10'"
   >
@@ -71,9 +71,7 @@ const vehicleLimitText = () => {
       :name="canCreateVehicle ? 'carFront' : 'alert'"
       :class="['size-4 shrink-0', canCreateVehicle ? 'text-muted-foreground' : 'text-destructive']"
     />
-    <span
-      :class="['text-xs font-medium', canCreateVehicle ? 'text-muted-foreground' : 'text-destructive']"
-    >
+    <span :class="['text-xs font-medium', canCreateVehicle ? 'text-muted-foreground' : 'text-destructive']">
       {{ vehicleLimitText() }}
       <template v-if="!canCreateVehicle"> &mdash; upgrade to add more</template>
     </span>
@@ -97,17 +95,12 @@ const vehicleLimitText = () => {
     </div>
     <div>
       <p class="text-foreground font-medium">Couldn't load vehicles</p>
-      <p class="text-muted-foreground mt-1 text-sm">
-        Something went wrong. Pull down to refresh or try again later.
-      </p>
+      <p class="text-muted-foreground mt-1 text-sm">Something went wrong. Pull down to refresh or try again later.</p>
     </div>
   </div>
 
   <!-- Empty state -->
-  <div
-    v-else-if="!vehicles || vehicles.length === 0"
-    class="flex flex-col items-center gap-4 px-6 py-10 text-center"
-  >
+  <div v-else-if="!vehicles || vehicles.length === 0" class="flex flex-col items-center gap-4 px-6 py-10 text-center">
     <div class="bg-primary/10 flex size-14 items-center justify-center rounded-2xl">
       <Icon name="carFront" class="text-primary size-7" />
     </div>
@@ -117,12 +110,7 @@ const vehicleLimitText = () => {
         Add your first vehicle to start tracking refills, maintenance, and more.
       </p>
     </div>
-    <Button
-      v-if="canCreateVehicle"
-      size="sm"
-      class="mt-1"
-      @click="handleCreateVehicleClick"
-    >
+    <Button v-if="canCreateVehicle" size="sm" class="mt-1" @click="handleCreateVehicleClick">
       <Icon name="plus" class="size-4" />
       Add your first vehicle
     </Button>
@@ -132,10 +120,7 @@ const vehicleLimitText = () => {
   </div>
 
   <!-- Vehicle list -->
-  <div
-    v-else
-    class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-5"
-  >
+  <div v-else class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-5">
     <RouterLink
       v-for="vehicle in vehicles"
       :key="vehicle.vehicleData.id"

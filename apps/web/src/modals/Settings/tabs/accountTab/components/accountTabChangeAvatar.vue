@@ -10,8 +10,8 @@ import Button from "../../../../../components/ui/button/Button.vue";
 import { safeParse, treeifyError } from "zod";
 import { profileImageSchema } from "@repo/validation";
 
-const { currentUser } = useCurrentUser();
-const hasAvatar = computed(() => !!currentUser.value?.image);
+const { user } = useCurrentUser();
+const hasAvatar = computed(() => !!user.value?.image);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 
 const { mutateAsync: updateImage } = useUserImageUpdate();
@@ -66,7 +66,7 @@ const avatarDropdownItems = computed(() => [
 <template>
   <div class="flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
-      <UserAvatar :name="currentUser?.name" :image="currentUser?.image" />
+      <UserAvatar :name="user?.name" :image="user?.image" />
       <div class="flex flex-col">
         <Label>Avatar</Label>
         <span class="text-muted-foreground text-sm">Your avatar is visible to other users</span>

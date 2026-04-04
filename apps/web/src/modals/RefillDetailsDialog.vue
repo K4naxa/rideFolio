@@ -27,7 +27,7 @@ const { data: refill, isLoading } = useRefillByIdQuery(refillId);
 const { data: vehicles } = useVehiclesAll();
 const vehicle = computed(() => vehicles.value?.find((v) => v.vehicleData.id === refill.value?.vehicleId)?.vehicleData);
 
-const { preferredCurrencySymbol } = useCurrentUser();
+const { currencySymbol } = useCurrentUser();
 
 const formattedDate = computed(() => {
   if (!refill.value?.date) return "";
@@ -119,12 +119,12 @@ function handleEdit() {
           <DetailRow
             v-if="refill.costTotal"
             label="Total cost"
-            :value="`${preferredCurrencySymbol}${refill.costTotal.toFixed(2)}`"
+            :value="`${currencySymbol}${refill.costTotal.toFixed(2)}`"
           />
           <DetailRow
             v-if="pricePerUnitFormatted"
             label="Price per unit"
-            :value="`${preferredCurrencySymbol}${pricePerUnitFormatted} / ${refill.fuelVolume.unit}`"
+            :value="`${currencySymbol}${pricePerUnitFormatted} / ${refill.fuelVolume.unit}`"
           />
           <DetailRow
             v-if="refill.consumption"

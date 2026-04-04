@@ -13,7 +13,7 @@ import FileVideoTile from "@/components/files/FileVideoTile.vue";
 import FileAudioPlayer from "@/components/files/FileAudioPlayer.vue";
 import FilePdfItem from "@/components/files/FilePdfItem.vue";
 import FileGenericItem from "@/components/files/FileGenericItem.vue";
-import type { Feedback, FeedbackStatus, MediaAsset } from "@repo/validation";
+import type { FeedbackStatus, FileAsset, ImageAsset, MediaAsset } from "@repo/validation";
 
 const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedbackQueryAll();
 const { mutateAsync: deleteFeedback } = useFeedbackDelete();
@@ -43,23 +43,23 @@ function formatDate(date: string | Date) {
 }
 
 function imageFiles(files?: MediaAsset[]) {
-  return files?.filter((f) => f.assetType === "IMAGE") ?? [];
+  return files?.filter((f): f is ImageAsset => f.assetType === "IMAGE") ?? [];
 }
 
 function videoFiles(files?: MediaAsset[]) {
-  return files?.filter((f) => f.assetType === "VIDEO") ?? [];
+  return files?.filter((f): f is FileAsset => f.assetType === "VIDEO") ?? [];
 }
 
 function audioFiles(files?: MediaAsset[]) {
-  return files?.filter((f) => f.assetType === "AUDIO") ?? [];
+  return files?.filter((f): f is FileAsset => f.assetType === "AUDIO") ?? [];
 }
 
 function pdfFiles(files?: MediaAsset[]) {
-  return files?.filter((f) => f.assetType === "PDF") ?? [];
+  return files?.filter((f): f is FileAsset => f.assetType === "PDF") ?? [];
 }
 
 function otherFiles(files?: MediaAsset[]) {
-  return files?.filter((f) => f.assetType === "OTHER") ?? [];
+  return files?.filter((f): f is FileAsset => f.assetType === "OTHER") ?? [];
 }
 </script>
 
@@ -86,23 +86,20 @@ function otherFiles(files?: MediaAsset[]) {
         <div class="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
           <span
             :class="[
-              'rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide',
+              'rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase',
               statusConfig[feedback.status].class,
             ]"
           >
             {{ statusConfig[feedback.status].label }}
           </span>
-          <span class="text-xs text-muted-foreground">{{ formatDate(feedback.createdAt) }}</span>
+          <span class="text-muted-foreground text-xs">{{ formatDate(feedback.createdAt) }}</span>
         </div>
 
         <!-- Message -->
-        <p class="whitespace-pre-wrap px-4 py-2 text-sm leading-relaxed">{{ feedback.message }}</p>
+        <p class="px-4 py-2 text-sm leading-relaxed whitespace-pre-wrap">{{ feedback.message }}</p>
 
         <!-- Attachments -->
-        <div
-          v-if="feedback.files?.length"
-          class="flex flex-col gap-2 px-4 pb-3"
-        >
+        <div v-if="feedback.files?.length" class="flex flex-col gap-2 px-4 pb-3">
           <!-- Image + Video grid -->
           <div
             v-if="imageFiles(feedback.files).length || videoFiles(feedback.files).length"
@@ -113,7 +110,7 @@ function otherFiles(files?: MediaAsset[]) {
               :key="file.originalName"
               :image="file"
               :alt="file.originalName"
-              class="group relative aspect-square overflow-hidden rounded-lg border bg-muted"
+              class="group bg-muted relative aspect-square overflow-hidden rounded-lg border"
             >
               <Image
                 :image="file"
@@ -158,7 +155,12 @@ function otherFiles(files?: MediaAsset[]) {
 
         <!-- Footer: actions -->
         <div class="flex items-center justify-end border-t px-4 py-2.5">
-          <Button variant="ghost" size="sm" class="text-destructive hover:bg-destructive/10 hover:text-destructive" @click="deleteFeedback(feedback.id)">
+          <Button
+            variant="ghost"
+            size="sm"
+            class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            @click="deleteFeedback(feedback.id)"
+          >
             <Icon name="trash" class="size-3.5" />
             <span class="ml-1.5 text-xs">Delete</span>
           </Button>

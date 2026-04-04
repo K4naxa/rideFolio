@@ -21,7 +21,7 @@ import FormInput from "@/components/forms/FormInput.vue";
 import FormError from "@/components/forms/FormError.vue";
 
 const { currentVehicleId } = useCurrentVehicle();
-const { preferredCurrencySymbol, preferredVolumeUnit } = useCurrentUser();
+const { currencySymbol, preferredVolumeUnit } = useCurrentUser();
 
 const { mutateAsync: createRefill } = useRefillCreate();
 const modalStore = useModalStore();
@@ -193,7 +193,7 @@ const odometerPlaceholder = computed(() => {
             step="0.001"
             label="Unit price"
             placeholder="0.000"
-            :suffix="preferredCurrencySymbol"
+            :suffix="currencySymbol"
             :onValueChange="handlePricePerUnitChange"
             data-cy="price-per-unit-input"
           />
@@ -203,7 +203,7 @@ const odometerPlaceholder = computed(() => {
             step="0.01"
             label="Total cost"
             placeholder="0.00"
-            :suffix="preferredCurrencySymbol"
+            :suffix="currencySymbol"
             :onValueChange="handleCostTotalChange"
             data-cy="total-cost-input"
           />

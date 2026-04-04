@@ -75,7 +75,7 @@ export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promi
       interval: 'MONTH',
       ctaText: 'Get Started',
 
-      maxFileStorageBytes: 5 * GB,
+      maxFileStorageBytes: 10 * GB,
       maxVehicles: 3,
 
       features: [
@@ -99,7 +99,7 @@ export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promi
           nameKey: 'subscription.features.file_storage',
           name: 'File storage',
           type: 'limit',
-          value: '5GB',
+          value: '10GB',
           highlight: true,
         },
         {
@@ -258,29 +258,6 @@ export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promi
 
       primaryColor: '#8b5cf6',
       accentColor: '#7c3aed',
-    },
-    {
-      code: 'ADMIN',
-      nameKey: 'subscription.plans.admin',
-      name: 'Admin',
-      tagline: 'Internal use only',
-      displayOrder: 999,
-      isPublic: false,
-      isActive: true,
-      isRecommended: false,
-
-      priceCents: 0,
-      currency: 'EUR',
-      interval: 'MONTH',
-      ctaText: 'Internal',
-
-      maxFileStorageBytes: -1,
-      maxVehicles: -1,
-
-      features: [],
-
-      primaryColor: '#64748b',
-      accentColor: '#475569',
     },
   ];
 

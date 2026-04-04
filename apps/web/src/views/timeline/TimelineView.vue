@@ -476,7 +476,7 @@ function handleItemClick(item: TimelineItem) {
                       <Label class="text-xs"><Icon name="billing" size="sm" /> Cost</Label>
                       <span>
                         <span class="text-card-foreground font-medium">{{ item.data.costTotal.toFixed(2) }}</span>
-                        {{ user.preferredCurrencySymbol }}
+                        {{ user.currencySymbol }}
                       </span>
                     </div>
                   </div>
@@ -533,7 +533,7 @@ function handleItemClick(item: TimelineItem) {
                       <Label class="text-xs"><Icon name="billing" size="sm" /> Cost</Label>
                       <span>
                         <span class="text-card-foreground font-medium">{{ item.data.costTotal.toFixed(2) }}</span>
-                        {{ user.preferredCurrencySymbol }}
+                        {{ user.currencySymbol }}
                       </span>
                     </div>
                   </div>

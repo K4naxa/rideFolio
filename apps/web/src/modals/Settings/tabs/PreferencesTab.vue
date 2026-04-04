@@ -21,7 +21,7 @@ import {
 import { computed } from "vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 
-const { currentUser } = useCurrentUser();
+const { user } = useCurrentUser();
 
 const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 
@@ -72,7 +72,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
           </div>
           <ResponsiveSelect
             :options="volumeUnitsArray"
-            :modelValue="currentUser?.preferences.volumeUnit"
+            :modelValue="user?.preferences.volumeUnit"
             placeholder="Select Volume unit"
             title="Volume Unit"
             description="Choose your preferred unit for volume measurements"
@@ -88,7 +88,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
           </div>
           <ResponsiveSelect
             :options="consumptionUnitsDistance"
-            :modelValue="currentUser?.preferences.consumptionUnitCode_distance"
+            :modelValue="user?.preferences.consumptionUnitCode_distance"
             @select="(value) => updatePreference({ key: 'consumptionUnitCode_distance', value })"
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
@@ -102,7 +102,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
           </div>
           <ResponsiveSelect
             :options="consumptionUnitsHour"
-            :modelValue="currentUser?.preferences.consumptionUnitCode_hour"
+            :modelValue="user?.preferences.consumptionUnitCode_hour"
             @select="(value) => updatePreference({ key: 'consumptionUnitCode_hour', value })"
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
@@ -121,7 +121,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
           </div>
           <ResponsiveSelect
             :options="currencyOptionsArray"
-            :modelValue="currentUser?.preferences.currency"
+            :modelValue="user?.preferences.currency"
             placeholder="Select Currency"
             title="Currency"
             description="Choose your preferred currency (visual only)"
