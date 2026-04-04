@@ -66,7 +66,6 @@ export const createAuth = (emailService: EmailService) => {
                 data: {
                   ...user,
                   planId: freePlan.id,
-                  maxStorageBytes: Number(freePlan.maxFileStorageBytes),
                 },
               };
             } catch (error) {
