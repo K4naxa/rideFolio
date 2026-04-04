@@ -51,7 +51,6 @@ export class VehiclesController {
     @Session() userSession: UserSession,
     @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
     @Body(new ZodValidationPipe(CreateVehicleBodySchema as ZodType)) vehicleDTO: CreateVehicleBodySchemaType,
-    @UploadedFile(new FileValidationPipe('images', { required: false })) image?: Express.Multer.File,
   ) {
     return await this.vehiclesService.update(userSession, vehicleId, vehicleDTO);
   }
