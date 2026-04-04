@@ -33,6 +33,7 @@ import { MulterModule } from '@nestjs/platform-express';
 import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
 import { ScheduleModule } from '@nestjs/schedule';
 import { EntitlementModule } from './entitlement/entitlement.module';
+import { GrantsModule } from './grants/grants.module';
 
 @Module({
   imports: [
@@ -104,6 +105,7 @@ import { EntitlementModule } from './entitlement/entitlement.module';
     NotificationsModule,
     TimelineModule,
     EntitlementModule,
+    GrantsModule,
   ],
   controllers: [AppController, GroupsController, QuicklinksController, FeedbackController],
   providers: [
