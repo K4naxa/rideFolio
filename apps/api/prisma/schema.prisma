@@ -8,30 +8,8 @@ datasource db {
   provider = "postgresql"
 }
 
-enum SubscriptionStatus {
-  ACTIVE
-  PAST_DUE
-  CANCELED
-  UNPAID
-  TRIALING
-}
-
 enum StorageUsageCategory {
-  VEHICLE
-  IMAGE
-  NOTE
   REFILL
-  MAINTENANCE
-  TODO
-  SHOPPING_LIST
-  QUICK_LINK
-}
-
-// ** VEHICLE ENUMS
-enum FuelType {
-  GASOLINE
-  DIESEL
-  HYBRID
 }
 
 // enum for users preferred measurement system
@@ -61,98 +39,6 @@ enum TimeConsumptionTypes {
   HOURS_PER_LITER
   GALLONS_PER_HOUR
   HOURS_PER_GALLON
-}
-
-enum FeedbackStatus {
-  PENDING
-  REVIEWED
-  RESOLVED
-  CLOSED
-}
-
-enum GroupMemberRole {
-  OWNER // The creator of the group, has all rights.
-  ADMIN // Can manage members and vehicles.
-  MEMBER // Can view, and potentially add/edit logs based on group settings.
-}
-
-enum GroupInviteStatus {
-  PENDING // Invite has been sent but not accepted
-  ACCEPTED // Invite has been accepted
-  DECLINED // Invite has been declined
-}
-
-model SubscriptionPlan {
-  id   String @id @default(cuid())
-  code String @unique
-
-  // Display
-  name         String
-  nameKey      String
-  tagline      String?
-  displayOrder Int     @default(0)
-  ctaText      String  @default("Get Started")
-
-  // Badge
-  badge      String?
-  badgeColor String? @default("#22c55e")
-
-  // Colors (optional theming)
-  primaryColor String?
-  accentColor  String?
-
-  // Visibility
-  isPublic      Boolean @default(true) // Users can see it?
-  isActive      Boolean @default(false) // Can be purchased now
-  isRecommended Boolean @default(false)
-
-  // Pricing
-  priceCents Int
-  currency   String @default("EUR")
-  interval   String @default("MONTH")
-
-  // Limits
-  maxFileStorageBytes BigInt //  Use -1 for Unlimited.
-  maxVehicles         Int // Use -1 for Unlimited.
-
-  // Features (dynamic)
-  features Json?
-
-  // Payment
-  stripePriceId String? @unique
-
-  // Soft delete
-  deletedAt DateTime?
-
-  // Relations
-  subscriptions Subscription[]
-  users         User[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([isPublic, isActive, displayOrder])
-  @@index([deletedAt])
-}
-
-model Subscription {
-  id     String @id @default(cuid())
-  userId String @unique
-  planId String
-
-  // PROVIDER DATA
-  stripeSubscriptionId String @unique
-  stripeCustomerId     String
-
-  status SubscriptionStatus @default(ACTIVE)
-
-  currentPeriodStart DateTime
-  currentPeriodEnd   DateTime
-
-  // Did they click 'Cancel subscription'? Access remains until period end.
-  cancelAtPeriodEnd Boolean          @default(false)
-  user              User             @relation(fields: [userId], references: [id])
-  plan              SubscriptionPlan @relation(fields: [planId], references: [id])
 }
 
 model User {
@@ -219,8 +105,9 @@ model User {
   feedbacks         Feedback[]
 
   // OAuth and Session relations
-  accounts Account[]
-  sessions Session[]
+  accounts      Account[]
+  sessions      Session[]
+  benefitGrants UserBenefitGrant[]
 
   @@map("User")
 }
@@ -253,78 +140,12 @@ model QuickLink {
   @@index([userId])
 }
 
-model Feedback {
-  id     String @id @default(cuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  message String
-  status  FeedbackStatus @default(PENDING)
-
-  createdAt DateTime @default(now())
-
-  @@index([userId])
-  @@index([status])
-}
-
 //  VEHICLE PARTS AND LOCATIONS
-model VehicleType {
-  id      String @id @default(cuid())
-  code    String @unique
-  nameKey String
 
-  icon      String?
-  isActive  Boolean @default(true)
-  sortOrder Int     @default(0)
-
-  partLocations VehiclePartLocation[]
-  vehicleParts  VehiclePart[]
-
-  vehicles Vehicle[]
-
-  @@index([code])
-  @@index([isActive])
-}
-
-model VehiclePartLocation {
-  id      String @id @default(cuid())
-  code    String
-  nameKey String
-
-  // What vehicle type uses this part location
-  vehicleType   VehicleType @relation(fields: [vehicleTypeId], references: [id])
-  vehicleTypeId String
-
-  // Parts that can be installed at this location
-  validForParts    VehiclePart[]
-  maintenanceParts MaintenancePart[]
-
-  @@unique([vehicleTypeId, code])
-  @@index([vehicleTypeId])
-}
-
-model VehiclePart {
-  id      String @id @default(cuid())
-  code    String
-  nameKey String
-
-  categoryId String
-  category   MaintenanceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-
-  validLocations VehiclePartLocation[] // Locations where this part can be installed
-  vehicleTypes   VehicleType[] // Types of vehicles that can use this part
-
-  isCommon  Boolean @default(true)
-  sortOrder Int     @default(0)
-  isActive  Boolean @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  maintenanceParts MaintenancePart[]
-
-  @@index([categoryId])
-  @@index([isActive])
+enum FuelType {
+  GASOLINE
+  DIESEL
+  HYBRID
 }
 
 model Vehicle {
@@ -388,106 +209,113 @@ model Vehicle {
   @@index([ownerId])
 }
 
-model Refill {
-  id        String   @id @default(cuid())
-  vehicleId String
-  userId    String?
-  date      DateTime
+model VehicleType {
+  id      String @id @default(cuid())
+  code    String @unique
+  nameKey String
 
-  odometer_km   Float?
-  odometer_hour Float?
+  icon      String?
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
 
-  fullRefill    Boolean
-  skippedRefill Boolean
+  partLocations VehiclePartLocation[]
+  vehicleParts  VehiclePart[]
 
-  fuelAmount_L Float
-  pricePerUnit Float?
-  costTotal    Float?
-  notes        String?
+  vehicles Vehicle[]
 
-  // Consumption
-  consumption_L_per_100km Float?
-  consumption_L_per_hour  Float?
-
-  sizeBytes Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  @@index([vehicleId])
-  @@index([userId])
-  @@index([vehicleId, date])
+  @@index([code])
+  @@index([isActive])
 }
 
-model Maintenance {
-  id        String  @id @default(cuid())
-  vehicleId String
-  userId    String?
+model VehiclePartLocation {
+  id      String @id @default(cuid())
+  code    String
+  nameKey String
 
-  date          DateTime
-  odometer_km   Float?
-  odometer_hour Float?
+  // What vehicle type uses this part location
+  vehicleType   VehicleType @relation(fields: [vehicleTypeId], references: [id])
+  vehicleTypeId String
 
-  costTotal       Float?
-  serviceProvider String?
-  title           String
-  notes           String?
-  image           String?
+  // Parts that can be installed at this location
+  validForParts    VehiclePart[]
+  maintenanceParts MaintenancePart[]
 
-  sizeBytes Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  // Many-to-many relationship with parts
-  parts MaintenancePart[]
-
-  @@index([vehicleId])
-  @@index([userId])
-  @@index([vehicleId, date])
-  @@index([date])
+  @@unique([vehicleTypeId, code])
+  @@index([vehicleTypeId])
 }
 
-model MaintenanceCategory {
-  id        String  @id @default(cuid())
-  code      String  @unique // 'engine', 'brakes', etc.
-  nameKey   String
+model VehiclePart {
+  id      String @id @default(cuid())
+  code    String
+  nameKey String
+
+  categoryId String
+  category   MaintenanceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  validLocations VehiclePartLocation[] // Locations where this part can be installed
+  vehicleTypes   VehicleType[] // Types of vehicles that can use this part
+
+  isCommon  Boolean @default(true)
   sortOrder Int     @default(0)
   isActive  Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  parts VehiclePart[]
+  maintenanceParts MaintenancePart[]
 
+  @@index([categoryId])
   @@index([isActive])
-  @@index([code])
 }
 
-model MaintenancePart {
-  id            String  @id @default(cuid())
-  maintenanceId String
-  partId        String
-  groupId       String
-  // Where the parts / part was installed
-  locationId    String?
-  // user given custom label & description for this part
-  label         String? @default("")
-  description   String? @default("")
-  // This is used to store user's custom string
-  customName    String?
+model Notification {
+  id     String @id @default(cuid())
+  userId String // Recipient user ID
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  maintenance Maintenance          @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
-  part        VehiclePart          @relation(fields: [partId], references: [id], onDelete: Cascade)
-  location    VehiclePartLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  type String
 
-  @@index([maintenanceId])
-  @@index([partId])
+  title    String
+  message  String
+  metadata Json?
+
+  requiresAction Boolean   @default(false) //  (e.g., invite)
+  isRead         Boolean   @default(false)
+  readAt         DateTime?
+
+  createdAt DateTime  @default(now())
+  expiresAt DateTime?
+
+  @@index([userId, isRead])
 }
+
+model VehicleMonthlyStatistics {
+  id String @id @default(cuid())
+
+  vehicleId String
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  // The specific month and year for this statistic record
+  year  Int
+  month Int // 1 for January, 12 for December
+
+  // Totals used ONLY for accurate consumption calculation this month
+  monthlyValidUnitsForConsumption_km   Float @default(0)
+  monthlyValidUnitsForConsumption_hour Float @default(0)
+  monthlyValidFuelForConsumption_L     Float @default(0)
+
+  // shared
+  totalFuelConsumed_L  Float @default(0)
+  totalFuelCost        Float @default(0)
+  totalMaintenanceCost Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([vehicleId, year, month])
+}
+
+// VEHICLE LOGS
 
 model Todo {
   id          String  @id @default(cuid())
@@ -547,8 +375,8 @@ model ShoppingListItem {
   price       Float?
   isPurchased Boolean @default(false)
 
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
   purchasedAt DateTime?
 
   sizeBytes   Int
@@ -557,6 +385,121 @@ model ShoppingListItem {
 
   @@index([vehicleId])
   @@index([isPurchased])
+}
+
+model Refill {
+  id        String   @id @default(cuid())
+  vehicleId String
+  userId    String?
+  date      DateTime
+
+  odometer_km   Float?
+  odometer_hour Float?
+
+  fullRefill    Boolean
+  skippedRefill Boolean
+
+  fuelAmount_L Float
+  pricePerUnit Float?
+  costTotal    Float?
+  notes        String?
+
+  // Consumption
+  consumption_L_per_100km Float?
+  consumption_L_per_hour  Float?
+
+  sizeBytes Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([vehicleId])
+  @@index([userId])
+  @@index([vehicleId, date])
+}
+
+// Maintenance tables
+model Maintenance {
+  id        String  @id @default(cuid())
+  vehicleId String
+  userId    String?
+
+  date          DateTime
+  odometer_km   Float?
+  odometer_hour Float?
+
+  costTotal       Float?
+  serviceProvider String?
+  title           String
+  notes           String?
+
+  sizeBytes Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Many-to-many relationship with parts
+  parts MaintenancePart[]
+
+  @@index([vehicleId])
+  @@index([userId])
+  @@index([vehicleId, date])
+  @@index([date])
+}
+
+model MaintenanceCategory {
+  id        String  @id @default(cuid())
+  code      String  @unique // 'engine', 'brakes', etc.
+  nameKey   String
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parts VehiclePart[]
+
+  @@index([isActive])
+  @@index([code])
+}
+
+model MaintenancePart {
+  id            String  @id @default(cuid())
+  maintenanceId String
+  partId        String
+  groupId       String
+  // Where the parts / part was installed
+  locationId    String?
+  // user given custom label & description for this part
+  label         String? @default("")
+  description   String? @default("")
+  // This is used to store user's custom string
+  customName    String?
+
+  maintenance Maintenance          @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
+  part        VehiclePart          @relation(fields: [partId], references: [id], onDelete: Cascade)
+  location    VehiclePartLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  @@index([maintenanceId])
+  @@index([partId])
+}
+
+// GROUP TABLES
+
+enum GroupMemberRole {
+  OWNER // The creator of the group, has all rights.
+  ADMIN // Can manage members and vehicles.
+  MEMBER // Can view, and potentially add/edit logs based on group settings.
+}
+
+enum GroupInviteStatus {
+  PENDING // Invite has been sent but not accepted
+  ACCEPTED // Invite has been accepted
+  DECLINED // Invite has been declined
 }
 
 model Group {
@@ -637,64 +580,30 @@ model GroupInvite {
   @@index([receiverId])
 }
 
-model VehicleMonthlyStatistics {
-  id String @id @default(cuid())
+//  FEEDBACK
 
-  vehicleId String
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  // The specific month and year for this statistic record
-  year  Int
-  month Int // 1 for January, 12 for December
-
-  // Totals used ONLY for accurate consumption calculation this month
-  monthlyValidUnitsForConsumption_km   Float @default(0)
-  monthlyValidUnitsForConsumption_hour Float @default(0)
-  monthlyValidFuelForConsumption_L     Float @default(0)
-
-  // shared
-  totalFuelConsumed_L  Float @default(0)
-  totalFuelCost        Float @default(0)
-  totalMaintenanceCost Float @default(0)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([vehicleId, year, month])
+enum FeedbackStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  CLOSED
 }
 
-model Notification {
+model Feedback {
   id     String @id @default(cuid())
-  userId String // Recipient user ID
+  userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  type String
+  message String
+  status  FeedbackStatus @default(PENDING)
 
-  title    String
-  message  String
-  metadata Json?
+  createdAt DateTime @default(now())
 
-  requiresAction Boolean   @default(false) //  (e.g., invite)
-  isRead         Boolean   @default(false)
-  readAt         DateTime?
-
-  createdAt DateTime  @default(now())
-  expiresAt DateTime?
-
-  @@index([userId, isRead])
+  @@index([userId])
+  @@index([status])
 }
 
-enum MediaParentType {
-  VEHICLE
-  USER
-  FEEDBACK
-}
-
-enum MediaAccessScope {
-  GROUP_SHARED // Parent owner + group members
-  OWNER_ONLY // Parent owner only
-  ADMIN_ONLY // Admin only
-}
+//  MEDIA FILE TABLES
 
 enum AssetType {
   IMAGE // Variant processing (THUMBNAIL, MEDIUM, LARGE, ORIGINAL)
@@ -778,6 +687,151 @@ model MediaFile {
 
   @@index([assetId])
   @@index([s3Key])
+}
+
+//  MEDIA FILE ACCESS CONTROL TABLES
+
+enum MediaParentType {
+  VEHICLE
+  USER
+  FEEDBACK
+}
+
+enum MediaAccessScope {
+  GROUP_SHARED // Parent owner + group members
+  OWNER_ONLY // Parent owner only
+  ADMIN_ONLY // Admin only
+}
+
+// BENEFITS
+model BenefitCampaign {
+  id          String  @id @default(cuid())
+  code        String  @unique // 'BETA_TESTER', 'SUMMER26'
+  name        String // 'Beta tester bonus'
+  description String?
+
+  // Eligibility window
+  startsAt DateTime
+  endsAt   DateTime? // null = open-ended
+
+  // What this campaign grants
+  grants Json // { "extraVehicles": 2, "extraFileStorageBytes": 524288000 " }
+
+  // Grant behavior
+  grantDurationDays Int? // How mant days active from user receiveing it - null = permanent
+  maxRecipients     Int? // null = unlimited
+
+  // How users receive this
+  redemptionCode    String? @unique // 'BETA_USER' - null means auto-grant only
+  autoGrantOnSignup Boolean @default(false)
+
+  isActive   Boolean            @default(true)
+  userGrants UserBenefitGrant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UserBenefitGrant {
+  id         String @id @default(cuid())
+  userId     String
+  campaignId String
+
+  // SNAPSHOT of what was granted
+  grantedValues Json // { "extraVehicles": 2, "extraFileStorageBytes": 524288000 " }
+
+  grantedAt DateTime  @default(now())
+  expiresAt DateTime? // Pre calculated from Campaign 'grantDurationDays'
+  revokedAt DateTime? // Soft revoke access to grant
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign BenefitCampaign @relation(fields: [campaignId], references: [id])
+
+  @@unique([userId, campaignId])
+  @@index([userId])
+}
+
+// SUBSCRIPTION
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  UNPAID
+  TRIALING
+}
+
+model SubscriptionPlan {
+  id   String @id @default(cuid())
+  code String @unique
+
+  // Display
+  name         String
+  nameKey      String
+  tagline      String?
+  displayOrder Int     @default(0)
+  ctaText      String  @default("Get Started")
+
+  // Badge
+  badge      String?
+  badgeColor String? @default("#22c55e")
+
+  // Colors (optional theming)
+  primaryColor String?
+  accentColor  String?
+
+  // Visibility
+  isPublic      Boolean @default(true) // Users can see it?
+  isActive      Boolean @default(false) // Can be purchased now
+  isRecommended Boolean @default(false)
+
+  // Pricing
+  priceCents Int
+  currency   String @default("EUR")
+  interval   String @default("MONTH")
+
+  // Limits
+  maxFileStorageBytes BigInt //  Use -1 for Unlimited.
+  maxVehicles         Int // Use -1 for Unlimited.
+
+  // Features (dynamic)
+  features Json?
+
+  // Payment
+  stripePriceId String? @unique
+
+  // Soft delete
+  deletedAt DateTime?
+
+  // Relations
+  subscriptions Subscription[]
+  users         User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isPublic, isActive, displayOrder])
+  @@index([deletedAt])
+}
+
+model Subscription {
+  id     String @id @default(cuid())
+  userId String @unique
+  planId String
+
+  // PROVIDER DATA
+  stripeSubscriptionId String @unique
+  stripeCustomerId     String
+
+  status SubscriptionStatus @default(ACTIVE)
+
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+
+  // Did they click 'Cancel subscription'? Access remains until period end.
+  cancelAtPeriodEnd Boolean          @default(false)
+  user              User             @relation(fields: [userId], references: [id])
+  plan              SubscriptionPlan @relation(fields: [planId], references: [id])
 }
 
 // ** Authentication and Authorization **

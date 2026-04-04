@@ -3,9 +3,10 @@ import { LimitsService } from './limits.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UnitConversionService } from 'src/utils/unit-conversion.service';
 import { MaintenancePartTransformer } from 'src/logs/maintenance/maintenance-part.transformer';
+import { EntitlementModule } from '../entitlement/entitlement.module';
 
 @Module({
-  imports: [],
+  imports: [EntitlementModule],
   providers: [LimitsService, PrismaService, UnitConversionService, MaintenancePartTransformer],
   exports: [LimitsService],
 })

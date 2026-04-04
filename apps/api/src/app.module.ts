@@ -32,6 +32,7 @@ import KeyvRedis from '@keyv/redis';
 import { MulterModule } from '@nestjs/platform-express';
 import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
 import { ScheduleModule } from '@nestjs/schedule';
+import { EntitlementModule } from './entitlement/entitlement.module';
 
 @Module({
   imports: [
@@ -54,7 +55,7 @@ import { ScheduleModule } from '@nestjs/schedule';
       }),
       inject: [ConfigService],
     }),
-    // Throtting requests
+    // Throttling requests
     ThrottlerModule.forRoot([
       {
         name: 'default',
@@ -68,7 +69,7 @@ import { ScheduleModule } from '@nestjs/schedule';
         fileSize: MAX_GENERAL_FILE_SIZE,
       },
     }),
-    // Job queueing ( used for background image-processing )
+    // Job queueing (used for background image-processing)
     BullModule.forRootAsync({
       useFactory: (config: ConfigService) => ({
         connection: {
@@ -78,7 +79,7 @@ import { ScheduleModule } from '@nestjs/schedule';
       }),
       inject: [ConfigService],
     }),
-    // Better-Auth authmodule
+    // Better-Auth
     AuthModule.forRootAsync({
       useFactory: (emailService: EmailService) => ({
         auth: createAuth(emailService), // Create the auth instance with injected EmailService
@@ -102,6 +103,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     LimitsModule,
     NotificationsModule,
     TimelineModule,
+    EntitlementModule,
   ],
   controllers: [AppController, GroupsController, QuicklinksController, FeedbackController],
   providers: [

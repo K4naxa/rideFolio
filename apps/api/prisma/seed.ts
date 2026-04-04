@@ -4,6 +4,7 @@ import { seedMaintenanceCategories } from './seeds/maintenance-categories';
 import { seedVehicleParts } from './seeds/vehicle-parts';
 import { seedSubscriptionPlans } from 'prisma/seeds/subscription-plans';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { seedBenefitCampaigns } from './seeds/benefit-campaigns';
 
 const prisma = new PrismaService();
 
@@ -37,6 +38,9 @@ async function main() {
 
     // Seed subscription plans
     await seedSubscriptionPlans(tx);
+
+    // Seed campaigns
+    await seedBenefitCampaigns(tx);
   });
 
   console.log('\n🎉 Database seeding completed successfully!');

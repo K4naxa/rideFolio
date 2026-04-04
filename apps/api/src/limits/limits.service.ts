@@ -1,20 +1,22 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
-import { AppForbiddenException } from 'src/exceptions';
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
 import { CreateVehicleBodySchemaType, MaintenanceInput } from '@repo/validation';
-import { Prisma, StorageUsageCategory } from 'prisma/generated/client';
+import { Prisma } from 'prisma/generated/client';
 import { MaintenancePartTransformer } from 'src/logs/maintenance/maintenance-part.transformer';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UnitConversionService } from 'src/utils/unit-conversion.service';
+import { EntitlementService } from '../entitlement/entitlement.service';
 
 const CREATION_SYSTEM_OVERHEAD_BUFFER: number = 250; // Estimated overhead per database row in bytes
 const STORAGE_SYNC_THRESHOLD_BYTES: number = 250; // Used for high-frequency updates (Notes)
 
 @Injectable()
 export class LimitsService {
+  private logger = new Logger(LimitsService.name);
   constructor(
     private prisma: PrismaService,
     private unitConversion: UnitConversionService,
     private partTransformer: MaintenancePartTransformer,
+    private entitlementService: EntitlementService,
   ) {}
 
   calculateSizeBytes(data: unknown): number {
@@ -29,29 +31,33 @@ export class LimitsService {
     return parentSize + childrenSize;
   }
 
-  private async getUserWithPlan(userId: string) {
+  private async getUserLimits(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
-        id: true,
-        role: true,
         databaseStorageBytes: true,
         maxDatabaseStorageBytes: true,
         fileStorageBytes: true,
-        plan: {
-          select: {
-            maxVehicles: true,
-            maxFileStorageBytes: true,
-          },
-        },
         _count: {
-          select: { ownedVehicles: true },
+          select: {
+            ownedVehicles: true,
+          },
         },
       },
     });
 
-    if (!user) throw new AppForbiddenException();
-    return { ...user, vehicleCount: user._count.ownedVehicles };
+    if (!user) {
+      this.logger.error(`User with ID ${userId} not found`);
+      throw new Error(`User not found`);
+    }
+
+    const { maxVehicles, maxFileStorageBytes } = await this.entitlementService.getEffectiveLimits(userId);
+
+    return {
+      ...user,
+      maxVehicles,
+      maxFileStorageBytes,
+    };
   }
 
   // LIMIT CHECKING
@@ -67,8 +73,7 @@ export class LimitsService {
   // Throws ForbiddenException if limit exceeded
   private async enforceDatabaseLimit(userId: string, storageOwnerId: string, bytesToAdd: number): Promise<void> {
     const isStorageOwner = userId === storageOwnerId;
-    const storageOwner = await this.getUserWithPlan(storageOwnerId);
-
+    const storageOwner = await this.getUserLimits(storageOwnerId);
     const projectedUsage = storageOwner.databaseStorageBytes + BigInt(bytesToAdd);
 
     if (projectedUsage > storageOwner.maxDatabaseStorageBytes) {
@@ -96,11 +101,10 @@ export class LimitsService {
 
   private async enforceFileStorageLimit(userId: string, storageOwnerId: string, bytesToAdd: number): Promise<void> {
     const isStorageOwner = userId === storageOwnerId;
-    const storageOwner = await this.getUserWithPlan(storageOwnerId);
+    const storageOwner = await this.getUserLimits(storageOwnerId);
 
     const projectedUsage = storageOwner.fileStorageBytes + BigInt(bytesToAdd);
-    const ownerMaxFileStorageBytes = storageOwner.plan.maxFileStorageBytes;
-    if (projectedUsage > ownerMaxFileStorageBytes) {
+    if (projectedUsage > storageOwner.maxFileStorageBytes) {
       if (isStorageOwner) {
         // Owner hitting their own limit
         throw new ForbiddenException({
@@ -120,13 +124,14 @@ export class LimitsService {
   }
 
   private async enforceVehicleLimit(userId: string): Promise<void> {
-    const user = await this.getUserWithPlan(userId);
-    if (this.isUnlimited(user.plan.maxVehicles)) return;
+    const user = await this.getUserLimits(userId);
+    const userVehicleCount = user._count.ownedVehicles;
+    if (this.isUnlimited(user.maxVehicles)) return;
 
-    if (user.vehicleCount >= user.plan.maxVehicles) {
+    if (userVehicleCount >= user.maxVehicles) {
       throw new ForbiddenException({
         code: 'VEHICLE_LIMIT_EXCEEDED',
-        message: `Vehicle limit reached (${user.vehicleCount}/${user.plan.maxVehicles}). Please upgrade your plan.`,
+        message: `Vehicle limit reached (${userVehicleCount}/${user.maxVehicles}). Please upgrade your plan.`,
       });
     }
   }
@@ -169,32 +174,20 @@ export class LimitsService {
   }
 
   // STORAGE USAGE UPDATES
-  async incrementStorageUsage(
+  async incrementDatabaseStorageUsage(
     tx: Prisma.TransactionClient,
     storageOwnerId: string,
-    category: StorageUsageCategory,
     bytesToAdd: number,
   ): Promise<void> {
     await tx.user.update({
       where: { id: storageOwnerId },
       data: {
-        storageUsageBytes: { increment: BigInt(bytesToAdd) },
-      },
-    });
-    await tx.storageUsage.upsert({
-      where: { userId_category: { userId: storageOwnerId, category } },
-      update: {
-        bytes: { increment: BigInt(bytesToAdd) },
-      },
-      create: {
-        userId: storageOwnerId,
-        category,
-        bytes: BigInt(bytesToAdd),
+        databaseStorageBytes: { increment: BigInt(bytesToAdd) },
       },
     });
   }
 
-  async decrementStorageUsage(
+  async decrementDatabaseStorageUsage(
     tx: Prisma.TransactionClient,
     storageOwnerId: string | null | undefined,
     bytesToSubtract: number,
@@ -213,23 +206,20 @@ export class LimitsService {
     return Math.abs(newSizeBytes - oldSizeBytes) >= STORAGE_SYNC_THRESHOLD_BYTES;
   }
 
-  syncStorageUsage = async (
+  syncDatabaseStorageUsage = async (
     tx: Prisma.TransactionClient,
     storageOwnerId: string,
-    category: StorageUsageCategory,
     oldsizeBytes: number,
     newSizeBytes: number,
   ): Promise<void> => {
     const delta = newSizeBytes - oldsizeBytes;
     if (delta === 0) return; // No change
 
-    await Promise.all([
-      tx.user.update({
-        where: { id: storageOwnerId },
-        data: {
-          storageUsageBytes: delta > 0 ? { increment: BigInt(delta) } : { decrement: BigInt(-delta) },
-        },
-      }),
-    ]);
+    await tx.user.update({
+      where: { id: storageOwnerId },
+      data: {
+        storageUsageBytes: delta > 0 ? { increment: BigInt(delta) } : { decrement: BigInt(-delta) },
+      },
+    });
   };
 }
