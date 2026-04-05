@@ -15,7 +15,6 @@ const props = defineProps<
     class?: HTMLAttributes["class"];
     scrollable?: boolean;
     hidePill?: boolean;
-    dismissFromPill?: boolean;
   }
 >();
 const emits = defineEmits<DialogContentEmits>();
@@ -42,13 +41,6 @@ const forwarded = useForwardPropsEmits(props, emits);
         )
       "
     >
-      <!-- Floating item anchored to the top edge of the drawer -->
-      <div
-        class="absolute inset-x-0 -top-4 z-50 -translate-y-full px-4 transition-opacity duration-200 group-data-[state=closed]/drawer-content:opacity-0 group-data-[state=open]/drawer-content:opacity-100"
-      >
-        <slot name="floatingItem" />
-      </div>
-
       <!-- Normal pill for when whole content is draggable.-->
       <div
         :class="
@@ -62,7 +54,7 @@ const forwarded = useForwardPropsEmits(props, emits);
       <!-- When dismissFromPill is true, the content is draggable from the pill only, and the rest of the content should not interfere with dragging . -->
       <!-- Mostly used in forms-->
       <div
-        class="flex min-h-0 flex-1 flex-col overflow-hidden pb-1.5"
+        class="scrollbar-none flex min-h-0 flex-1 flex-col overflow-hidden"
         :class="props.scrollable ? 'overflow-y-auto overscroll-contain' : undefined"
       >
         <slot />
