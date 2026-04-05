@@ -225,7 +225,7 @@ const handleCreateVehicleClick = () => {
           </div>
         </div>
 
-        <Separator />
+        <Separator v-if="!isMobile" />
         <NavUser />
       </SidebarFooter>
     </SidebarContent>
