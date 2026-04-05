@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type HTMLAttributes, useTemplateRef } from "vue";
+import { type HTMLAttributes, onMounted, useTemplateRef } from "vue";
 import Label from "../label/Label.vue";
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import { cn } from "@/lib/utils.ts";
@@ -16,6 +16,7 @@ interface InputProps {
   icon?: IconProps["name"];
   placeholder?: string;
   autocomplete?: string;
+  autofocus?: boolean;
   required?: boolean;
 
   dataCy?: string;
@@ -56,6 +57,13 @@ function handleBlur() {
 }
 
 const inputRef = useTemplateRef("inputRef");
+onMounted(() => {
+  if (props.autofocus) {
+    requestAnimationFrame(() => {
+      setTimeout(() => inputRef.value?.focus(), 50);
+    });
+  }
+});
 </script>
 
 <template lang="html">
@@ -77,6 +85,7 @@ const inputRef = useTemplateRef("inputRef");
         ref="inputRef"
         :name="props.name"
         :required="props.required"
+        :autofocus="props.autofocus"
         :autocomplete="props.autocomplete"
         :placeholder="props.placeholder"
         :aria-invalid="!!errorMessage"

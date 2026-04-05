@@ -18,6 +18,7 @@ const props = defineProps<{
   label?: string;
   placeholder?: string;
   autocomplete?: string;
+  autofocus?: boolean;
   required?: boolean;
 
   dataCy?: string;
@@ -75,6 +76,7 @@ async function handleBlur() {
     :name="props.name"
     :required="props.required"
     :label="props.label"
+    :autofocus="props.autofocus"
     :autocomplete="props.autocomplete"
     :placeholder="props.placeholder"
     :data-cy="props.dataCy"
