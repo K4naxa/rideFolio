@@ -36,7 +36,7 @@ const forwarded = useForwardPropsEmits(props, emits);
           'data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[90vh] data-[vaul-drawer-direction=bottom]:rounded-t-lg',
           'data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:sm:max-w-sm',
           'data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:sm:max-w-sm',
-          'bottom-safe-area',
+          'pb-[max(env(safe-area-inset-bottom),1rem)]',
           props.class,
         )
       "
@@ -54,7 +54,7 @@ const forwarded = useForwardPropsEmits(props, emits);
       <!-- When dismissFromPill is true, the content is draggable from the pill only, and the rest of the content should not interfere with dragging . -->
       <!-- Mostly used in forms-->
       <div
-        class="scrollbar-none flex min-h-0 flex-1 flex-col overflow-hidden"
+        class="scrollbar-none 3 flex min-h-0 flex-1 flex-col overflow-hidden"
         :class="props.scrollable ? 'overflow-y-auto overscroll-contain' : undefined"
       >
         <slot />
