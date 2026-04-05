@@ -86,6 +86,9 @@ import {
   PaperclipIcon,
   Pause,
   Play,
+  RectangleEllipsisIcon,
+  CreditCardIcon,
+  ReceiptTextIcon,
 } from "@lucide/vue";
 import TooltipTrigger from "../ui/tooltip/TooltipTrigger.vue";
 import Tooltip from "../ui/tooltip/Tooltip.vue";
@@ -174,12 +177,14 @@ type IconName =
   | "timeline"
   | "paperclip"
   | "location"
+  | "receipt"
   | "preferences"
   | "systemMode"
   | "circleCheck"
   | "feedback"
   | "play"
   | "pause"
+  | "redeemCode"
   | "video"
   | "music";
 
@@ -238,6 +243,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   paperclip: PaperclipIcon,
   location: MapPinIcon,
   search: Search,
+  receipt: ReceiptTextIcon,
   files: Files,
   mail: Mail,
   logout: LogOut,
@@ -265,6 +271,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   stats: ChartNoAxesCombined,
   link: LinkIcon,
   toolcase: ToolCaseIcon,
+  redeemCode: RectangleEllipsisIcon,
   arrowUp: ArrowUpIcon,
   shieldCheck: ShieldCheckIcon,
   fileText: FileText,
