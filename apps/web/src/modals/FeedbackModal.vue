@@ -4,7 +4,6 @@ import Button from "@/components/ui/button/Button.vue";
 import Textarea from "@/components/ui/textarea/Textarea.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Icon from "@/components/icons/Icon.vue";
-import DrawerTabContent, { type DrawerTab } from "@/components/ui/drawer/DrawerTabContent.vue";
 import { useModalStore } from "@/stores/modal";
 import { useFeedbackCreate } from "@/lib/queries/feedback/feedback-mutations";
 import { CreateFeedbackSchema, MAX_FEEDBACK_FILE_SIZE } from "@repo/validation";
@@ -18,8 +17,6 @@ const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "fee
 const handleClose = () => modalStore.onClose();
 
 const { mutateAsync: createFeedback } = useFeedbackCreate();
-
-const tabs: DrawerTab[] = [{ id: "form" }, { id: "sending" }, { id: "success" }];
 
 const activeTab = ref<"form" | "sending" | "success">("form");
 
@@ -70,48 +67,46 @@ const onSubmit = handleSubmit(async (formValues) => {
     content-class="max-w-lg"
     key="FeedbackModal"
   >
-    <DrawerTabContent :active-tab="activeTab" :tabs="tabs" :duration="350">
-      <!-- Form tab -->
-      <template #form>
-        <form class="flex flex-col gap-4" @submit.prevent="onSubmit">
-          <Textarea
-            name="message"
-            label="Message"
-            textClass="min-h-32"
-            placeholder="Tell us more about your thoughts"
-            :maxlength="5000"
-          />
+    <!-- Form tab -->
+    <template v-if="activeTab === 'form'">
+      <form class="flex flex-col gap-4" @submit.prevent="onSubmit">
+        <Textarea
+          name="message"
+          label="Message"
+          textClass="min-h-32"
+          placeholder="Tell us more about your thoughts"
+          :maxlength="5000"
+        />
 
-          <FormFilesInput name="files" :maxSize="MAX_FEEDBACK_FILE_SIZE" />
-        </form>
-      </template>
+        <FormFilesInput name="files" :maxSize="MAX_FEEDBACK_FILE_SIZE" />
+      </form>
+    </template>
 
-      <!-- Sending tab -->
-      <template #sending>
-        <div class="flex flex-col items-center justify-center gap-4 py-12">
-          <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
-            <Spinner class="text-primary size-7" />
-          </div>
-          <div class="text-center">
-            <p class="text-foreground text-lg font-medium">Sending your feedback</p>
-            <p class="text-muted-foreground mt-1 text-sm">This will only take a moment...</p>
-          </div>
+    <!-- Sending tab -->
+    <template v-else-if="activeTab === 'sending'">
+      <div class="flex flex-col items-center justify-center gap-4 py-12">
+        <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
+          <Spinner class="text-primary size-7" />
         </div>
-      </template>
-
-      <!-- Success tab -->
-      <template #success>
-        <div class="flex flex-col items-center justify-center gap-4 py-12">
-          <div class="flex size-16 items-center justify-center rounded-full bg-green-500/10">
-            <Icon name="circleCheck" class="size-8 text-green-500" />
-          </div>
-          <div class="text-center">
-            <p class="text-foreground text-lg font-medium">Thank you for your feedback</p>
-            <p class="text-muted-foreground mt-1 text-sm">We appreciate you taking the time to help us improve.</p>
-          </div>
+        <div class="text-center">
+          <p class="text-foreground text-lg font-medium">Sending your feedback</p>
+          <p class="text-muted-foreground mt-1 text-sm">This will only take a moment...</p>
         </div>
-      </template>
-    </DrawerTabContent>
+      </div>
+    </template>
+
+    <!-- Success tab -->
+    <template v-else-if="activeTab === 'success'">
+      <div class="flex flex-col items-center justify-center gap-4 py-12">
+        <div class="flex size-16 items-center justify-center rounded-full bg-green-500/10">
+          <Icon name="circleCheck" class="size-8 text-green-500" />
+        </div>
+        <div class="text-center">
+          <p class="text-foreground text-lg font-medium">Thank you for your feedback</p>
+          <p class="text-muted-foreground mt-1 text-sm">We appreciate you taking the time to help us improve.</p>
+        </div>
+      </div>
+    </template>
 
     <template #footer>
       <Transition name="fade" mode="out-in">
@@ -129,10 +124,15 @@ const onSubmit = handleSubmit(async (formValues) => {
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity 200ms;
+  inset: 0;
+}
+
+.fade-leave-active {
+  position: absolute;
 }
 .fade-enter-from,
 .fade-leave-to {
-  opacity: 0;
+  opacity: 0%;
 }
 </style>
