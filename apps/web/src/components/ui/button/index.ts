@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 export { default as Button } from "./Button.vue";
 
 export const buttonVariants = cva(
-  "inline-flex text-sm font-medium active:scale-98 hover:cursor-pointer items-center justify-center gap-2 select-none whitespace-nowrap rounded-md border border-transparent" +
+  "inline-flex text-sm font-medium hover:cursor-pointer items-center justify-center gap-2 select-none whitespace-nowrap rounded-md border border-transparent" +
     " transition-transform duration-100 transition-color disabled:pointer-events-none disabled:opacity-50" +
     " [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0" +
     " outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-1" +
@@ -14,8 +14,8 @@ export const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         menu:
-          "text-foreground/80 justify-start active:bg-accent flex w-full items-center gap-3 h-fit! rounded-xl px-4! py-2.5! text-left text-base font-medium" +
-          " transition-colors duration-75" +
+          "text-foreground/80 justify-start active:bg-accent flex w-full items-center gap-3 h-fit! px-4! py-2.5! text-left text-base font-medium rounded-none" +
+          " transition-colors duration-75 hover:bg-sidebar-accent active:bg-muted" +
           " [&_svg]:shrink-0 [&_svg]:size-6!",
         destructive:
           "bg-destructive text-status-fg shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
