@@ -16,10 +16,10 @@ services:
     ports:
       - "6379:6379"
 
-  adminer:
-    image: adminer:latest
-    container_name: adminer-ridefolio
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: redisinsight-ridefolio
     ports:
-      - "8080:8080"
+      - '5540:5540'
     depends_on:
-      - db
+      - redis
