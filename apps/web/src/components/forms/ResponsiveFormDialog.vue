@@ -13,6 +13,7 @@ import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import type { HTMLAttributes } from "vue";
+import AnimatedSize from "@/components/ui/AnimatedSize.vue";
 
 interface Props {
   open: boolean;
@@ -71,40 +72,41 @@ function handleOpenChange(value: boolean) {
   <template v-else>
     <!--    dismissable is quick fix to resolve drawer closing when user interacts with the drawer during animation ( counted as click outside > triggers close ) -->
     <Drawer :open="props.open" @update:open="handleOpenChange" :dismissible="false">
-      <DrawerContent hidePill>
+      <DrawerContent hidePill scrollable>
         <!-- Scrollable body -->
-        <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain">
-          <slot name="mobileHeader">
-            <DrawerHeader class="-px-4 border-b text-left">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex flex-col gap-1">
-                  <DrawerTitle class="flex items-center gap-2">
-                    <Icon v-if="icon" :name="icon" />
-                    {{ props.title }}
-                  </DrawerTitle>
-                  <DrawerDescription v-if="props.description" class="text-left text-xs">
-                    {{ props.description }}
-                  </DrawerDescription>
+        <AnimatedSize>
+          <div class="flex min-h-0 flex-1 flex-col gap-6">
+            <slot name="mobileHeader">
+              <DrawerHeader class="-px-4 border-b text-left">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-col gap-1">
+                    <DrawerTitle class="flex items-center gap-2">
+                      <Icon v-if="icon" :name="icon" />
+                      {{ props.title }}
+                    </DrawerTitle>
+                    <DrawerDescription v-if="props.description" class="text-left text-xs">
+                      {{ props.description }}
+                    </DrawerDescription>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-1">
+                    <slot name="headerActions" />
+                    <Button variant="outline" size="icon-sm" class="shrink-0" @click="handleOpenChange(false)">
+                      <Icon name="close" class="size-4" />
+                    </Button>
+                  </div>
                 </div>
-                <div class="flex shrink-0 items-center gap-1">
-                  <slot name="headerActions" />
-                  <Button variant="outline" size="icon-sm" class="shrink-0" @click="handleOpenChange(false)">
-                    <Icon name="close" class="size-4" />
-                  </Button>
-                </div>
-              </div>
-            </DrawerHeader>
-          </slot>
+              </DrawerHeader>
+            </slot>
 
-          <div class="flex flex-1 flex-col gap-4 px-3">
-            <slot />
+            <div class="flex flex-1 flex-col gap-4 px-3">
+              <slot />
+            </div>
+            <!--  Footer -->
+            <div class="flex flex-col gap-2 px-3 [&>button]:w-full">
+              <slot name="footer" />
+            </div>
           </div>
-
-          <!--  Footer -->
-          <div class="flex flex-col gap-2 px-3 [&>button]:w-full">
-            <slot name="footer" />
-          </div>
-        </div>
+        </AnimatedSize>
       </DrawerContent>
     </Drawer>
   </template>
