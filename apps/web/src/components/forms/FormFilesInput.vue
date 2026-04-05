@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useField, useFieldArray } from "vee-validate";import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
+import { useField, useFieldArray } from "vee-validate";
+import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import Icon from "@/components/icons/Icon.vue";
 import { Separator } from "@/components/ui/separator";
 import { BLOCKED_MIMETYPES, BLOCKED_EXTENSIONS, ALLOWED_IMAGE_TYPES } from "@repo/validation";
@@ -83,8 +84,12 @@ const categorizedFiles = computed<CategorizedFile[]>(() =>
     .filter((e) => e.file instanceof File),
 );
 
-const mediaTiles = computed(() => categorizedFiles.value.filter((e) => e.category === "image" || e.category === "video"));
-const listFiles = computed(() => categorizedFiles.value.filter((e) => e.category !== "image" && e.category !== "video"));
+const mediaTiles = computed(() =>
+  categorizedFiles.value.filter((e) => e.category === "image" || e.category === "video"),
+);
+const listFiles = computed(() =>
+  categorizedFiles.value.filter((e) => e.category !== "image" && e.category !== "video"),
+);
 
 // ─── Categorization ──────────────────────────────────────────────────────────
 function categorize(file: File): FileCategory {
@@ -114,9 +119,7 @@ function addFiles(fileList: FileList | null) {
   const remaining = props.max != null ? props.max - files.value.length : Infinity;
   if (remaining <= 0) return;
 
-  const existingKeys = new Set(
-    files.value.filter((e): e is File => e instanceof File).map(fileKey),
-  );
+  const existingKeys = new Set(files.value.filter((e): e is File => e instanceof File).map(fileKey));
 
   const maxBytes = props.maxSize;
   const filtered: File[] = [];
@@ -207,18 +210,11 @@ function handleDragLeave(e: DragEvent) {
 </script>
 
 <template>
-  <div
-    class="flex w-full flex-col gap-2"
-    @dragover="handleDragOver"
-    @dragleave="handleDragLeave"
-    @drop="handleDrop"
-  >
+  <div class="flex w-full flex-col gap-2" @dragover="handleDragOver" @dragleave="handleDragLeave" @drop="handleDrop">
     <!-- Label -->
     <label v-if="label" class="ml-1 text-sm font-medium">
       {{ label }}
-      <span v-if="max" class="text-muted-foreground font-normal">
-        ({{ files.length }}/{{ max }})
-      </span>
+      <span v-if="max" class="text-muted-foreground font-normal"> ({{ files.length }}/{{ max }}) </span>
     </label>
 
     <!-- Hidden inputs -->
@@ -251,7 +247,7 @@ function handleDragLeave(e: DragEvent) {
         class="hover:bg-popover-hover flex h-full flex-1 cursor-pointer items-center justify-center gap-2 p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Icon name="camera" class="size-5" />
-        <span class="text-xs text-muted-foreground">Camera</span>
+        <span class="text-muted-foreground text-xs">Camera</span>
       </button>
       <Separator orientation="vertical" class="bg-card h-full" />
       <button
@@ -261,17 +257,17 @@ function handleDragLeave(e: DragEvent) {
         class="hover:bg-popover-hover flex h-full flex-1 cursor-pointer items-center justify-center gap-2 p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Icon name="paperclip" class="size-5" />
-        <span class="text-xs text-muted-foreground">Files</span>
+        <span class="text-muted-foreground text-xs">Files</span>
       </button>
 
       <!-- Drag overlay -->
       <Transition name="fade">
         <div
           v-if="isDragging && canAddMore"
-          class="pointer-events-none absolute inset-0 flex items-center justify-center rounded bg-primary/10 ring-2 ring-primary/30"
+          class="bg-primary/10 ring-primary/30 pointer-events-none absolute inset-0 flex items-center justify-center rounded ring-2"
         >
-          <Icon name="download" class="size-5 animate-bounce text-primary" />
-          <span class="ml-2 text-sm font-medium text-primary">Drop files here</span>
+          <Icon name="download" class="text-primary size-5 animate-bounce" />
+          <span class="text-primary ml-2 text-sm font-medium">Drop files here</span>
         </div>
       </Transition>
     </div>
@@ -299,30 +295,10 @@ function handleDragLeave(e: DragEvent) {
           @remove="removeFile(entry.index)"
         />
       </template>
-
-      <!-- Add more tile -->
-      <button
-        v-if="canAddMore"
-        key="add-more-media"
-        type="button"
-        aria-label="Add more files"
-        class="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border transition-all duration-200 outline-none hover:border-primary/60 hover:bg-muted/50 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
-        @click="openFilePicker"
-      >
-        <div class="flex size-8 items-center justify-center rounded-full bg-muted transition-transform duration-200 hover:scale-110">
-          <Icon name="plus" class="size-4 text-muted-foreground" />
-        </div>
-        <span class="text-[11px] font-medium text-muted-foreground">Add</span>
-      </button>
     </TransitionGroup>
 
     <!-- ── File list (audio, pdf, other) ──────────────────────────────────── -->
-    <TransitionGroup
-      v-if="listFiles.length > 0"
-      tag="div"
-      name="slide-up"
-      class="flex flex-col gap-1.5"
-    >
+    <TransitionGroup v-if="listFiles.length > 0" tag="div" name="slide-up" class="flex flex-col gap-1.5">
       <template v-for="entry in listFiles" :key="fileKey(entry.file)">
         <FileAudioPlayer
           v-if="entry.category === 'audio'"
