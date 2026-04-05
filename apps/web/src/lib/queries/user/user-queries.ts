@@ -17,7 +17,7 @@ export function useUserQuery() {
 export function useUserEntitlementsQuery() {
   const { isAuthenticated } = useAuth();
   return useQuery({
-    queryKey: ["user", "entitlements"],
+    queryKey: [queryKeys.user.entitlements],
     queryFn: async () => await fetchApi<UserEntitlements>("/entitlements/me"),
     enabled: isAuthenticated,
     staleTime: 1000 * 60 * 2,

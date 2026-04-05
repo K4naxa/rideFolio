@@ -67,8 +67,8 @@ export const queryKeys = {
 
   user: {
     basicProfile: ["user", "basic-profile"] as const,
-    limits: ["user", "limits"] as const,
-    storageSummary: ["user", "storage-summary"] as const,
+    entitlements: ["user", "entitlements"] as const,
+    grants: ["user", "grants"] as const,
     upcomingActivity: ["user", "upcoming-activity"] as const,
   },
 };
