@@ -15,7 +15,7 @@ const currentHeight = ref<number | undefined>(undefined);
 const hasInitialized = ref(false);
 
 function onResize() {
-  const height = measurerRef.value?.scrollHeight;
+  const height = measurerRef.value?.offsetHeight;
   if (height === undefined || currentHeight.value === height) return;
 
   currentHeight.value = height;
@@ -37,7 +37,7 @@ useResizeObserver(measurerRef, onResize);
       transition: hasInitialized ? `height ${props.duration}ms ` : 'none',
     }"
   >
-    <div ref="measurerRef" class="relative">
+    <div ref="measurerRef" class="relative overflow-hidden">
       <slot />
     </div>
   </div>
