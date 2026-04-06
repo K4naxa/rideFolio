@@ -1,13 +1,47 @@
 <script setup lang="ts">
-const props = defineProps<{
-  label: string;
-  value: string | number;
-}>();
+import { cn } from "@/lib/utils.ts";
+
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    value: string | number;
+    size?: "sm" | "md" | "lg";
+  }>(),
+  {
+    size: "sm",
+  },
+);
 </script>
 
 <template>
   <div class="flex flex-col gap-0.5">
-    <span class="text-muted-foreground text-xs"> {{ props.label }} </span>
-    <span class="text-foreground text-sm font-medium"> {{ props.value }} </span>
+    <span
+      class="text-muted-foreground"
+      :class="
+        cn(
+          props.size === 'sm'
+            ? 'text-xs'
+            : props.size === 'md'
+              ? 'text-md leading-tight'
+              : props.size === 'lg' && 'text-base leading-tight',
+        )
+      "
+    >
+      {{ props.label }}
+    </span>
+    <span
+      class="text-foreground font-medium"
+      :class="
+        cn(
+          props.size === 'sm'
+            ? 'text-sm'
+            : props.size === 'md'
+              ? 'text-base leading-tight'
+              : props.size === 'lg' && 'text-lg leading-tight',
+        )
+      "
+    >
+      {{ props.value }}
+    </span>
   </div>
 </template>
