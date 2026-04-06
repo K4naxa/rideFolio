@@ -11,8 +11,9 @@ export async function seedBenefitCampaigns(tx: Prisma.TransactionClient): Promis
 
   await tx.benefitCampaign.create({
     data: {
-      name: 'Beta user benefits',
-      description: 'Benefits gifted for beta testing the service',
+      name: 'Default Beta Campaign',
+      displayName: 'Beta user benefits',
+      displayDescription: 'Benefits gifted for beta testing the service',
       code: 'BETA_USER',
       grants: grants as Prisma.InputJsonValue,
       startsAt: new Date(),

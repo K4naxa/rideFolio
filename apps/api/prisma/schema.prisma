@@ -705,10 +705,13 @@ enum MediaAccessScope {
 
 // BENEFITS
 model BenefitCampaign {
-  id          String  @id @default(cuid())
-  code        String  @unique // 'BETA_TESTER', 'SUMMER26'
-  name        String // 'Beta tester bonus'
-  description String?
+  id   String @id @default(cuid())
+  code String @unique // 'BETA_TESTER', 'SUMMER26'
+
+  name               String // Admin facing -  'Family tester campaign batch A'
+  description        String? // Admin facing
+  displayName        String // User facing name 'Beta tester benefit'
+  displayDescription String? // User facing
 
   // Eligibility window
   startsAt DateTime
