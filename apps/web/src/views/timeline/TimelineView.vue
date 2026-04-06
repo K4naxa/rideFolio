@@ -19,6 +19,7 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useVehicles } from "@/lib/composables/useVehicles.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { cn } from "@/lib/utils.ts";
+import { Spinner } from "@/components/ui/spinner";
 
 // ─── Filters state ──────────────────────────────────────────────────────────
 
@@ -347,16 +348,7 @@ function handleItemClick(item: TimelineItem) {
     >
       <!-- ── Loading skeletons ────────────────────────────────────── -->
       <div v-if="isLoading" key="loading" class="flex flex-col">
-        <div v-for="i in 5" :key="i" class="mb-6 flex gap-3">
-          <div class="flex w-8 shrink-0 flex-col items-center gap-2">
-            <Skeleton class="size-8 rounded-full" />
-            <Skeleton class="h-16 w-0.5 rounded-full" />
-          </div>
-          <div class="flex-1 space-y-2 pt-1">
-            <Skeleton class="h-3 w-24 rounded" />
-            <Skeleton class="h-14 w-full rounded-lg" />
-          </div>
-        </div>
+        <Spinner class="mx-auto size-12" />
       </div>
 
       <!-- ── Empty state ──────────────────────────────────────────── -->
