@@ -19,6 +19,7 @@ async function main() {
   await prisma.vehiclePart.deleteMany();
   await prisma.maintenanceCategory.deleteMany();
   await prisma.subscriptionPlan.deleteMany();
+  await prisma.benefitCampaign.deleteMany();
 
   console.log('✅ Database cleaned\n');
 
