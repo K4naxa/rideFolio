@@ -8,11 +8,9 @@ import {
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
-  DrawerTabContent,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import type { DrawerTab } from "@/components/ui/drawer";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -24,6 +22,7 @@ import {
 import { timestamp } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { cn } from "@/lib/utils.ts";
+import AnimatedSize from "@/components/ui/AnimatedSize.vue";
 
 const props = defineProps<{
   partCategories: MaintenanceCategoryWithParts[] | undefined;
@@ -63,9 +62,8 @@ const selectedCategory = ref<MaintenanceCategoryWithParts | null>(null);
 const selectedPart = ref<MaintenanceCategoryPart | null>(null);
 const isDrawerOpen = ref(false);
 
-const tabs: DrawerTab[] = [{ id: "category" }, { id: "part" }, { id: "details" }];
-
-const activeTab = computed(() => {
+type Tab = "category" | "part" | "details";
+const activeTab = computed((): Tab => {
   if (!selectedCategory.value) return "category";
   if (!selectedPart.value) return "part";
   return "details";
@@ -152,10 +150,10 @@ function handleCancel() {
         <Separator class="mt-1" />
       </DrawerHeader>
 
-      <DrawerTabContent :active-tab="activeTab" :tabs="tabs">
-        <!-- Step 1: Select Category -->
-        <template #category>
-          <section class="px-4">
+      <AnimatedSize>
+        <Transition name="fade">
+          <!-- Step 1: Select Category -->
+          <section key="categories" v-if="activeTab === 'category'" class="px-4">
             <div class="mb-2">
               <span class="text-muted-foreground text-sm"> Select a category to see available parts </span>
             </div>
@@ -174,23 +172,21 @@ function handleCancel() {
               </Button>
             </div>
           </section>
-        </template>
 
-        <!-- Step 2: Select Part -->
-        <template #part>
-          <section class="px-4" v-if="selectedCategory">
+          <!-- Step 2: Select Part -->
+          <section key="parts" class="px-4" v-else-if="activeTab === 'part'">
             <div class="mb-4 flex items-center gap-4">
               <Button variant="outline" type="button" @click="selectCategory(null)">
                 <Icon name="chevronLeft" /> Back</Button
               >
-              <Label class="text-muted-foreground text-base"> {{ selectedCategory.code }} </Label>
+              <Label class="text-muted-foreground text-base"> {{ selectedCategory?.code }} </Label>
             </div>
 
             <div class="space-y-3">
               <Button
                 type="button"
                 variant="outline"
-                v-for="part in selectedCategory.parts"
+                v-for="part in selectedCategory?.parts"
                 @click="selectPart(part)"
                 :key="part.id"
                 class="flex h-fit w-full items-center justify-between py-3"
@@ -200,20 +196,18 @@ function handleCancel() {
               </Button>
             </div>
           </section>
-        </template>
 
-        <!-- Step 3: Part details -->
-        <template #details>
-          <section class="space-y-4 px-4" v-if="selectedPart">
+          <!-- Step 3: Part details -->
+          <section v-else-if="activeTab === 'details'" key="details" class="space-y-4 px-4">
             <div class="mb-4 flex items-center gap-4">
               <Button variant="outline" type="button" @click="selectPart(null)">
                 <Icon name="chevronLeft" /> Back</Button
               >
-              <Label class="text-muted-foreground text-base"> {{ selectedPart.code }} </Label>
+              <Label class="text-muted-foreground text-base"> {{ selectedPart?.code }} </Label>
             </div>
 
             <!-- Location details -->
-            <div v-if="selectedPart.validLocations && selectedPart.validLocations.length > 0" class="space-y-2">
+            <div v-if="selectedPart?.validLocations && selectedPart?.validLocations.length > 0" class="space-y-2">
               <h4>Locations</h4>
               <ul class="flex gap-4">
                 <Button
@@ -252,19 +246,30 @@ function handleCancel() {
               <h3>Custom Details</h3>
               <input type="text" class="inputField" placeholder="eg, Part name" v-model="newPart.label" />
             </div>
-
-            <Button type="button" @click="addPart" variant="default" class="h-fit w-full">
-              <Icon name="check" /> Add {{ selectedPart.code }}</Button
-            >
           </section>
-        </template>
-      </DrawerTabContent>
+        </Transition>
+      </AnimatedSize>
 
       <DrawerFooter class="">
-        <DrawerClose as-child @click="handleCancel">
-          <Button variant="outline">Cancel</Button>
-        </DrawerClose>
-      </DrawerFooter>
+        <Button v-if="activeTab === 'details'" type="button" @click="addPart" variant="default" class="h-fit w-full">
+          <Icon name="check" /> Add {{ selectedPart?.code }}
+        </Button></DrawerFooter
+      >
     </DrawerContent>
   </Drawer>
 </template>
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 200ms;
+  inset: 0;
+}
+
+.fade-leave-active {
+  position: absolute;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>

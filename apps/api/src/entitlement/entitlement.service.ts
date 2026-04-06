@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { UserEntitlements } from '@repo/validation';
@@ -75,7 +75,7 @@ export class EntitlementService {
 
     if (!user) {
       this.logger.error(`User with id ${userId} not found`);
-      throw new Error('User not found');
+      throw new NotFoundException();
     }
 
     if (user.role === 'admin') {

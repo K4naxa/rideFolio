@@ -83,6 +83,10 @@ const isOpen = ref(false);
             </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
+        <DropdownMenuItem @click="modalStore.onOpen('my-plan')">
+          <Icon name="billing" />
+          My Plan
+        </DropdownMenuItem>
         <DropdownMenuItem @click="modalStore.onOpen('settings')">
           <Icon name="settings" />
           Settings

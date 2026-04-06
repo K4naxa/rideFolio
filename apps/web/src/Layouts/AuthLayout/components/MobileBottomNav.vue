@@ -3,7 +3,7 @@ import Icon from "@/components/icons/Icon.vue";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 
 import Button from "@/components/ui/button/Button.vue";
-import { useModalStore } from "@/stores/modal";
+import { type ModalType, useModalStore } from "@/stores/modal";
 import { useActionOptions } from "@/lib/composables/useActionOptions";
 import { ref } from "vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
@@ -32,8 +32,8 @@ const isVehicleDrawerOpen = ref(false);
 const isProfileDrawerOpen = ref(false);
 const isMobile = useIsMobile();
 
-function handleSettingsClick() {
-  modalStore.onOpen("settings");
+function handleModalOpen(modal: ModalType) {
+  modalStore.onOpen(modal);
   isProfileDrawerOpen.value = false;
 }
 
@@ -232,7 +232,12 @@ const themeStore = useThemeStore();
               <Icon name="feedback" />
               <span>Send Feedback</span>
             </Button>
-            <Button variant="menu" @click="handleSettingsClick">
+            <Button variant="menu" @click="handleModalOpen('my-plan')">
+              <Icon name="billing" />
+              <span class="">My Plan</span>
+            </Button>
+
+            <Button variant="menu" @click="handleModalOpen('settings')">
               <Icon name="settings" />
               <span class="">Settings</span>
             </Button>

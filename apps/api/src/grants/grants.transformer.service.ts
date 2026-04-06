@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from 'prisma/generated/client';
-import { ClientUserGrants, GrantValues } from '@repo/validation';
+import { ClientUserGrant, ClientUserGrants, GrantValues } from '@repo/validation';
 
 @Injectable()
 export class GrantsTransformerService {
@@ -8,24 +8,27 @@ export class GrantsTransformerService {
     return {
       campaign: {
         select: {
-          name: true,
-          description: true,
+          displayName: true,
+          displayDescription: true,
         },
       },
     } satisfies Prisma.UserBenefitGrantInclude;
   }
 
-  toClientGrants(userBenefitGrant: DB_ClientGrants[]): ClientUserGrants {
-    return userBenefitGrant.map((grant) => ({
-      name: grant.campaign.name,
-      description: grant.campaign.description,
+  toClientGrants(userBenefitGrant: DB_ClientGrant[]): ClientUserGrants {
+    return userBenefitGrant.map((grant) => this.toClientGrant(grant));
+  }
+  toClientGrant(grant: DB_ClientGrant): ClientUserGrant {
+    return {
+      name: grant.campaign.displayName,
+      description: grant.campaign.displayDescription,
       grantedAt: grant.grantedAt,
       expiresAt: grant.expiresAt,
       grantedValues: grant.grantedValues as GrantValues,
-    }));
+    };
   }
 }
 
-export type DB_ClientGrants = Prisma.UserBenefitGrantGetPayload<{
+export type DB_ClientGrant = Prisma.UserBenefitGrantGetPayload<{
   include: ReturnType<GrantsTransformerService['DBInclude_ClientGrants']>;
 }>;

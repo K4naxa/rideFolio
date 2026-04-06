@@ -3,18 +3,20 @@ import { GrantsService } from './grants.service';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
 import z from 'zod';
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
-import { ClientUserGrants } from '@repo/validation';
+import { ClientUserGrant, ClientUserGrants } from '@repo/validation';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('grants')
 export class GrantsController {
   constructor(private readonly grantsService: GrantsService) {}
 
+  // @Throttle({ default: { limit: 3, ttl: 1000 * 60 * 30 } })
   @Post('redemption-code/:code')
   async validateRedemptionCode(
     @Session() session: UserSession,
     @Param('code', new ZodValidationPipe(z.string())) code: string,
-  ) {
-    await this.grantsService.validateRedemptionCode(code, session);
+  ): Promise<ClientUserGrant> {
+    return this.grantsService.validateRedemptionCode(code, session);
   }
 
   @Get('my-grants')

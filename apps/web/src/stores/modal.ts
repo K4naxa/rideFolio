@@ -16,6 +16,7 @@ export type ModalType =
   | "refillDetails"
   | "maintenanceDetails"
   | "todoDetails"
+  | "my-plan"
   | "feedback";
 
 export const useModalStore = defineStore("modal", {
