@@ -27,10 +27,39 @@ export function getFaviconUrl(url: string) {
   }
 }
 
-export const formatBytesToMB = (bytes: number | undefined) => {
-  if (bytes === undefined) return "0.00";
-  return (bytes / 1024 / 1024).toFixed(2);
+export const formatBytes = (bytes: number) => {
+  if (bytes === 0) return "0 Bytes";
+  const k = 1024;
+  const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 };
+
+export function getClientLocale() {
+  if (typeof navigator !== "undefined") {
+    return navigator.languages && navigator.languages.length ? navigator.languages[0] : navigator.language;
+  }
+  return "en-US";
+}
+
+export function formatDate(dateStr: string | Date | number, options?: Intl.DateTimeFormatOptions) {
+  const date = new Date(dateStr);
+  const locale = getClientLocale();
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    ...options,
+  }).format(date);
+}
+
+export function formatDateTime(dateStr: string | Date | number, options?: Intl.DateTimeFormatOptions) {
+  const date = new Date(dateStr);
+  const locale = getClientLocale();
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    ...options,
+  }).format(date);
+}
 
 // DEVELOPMENT UTILITY ONLY
 export async function addNetworkDelay(ms: number) {
