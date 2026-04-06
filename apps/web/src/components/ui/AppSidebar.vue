@@ -20,7 +20,7 @@ import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import { useCurrentGroup } from "@/lib/composables/useCurrentGroup";
 
 import { toast } from "vue-sonner";
-import { capitalize, formatBytesToMB } from "@/lib/utils";
+import { capitalize, formatBytes } from "@/lib/utils";
 import Label from "@/components/ui/label/Label.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
@@ -216,10 +216,10 @@ const handleCreateVehicleClick = () => {
           <Progressbar :percent="(entitlements.usedFileStorageBytes / entitlements.maxFileStorageBytes) * 100" />
           <div class="flex justify-between">
             <span class="text-muted-foreground text-xs">
-              {{ formatBytesToMB(entitlements.usedFileStorageBytes) }}MB used
+              {{ formatBytes(entitlements.usedFileStorageBytes) }} used
             </span>
             <span v-if="entitlements.maxFileStorageBytes !== -1" class="text-muted-foreground text-xs">
-              {{ formatBytesToMB(entitlements.maxFileStorageBytes) }}MB limit
+              {{ formatBytes(entitlements.maxFileStorageBytes) }} limit
             </span>
             <span v-else class="text-muted-foreground text-xs"> unlimited </span>
           </div>
