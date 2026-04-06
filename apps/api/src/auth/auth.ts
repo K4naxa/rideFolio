@@ -6,6 +6,7 @@ import { EmailService } from 'src/email/email.service';
 import { prisma } from 'src/lib/prisma';
 import Redis from 'ioredis';
 import { redisStorage } from '@better-auth/redis-storage';
+import { InternalServerErrorException } from '@nestjs/common';
 
 const redis = new Redis({
   host: process.env.REDIS_HOST ?? 'localhost',
@@ -60,7 +61,9 @@ export const createAuth = (emailService: EmailService) => {
 
               // Fetch FREE subscription plan
               const freePlan = await prisma.subscriptionPlan.findUnique({ where: { code: 'FREE' } });
-              if (!freePlan) throw new Error('FREE subscription plan not found in database');
+              if (!freePlan) {
+                throw new InternalServerErrorException('FREE subscription plan not found in database');
+              }
 
               return {
                 data: {
