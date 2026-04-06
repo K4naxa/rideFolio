@@ -16,9 +16,27 @@ import RefillDetailsDialog from "@/modals/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
 import TodoDetailsDialog from "@/modals/TodoDetailsDialog.vue";
 import FeedbackModal from "@/modals/FeedbackModal.vue";
-import PwaUpdatePrompt from "@/components/PwaUpdatePrompt.vue";
+import MyPlanModal from "@/modals/my-plan/MyPlanModal.vue";
+import { watch } from "vue";
+import { toast } from "vue-sonner";
+import { usePwa } from "@/lib/composables/usePwa.ts";
 
 const themeStore = useThemeStore();
+
+const { needRefresh, updateServiceWorker } = usePwa();
+
+watch(needRefresh, (value) => {
+  if (value) {
+    toast.info("New version available!", {
+      description: "Please refresh the page to update.",
+      duration: Infinity,
+      action: {
+        label: "Refresh",
+        onClick: () => updateServiceWorker(),
+      },
+    });
+  }
+});
 </script>
 
 <template>
@@ -51,5 +69,5 @@ const themeStore = useThemeStore();
   <MaintenanceDetailsDialog />
   <TodoDetailsDialog />
   <FeedbackModal />
-  <PwaUpdatePrompt />
+  <MyPlanModal />
 </template>
