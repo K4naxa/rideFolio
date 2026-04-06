@@ -3,7 +3,6 @@ import Icon from "@/components/icons/Icon.vue";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
-  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
@@ -112,15 +111,6 @@ function addPart() {
   emit("addPart", newPart.value);
   isDrawerOpen.value = false;
 
-  setTimeout(() => {
-    resetNewPart();
-    selectedCategory.value = null;
-    selectedPart.value = null;
-  }, 200);
-}
-
-function handleCancel() {
-  // Wait for animation to finish before resetting
   setTimeout(() => {
     resetNewPart();
     selectedCategory.value = null;
@@ -258,18 +248,3 @@ function handleCancel() {
     </DrawerContent>
   </Drawer>
 </template>
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 200ms;
-  inset: 0;
-}
-
-.fade-leave-active {
-  position: absolute;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-</style>
