@@ -10,7 +10,7 @@ import { Throttle } from '@nestjs/throttler';
 export class GrantsController {
   constructor(private readonly grantsService: GrantsService) {}
 
-  // @Throttle({ default: { limit: 3, ttl: 1000 * 60 * 30 } })
+  @Throttle({ default: { limit: 5, ttl: 1000 * 60 * 30 } })
   @Post('redemption-code/:code')
   async validateRedemptionCode(
     @Session() session: UserSession,
