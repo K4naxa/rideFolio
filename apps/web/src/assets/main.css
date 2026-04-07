@@ -47,11 +47,38 @@ img {
 
 .fade-leave-active {
   position: absolute;
+  width: 100%;
 }
 
 .fade-enter-from,
 .fade-leave-to {
-  opacity: 0%;
+  opacity: 0;
+}
+
+
+/* ── Part list transitions (TransitionGroup name="part-list") ── */
+
+.list-enter-active,
+.list-leave-active {
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+
+.list-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
+.list-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.list-leave-to {
+  opacity: 0;
+}
+
+.list-move {
+  transition: transform 0.2s ease-out;
 }
 
 /* Custom colors */
@@ -71,7 +98,7 @@ img {
 
   --color-sand-50: hsl(40, 20%, 99%);
   --color-sand-100: hsl(40, 18%, 97%);
-  --color-sand-150: hsl(40, 20%, 92%);
+  --color-sand-150: hsl(40, 20%, 95%);
   --color-sand-200: hsl(40, 22%, 89%);
   --color-sand-300: hsl(40, 18%, 78%);
   --color-sand-400: hsl(41.5 16.9% 69.8%);
@@ -220,6 +247,9 @@ img {
     --color-warning: hsl(48, 96%, 55%);
     --color-destructive: hsl(0, 72%, 58%);
     --color-status-fg: hsl(0, 0%, 98%); /* one fg for all status colors */
+
+    --color-input: var(--surface-2);
+
 
     /* ── Charts ──────────────────────────────── */
     --chart-1: hsl(33, 95%, 58%);
