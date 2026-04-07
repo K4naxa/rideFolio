@@ -139,11 +139,6 @@ const isMobile = useIsMobile();
         </Drawer>
 
         <Textarea name="notes" class="w-full flex-1" label="Notes" placeholder="Maintenance notes" :maxlength="1000" />
-
-        <Field v-slot="{ value, handleChange }" name="image">
-          <UploadImage title="Upload a picture" :value="value" @change="handleChange" />
-          <ErrorMessage name="image" class="text-destructive mt-1 ml-1 text-sm" />
-        </Field>
       </div>
 
       <!-- Right column: parts list (desktop only) -->
