@@ -22,6 +22,7 @@ import { timestamp } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { cn } from "@/lib/utils.ts";
 import AnimatedSize from "@/components/ui/AnimatedSize.vue";
+import { Input } from "@/components/ui/input";
 
 const props = defineProps<{
   partCategories: MaintenanceCategoryWithParts[] | undefined;
@@ -36,9 +37,9 @@ const newPart = ref<MaintenancePartInput>({
   groupId: "",
   partId: "",
   partCode: "",
-  partNameKey: "",
+  partName: "",
   categoryCode: "",
-  categoryNameKey: "",
+  categoryName: "",
   customName: "",
   locations: [],
 });
@@ -48,9 +49,9 @@ function resetNewPart() {
     groupId: "",
     partId: "",
     partCode: "",
-    partNameKey: "",
+    partName: "",
     categoryCode: "",
-    categoryNameKey: "",
+    categoryName: "",
     customName: "",
     label: "",
     locations: [],
@@ -73,7 +74,7 @@ function selectCategory(category: MaintenanceCategoryWithParts | null) {
   newPart.value = {
     ...newPart.value,
     categoryCode: category ? category.code : "",
-    categoryNameKey: category ? category.nameKey : "",
+    categoryName: category ? category.name : "",
   };
 }
 function selectPart(part: MaintenanceCategoryPart | null) {
@@ -83,7 +84,7 @@ function selectPart(part: MaintenanceCategoryPart | null) {
     groupId: timestamp().toString(),
     partId: part ? part.id : "",
     partCode: part ? part.code : "",
-    partNameKey: part ? part.nameKey : "",
+    partName: part ? part.name : "",
     customName: "",
     label: "",
     locations: [],
@@ -157,7 +158,7 @@ function addPart() {
                 :key="category.id"
                 @click="selectCategory(category)"
               >
-                <Label>{{ category.code }}</Label>
+                <Label>{{ category.name }}</Label>
                 <span class="text-muted-foreground text-sm">{{ category.parts.length }} parts</span>
               </Button>
             </div>
@@ -169,7 +170,7 @@ function addPart() {
               <Button variant="outline" type="button" @click="selectCategory(null)">
                 <Icon name="chevronLeft" /> Back</Button
               >
-              <Label class="text-muted-foreground text-base"> {{ selectedCategory?.code }} </Label>
+              <Label class="text-muted-foreground text-base"> {{ selectedCategory?.name }} </Label>
             </div>
 
             <div class="space-y-3">
@@ -181,7 +182,7 @@ function addPart() {
                 :key="part.id"
                 class="flex h-fit w-full items-center justify-between py-3"
               >
-                <span>{{ part.code }}</span>
+                <span>{{ part.name }}</span>
                 <Icon name="chevronRight" />
               </Button>
             </div>
@@ -193,48 +194,37 @@ function addPart() {
               <Button variant="outline" type="button" @click="selectPart(null)">
                 <Icon name="chevronLeft" /> Back</Button
               >
-              <Label class="text-muted-foreground text-base"> {{ selectedPart?.code }} </Label>
+              <Label class="text-muted-foreground text-base"> {{ selectedPart?.name }} </Label>
             </div>
 
             <!-- Location details -->
             <div v-if="selectedPart?.validLocations && selectedPart?.validLocations.length > 0" class="space-y-2">
               <h4>Locations</h4>
-              <ul class="flex gap-4">
+              <ul class="flex justify-around gap-2">
                 <Button
                   v-for="location in selectedPart.validLocations"
                   :key="location.id"
                   type="button"
-                  variant="outline"
-                  :class="
-                    cn(
-                      'flex-1 justify-center',
-                      newPart.locations.includes(location) ? 'bg-primary! text-primary-foreground!' : '',
-                    )
-                  "
+                  :variant="newPart.locations.includes(location) ? 'default' : 'outline'"
+                  :class="cn('flex flex-1 flex-col items-center justify-center gap-0')"
                   @click="handleLocationToggle(location)"
                 >
-                  <span>
+                  <span class="text-xs">
                     {{
-                      location.code
-                        .split("_")
+                      location.name
+                        .split(" ")
                         .map((word) => word[0]?.toUpperCase() || "")
                         .join("")
                     }}
                   </span>
                 </Button>
               </ul>
-              <div class="text-muted-foreground flex justify-between text-xs">
-                <span>FL = Front Left</span>
-                <span>FR = Front Right</span>
-                <span>RL = Rear Left</span>
-                <span>RR = Rear Right</span>
-              </div>
             </div>
 
             <!-- Custom Details -->
             <div>
               <h3>Custom Details</h3>
-              <input type="text" class="inputField" placeholder="eg, Part name" v-model="newPart.label" />
+              <Input type="text" placeholder="eg, Part name" v-model="newPart.label" @submit="addPart" />
             </div>
           </section>
         </Transition>

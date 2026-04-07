@@ -43,9 +43,9 @@ function addPart(part: MaintenanceCategoryPart | null) {
     groupId: timestamp().toString(),
     partId: part.id,
     partCode: part.code,
-    partNameKey: part.nameKey,
+    partName: part.name,
     categoryCode: selectedCategory.value?.code || "",
-    categoryNameKey: selectedCategory.value?.nameKey || "",
+    categoryName: selectedCategory.value?.name || "",
     customName: null,
     description: "",
     label: "",
@@ -128,7 +128,7 @@ watch(
           <div class="flex-2">
             <ResponsiveCombobox
               :items="<MaintenanceCategoryWithParts[]>partCategories ?? []"
-              label-key="code"
+              label-key="name"
               :value-key="'id'"
               :isLoading="partCategoriesLoading"
               v-model="selectedCategory"
@@ -137,7 +137,7 @@ watch(
               description="Select a category to see available parts"
             >
               <template #item="{ item }">
-                <span class="capitalize">{{ item.code }}</span>
+                <span class="capitalize">{{ item.name }}</span>
               </template>
             </ResponsiveCombobox>
           </div>
@@ -148,13 +148,13 @@ watch(
               v-model="selectedPart"
               :items="<MaintenanceCategoryPart[]>selectedCategory?.parts ?? []"
               value-key="code"
-              label-key="code"
+              label-key="name"
               :disabled="!selectedCategory"
               placeholder="Select Part"
               description="Select a part to add to the maintenance"
             >
               <template #item="{ item }">
-                <span>{{ item.code }}</span>
+                <span>{{ item.name }}</span>
               </template>
             </ResponsiveCombobox>
           </div>

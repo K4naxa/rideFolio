@@ -212,6 +212,7 @@ model Vehicle {
 model VehicleType {
   id      String @id @default(cuid())
   code    String @unique
+  name String
   nameKey String
 
   icon      String?
@@ -230,6 +231,7 @@ model VehicleType {
 model VehiclePartLocation {
   id      String @id @default(cuid())
   code    String
+  name String
   nameKey String
 
   // What vehicle type uses this part location
@@ -247,6 +249,7 @@ model VehiclePartLocation {
 model VehiclePart {
   id      String @id @default(cuid())
   code    String
+  name String
   nameKey String
 
   categoryId String
@@ -454,6 +457,7 @@ model Maintenance {
 model MaintenanceCategory {
   id        String  @id @default(cuid())
   code      String  @unique // 'engine', 'brakes', etc.
+  name String
   nameKey   String
   sortOrder Int     @default(0)
   isActive  Boolean @default(true)

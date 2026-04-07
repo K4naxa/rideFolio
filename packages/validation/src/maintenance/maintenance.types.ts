@@ -3,7 +3,7 @@ import { TConversionResult } from "../vehicle";
 export type MaintenanceCategoryWithParts = {
   id: string;
   code: string;
-  nameKey: string;
+  name: string;
   sortOrder: number;
   parts: MaintenanceCategoryPart[];
 };
@@ -12,21 +12,21 @@ export type MaintenanceCategoryPart = {
   categoryId: string;
   code: string;
   id: string;
-  nameKey: string;
+  name: string;
   validLocations?: PartLocation[];
 };
 
 export type PartLocation = {
   id: string;
   code: string;
-  nameKey: string;
+  name: string;
 };
 
 export type MaintenancePartDisplay = {
   groupId: string;
   partId: string;
   partCode: string;
-  partNameKey: string;
+  name: string;
   customName?: string | null;
   label?: string | null;
   description?: string | null;

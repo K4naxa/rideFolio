@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import type { MaintenanceCategoryWithParts, MaintenancePartInput, PartLocation } from "@repo/validation";
-import PopoverTrigger from "../../../components/ui/popover/PopoverTrigger.vue";
-import PopoverContent from "../../../components/ui/popover/PopoverContent.vue";
 import { Badge } from "@/components/ui/badge";
 import Icon from "@/components/icons/Icon.vue";
 import Button from "../../../components/ui/button/Button.vue";
-import { Popover } from "@/components/ui/popover";
-import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   part: MaintenancePartInput;
@@ -33,50 +29,10 @@ function isLocationSelected(location: PartLocation, part: MaintenancePartInput):
 <template>
   <div class="bg-card mr-1 rounded border p-2.5">
     <div class="flex w-full items-center gap-3">
-      <h3 class="truncate">{{ part.partCode }}</h3>
+      <h3 class="truncate">{{ part.partName }}</h3>
       <Badge variant="outline" class="bg-muted text-muted-foreground border-none text-sm">
-        {{ part.categoryCode }}
+        {{ part.categoryName }}
       </Badge>
-      <Popover v-if="getPossibleLocations(part).length > 0">
-        <PopoverTrigger>
-          <Badge v-if="part.locations.length === 0" variant="outline" class="h-full cursor-pointer">
-            select locations
-          </Badge>
-          <Badge v-else variant="outline" class="h-full cursor-pointer">
-            <span v-for="loc in part.locations" :key="loc.id" class="text-primary text-sm">
-              {{
-                loc.code
-                  .split("_")
-                  .map((word) => word[0]?.toUpperCase() || "")
-                  .join("")
-              }}
-            </span>
-          </Badge>
-        </PopoverTrigger>
-        <PopoverContent class="p-2" side="bottom" align="start">
-          <div class="grid grid-cols-2 gap-2">
-            <Button
-              v-for="loc in getPossibleLocations(part)"
-              type="button"
-              variant="outline"
-              :class="
-                cn('flex-1 justify-center', isLocationSelected(loc, part) ? 'bg-primary! text-primary-foreground!' : '')
-              "
-              @click="emit('locationToggle', loc, part)"
-              :key="loc.id"
-            >
-              <span>
-                {{
-                  loc.code
-                    .split("_")
-                    .map((word) => word[0]?.toUpperCase() || "")
-                    .join("")
-                }}
-              </span>
-            </Button>
-          </div>
-        </PopoverContent>
-      </Popover>
 
       <Button
         variant="ghost"
@@ -106,20 +62,23 @@ function isLocationSelected(location: PartLocation, part: MaintenancePartInput):
         <Button
           v-for="loc in getPossibleLocations(part)"
           type="button"
-          variant="outline"
-          :class="
-            cn('flex-1 justify-center', isLocationSelected(loc, part) ? 'bg-primary! text-primary-foreground!' : '')
-          "
+          :variant="isLocationSelected(loc, part) ? 'default' : 'outline'"
+          class="flex-1 justify-center"
           @click="emit('locationToggle', loc, part)"
           :key="loc.id"
         >
           <span>
-            {{
-              loc.code
-                .split("_")
-                .map((word) => word[0]?.toUpperCase() || "")
-                .join("")
-            }}
+            <span class="hidden md:inline">
+              {{ loc.name }}
+            </span>
+            <span class="md:hidden">
+              {{
+                loc.name
+                  .split(" ")
+                  .map((word) => word[0]?.toUpperCase() || "")
+                  .join("")
+              }}
+            </span>
           </span>
         </Button>
       </div>

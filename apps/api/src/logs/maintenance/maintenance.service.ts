@@ -53,7 +53,7 @@ export class MaintenanceService {
       select: {
         id: true,
         code: true,
-        nameKey: true,
+        name: true,
         sortOrder: true,
         parts: {
           where: {
@@ -63,7 +63,7 @@ export class MaintenanceService {
           select: {
             id: true,
             code: true,
-            nameKey: true,
+            name: true,
             categoryId: true,
             validLocations: {
               where: {
@@ -72,7 +72,7 @@ export class MaintenanceService {
               select: {
                 id: true,
                 code: true,
-                nameKey: true,
+                name: true,
               },
             },
           },

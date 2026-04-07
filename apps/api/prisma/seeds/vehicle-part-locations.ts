@@ -27,64 +27,99 @@ export async function seedVehiclePartLocations(
 
   // Car locations
   const car_fl = await tx.vehiclePartLocation.create({
-    data: { code: 'front_left', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.front_left' },
+    data: {
+      code: 'front_left',
+      name: 'Front Left',
+      vehicleTypeId: car.id,
+      nameKey: 'vehicle.part.locations.front_left',
+    },
   });
   const car_fr = await tx.vehiclePartLocation.create({
-    data: { code: 'front_right', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.front_right' },
+    data: {
+      code: 'front_right',
+      name: 'Front Right',
+      vehicleTypeId: car.id,
+      nameKey: 'vehicle.part.locations.front_right',
+    },
   });
   const car_rl = await tx.vehiclePartLocation.create({
-    data: { code: 'rear_left', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.rear_left' },
+    data: { code: 'rear_left', name: 'Rear Left', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.rear_left' },
   });
   const car_rr = await tx.vehiclePartLocation.create({
-    data: { code: 'rear_right', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.rear_right' },
+    data: {
+      code: 'rear_right',
+      name: 'Rear Right',
+      vehicleTypeId: car.id,
+      nameKey: 'vehicle.part.locations.rear_right',
+    },
   });
   const car_front = await tx.vehiclePartLocation.create({
-    data: { code: 'front', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.front' },
+    data: { code: 'front', name: 'Front', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.front' },
   });
   const car_rear = await tx.vehiclePartLocation.create({
-    data: { code: 'rear', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.rear' },
+    data: { code: 'rear', name: 'Rear', vehicleTypeId: car.id, nameKey: 'vehicle.part.locations.rear' },
   });
 
   // Motorcycle locations
   const moto_front = await tx.vehiclePartLocation.create({
-    data: { code: 'front', vehicleTypeId: motorcycle.id, nameKey: 'vehicle.part.locations.front' },
+    data: { code: 'front', name: 'Front', vehicleTypeId: motorcycle.id, nameKey: 'vehicle.part.locations.front' },
   });
   const moto_rear = await tx.vehiclePartLocation.create({
-    data: { code: 'rear', vehicleTypeId: motorcycle.id, nameKey: 'vehicle.part.locations.rear' },
+    data: { code: 'rear', name: 'Rear', vehicleTypeId: motorcycle.id, nameKey: 'vehicle.part.locations.rear' },
   });
 
   // Boat locations
   await tx.vehiclePartLocation.create({
-    data: { code: 'front', vehicleTypeId: boat.id, nameKey: 'vehicle.part.locations.front' },
+    data: { code: 'front', name: 'Front', vehicleTypeId: boat.id, nameKey: 'vehicle.part.locations.front' },
   });
   await tx.vehiclePartLocation.create({
-    data: { code: 'rear', vehicleTypeId: boat.id, nameKey: 'vehicle.part.locations.rear' },
+    data: { code: 'rear', name: 'Rear', vehicleTypeId: boat.id, nameKey: 'vehicle.part.locations.rear' },
   });
   await tx.vehiclePartLocation.create({
-    data: { code: 'port', vehicleTypeId: boat.id, nameKey: 'vehicle.part.locations.port' },
+    data: { code: 'port', name: 'Port', vehicleTypeId: boat.id, nameKey: 'vehicle.part.locations.port' },
   });
   await tx.vehiclePartLocation.create({
-    data: { code: 'starboard', vehicleTypeId: boat.id, nameKey: 'vehicle.part.locations.starboard' },
+    data: { code: 'starboard', name: 'Starboard', vehicleTypeId: boat.id, nameKey: 'vehicle.part.locations.starboard' },
   });
 
   // Other locations
   await tx.vehiclePartLocation.create({
-    data: { code: 'front_left', vehicleTypeId: other.id, nameKey: 'vehicle.part.locations.front_left' },
+    data: {
+      code: 'front_left',
+      name: 'Front Left',
+      vehicleTypeId: other.id,
+      nameKey: 'vehicle.part.locations.front_left',
+    },
   });
   await tx.vehiclePartLocation.create({
-    data: { code: 'front_right', vehicleTypeId: other.id, nameKey: 'vehicle.part.locations.front_right' },
+    data: {
+      code: 'front_right',
+      name: 'Front Right',
+      vehicleTypeId: other.id,
+      nameKey: 'vehicle.part.locations.front_right',
+    },
   });
   await tx.vehiclePartLocation.create({
-    data: { code: 'rear_left', vehicleTypeId: other.id, nameKey: 'vehicle.part.locations.rear_left' },
+    data: {
+      code: 'rear_left',
+      name: 'Rear Left',
+      vehicleTypeId: other.id,
+      nameKey: 'vehicle.part.locations.rear_left',
+    },
   });
   await tx.vehiclePartLocation.create({
-    data: { code: 'rear_right', vehicleTypeId: other.id, nameKey: 'vehicle.part.locations.rear_right' },
+    data: {
+      code: 'rear_right',
+      name: 'Rear Right',
+      vehicleTypeId: other.id,
+      nameKey: 'vehicle.part.locations.rear_right',
+    },
   });
   await tx.vehiclePartLocation.create({
-    data: { code: 'front', vehicleTypeId: other.id, nameKey: 'vehicle.part.locations.front' },
+    data: { code: 'front', name: 'Front', vehicleTypeId: other.id, nameKey: 'vehicle.part.locations.front' },
   });
   await tx.vehiclePartLocation.create({
-    data: { code: 'rear', vehicleTypeId: other.id, nameKey: 'vehicle.part.locations.rear' },
+    data: { code: 'rear', name: 'Rear', vehicleTypeId: other.id, nameKey: 'vehicle.part.locations.rear' },
   });
 
   // Helper collections

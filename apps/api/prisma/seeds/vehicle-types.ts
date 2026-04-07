@@ -11,19 +11,19 @@ export async function seedVehicleTypes(tx: Prisma.TransactionClient): Promise<Ve
   console.log('🚗 Seeding vehicle types...');
 
   const car = await tx.vehicleType.create({
-    data: { code: 'car', nameKey: 'vehicle.types.car', icon: 'car' },
+    data: { code: 'car', name: 'Car', nameKey: 'vehicle.types.car', icon: 'car' },
   });
 
   const motorcycle = await tx.vehicleType.create({
-    data: { code: 'motorcycle', nameKey: 'vehicle.types.motorcycle', icon: 'motorcycle' },
+    data: { code: 'motorcycle', name: 'Motorcycle', nameKey: 'vehicle.types.motorcycle', icon: 'motorcycle' },
   });
 
   const boat = await tx.vehicleType.create({
-    data: { code: 'boat', nameKey: 'vehicle.types.boat', icon: 'boat' },
+    data: { code: 'boat', name: 'Boat', nameKey: 'vehicle.types.boat', icon: 'boat' },
   });
 
   const other = await tx.vehicleType.create({
-    data: { code: 'other', nameKey: 'vehicle.types.other', icon: 'otherVehicle' },
+    data: { code: 'other', name: 'Other', nameKey: 'vehicle.types.other', icon: 'otherVehicle' },
   });
 
   console.log('✅ Vehicle types seeded');

@@ -25,7 +25,7 @@ export class MaintenancePartTransformer {
           existing.locations.push({
             id: dbPart.location.id,
             code: dbPart.location.code,
-            nameKey: dbPart.location.nameKey,
+            name: dbPart.location.name,
           });
         }
       } else {
@@ -34,7 +34,7 @@ export class MaintenancePartTransformer {
           groupId: dbPart.groupId,
           partId: dbPart.part.id,
           partCode: dbPart.part.code,
-          partNameKey: dbPart.part.nameKey,
+          name: dbPart.part.name,
           customName: dbPart.customName,
           label: dbPart.label,
           description: dbPart.description,
@@ -45,7 +45,7 @@ export class MaintenancePartTransformer {
                   {
                     id: dbPart.location.id,
                     code: dbPart.location.code,
-                    nameKey: dbPart.location.nameKey,
+                    name: dbPart.location.name,
                   },
                 ]
               : [],

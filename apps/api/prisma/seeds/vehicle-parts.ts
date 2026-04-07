@@ -34,6 +34,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'spark_plugs',
+      name: 'Spark Plugs',
       nameKey: 'maintenance.parts.spark_plugs',
       categoryId: cat_engine.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
@@ -45,6 +46,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'engine_oil',
+      name: 'Engine Oil',
       nameKey: 'maintenance.parts.engine_oil',
       categoryId: cat_engine.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
@@ -56,6 +58,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'engine_oil_filter',
+      name: 'Engine Oil Filter',
       nameKey: 'maintenance.parts.engine_oil_filter',
       categoryId: cat_engine.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
@@ -67,6 +70,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'timing_belt',
+      name: 'Timing Belt',
       nameKey: 'maintenance.parts.timing_belt',
       categoryId: cat_engine.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
@@ -78,6 +82,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'timing_chain',
+      name: 'Timing Chain',
       nameKey: 'maintenance.parts.timing_chain',
       categoryId: cat_engine.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
@@ -89,6 +94,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'ignition_coil',
+      name: 'Ignition Coil',
       nameKey: 'maintenance.parts.ignition_coil',
       categoryId: cat_engine.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
@@ -100,6 +106,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'engine_mount',
+      name: 'Engine Mount',
       nameKey: 'maintenance.parts.engine_mount',
       categoryId: cat_engine.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
@@ -111,6 +118,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'engine_other',
+      name: 'Engine Other',
       categoryId: cat_engine.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: false,
@@ -125,6 +133,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'transmission_fluid',
+      name: 'Transmission Fluid',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -136,6 +145,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'transmission_filter',
+      name: 'Transmission Filter',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -147,6 +157,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'clutch_kit',
+      name: 'Clutch Kit',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -158,6 +169,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'cv_axle',
+      name: 'CV Axle',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       validLocations: { connect: carWheelLocs.map((l) => ({ id: l.id })) },
@@ -170,6 +182,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'driveshaft',
+      name: 'Driveshaft',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -181,6 +194,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'chain',
+      name: 'Chain',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: motorcycle.id }] },
       isCommon: true,
@@ -192,6 +206,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'belt',
+      name: 'Belt',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: motorcycle.id }] },
       isCommon: true,
@@ -203,6 +218,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'front_sprocket',
+      name: 'Front Sprocket',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: motorcycle.id }] },
       isCommon: true,
@@ -214,6 +230,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'rear_sprocket',
+      name: 'Rear Sprocket',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: motorcycle.id }] },
       isCommon: true,
@@ -225,6 +242,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'transmission_and_drivetrain_other',
+      name: 'Transmission And Drivetrain Other',
       categoryId: cat_transmission_and_drivetrain.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -239,6 +257,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'coolant',
+      name: 'Coolant',
       categoryId: cat_cooling_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -250,6 +269,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'water_pump',
+      name: 'Water Pump',
       categoryId: cat_cooling_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }] },
       isCommon: false,
@@ -261,6 +281,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'thermostat',
+      name: 'Thermostat',
       categoryId: cat_cooling_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -272,6 +293,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'radiator',
+      name: 'Radiator',
       categoryId: cat_cooling_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -283,6 +305,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'radiator_hose',
+      name: 'Radiator Hose',
       categoryId: cat_cooling_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -294,6 +317,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'cooling_systems_other',
+      name: 'Cooling Systems Other',
       categoryId: cat_cooling_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -308,6 +332,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'fuel_filter',
+      name: 'Fuel Filter',
       categoryId: cat_fuel_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -319,6 +344,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'fuel_pump',
+      name: 'Fuel Pump',
       categoryId: cat_fuel_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: false,
@@ -330,6 +356,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'fuel_injector',
+      name: 'Fuel Injector',
       categoryId: cat_fuel_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: false,
@@ -341,6 +368,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'fuel_systems_other',
+      name: 'Fuel Systems Other',
       categoryId: cat_fuel_systems.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: false,
@@ -355,6 +383,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'muffler',
+      name: 'Muffler',
       categoryId: cat_exhaust_and_emissions.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -366,6 +395,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'catalytic_converter',
+      name: 'Catalytic Converter',
       categoryId: cat_exhaust_and_emissions.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -377,6 +407,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'oxygen_sensor',
+      name: 'Oxygen Sensor',
       categoryId: cat_exhaust_and_emissions.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -388,6 +419,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'egr_valve',
+      name: 'EGR Valve',
       categoryId: cat_exhaust_and_emissions.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       isCommon: false,
@@ -399,6 +431,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'exhaust_and_emissions_other',
+      name: 'Exhaust And Emissions Other',
       categoryId: cat_exhaust_and_emissions.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       isCommon: false,
@@ -413,6 +446,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'brake_pads',
+      name: 'Brake Pads',
       categoryId: cat_brakes.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -427,6 +461,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'brake_disc',
+      name: 'Brake Disc',
       categoryId: cat_brakes.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -441,6 +476,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'brake_caliper',
+      name: 'Brake Caliper',
       categoryId: cat_brakes.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -455,6 +491,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'brake_fluid',
+      name: 'Brake Fluid',
       categoryId: cat_brakes.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: true,
@@ -466,6 +503,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'brakes_other',
+      name: 'Brakes Other',
       categoryId: cat_brakes.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: true,
@@ -480,6 +518,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'shock_absorber',
+      name: 'Shock Absorber',
       categoryId: cat_suspension_and_steering.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -494,6 +533,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'power_steering_fluid',
+      name: 'Power Steering Fluid',
       categoryId: cat_suspension_and_steering.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       isCommon: true,
@@ -505,6 +545,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'tie_rod_end',
+      name: 'Tie Rod End',
       categoryId: cat_suspension_and_steering.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       validLocations: { connect: [{ id: car_front.id }] },
@@ -517,6 +558,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'control_arm',
+      name: 'Control Arm',
       categoryId: cat_suspension_and_steering.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       validLocations: { connect: [{ id: car_front.id }] },
@@ -529,6 +571,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'suspension_and_steering_other',
+      name: 'Suspension And Steering Other',
       categoryId: cat_suspension_and_steering.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: false,
@@ -543,6 +586,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'tire',
+      name: 'Tire',
       categoryId: cat_tires_and_wheels.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -557,6 +601,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'tire_rotation',
+      name: 'Tire Rotation',
       categoryId: cat_tires_and_wheels.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: true,
@@ -568,6 +613,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'wheel_alignment',
+      name: 'Wheel Alignment',
       categoryId: cat_tires_and_wheels.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: true,
@@ -579,6 +625,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'wheel_bearing',
+      name: 'Wheel Bearing',
       categoryId: cat_tires_and_wheels.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -593,6 +640,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'tires_and_wheels_other',
+      name: 'Tires And Wheels Other',
       categoryId: cat_tires_and_wheels.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -610,6 +658,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'battery',
+      name: 'Battery',
       categoryId: cat_electrical_electronics.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -621,6 +670,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'alternator',
+      name: 'Alternator',
       categoryId: cat_electrical_electronics.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }] },
       isCommon: false,
@@ -632,6 +682,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'starter_motor',
+      name: 'Starter Motor',
       categoryId: cat_electrical_electronics.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }] },
       isCommon: false,
@@ -643,6 +694,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'headlight_bulb',
+      name: 'Headlight Bulb',
       categoryId: cat_electrical_electronics.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: { connect: [{ id: car_front.id }, { id: moto_front.id }] },
@@ -655,6 +707,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'taillight_bulb',
+      name: 'Taillight Bulb',
       categoryId: cat_electrical_electronics.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: { connect: [{ id: car_rear.id }, { id: moto_rear.id }] },
@@ -667,6 +720,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'fuse',
+      name: 'Fuse',
       categoryId: cat_electrical_electronics.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -678,6 +732,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'abs_sensor',
+      name: 'ABS Sensor',
       categoryId: cat_electrical_electronics.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -692,6 +747,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'electrical_electronics_other',
+      name: 'Electrical Electronics Other',
       categoryId: cat_electrical_electronics.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       validLocations: {
@@ -709,6 +765,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'ac_recharge',
+      name: 'AC Recharge',
       categoryId: cat_hvac.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       isCommon: true,
@@ -720,6 +777,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'ac_compressor',
+      name: 'AC Compressor',
       categoryId: cat_hvac.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       isCommon: false,
@@ -731,6 +789,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'blower_motor',
+      name: 'Blower Motor',
       categoryId: cat_hvac.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       isCommon: false,
@@ -742,6 +801,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'cabin_air_filter',
+      name: 'Cabin Air Filter',
       categoryId: cat_hvac.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -753,6 +813,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'hvac_other',
+      name: 'HVAC Other',
       categoryId: cat_hvac.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -767,6 +828,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'air_filter',
+      name: 'Air Filter',
       categoryId: cat_fluids_and_filters.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }] },
       isCommon: true,
@@ -778,6 +840,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'windshield_washer_fluid',
+      name: 'Windshield Washer Fluid',
       categoryId: cat_fluids_and_filters.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       isCommon: true,
@@ -789,6 +852,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'fluids_and_filters_other',
+      name: 'Fluids And Filters Other',
       categoryId: cat_fluids_and_filters.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -803,6 +867,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'wiper_blades',
+      name: 'Wiper Blades',
       categoryId: cat_body_exterior.id,
       vehicleTypes: { connect: [{ id: car.id }] },
       validLocations: { connect: [{ id: car_front.id }] },
@@ -815,6 +880,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'car_wash',
+      name: 'Car Wash',
       categoryId: cat_body_exterior.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: true,
@@ -826,6 +892,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'wax_polish',
+      name: 'Wax Polish',
       categoryId: cat_body_exterior.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: false,
@@ -837,6 +904,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'rust_repair',
+      name: 'Rust Repair',
       categoryId: cat_body_exterior.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: false,
@@ -848,6 +916,7 @@ export async function seedVehicleParts(
   await tx.vehiclePart.create({
     data: {
       code: 'body_exterior_other',
+      name: 'Body Exterior Other',
       categoryId: cat_body_exterior.id,
       vehicleTypes: { connect: [{ id: car.id }, { id: motorcycle.id }, { id: boat.id }, { id: other.id }] },
       isCommon: false,

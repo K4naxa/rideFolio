@@ -3,10 +3,10 @@ import * as z from "zod";
 export const MaintenancePartSchema = z.object({
   partId: z.cuid(),
   partCode: z.string(),
-  partNameKey: z.string(),
+  partName: z.string(),
   groupId: z.string(),
   categoryCode: z.string(),
-  categoryNameKey: z.string(),
+  categoryName: z.string(),
   customName: z.string().max(255).optional().nullable(),
   label: z.string().max(60).optional().nullable(),
   description: z.string().max(255).optional().nullable(),
@@ -14,7 +14,7 @@ export const MaintenancePartSchema = z.object({
     z.object({
       id: z.string(),
       code: z.string(),
-      nameKey: z.string(),
+      name: z.string(),
     }),
   ),
 });
@@ -26,14 +26,23 @@ export const MaintenanceSchema = z.object({
   image: z
     .instanceof(File)
     .optional()
-    .refine((file) => !file || ["image/jpeg", "image/jpg", "image/png", "image/gif"].includes(file.type), {
-      message: "Only JPG, JPEG, PNG or GIF formats are valid.",
-    })
+    .refine(
+      (file) =>
+        !file ||
+        ["image/jpeg", "image/jpg", "image/png", "image/gif"].includes(
+          file.type,
+        ),
+      {
+        message: "Only JPG, JPEG, PNG or GIF formats are valid.",
+      },
+    )
     .refine((file) => !file || file.size <= 5 * 1024 * 1024, {
       message: "Images max size is 5MB.",
     })
     .nullable(),
-  odometer: z.coerce.number("odometer value required").min(0, "Odometer cannot be negative"),
+  odometer: z.coerce
+    .number("odometer value required")
+    .min(0, "Odometer cannot be negative"),
   title: z.string("Give a title").max(100, "Max length 100 characters"),
   serviceProvider: z.string().max(255, "Max length 255 characters").nullable(),
   parts: z.array(MaintenancePartSchema),
