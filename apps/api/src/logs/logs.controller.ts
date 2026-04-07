@@ -1,5 +1,11 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
-import { MaintenanceInput, MaintenanceSchema, RefillSchema, RefillSchemaOutput } from '@repo/validation';
+import {
+  MaintenanceCategoryWithParts,
+  MaintenanceInput,
+  MaintenanceSchema,
+  RefillSchema,
+  RefillSchemaOutput,
+} from '@repo/validation';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import z, { ZodType } from 'zod';
 
@@ -71,7 +77,7 @@ export class LogsController {
   @Get('maintenance/categories/:vehicleTypeCode')
   async getCategoriesAndParts(
     @Param('vehicleTypeCode', new ZodValidationPipe(z.string().min(1))) vehicleType: VehicleType['code'],
-  ) {
+  ): Promise<MaintenanceCategoryWithParts[]> {
     return await this.maintenanceService.getCategoriesWithParts(vehicleType);
   }
 
