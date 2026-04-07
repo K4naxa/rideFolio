@@ -22,7 +22,7 @@ export const buttonVariants = cva(
         outline:
           "border border-border bg-background/20 shadow-xs hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground! shadow-xs hover:bg-secondary/80 ",
-        ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
+        ghost: "hover:bg-accent/10  dark:hover:bg-accent/20",
         link: "text-primary font-normal underline-offset-4 hover:underline",
         submit:
           "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 w-full sm:w-auto sm:flex-1 sm:min-w-0 sm:shrink",
