@@ -162,19 +162,26 @@ export class VehiclesService {
       vehicleBytes + refillsBytes + maintenancesBytes + todosBytes + notesBytes + shoppingListItemsBytes;
 
     // Delete imageAsset from s3
-    const s3Files = vehicle.imageAsset?.files;
+    const imageAsset = vehicle.imageAsset;
 
-    await this.prisma.$transaction(async (tx) => {
-      await Promise.all([
-        tx.vehicle.delete({ where: { id: vehicle.id } }),
-
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        // Delete the vehicle
+        await tx.vehicle.delete({ where: { id: vehicle.id } });
+        // Delete the vehicle image Asset
+        if (imageAsset) {
+          await tx.mediaAsset.delete({ where: { id: imageAsset.id } });
+        }
         // update the user's database storage
-        this.limitsService.decrementDatabaseStorageUsage(tx, userSession.user.id, totalBytes),
-      ]);
-    });
+        await this.limitsService.decrementDatabaseStorageUsage(tx, userSession.user.id, totalBytes);
+      });
+    } catch (error) {
+      this.logger.error('Something went wrong deleting a vehicle:', error);
+      throw new Error();
+    }
 
-    if (s3Files && s3Files.length) {
-      await this.filesService.deleteS3Files(s3Files);
+    if (imageAsset) {
+      await this.filesService.deleteS3Files(imageAsset.files);
     }
   }
 
