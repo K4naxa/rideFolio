@@ -187,13 +187,13 @@ watch(
             :class="
               cn(
                 'flex w-full items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-start',
-                'hover:bg-accent',
-                item === props.modelValue ? 'bg-accent/50 font-medium' : '',
+                'hover:bg-sidebar-accent',
+                item === props.modelValue ? 'bg-sidebar-accent font-medium' : '',
               )
             "
           >
             <slot name="item" :item="item"> {{ getLabel(item) }} </slot>
-            <Icon name="circleCheck" v-if="isSelected(item)" class="float-right inline size-4" />
+            <Icon name="check" v-if="isSelected(item)" class="text-primary float-right inline size-4" />
           </button>
         </ScrollArea>
         <div v-else class="text-muted-foreground p-4 text-center text-sm">
