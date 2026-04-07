@@ -44,15 +44,16 @@ export class VehiclesController {
   @Put(':vehicleId')
   @UseInterceptors(
     FileInterceptor('image', {
-      limits: { fileSize: MAX_IMAGE_SIZE },
+      limits: { fileSize: MAX_IMAGE_SIZE, files: 1 },
     }),
   )
   async updateVehicle(
     @Session() userSession: UserSession,
     @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
     @Body(new ZodValidationPipe(CreateVehicleBodySchema as ZodType)) vehicleDTO: CreateVehicleBodySchemaType,
+    @UploadedFile(new FileValidationPipe('images')) image?: Express.Multer.File,
   ) {
-    return await this.vehiclesService.update(userSession, vehicleId, vehicleDTO);
+    return await this.vehiclesService.update(userSession, vehicleId, vehicleDTO, image);
   }
 
   @Delete(':vehicleId')

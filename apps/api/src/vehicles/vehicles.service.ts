@@ -15,9 +15,11 @@ import { UserSession } from '@thallesp/nestjs-better-auth';
 import { LimitsService } from 'src/limits/limits.service';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
 import { FilesService } from 'src/media/files/files.service';
+import { Express } from 'express';
 
 @Injectable()
 export class VehiclesService {
+  private logger = new Logger(VehiclesService.name);
   constructor(
     private prisma: PrismaService,
     private unitConversion: UnitConversionService,
@@ -89,19 +91,47 @@ export class VehiclesService {
     }
   }
 
-  async update(userSession: UserSession, vehicleId: string, vehicleData: CreateVehicleBodySchemaType) {
-    await this.validateVehicleType(vehicleData.type);
+  async update(
+    userSession: UserSession,
+    vehicleId: string,
+    vehicleData: CreateVehicleBodySchemaType,
+    image?: Express.Multer.File,
+  ) {
+    try {
+      await this.validateVehicleType(vehicleData.type);
 
-    // Extract image to handle separately
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { odometer, odometerType, ...updateData } = vehicleData;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { odometer, odometerType, ...updateData } = vehicleData;
+      const oldImageAsset = await this.prisma.vehicle
+        .findUnique({
+          where: { id: vehicleId },
+          select: { imageAsset: { include: { files: true } } },
+        })
+        .then((vehicle) => vehicle?.imageAsset);
 
-    const result = await this.prisma.vehicle.update({
-      where: { id: vehicleId, ownerId: userSession.user.id },
-      data: updateData,
-    });
+      await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
+        const assetId = await linkAsset({ parentType: 'VEHICLE', parentId: vehicleId, accessScope: 'GROUP_SHARED' });
 
-    if (!result) throw new AppNotFoundException();
+        await tx.vehicle.update({
+          where: { id: vehicleId, ownerId: userSession.user.id },
+          data: {
+            ...updateData,
+            imageAssetId: assetId,
+          },
+        });
+
+        if (oldImageAsset) {
+          await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
+        }
+      });
+
+      if (oldImageAsset) {
+        await this.filesService.deleteS3Files(oldImageAsset.files);
+      }
+    } catch (error) {
+      this.logger.error('Error updating vehicle:', error);
+      throw new Error();
+    }
   }
 
   async delete(userSession: UserSession, vehicleId: string) {
