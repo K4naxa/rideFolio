@@ -15,6 +15,7 @@ const props = defineProps<
     class?: HTMLAttributes["class"];
     scrollable?: boolean;
     hidePill?: boolean;
+    dismissFromPill?: boolean;
   }
 >();
 const emits = defineEmits<DialogContentEmits>();
@@ -45,8 +46,9 @@ const forwarded = useForwardPropsEmits(props, emits);
       <div
         :class="
           cn(
-            'bg-muted mx-auto mt-4 hidden h-2 w-28 shrink-0 rounded-full group-data-[vaul-drawer-direction=bottom]/drawer-content:block',
+            'mx-auto mt-4 hidden h-2 shrink-0 rounded-full bg-(--surface-3) group-data-[vaul-drawer-direction=bottom]/drawer-content:block',
             props.hidePill && 'hidden!',
+            props.dismissFromPill ? 'w-16' : 'w-28',
           )
         "
       />
@@ -54,6 +56,8 @@ const forwarded = useForwardPropsEmits(props, emits);
       <!-- When dismissFromPill is true, the content is draggable from the pill only, and the rest of the content should not interfere with dragging . -->
       <!-- Mostly used in forms-->
       <div
+        :style="dismissFromPill ? 'touch-action: pan-y' : undefined"
+        :data-vaul-no-drag="dismissFromPill ? '' : undefined"
         class="scrollbar-none 3 flex min-h-0 flex-1 flex-col overflow-hidden"
         :class="props.scrollable ? 'overflow-y-auto overscroll-contain' : undefined"
       >
