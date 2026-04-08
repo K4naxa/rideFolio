@@ -84,10 +84,11 @@ const { setOpenMobile } = useSidebar();
 
 const handleCreateVehicleClick = () => {
   if (!canCreateVehicle.value) {
-    toast.error("Vehicle Limit Reached", {
+    toast.warning("Vehicle Limit Reached", {
       description: "Please upgrade your plan to add more vehicles.",
-      action: { label: "Upgrade", onClick: () => {} },
+      // action: { label: "Upgrade", onClick: () => {} },
     });
+
     return;
   }
   modalStore.onOpen("createVehicle");
