@@ -216,7 +216,7 @@ function addPart() {
                     {{
                       location.name
                         .split(" ")
-                        .map((word) => word[0]?.toUpperCase() || "")
+                        .map((word: string) => word[0]?.toUpperCase() || "")
                         .join("")
                     }}
                   </span>
