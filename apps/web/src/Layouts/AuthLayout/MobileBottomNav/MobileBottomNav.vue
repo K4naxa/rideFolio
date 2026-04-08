@@ -65,8 +65,8 @@ const themeStore = useThemeStore();
       <!-- Timeline -->
       <RouterLink
         to="/timeline"
-        active-class="text-accent!  bg-sidebar-accent!"
         class="text-muted-foreground flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
+        active-class="text-accent!"
       >
         <RouteIcon class="size-6" />
         <span>Timeline</span>
