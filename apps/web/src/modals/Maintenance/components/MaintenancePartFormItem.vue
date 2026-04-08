@@ -3,6 +3,7 @@ import type { MaintenanceCategoryWithParts, MaintenancePartInput, PartLocation }
 import { Badge } from "@/components/ui/badge";
 import Icon from "@/components/icons/Icon.vue";
 import Button from "../../../components/ui/button/Button.vue";
+import { cn } from "@/lib/utils.ts";
 
 const props = defineProps<{
   part: MaintenancePartInput;
@@ -62,8 +63,9 @@ function isLocationSelected(location: PartLocation, part: MaintenancePartInput):
         <Button
           v-for="loc in getPossibleLocations(part)"
           type="button"
-          :variant="isLocationSelected(loc, part) ? 'default' : 'outline'"
-          class="flex-1 justify-center"
+          variant="outline"
+          class="transition-color flex-1 justify-center duration-200"
+          :class="cn(isLocationSelected(loc, part) && 'bg-primary/20 border-primary hover:bg-primary/10')"
           @click="emit('locationToggle', loc, part)"
           :key="loc.id"
         >

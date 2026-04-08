@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
-import Button from "@/components/ui/button/Button.vue";
 import type { MaintenancePartInput, PartLocation, TAccessibleVehicle } from "@repo/validation";
 import { computed, watch } from "vue";
 
@@ -12,11 +11,21 @@ import { Empty, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import EmptyTitle from "@/components/ui/empty/EmptyTitle.vue";
 import EmptyDescription from "@/components/ui/empty/EmptyDescription.vue";
 import MaintenancePartFormItem from "@/modals/Maintenance/components/MaintenancePartFormItem.vue";
-import { DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { useFieldArray } from "vee-validate";
+import AnimatedSize from "@/components/ui/AnimatedSize.vue";
+import { Badge } from "@/components/ui/badge";
 
 const props = defineProps<{ selectedVehicle: TAccessibleVehicle | undefined }>();
-const emit = defineEmits<{ (event: "close"): void }>();
 
 const { fields, push, remove, replace, update } = useFieldArray<MaintenancePartInput>("parts");
 
@@ -86,46 +95,61 @@ watch(
 </script>
 
 <template>
-  <div class="">
-    <DrawerHeader>
-      <DrawerTitle class="flex items-center gap-4">
-        <Button variant="ghost" size="icon-sm" @click="emit('close')" class="shrink-0">
-          <Icon name="arrowLeft" class="h-4 w-4" />
-        </Button>
-        Serviced Parts
-      </DrawerTitle>
-      <DrawerDescription> Add parts that were serviced during this maintenance. </DrawerDescription>
-    </DrawerHeader>
+  <Drawer>
+    <DrawerTrigger class="inputField flex w-full justify-between" :disabled="!selectedVehicle">
+      <span v-if="!fields.length" class="flex items-center gap-2"> <Icon name="maintenance" /> Add Parts </span>
+      <span v-else class="flex items-center gap-2">
+        <Icon name="maintenance" /> Parts <Badge variant="secondary">{{ fields.length }}</Badge>
+      </span>
+      <Icon name="arrowRight" class="h-4 w-4" />
+    </DrawerTrigger>
+    <DrawerContent scrollable dismissFromPill>
+      <!--      <AnimatedSize class="">-->
+      <DrawerHeader>
+        <DrawerTitle class="flex items-center gap-4">
+          <DrawerClose>
+            <Icon name="arrowLeft" class="h-4 w-4" />
+          </DrawerClose>
+          Serviced Parts
+        </DrawerTitle>
+        <DrawerDescription> Add parts that were serviced during this maintenance. </DrawerDescription>
+      </DrawerHeader>
 
-    <!-- parts list -->
-    <div class="gaps-sm flex min-h-96 flex-col overflow-y-auto overscroll-contain px-3">
-      <Empty v-if="fields.length === 0" class="text-muted-foreground my-auto text-center">
-        <EmptyHeader>
-          <EmptyMedia variant="icon" class="text-maintenance">
-            <Icon name="maintenance" />
-          </EmptyMedia>
-          <EmptyTitle>No parts added yet</EmptyTitle>
-          <EmptyDescription>Add parts to see them listed here</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <!-- parts list -->
+      <div class="gaps-sm flex min-h-96 flex-1 flex-col overflow-y-auto px-3">
+        <Transition name="fade">
+          <Empty v-if="fields.length === 0" class="text-muted-foreground my-auto text-center">
+            <EmptyHeader>
+              <EmptyMedia variant="icon" class="text-maintenance">
+                <Icon name="maintenance" />
+              </EmptyMedia>
+              <EmptyTitle>No parts added yet</EmptyTitle>
+              <EmptyDescription>Add parts to see them listed here</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </Transition>
 
-      <MaintenancePartFormItem
-        v-for="part in fields.map((f) => f.value)"
-        :part="part"
-        :partCategories="partCategories"
-        @label-change="handleLabelChange"
-        @location-toggle="handleLocationToggle"
-        @remove="removePart"
-        :key="part.groupId"
-      />
-    </div>
+        <TransitionGroup name="list" tag="div" class="flex flex-col gap-3">
+          <MaintenancePartFormItem
+            v-for="part in fields.map((f) => f.value)"
+            :part="part"
+            :partCategories="partCategories"
+            @label-change="handleLabelChange"
+            @location-toggle="handleLocationToggle"
+            @remove="removePart"
+            :key="part.groupId"
+          />
+        </TransitionGroup>
+      </div>
+      <!--      </AnimatedSize>-->
 
-    <DrawerFooter>
-      <MobilePartSelection
-        @addPart="addPart"
-        :partCategories="partCategories ?? []"
-        :isLoading="partCategoriesLoading"
-      />
-    </DrawerFooter>
-  </div>
+      <DrawerFooter>
+        <MobilePartSelection
+          @addPart="addPart"
+          :partCategories="partCategories ?? []"
+          :isLoading="partCategoriesLoading"
+        />
+      </DrawerFooter>
+    </DrawerContent>
+  </Drawer>
 </template>

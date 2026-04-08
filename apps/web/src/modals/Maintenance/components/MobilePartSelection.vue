@@ -205,8 +205,11 @@ function addPart() {
                   v-for="location in selectedPart.validLocations"
                   :key="location.id"
                   type="button"
-                  :variant="newPart.locations.includes(location) ? 'default' : 'outline'"
-                  :class="cn('flex flex-1 flex-col items-center justify-center gap-0')"
+                  variant="outline"
+                  class="transition-color flex-1 justify-center duration-200"
+                  :class="
+                    cn(newPart.locations.includes(location) && 'bg-primary/20 border-primary hover:bg-primary/10')
+                  "
                   @click="handleLocationToggle(location)"
                 >
                   <span class="text-xs">

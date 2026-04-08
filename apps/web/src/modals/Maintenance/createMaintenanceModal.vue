@@ -4,11 +4,10 @@ import Button from "@/components/ui/button/Button.vue";
 import Label from "@/components/ui/label/Label.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Textarea from "@/components/ui/textarea/Textarea.vue";
-import UploadImage from "@/components/ui/UploadImage.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useModalStore } from "@/stores/modal";
 import { MaintenanceSchema } from "@repo/validation";
-import { ErrorMessage, Field, useForm } from "vee-validate";
+import { ErrorMessage, useForm } from "vee-validate";
 import { computed, watch } from "vue";
 import PartsFormField from "./components/partsFormField.vue";
 import Icon from "@/components/icons/Icon.vue";
@@ -19,9 +18,7 @@ import FormDateInput from "@/components/forms/FormDateInput.vue";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import FormInput from "@/components/forms/FormInput.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import MobilePartsView from "@/modals/Maintenance/components/MobilePartsView.vue";
-import { Badge } from "@/components/ui/badge";
 
 // Modal store
 const modalStore = useModalStore();
@@ -61,6 +58,11 @@ const onSubmit = handleSubmit(async (values) => {
   handleClose();
 });
 
+const odometerPlaceholder = computed(() => {
+  if (!selectedVehicle.value?.vehicleData.odometerData.value) return "0";
+  return String(selectedVehicle.value?.vehicleData.odometerData.value);
+});
+
 watch(isModalOpen, (open) => {
   if (open && currentVehicleId) {
     resetForm({
@@ -96,7 +98,7 @@ const isMobile = useIsMobile();
             name="odometer"
             type="number"
             label="Odometer"
-            placeholder="Current reading"
+            :placeholder="odometerPlaceholder"
             :suffix="selectedVehicleOdometerUnit"
           />
         </div>
@@ -116,33 +118,16 @@ const isMobile = useIsMobile();
           :maxlength="255"
         />
 
-        <!-- Mobile: nested drawer for parts -->
-        <Drawer v-if="isMobile" v-slot="{ onOpenChange }">
-          <DrawerTrigger asChild>
-            <Button
-              type="button"
-              class="bg-input text-card-foreground border-border h-11 justify-between"
-              :disabled="!selectedVehicle"
-            >
-              <span v-if="!values.parts?.length" class="flex items-center gap-2">
-                <Icon name="maintenance" /> Add Parts
-              </span>
-              <span v-else class="flex items-center gap-2">
-                <Icon name="maintenance" /> Parts <Badge variant="secondary">{{ values.parts.length }}</Badge>
-              </span>
-              <Icon name="arrowRight" class="h-4 w-4" />
-            </Button>
-          </DrawerTrigger>
-          <DrawerContent dismiss-from-pill>
-            <MobilePartsView @close="onOpenChange(false)" :selectedVehicle="selectedVehicle" />
-          </DrawerContent>
-        </Drawer>
+        <div v-if="isMobile" class="w-full space-y-1">
+          <Label>Serviced parts </Label>
+          <MobilePartsView :selectedVehicle="selectedVehicle" />
+        </div>
 
         <Textarea name="notes" class="w-full flex-1" label="Notes" placeholder="Maintenance notes" :maxlength="1000" />
       </div>
 
       <!-- Right column: parts list (desktop only) -->
-      <div v-if="!isMobile" class="flex flex-1 flex-col">
+      <div v-if="!isMobile" class="flex min-h-0 flex-1 flex-col">
         <Label> <Icon name="maintenance" /> Serviced parts </Label>
         <div class="flex h-full min-h-0 lg:max-h-none">
           <PartsFormField :selected-vehicle="selectedVehicle" class="min-h-0 flex-1" />

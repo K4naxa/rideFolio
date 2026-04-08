@@ -175,21 +175,25 @@ watch(
 
     <!-- parts list -->
 
-    <div class="scrollArea flex h-fit min-h-0 grow flex-col gap-2 overflow-y-auto lg:h-0">
-      <Empty v-if="formParts.length === 0" class="text-muted-foreground my-auto text-center">
-        <EmptyTitle>No parts added yet</EmptyTitle>
-        <EmptyDescription>Add parts using the controls above to track serviced parts.</EmptyDescription>
-      </Empty>
+    <div class="scrollbar-thin bg-background/50 relative h-full gap-2 overflow-y-auto rounded border p-3">
+      <Transition name="fade">
+        <Empty v-if="formParts.length === 0">
+          <EmptyTitle>No parts added yet</EmptyTitle>
+          <EmptyDescription>Add parts using the controls above to track serviced parts.</EmptyDescription>
+        </Empty>
+      </Transition>
 
-      <MaintenancePartFormItem
-        v-for="part in formParts"
-        :part="part"
-        :partCategories="partCategories"
-        @label-change="handleLabelChange"
-        @location-toggle="handleLocationToggle"
-        @remove="removePart"
-        :key="part.groupId"
-      />
+      <TransitionGroup name="list" tag="div" class="relative flex max-h-0 min-h-0 flex-col gap-2">
+        <MaintenancePartFormItem
+          v-for="part in formParts"
+          :part="part"
+          :partCategories="partCategories"
+          @label-change="handleLabelChange"
+          @location-toggle="handleLocationToggle"
+          @remove="removePart"
+          :key="part.groupId"
+        />
+      </TransitionGroup>
     </div>
   </div>
 </template>
