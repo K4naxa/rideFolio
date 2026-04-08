@@ -114,10 +114,12 @@ const handleCreateVehicleClick = () => {
           <SidebarMenuItem v-if="!isMobile">
             <Popover>
               <PopoverTrigger as-child>
-                <Button size="sm" class="mb-4 w-full" variant="default">
-                  <Icons name="plus" />
+                <SidebarMenuButton class="mb-4 w-full" variant="secondary">
+                  <span class="">
+                    <Icons name="plus" />
+                  </span>
                   Add Activity
-                </Button>
+                </SidebarMenuButton>
               </PopoverTrigger>
               <PopoverContent side="right" align="start" class="flex flex-col gap-1 p-1">
                 <ActionOptionItem v-for="option in actionOptions" :key="option.label" :option="option" />
