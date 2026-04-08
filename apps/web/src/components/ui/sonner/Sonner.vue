@@ -9,20 +9,19 @@ const props = defineProps<ToasterProps>();
   <Sonner
     class="toaster group"
     v-bind="props"
-    :icon-size="32"
     :toast-options="{
-      class: 'toaster group',
+      class: 'toaster group rounded px-3 py-2 flex items-center gap-2',
 
       classes: {
+        icon: '[&_svg]:size-full size-7!',
         success: 'toaster-success',
-        toast: 'group border bg-background text-foreground shadow-lg',
+        toast: 'group border bg-card! text-foreground shadow-lg',
         title: 'text-foreground text-base',
-        description: 'text-muted-foreground',
+        description: 'text-muted-foreground!',
         actionButton: 'bg-primary text-primary-foreground',
         cancelButton: 'bg-muted text-muted-foreground',
-        error: 'border-destructive!  [&>svg]:fill-destructive fill-destructive!',
-        warning: 'border-warning bg-warning/10 [&>svg]:text-warning',
-        info: 'border-primary bg-primary/10 [&>svg]:text-primary',
+        error: 'border-destructive/80!  [&_svg]:fill-destructive! ',
+        warning: 'border-warning  [&_svg]:text-warning',
       },
     }"
   />
