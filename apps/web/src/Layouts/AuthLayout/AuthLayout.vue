@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppSidebar from "@/components/ui/AppSidebar.vue";
 import SidebarProvider from "@/components/ui/sidebar/SidebarProvider.vue";
-import MobileBottomNav from "./components/MobileBottomNav.vue";
+import MobileBottomNav from "./MobileBottomNav/MobileBottomNav.vue";
 </script>
 <template>
   <div class="flex flex-col" id="authLayout">

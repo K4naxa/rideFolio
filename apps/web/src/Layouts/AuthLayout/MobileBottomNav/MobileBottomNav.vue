@@ -2,32 +2,29 @@
 import Icon from "@/components/icons/Icon.vue";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 
-import Button from "@/components/ui/button/Button.vue";
-import { type ModalType, useModalStore } from "@/stores/modal";
-import { useActionOptions } from "@/lib/composables/useActionOptions";
+import Button from "../../../components/ui/button/Button.vue";
+import { type ModalType, useModalStore } from "@/stores/modal.ts";
 import { ref } from "vue";
-import { useIsMobile } from "@/lib/composables/useMediaQuery";
-import DrawerHeader from "@/components/ui/drawer/DrawerHeader.vue";
-import DrawerTitle from "@/components/ui/drawer/DrawerTitle.vue";
-import DrawerDescription from "@/components/ui/drawer/DrawerDescription.vue";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import DrawerHeader from "../../../components/ui/drawer/DrawerHeader.vue";
+import DrawerTitle from "../../../components/ui/drawer/DrawerTitle.vue";
+import DrawerDescription from "../../../components/ui/drawer/DrawerDescription.vue";
 import { RouteIcon } from "@lucide/vue";
 import VehicleNav from "@/components/vehicles/VehicleNav.vue";
 
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
-import DrawerFooter from "@/components/ui/drawer/DrawerFooter.vue";
-import { useAuth } from "@/lib/authClient";
+import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import DrawerFooter from "../../../components/ui/drawer/DrawerFooter.vue";
+import { useAuth } from "@/lib/authClient.ts";
 import { useThemeStore } from "@/stores/theme.ts";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import MobileCreateLogDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileCreateLogDrawer.vue";
 
 const modalStore = useModalStore();
 const { user } = useCurrentUser();
 const auth = useAuth();
 
-const { actionOptions } = useActionOptions();
-
-const isCreateDrawerOpen = ref(false);
 const isVehicleDrawerOpen = ref(false);
 const isProfileDrawerOpen = ref(false);
 const isMobile = useIsMobile();
@@ -80,44 +77,7 @@ const themeStore = useThemeStore();
       </Drawer>
 
       <!-- Create Action Drawer — centre FAB -->
-      <Drawer v-model:open="isCreateDrawerOpen" placement="bottom">
-        <DrawerTrigger asChild>
-          <button
-            aria-label="Create new"
-            class="bg-primary mx-auto flex size-11 items-center justify-center rounded-full shadow-lg transition-transform duration-100 active:scale-95"
-          >
-            <Icon name="plus" class="text-primary-foreground size-6" />
-          </button>
-        </DrawerTrigger>
-
-        <DrawerContent>
-          <DrawerHeader class="pb-1">
-            <DrawerTitle class="text-lg">Create new</DrawerTitle>
-            <DrawerDescription>What would you like to log?</DrawerDescription>
-          </DrawerHeader>
-
-          <div class="flex flex-col gap-3 px-4 pt-2 pb-6">
-            <button
-              v-for="option in actionOptions"
-              :key="option.label"
-              :data-cy="option.cypressDataAttr"
-              class="border-border active:bg-muted flex items-start gap-4 rounded-2xl py-2 text-left"
-              @click="
-                option.onClick();
-                isCreateDrawerOpen = false;
-              "
-            >
-              <div :class="['flex size-11 items-center justify-center rounded-xl', option.iconBg]">
-                <Icon :name="option.icon" :class="['size-7', option.iconColor]" />
-              </div>
-              <div>
-                <p class="text-foreground leading-tight font-semibold">{{ option.label }}</p>
-                <p class="text-muted-foreground text-sm leading-snug">{{ option.description }}</p>
-              </div>
-            </button>
-          </div>
-        </DrawerContent>
-      </Drawer>
+      <MobileCreateLogDrawer />
 
       <!-- Timeline -->
       <RouterLink

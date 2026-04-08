@@ -21,8 +21,8 @@ export function useActionOptions() {
       description: "Log a fuel refill",
       icon: "refill",
       onClick: () => modalStore.onOpen("createRefill"),
-      iconBg: "bg-refill",
-      iconColor: "text-refill-foreground",
+      iconBg: "bg-refill/10",
+      iconColor: "text-refill",
       cypressDataAttr: "create-refill-button",
     },
     {
@@ -30,8 +30,8 @@ export function useActionOptions() {
       description: "Log a service",
       icon: "maintenance",
       onClick: () => modalStore.onOpen("createMaintenance"),
-      iconBg: "bg-maintenance",
-      iconColor: "text-maintenance-foreground",
+      iconBg: "bg-maintenance/10",
+      iconColor: "text-maintenance",
       cypressDataAttr: "create-maintenance-button",
     },
     {
@@ -39,8 +39,8 @@ export function useActionOptions() {
       description: "Add a note",
       icon: "notes",
       onClick: () => modalStore.onOpen("createNote"),
-      iconBg: "bg-notes",
-      iconColor: "text-notes-foreground",
+      iconBg: "bg-notes/10",
+      iconColor: "text-notes",
       cypressDataAttr: "create-note-button",
     },
     {
@@ -48,8 +48,8 @@ export function useActionOptions() {
       description: "Add a task",
       icon: "todo",
       onClick: () => modalStore.onOpen("createTodo"),
-      iconBg: "bg-todo",
-      iconColor: "text-todo-foreground",
+      iconBg: "bg-todo/10",
+      iconColor: "text-todo",
       cypressDataAttr: "create-todo-button",
     },
   ]);
