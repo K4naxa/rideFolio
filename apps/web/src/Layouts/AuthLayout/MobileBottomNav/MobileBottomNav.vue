@@ -1,44 +1,13 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
-import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
-
-import Button from "../../../components/ui/button/Button.vue";
-import { type ModalType, useModalStore } from "@/stores/modal.ts";
-import { ref } from "vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import DrawerHeader from "../../../components/ui/drawer/DrawerHeader.vue";
-import DrawerTitle from "../../../components/ui/drawer/DrawerTitle.vue";
-import DrawerDescription from "../../../components/ui/drawer/DrawerDescription.vue";
 import { RouteIcon } from "@lucide/vue";
 
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import DrawerFooter from "../../../components/ui/drawer/DrawerFooter.vue";
-import { useAuth } from "@/lib/authClient.ts";
-import { useThemeStore } from "@/stores/theme.ts";
-import UserAvatar from "@/components/ui/UserAvatar.vue";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import MobileCreateLogDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileCreateLogDrawer.vue";
 import MobileVehiclesDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileVehiclesDrawer.vue";
+import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
 
-const modalStore = useModalStore();
-const { user } = useCurrentUser();
-const auth = useAuth();
-
-const isProfileDrawerOpen = ref(false);
 const isMobile = useIsMobile();
-
-function handleModalOpen(modal: ModalType) {
-  modalStore.onOpen(modal);
-  isProfileDrawerOpen.value = false;
-}
-
-function handleLogout() {
-  auth.signOut();
-  isProfileDrawerOpen.value = false;
-}
-
-const themeStore = useThemeStore();
 </script>
 
 <template>
@@ -73,128 +42,7 @@ const themeStore = useThemeStore();
       </RouterLink>
 
       <!-- Profile Drawer -->
-      <Drawer v-model:open="isProfileDrawerOpen">
-        <DrawerTrigger asChild>
-          <button
-            class="text-muted-foreground active:text-accent flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
-          >
-            <Icon name="user" class="size-6" />
-            <span>Profile</span>
-          </button>
-        </DrawerTrigger>
-
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle class="sr-only">Profile</DrawerTitle>
-            <DrawerDescription class="sr-only">Profile navigation menu</DrawerDescription>
-
-            <!-- User identity card -->
-            <div class="flex items-center gap-4">
-              <UserAvatar class="size-12" :name="user?.name" :image="user?.image" />
-
-              <div class="w-full">
-                <div class="flex w-full items-center justify-between gap-4">
-                  <p class="text-foreground truncate text-lg leading-tight font-semibold">
-                    {{ user?.name }}
-                  </p>
-                  <Badge variant="muted">{{ user?.subscriptionPlan.name }}</Badge>
-                </div>
-                <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ user?.email }}</p>
-              </div>
-            </div>
-          </DrawerHeader>
-
-          <Separator />
-
-          <!-- Menu items -->
-          <nav class="flex flex-col">
-            <Drawer v-slot="{ onOpenChange }">
-              <DrawerTrigger asChild>
-                <Button variant="menu" class="justify-start">
-                  <Icon
-                    :name="
-                      themeStore.theme === 'light'
-                        ? 'lightMode'
-                        : themeStore.theme === 'dark'
-                          ? 'darkMode'
-                          : 'systemMode'
-                    "
-                  />
-                  Display Theme
-                </Button>
-              </DrawerTrigger>
-              <DrawerContent>
-                <DrawerHeader>
-                  <DrawerTitle>Display Mode</DrawerTitle>
-                  <DrawerDescription>Select the display mode for the app.</DrawerDescription>
-                </DrawerHeader>
-
-                <Button
-                  variant="menu"
-                  @click="
-                    themeStore.setTheme('light');
-                    onOpenChange(false);
-                  "
-                >
-                  <Icon name="lightMode" />
-                  Light
-                  <Icon v-if="themeStore.theme === 'light'" name="check" class="text-primary ml-auto" />
-                </Button>
-                <Button
-                  variant="menu"
-                  @click="
-                    themeStore.setTheme('dark');
-                    onOpenChange(false);
-                  "
-                >
-                  <Icon name="darkMode" />
-                  Dark
-                  <Icon v-if="themeStore.theme === 'dark'" name="check" class="text-primary ml-auto" />
-                </Button>
-                <Button
-                  variant="menu"
-                  @click="
-                    themeStore.setTheme('system');
-                    onOpenChange(false);
-                  "
-                >
-                  <Icon name="systemMode" />
-                  System preference
-                  <Icon v-if="themeStore.theme === 'system'" name="check" class="text-primary ml-auto" />
-                </Button>
-              </DrawerContent>
-            </Drawer>
-
-            <Button
-              variant="menu"
-              @click="
-                modalStore.onOpen('feedback');
-                isProfileDrawerOpen = false;
-              "
-            >
-              <Icon name="feedback" />
-              <span>Send Feedback</span>
-            </Button>
-            <Button variant="menu" @click="handleModalOpen('my-plan')">
-              <Icon name="billing" />
-              <span class="">My Plan</span>
-            </Button>
-
-            <Button variant="menu" @click="handleModalOpen('settings')">
-              <Icon name="settings" />
-              <span class="">Settings</span>
-            </Button>
-          </nav>
-          <Separator />
-
-          <DrawerFooter class="p-0">
-            <Button variant="menu" @click="handleLogout">
-              <Icon name="logout" />
-              <span class="">Log out</span>
-            </Button>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
+      <MobileProfileMenuDrawer />
     </div>
   </section>
 </template>
