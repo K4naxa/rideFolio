@@ -80,12 +80,7 @@ export const useThemeStore = defineStore("theme", () => {
   const setTheme = (newTheme: ThemeType) => {
     theme.value = newTheme;
     localStorage.setItem("theme", newTheme);
-    applyTheme(true); // with transition when the user changes theme
-  };
-
-  const toggleTheme = () => {
-    const newTheme = resolvedTheme.value === "dark" ? "light" : "dark";
-    setTheme(newTheme);
+    applyTheme(false); // with transition when the user changes theme
   };
 
   const handleSystemThemeChange = () => {
@@ -107,7 +102,6 @@ export const useThemeStore = defineStore("theme", () => {
     theme,
     resolvedTheme,
     setTheme,
-    toggleTheme,
     initialize,
     cleanup,
 
