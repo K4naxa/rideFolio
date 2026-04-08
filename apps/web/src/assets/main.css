@@ -216,7 +216,7 @@ img {
   }
 
   h2 {
-    @apply text-foreground text-base font-semibold md:text-lg;
+    @apply text-foreground text-base font-medium md:text-lg;
   }
 
   h3 {
