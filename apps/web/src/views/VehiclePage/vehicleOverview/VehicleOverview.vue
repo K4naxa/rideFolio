@@ -9,7 +9,7 @@ import OverviewNotesList from "@/views/VehiclePage/vehicleOverview/components/Ov
   <div class="gaps-lg mb-12 flex w-full flex-col">
     <!-- First row -->
 
-    <div class="flex h-52 min-h-0 w-full md:h-80">
+    <div class="flex h-60 min-h-0 w-full md:h-80">
       <VehicleConsumptionChart />
     </div>
 
