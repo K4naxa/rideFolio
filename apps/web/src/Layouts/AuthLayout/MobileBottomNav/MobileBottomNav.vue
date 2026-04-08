@@ -49,7 +49,7 @@ const themeStore = useThemeStore();
       <!-- Dashboard -->
       <RouterLink
         to="/dashboard"
-        active-class="text-accent!  bg-sidebar-accent!"
+        active-class="text-accent! fill-primary"
         class="text-muted-foreground flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
       >
         <Icon name="home" class="size-6" />
