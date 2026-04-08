@@ -139,6 +139,9 @@ const handleCreateVehicleClick = () => {
         <SidebarGroupLabel>
           <Icon name="carFront" />
           Vehicles
+          <span class="text-muted-foreground mr-6 ml-auto text-xs font-medium">
+            {{ entitlements?.usedVehicles }} / {{ entitlements?.maxVehicles }}
+          </span>
           <SidebarGroupAction
             :class="[!canCreateVehicle && 'opacity-50']"
             aria-label="Create vehicle"
