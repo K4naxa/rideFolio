@@ -14,14 +14,12 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { useModalStore } from "@/stores/modal";
 import { EllipsisVerticalIcon } from "@lucide/vue";
 import { ref } from "vue";
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@/components/ui/dropdown-menu";
-import { useThemeStore } from "@/stores/theme.ts";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
+import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
 
 const isMobile = useIsMobile();
 const { user } = useCurrentUser();
 const modalStore = useModalStore();
-const themeStore = useThemeStore();
 
 const auth = useAuth();
 
@@ -43,7 +41,7 @@ const isOpen = ref(false);
         <EllipsisVerticalIcon class="ml-auto" />
       </SidebarMenuButton>
     </DropdownMenuTrigger>
-    <DropdownMenuContent class="min-w-56" side="right" :sideOffset="4">
+    <DropdownMenuContent class="min-w-64" side="right" align="end">
       <DropdownMenuLabel class="p-0 font-normal">
         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
           <UserAvatar class="size-9" :name="user?.name" :image="user?.image" />
@@ -56,45 +54,25 @@ const isOpen = ref(false);
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuSub @click="modalStore.onOpen('settings')">
-          <DropdownMenuSubTrigger>
-            <Icon
-              :name="
-                themeStore.theme === 'light' ? 'lightMode' : themeStore.theme === 'dark' ? 'darkMode' : 'systemMode'
-              "
-            />
-            Display Theme
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent :side-offset="4">
-            <DropdownMenuItem @click="themeStore.setTheme('light')">
-              <Icon name="lightMode" />
-              Light
-              <Icon v-if="themeStore.theme === 'light'" name="check" class="text-primary ml-auto" />
-            </DropdownMenuItem>
-            <DropdownMenuItem @click="themeStore.setTheme('dark')">
-              <Icon name="darkMode" />
-              Dark
-              <Icon v-if="themeStore.theme === 'dark'" name="check" class="text-primary ml-auto" />
-            </DropdownMenuItem>
-            <DropdownMenuItem @click="themeStore.setTheme('system')">
-              <Icon name="systemMode" />
-              System
-              <Icon v-if="themeStore.theme === 'system'" name="check" class="text-primary ml-auto" />
-            </DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+        <div class="flex items-center gap-2 p-2 py-1.5">
+          <Icon name="lightMode" class="size-4.5" />
+          Theme
+
+          <ThemeSelectionGroup class="ml-auto" />
+        </div>
+
         <DropdownMenuItem @click="modalStore.onOpen('my-plan')">
-          <Icon name="billing" />
+          <Icon name="billing" class="size-4.5" />
           My Plan
         </DropdownMenuItem>
         <DropdownMenuItem @click="modalStore.onOpen('settings')">
-          <Icon name="settings" />
+          <Icon name="settings" class="size-4.5" />
           Settings
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuItem @click="auth.signOut()">
-        <Icon name="logout" />
+        <Icon name="logout" class="size-4.5" />
         Log out
       </DropdownMenuItem>
     </DropdownMenuContent>
