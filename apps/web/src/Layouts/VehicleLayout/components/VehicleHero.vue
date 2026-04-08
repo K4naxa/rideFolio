@@ -26,7 +26,7 @@ defineExpose({
         :type="currentVehicle?.vehicleData.type.code"
         class="absolute inset-0 h-60 w-full rounded-none"
       />
-      <div class="absolute inset-0 bg-black/20 md:bg-black/40" />
+      <div class="absolute inset-0 bg-transparent md:bg-black/30" />
     </div>
 
     <div class="relative z-10 -mt-14">
@@ -40,7 +40,7 @@ defineExpose({
 
           <div class="grid min-h-24 w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
             <!-- Name -->
-            <div class="flex w-full place-items-end justify-between gap-4 text-white">
+            <div class="flex w-full place-items-end justify-between gap-4 text-white text-shadow-md">
               <h1 id="vehicle-hero-name" ref="vehicleHeroNameEl" class="truncate text-3xl leading-tight text-inherit">
                 {{ currentVehicle?.vehicleData.name || "Unnamed Vehicle" }}
               </h1>
