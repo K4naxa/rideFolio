@@ -8,6 +8,7 @@ import { useTemplateRef } from "vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
+import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 
 const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
 
@@ -50,7 +51,7 @@ defineExpose({
             </div>
 
             <!-- Details -->
-            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 overflow-hidden lg:gap-x-8">
+            <ScrollableNav class="mt-2 flex shrink-0 gap-x-4 gap-y-1 overflow-hidden lg:gap-x-8">
               <!-- Make -->
               <span
                 v-if="currentVehicle?.vehicleData.make"
@@ -84,7 +85,7 @@ defineExpose({
 
               <span
                 v-if="currentVehicle?.vehicleData.licensePlate"
-                class="text-muted-foreground hidden items-center gap-2 text-base lg:flex"
+                class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 License:
                 <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
@@ -101,7 +102,7 @@ defineExpose({
                   {{ currentVehicle?.vehicleData.vin }}
                 </Badge>
               </span>
-            </div>
+            </ScrollableNav>
           </div>
         </div>
       </MainContentWrapper>
