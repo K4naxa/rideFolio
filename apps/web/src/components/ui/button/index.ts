@@ -14,7 +14,7 @@ export const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         menu:
-          "text-foreground/80 justify-start active:bg-accent flex w-full items-center gap-3 h-fit! px-4! py-2.5! text-left text-base font-medium rounded-none" +
+          "text-foreground/80 justify-start flex w-full items-center gap-3 h-fit! px-4! py-2.5! text-left text-base font-medium rounded-none" +
           " transition-colors duration-75 hover:bg-sidebar-accent active:bg-muted" +
           " [&_svg]:shrink-0 [&_svg]:size-6!",
         destructive:
