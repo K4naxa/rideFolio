@@ -16,7 +16,6 @@ const props = defineProps<{
   name: string;
   type: "text" | "email" | "password" | "number" | "date" | "url";
   label?: string;
-  placeholder?: string;
   autocomplete?: string;
   autofocus?: boolean;
   required?: boolean;
@@ -78,7 +77,6 @@ async function handleBlur() {
     :label="props.label"
     :autofocus="props.autofocus"
     :autocomplete="props.autocomplete"
-    :placeholder="props.placeholder"
     :data-cy="props.dataCy"
     :prefix="props.prefix"
     :suffix="props.suffix"
