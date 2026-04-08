@@ -123,7 +123,7 @@ img {
   --surface-2: var(--color-sand-150); /* muted, inputs, table headers — 92% */
   --surface-3: var(--color-sand-200); /* borders, tooltips — 87% */
   /* Foreground always reads off its surface number */
-  --on-surface-strong: hsl(40, 10%, 8%);
+  --on-surface-strong: hsl(40, 10%, 14%);
   --on-surface-medium: hsl(40, 12%, 36%);
   --on-surface-subtle: hsl(40, 12%, 70%);
 
