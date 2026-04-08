@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppSidebar from "@/components/ui/AppSidebar.vue";
+import AppSidebar from "@/components/app-sidebar/AppSidebar.vue";
 import SidebarProvider from "@/components/ui/sidebar/SidebarProvider.vue";
 import MobileBottomNav from "./MobileBottomNav/MobileBottomNav.vue";
 </script>

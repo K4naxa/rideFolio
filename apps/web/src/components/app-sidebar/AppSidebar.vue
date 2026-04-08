@@ -1,42 +1,43 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
-import Sidebar from "./sidebar/Sidebar.vue";
-import SidebarHeader from "./sidebar/SidebarHeader.vue";
-import SidebarMenuItem from "./sidebar/SidebarMenuItem.vue";
-import SidebarContent from "./sidebar/SidebarContent.vue";
-import SidebarGroup from "./sidebar/SidebarGroup.vue";
-import SidebarMenuButton from "./sidebar/SidebarMenuButton.vue";
-import SidebarGroupLabel from "@/components/ui/sidebar/SidebarGroupLabel.vue";
-import SidebarGroupContent from "@/components/ui/sidebar/SidebarGroupContent.vue";
-import SidebarMenuSub from "@/components/ui/sidebar/SidebarMenuSub.vue";
-import SidebarMenuSubItem from "@/components/ui/sidebar/SidebarMenuSubItem.vue";
-import SidebarMenuSubButton from "@/components/ui/sidebar/SidebarMenuSubButton.vue";
-import { useModalStore } from "@/stores/modal";
-import { useSidebar } from "@/components/ui/sidebar/utils";
+import Sidebar from "../ui/sidebar/Sidebar.vue";
+import SidebarHeader from "../ui/sidebar/SidebarHeader.vue";
+import SidebarMenuItem from "../ui/sidebar/SidebarMenuItem.vue";
+import SidebarContent from "../ui/sidebar/SidebarContent.vue";
+import SidebarGroup from "../ui/sidebar/SidebarGroup.vue";
+import SidebarMenuButton from "../ui/sidebar/SidebarMenuButton.vue";
+import SidebarGroupLabel from "../ui/sidebar/SidebarGroupLabel.vue";
+import SidebarGroupContent from "../ui/sidebar/SidebarGroupContent.vue";
+import SidebarMenuSub from "../ui/sidebar/SidebarMenuSub.vue";
+import SidebarMenuSubItem from "../ui/sidebar/SidebarMenuSubItem.vue";
+import SidebarMenuSubButton from "../ui/sidebar/SidebarMenuSubButton.vue";
+import { useModalStore } from "@/stores/modal.ts";
+import { useSidebar } from "@/components/ui/sidebar/utils.ts";
 import AppLogo from "../icons/AppLogo.vue";
 import Icon, { type IconProps } from "../icons/Icon.vue";
-import { useGroupsAll } from "@/lib/queries/groups/group-queries";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
-import { useCurrentGroup } from "@/lib/composables/useCurrentGroup";
+import { useGroupsAll } from "@/lib/queries/groups/group-queries.ts";
+import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useCurrentGroup } from "@/lib/composables/useCurrentGroup.ts";
 
 import { toast } from "vue-sonner";
-import { capitalize, formatBytes } from "@/lib/utils";
-import Label from "@/components/ui/label/Label.vue";
-import Badge from "@/components/ui/badge/Badge.vue";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { capitalize, formatBytes } from "@/lib/utils.ts";
+import Label from "../ui/label/Label.vue";
+import Badge from "../ui/badge/Badge.vue";
+import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import Progressbar from "@/components/ui/Progressbar.vue";
-import NavUser from "@/components/NavUser.vue";
-import SidebarFooter from "@/components/ui/sidebar/SidebarFooter.vue";
+import NavUser from "@/components/app-sidebar/components/NavUser.vue";
+import SidebarFooter from "../ui/sidebar/SidebarFooter.vue";
 import Icons from "@/components/icons/Icon.vue";
 import NotificationsPopover from "@/components/ResponsiveNotification.vue";
 import { SidebarGroupAction } from "@/components/ui/sidebar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { useActionOptions } from "@/lib/composables/useActionOptions";
+import { useActionOptions } from "@/lib/composables/useActionOptions.ts";
 import ActionOptionItem from "@/components/ui/ActionOptionItem.vue";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/authClient.ts";
 import { Separator } from "@/components/ui/separator";
+import SidebarCreateLogPopover from "@/components/app-sidebar/components/SidebarCreateLogPopover.vue";
 
 interface MainSideBarLinks {
   label: string;
@@ -112,19 +113,7 @@ const handleCreateVehicleClick = () => {
       <SidebarGroup>
         <SidebarGroupContent>
           <SidebarMenuItem v-if="!isMobile">
-            <Popover>
-              <PopoverTrigger as-child>
-                <SidebarMenuButton class="mb-4 w-full" variant="secondary">
-                  <span class="">
-                    <Icons name="plus" />
-                  </span>
-                  Add Activity
-                </SidebarMenuButton>
-              </PopoverTrigger>
-              <PopoverContent side="right" align="start" class="flex flex-col gap-1 p-1">
-                <ActionOptionItem v-for="option in actionOptions" :key="option.label" :option="option" />
-              </PopoverContent>
-            </Popover>
+            <SidebarCreateLogPopover />
           </SidebarMenuItem>
           <SidebarMenuItem :key="link.label" v-for="link in mainSidebarLinks">
             <RouterLink custom v-slot="{ isActive, navigate }" :to="link.to">
