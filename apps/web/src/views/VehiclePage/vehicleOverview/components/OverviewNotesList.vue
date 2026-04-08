@@ -5,7 +5,6 @@ import Button from "@/components/ui/button/Button.vue";
 import Empty from "@/components/ui/empty/Empty.vue";
 import EmptyDescription from "@/components/ui/empty/EmptyDescription.vue";
 import FetchError from "@/components/ui/FetchError.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useVehicleNotes } from "@/lib/queries/notes/note-queries";
@@ -32,13 +31,17 @@ const modalStore = useModalStore();
 
 <template>
   <div class="w-full">
-    <h2 class="mb-2 flex items-end justify-between">
-      Notes
-      <Button variant="outline" size="icon-sm" @click="modalStore.onOpen('createNote')"><Icon name="plus" /></Button>
-    </h2>
-    <Separator class="mb-4" />
+    <div class="flex items-center justify-between">
+      <h2 class="mb-1 flex items-center gap-2">
+        <span class="bg-notes/10 rounded p-2">
+          <Icon name="notes" class="text-notes size-4" />
+        </span>
+        Notes
+      </h2>
+      <Button variant="ghost" size="icon-sm" @click="modalStore.onOpen('createNote')"><Icon name="plus" /></Button>
+    </div>
 
-    <div class="scrollbar-macos w-full min-w-0 overflow-x-auto md:overflow-hidden">
+    <div class="scrollbar-macos w-full min-w-0 overflow-x-auto py-2 md:overflow-hidden">
       <div v-if="isNotesLoading" class="grid flex-1 place-items-center">
         <Spinner class="text-muted-foreground size-10" />
       </div>
