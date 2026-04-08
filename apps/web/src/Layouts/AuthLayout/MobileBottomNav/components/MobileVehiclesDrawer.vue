@@ -1,0 +1,132 @@
+<script setup lang="ts">
+import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import DrawerHeader from "../../../../components/ui/drawer/DrawerHeader.vue";
+import Icon from "@/components/icons/Icon.vue";
+import DrawerDescription from "../../../../components/ui/drawer/DrawerDescription.vue";
+import DrawerTitle from "../../../../components/ui/drawer/DrawerTitle.vue";
+import { ref } from "vue";
+import { Button } from "@/components/ui/button";
+import { useModalStore } from "@/stores/modal.ts";
+import { toast } from "vue-sonner";
+import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { cn } from "@/lib/utils.ts";
+import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import VehicleItem from "@/components/vehicles/VehicleItem.vue";
+import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+
+const { data: vehicles, isLoading, isError } = useVehiclesAll();
+const { canCreateVehicle, entitlements } = useCurrentUser();
+
+const modalStore = useModalStore();
+const isOpen = ref(false);
+
+function handleCreateVehicleClick() {
+  if (!canCreateVehicle.value) {
+    toast.warning("Vehicle Limit Reached", {
+      description: "Please upgrade your plan to add more vehicles.",
+      // action: { label: "Upgrade", onClick: () => {} },
+    });
+
+    return;
+  }
+  modalStore.onOpen("createVehicle");
+  isOpen.value = false;
+}
+</script>
+
+<template>
+  <Drawer v-model:open="isOpen" placement="bottom">
+    <DrawerTrigger asChild>
+      <button
+        class="text-muted-foreground active:text-primary flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
+      >
+        <Icon name="carFront" class="size-6" />
+        <span>Vehicles</span>
+      </button>
+    </DrawerTrigger>
+    <DrawerContent>
+      <DrawerHeader class="flex-row">
+        <div>
+          <DrawerTitle>Your Vehicles</DrawerTitle>
+          <DrawerDescription>Navigate to a vehicle page</DrawerDescription>
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <span class="text-muted-foreground text-xs font-medium">
+            {{ entitlements?.usedVehicles }} / {{ entitlements?.maxVehicles }}
+          </span>
+          <Button
+            size="icon"
+            class="bg-primary/10 text-primary grid place-items-center"
+            :class="cn(!canCreateVehicle && 'opacity-50')"
+            @click="handleCreateVehicleClick"
+          >
+            <Icon name="plus" />
+          </Button>
+        </div>
+      </DrawerHeader>
+
+      <!-- Loading state -->
+      <div v-if="isLoading" class="flex flex-col gap-2 px-2 pb-5">
+        <div v-for="i in 3" :key="i" class="flex items-center gap-4 rounded p-1">
+          <Skeleton class="aspect-video h-16 w-fit shrink-0 rounded-sm" />
+          <div class="flex-1">
+            <Skeleton class="mb-2 h-4 w-28 rounded" />
+            <Skeleton class="h-3 w-40 rounded" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div v-else-if="isError" class="flex flex-col items-center gap-3 px-6 py-10 text-center">
+        <div class="bg-destructive/10 flex size-12 items-center justify-center rounded-full">
+          <Icon name="alert" class="text-destructive size-6" />
+        </div>
+        <div>
+          <p class="text-foreground font-medium">Couldn't load vehicles</p>
+          <p class="text-muted-foreground mt-1 text-sm">
+            Something went wrong. Pull down to refresh or try again later.
+          </p>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <Empty v-else-if="!vehicles || vehicles.length === 0">
+        <EmptyHeader>
+          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
+            <Icon name="car" />
+          </EmptyMedia>
+          <EmptyTitle>No vehicles found</EmptyTitle>
+          <EmptyDescription>
+            Add your first vehicle to start tracking refills, maintenance, and more.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button v-if="canCreateVehicle" class="mt-1" @click="handleCreateVehicleClick">
+            <Icon name="plus" class="size-4" />
+            Add your first vehicle
+          </Button>
+          <p v-else class="text-muted-foreground text-xs">
+            You've reached your vehicle limit. Upgrade your plan to get started.
+          </p>
+        </EmptyContent>
+      </Empty>
+
+      <!-- Vehicle list -->
+      <div v-else class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-5">
+        <RouterLink
+          v-for="vehicle in vehicles"
+          :key="vehicle.vehicleData.id"
+          :to="`/vehicles/${vehicle.vehicleData.id}`"
+          @click="isOpen = false"
+          class="rounded"
+          active-class="bg-sidebar-accent"
+        >
+          <VehicleItem :vehicle="vehicle.vehicleData" />
+        </RouterLink>
+      </div>
+    </DrawerContent>
+  </Drawer>
+</template>
+
+<style scoped></style>

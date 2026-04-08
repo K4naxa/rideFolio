@@ -10,7 +10,6 @@ import DrawerHeader from "../../../components/ui/drawer/DrawerHeader.vue";
 import DrawerTitle from "../../../components/ui/drawer/DrawerTitle.vue";
 import DrawerDescription from "../../../components/ui/drawer/DrawerDescription.vue";
 import { RouteIcon } from "@lucide/vue";
-import VehicleNav from "@/components/vehicles/VehicleNav.vue";
 
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import DrawerFooter from "../../../components/ui/drawer/DrawerFooter.vue";
@@ -20,12 +19,12 @@ import UserAvatar from "@/components/ui/UserAvatar.vue";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import MobileCreateLogDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileCreateLogDrawer.vue";
+import MobileVehiclesDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileVehiclesDrawer.vue";
 
 const modalStore = useModalStore();
 const { user } = useCurrentUser();
 const auth = useAuth();
 
-const isVehicleDrawerOpen = ref(false);
 const isProfileDrawerOpen = ref(false);
 const isMobile = useIsMobile();
 
@@ -58,23 +57,7 @@ const themeStore = useThemeStore();
       </RouterLink>
 
       <!-- Vehicles Drawer -->
-      <Drawer v-model:open="isVehicleDrawerOpen" placement="bottom">
-        <DrawerTrigger asChild>
-          <button
-            class="text-muted-foreground active:text-primary flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
-          >
-            <Icon name="carFront" class="size-6" />
-            <span>Vehicles</span>
-          </button>
-        </DrawerTrigger>
-        <DrawerContent>
-          <DrawerHeader class="sr-only">
-            <DrawerTitle>Your Vehicles</DrawerTitle>
-            <DrawerDescription>Navigate to a vehicle page</DrawerDescription>
-          </DrawerHeader>
-          <VehicleNav @navigate="isVehicleDrawerOpen = false" />
-        </DrawerContent>
-      </Drawer>
+      <MobileVehiclesDrawer />
 
       <!-- Create Action Drawer — centre FAB -->
       <MobileCreateLogDrawer />
