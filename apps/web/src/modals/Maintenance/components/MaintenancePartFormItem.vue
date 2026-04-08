@@ -77,7 +77,7 @@ function isLocationSelected(location: PartLocation, part: MaintenancePartInput):
               {{
                 loc.name
                   .split(" ")
-                  .map((word) => word[0]?.toUpperCase() || "")
+                  .map((word: string) => word[0]?.toUpperCase() || "")
                   .join("")
               }}
             </span>
