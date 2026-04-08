@@ -104,7 +104,6 @@ watch(
       <Icon name="arrowRight" class="h-4 w-4" />
     </DrawerTrigger>
     <DrawerContent scrollable dismissFromPill>
-      <!--      <AnimatedSize class="">-->
       <DrawerHeader>
         <DrawerTitle class="flex items-center gap-4">
           <DrawerClose>
@@ -116,32 +115,33 @@ watch(
       </DrawerHeader>
 
       <!-- parts list -->
-      <div class="gaps-sm flex min-h-96 flex-1 flex-col overflow-y-auto px-3">
-        <Transition name="fade">
-          <Empty v-if="fields.length === 0" class="text-muted-foreground my-auto text-center">
-            <EmptyHeader>
-              <EmptyMedia variant="icon" class="text-maintenance">
-                <Icon name="maintenance" />
-              </EmptyMedia>
-              <EmptyTitle>No parts added yet</EmptyTitle>
-              <EmptyDescription>Add parts to see them listed here</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </Transition>
+      <div class="gaps-sm flex min-h-96 flex-1 flex-col overflow-y-auto p-3">
+        <AnimatedSize class="">
+          <Transition name="fade">
+            <Empty v-if="fields.length === 0" class="text-muted-foreground my-auto text-center">
+              <EmptyHeader>
+                <EmptyMedia variant="icon" class="text-maintenance">
+                  <Icon name="maintenance" />
+                </EmptyMedia>
+                <EmptyTitle>No parts added yet</EmptyTitle>
+                <EmptyDescription>Add parts to see them listed here</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          </Transition>
 
-        <TransitionGroup name="list" tag="div" class="flex flex-col gap-3">
-          <MaintenancePartFormItem
-            v-for="part in fields.map((f) => f.value)"
-            :part="part"
-            :partCategories="partCategories"
-            @label-change="handleLabelChange"
-            @location-toggle="handleLocationToggle"
-            @remove="removePart"
-            :key="part.groupId"
-          />
-        </TransitionGroup>
+          <TransitionGroup name="list" tag="div" class="flex flex-col gap-3">
+            <MaintenancePartFormItem
+              v-for="part in fields.map((f) => f.value)"
+              :part="part"
+              :partCategories="partCategories"
+              @label-change="handleLabelChange"
+              @location-toggle="handleLocationToggle"
+              @remove="removePart"
+              :key="part.groupId"
+            />
+          </TransitionGroup>
+        </AnimatedSize>
       </div>
-      <!--      </AnimatedSize>-->
 
       <DrawerFooter>
         <MobilePartSelection
