@@ -16,13 +16,16 @@ import Icon from "@/components/icons/Icon.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { onClickOutside } from "@vueuse/core";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { Card, CardHeader } from "@/components/ui/card";
+import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 
 // Register ECharts components
 use([CanvasRenderer, LineChart, TooltipComponent, GridComponent]);
 
 const themeStore = useThemeStore();
+const isMobile = useIsMobile();
 
 /** Resolve a CSS color to rgba with the given alpha using a temporary canvas */
 function withAlpha(color: string, alpha: number): string {
@@ -38,7 +41,6 @@ function withAlpha(color: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 const { currentVehicleId } = useCurrentVehicle();
-const user = useCurrentUser();
 const timeRange = ref(90); // days
 
 const {
@@ -81,6 +83,19 @@ const chartOptions = computed((): EChartsOption => {
       padding: 0,
       extraCssText: "box-shadow: none; z-index: 0; ",
       z: 0,
+
+      axisPointer: {
+        type: "line",
+        animation: true,
+        animationDurationUpdate: 200,
+        animationEasingUpdate: "cubicOut",
+        lineStyle: {
+          color: themeStore.colors.mutedForeground,
+          width: 1,
+          type: "dashed",
+          opacity: 0.3,
+        },
+      },
     },
 
     xAxis: {
@@ -88,9 +103,10 @@ const chartOptions = computed((): EChartsOption => {
       boundaryGap: false,
       data: xAxisData,
       axisLabel: {
+        show: false,
         color: themeStore.colors.mutedForeground,
         fontSize: 10,
-        margin: 16,
+        margin: 12,
         opacity: 0.8,
         overflow: "truncate",
         formatter: (value: string) =>
@@ -105,31 +121,27 @@ const chartOptions = computed((): EChartsOption => {
       axisLine: {
         show: false,
       },
-      axisPointer: {
-        show: true,
-      },
     },
 
     yAxis: [
       {
         type: "value",
         scale: true,
-        axisLine: {
-          show: false,
-        },
+
         splitNumber: 4,
         minInterval: 1,
         axisLabel: {
+          show: !isMobile.value,
+          inside: true,
           color: themeStore.colors.mutedForeground,
+          opacity: 0.7,
           fontSize: 12,
-          opacity: 0.8,
-          margin: 20,
-          align: "center",
+          verticalAlign: "bottom",
         },
         splitLine: {
           lineStyle: {
-            color: themeStore.colors.muted,
-            opacity: 0.5,
+            color: themeStore.colors.mutedForeground,
+            opacity: 0.1,
           },
         },
       },
@@ -139,8 +151,8 @@ const chartOptions = computed((): EChartsOption => {
       left: "0",
       right: "0",
       bottom: "0",
-      top: "0",
-      containLabel: true,
+      top: "",
+      containLabel: false,
     },
 
     series: {
@@ -159,7 +171,7 @@ const chartOptions = computed((): EChartsOption => {
         color: new graphic.LinearGradient(0, 0, 0, 1, [
           { offset: 0, color: withAlpha(themeStore.colors.primary, 0.7) },
           { offset: 0.5, color: withAlpha(themeStore.colors.primary, 0.4) },
-          { offset: 1, color: withAlpha(themeStore.colors.primary, 0) },
+          { offset: 1, color: withAlpha(themeStore.colors.primary, 0.1) },
         ]),
         origin: "start",
       },
@@ -208,22 +220,50 @@ onClickOutside(chartContainer, () => {
 
 <template>
   <div class="flex h-full w-full flex-col">
-    <header class="mb-2 flex items-center justify-between gap-4">
-      <h2 class="flex items-center gap-2 font-medium"><Icon name="refill" class="size-5" /> Fuel consumption</h2>
-      <div v-if="chartData?.length" class="flex items-center gap-2">
-        <span class="text-muted-foreground text-sm">Avg.</span>
-
-        <Badge variant="secondary" class="bg-muted items-center gap-1 text-sm">
-          <span class="text-foreground font-medium">{{ avgConsumptionValue ?? "N/A" }}</span>
-          <span class="text-muted-foreground text-xs">
-            {{ chartData[0].consumption?.unit ?? "L" }}
-          </span>
-        </Badge>
+    <header class="mb-2 flex items-center gap-2">
+      <div class="bg-refill/10 rounded p-2">
+        <Icon name="fullRefill" class="text-refill" />
       </div>
+      <h2 class="flex items-center gap-2 font-medium">Consumption</h2>
     </header>
 
     <!-- Chart -->
-    <div class="relative flex h-full w-full flex-1" ref="chartContainer">
+    <Card class="relative flex h-full w-full flex-1 pb-0! shadow-none" ref="chartContainer">
+      <CardHeader class="flex items-center justify-between">
+        <div v-if="chartData?.length" class="flex items-center gap-2">
+          <span class="text-muted-foreground text-sm">Avg.</span>
+
+          <Badge variant="secondary" class="bg-muted items-center gap-1 text-sm">
+            <span class="text-foreground font-medium">{{ avgConsumptionValue ?? "N/A" }}</span>
+            <span class="text-muted-foreground text-xs">
+              {{ chartData[0].consumption?.unit ?? "L" }}
+            </span>
+          </Badge>
+        </div>
+
+        <ResponsiveDropdown
+          :items="[
+            {
+              label: 'Last 30 days',
+            },
+            {
+              label: 'Last 60 days',
+            },
+            {
+              label: 'Last 90 days',
+            },
+            {
+              label: 'Last 365 days',
+            },
+          ]"
+        >
+          <template #trigger="{ item }">
+            <Button variant="ghost" type="button">
+              {{ item }}
+            </Button>
+          </template>
+        </ResponsiveDropdown>
+      </CardHeader>
       <FetchError
         v-if="isError"
         title="Failed to load consumption data"
@@ -251,8 +291,8 @@ onClickOutside(chartContainer, () => {
                 }}
               </Label>
               <p>
-                <span class="text-base font-semibold">{{ data.itemData?.consumption?.value }} </span>
-                <span class="text-md text-muted-foreground ml-1">{{ data.itemData?.consumption?.unit }}</span>
+                <span class="text-base font-medium">{{ data.itemData?.consumption?.value }} </span>
+                <span class="text-muted-foreground ml-1 text-sm">{{ data.itemData?.consumption?.unit }}</span>
               </p>
             </div>
           </div>
@@ -265,6 +305,6 @@ onClickOutside(chartContainer, () => {
           <p class="text-muted-foreground m-auto text-center">Not enough data to display consumption chart.</p>
         </EmptyContent>
       </Empty>
-    </div>
+    </Card>
   </div>
 </template>
