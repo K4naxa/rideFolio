@@ -90,7 +90,7 @@ const filteredNotes = computed(() => {
               <VehicleSelect
                 placeholder="Select a vehicle"
                 :value="vehicleIdFilter"
-                @value-change="(value) => (vehicleIdFilter = value)"
+                @value-change="(value: string) => (vehicleIdFilter = value)"
               />
             </template>
 
@@ -170,7 +170,7 @@ const filteredNotes = computed(() => {
                 <VehicleSelect
                   placeholder="Select a vehicle"
                   :value="vehicleIdFilter"
-                  @value-change="(value) => (vehicleIdFilter = value)"
+                  @value-change="(value: string) => (vehicleIdFilter = value)"
                 />
               </div>
             </div>
