@@ -1,18 +1,14 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
-import Button from "@/components/ui/button/Button.vue";
 import { Checkbox } from "@/components/ui/checkbox";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { useShoppingAll } from "@/lib/queries/shopping/shopping-queries";
 import { useShoppingToggle } from "@/lib/queries/shopping/shopping-mutations";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
-import { useModalStore } from "@/stores/modal";
 import { computed, ref } from "vue";
-import DashboardSection from "./DashboardSection.vue";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
-const modalStore = useModalStore();
 const { currencySymbol } = useCurrentUser();
 const initialRenderTime = ref(Date.now());
 
@@ -30,12 +26,13 @@ const MAX_ITEMS = 8;
 </script>
 
 <template>
-  <DashboardSection title="Shopping list" icon="shoppingCart">
-    <template #action>
-      <Button variant="ghost" size="icon-sm" @click="modalStore.onOpen('createShoppingItem')">
-        <Icon name="plus" />
-      </Button>
-    </template>
+  <section class="flex min-h-0 flex-col">
+    <header class="mb-1 flex items-center justify-between gap-2">
+      <h2 class="mb-1 flex items-center gap-2">
+        <LogTypeIcon type="notes" size="default" icon="notes" />
+        Shopping list
+      </h2>
+    </header>
 
     <div class="scrollbar-macos max-h-72 overflow-y-auto">
       <div v-if="isLoading" class="grid h-32 place-items-center">
@@ -73,7 +70,7 @@ const MAX_ITEMS = 8;
         </li>
       </ul>
     </div>
-  </DashboardSection>
+  </section>
 </template>
 
 <style scoped>

@@ -5,12 +5,11 @@ import Button from "@/components/ui/button/Button.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { useTodosAll } from "@/lib/queries/todos/todo-queries";
-import { useModalStore } from "@/stores/modal";
 import { computed, ref } from "vue";
-import DashboardSection from "./DashboardSection.vue";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { RouterLink } from "vue-router";
+import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
-const modalStore = useModalStore();
 const initialRenderTime = ref(Date.now());
 
 const { data: todos, isLoading, isError, isFetching, refetch } = useTodosAll();
@@ -41,12 +40,21 @@ const MAX_ITEMS = 6;
 </script>
 
 <template>
-  <DashboardSection title="To-dos" icon="todo" show-more-to="/todos">
-    <template #action>
-      <Button variant="ghost" size="icon-sm" @click="modalStore.onOpen('createTodo')">
-        <Icon name="plus" />
-      </Button>
-    </template>
+  <section class="flex min-h-0 flex-col">
+    <header class="mb-1 flex items-center justify-between gap-2">
+      <h2 class="mb-1 flex items-center gap-2">
+        <LogTypeIcon type="todo" size="default" icon="todo" />
+        To-dos
+      </h2>
+      <div class="flex items-center gap-1">
+        <Button variant="link" size="sm" as-child class="text-muted-foreground h-auto p-0 text-xs">
+          <RouterLink to="/todos" class="flex items-center gap-1">
+            View all
+            <Icon name="arrowRight" class="size-3" />
+          </RouterLink>
+        </Button>
+      </div>
+    </header>
 
     <div class="scrollbar-macos max-h-96 overflow-y-auto">
       <div v-if="isLoading" class="grid h-32 place-items-center">
@@ -63,5 +71,5 @@ const MAX_ITEMS = 6;
         <TodoInteractive v-for="todo in displayedTodos.slice(0, MAX_ITEMS)" :key="todo.id" :todo="todo" show-vehicle />
       </ul>
     </div>
-  </DashboardSection>
+  </section>
 </template>

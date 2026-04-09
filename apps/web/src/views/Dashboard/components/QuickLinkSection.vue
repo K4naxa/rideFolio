@@ -7,18 +7,14 @@ import Icon from "@/components/icons/Icon.vue";
 
 import { useModalStore } from "@/stores/modal";
 import { useQuicklinks } from "@/lib/queries/quicklinks/quicklink-queries";
-import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import DropdownMenuTrigger from "@/components/ui/dropdown-menu/DropdownMenuTrigger.vue";
-import DropdownMenuContent from "@/components/ui/dropdown-menu/DropdownMenuContent.vue";
-import DropdownMenuItem from "@/components/ui/dropdown-menu/DropdownMenuItem.vue";
-import DropdownMenuLabel from "@/components/ui/dropdown-menu/DropdownMenuLabel.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
+
 import { ref } from "vue";
 import { useQuicklinkDelete } from "@/lib/queries/quicklinks/quicklink-mutation";
 import { getFaviconUrl } from "@/lib/utils";
 import { ExternalLinkIcon } from "@lucide/vue";
-import { Skeleton } from "@/components/ui/skeleton";
 import FetchError from "@/components/ui/FetchError.vue";
+import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
+import { Spinner } from "@/components/ui/spinner";
 
 const isEditing = ref(false);
 
@@ -30,9 +26,7 @@ const modalStore = useModalStore();
 function handleNewQuickLink() {
   modalStore.onOpen("quicklink");
 }
-function handleEditing(boolean: boolean) {
-  isEditing.value = boolean;
-}
+
 async function handleDeleteQuicklink(id: string) {
   await deleteQuicklink(id);
 }
@@ -41,29 +35,17 @@ async function handleDeleteQuicklink(id: string) {
 <template>
   <section class="flex max-h-96 flex-col">
     <header class="mb-1 flex items-center justify-between gap-2">
-      <h3>Quick Links</h3>
-      <DropdownMenu v-if="!isEditing" :modal="false">
-        <DropdownMenuTrigger>
-          <Button variant="ghost" size="icon-sm">
-            <Icon name="dotsHorizontal" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Quick links</DropdownMenuLabel>
-          <Separator />
-          <DropdownMenuItem @click="handleEditing(true)"> Edit </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <div v-else class="">
-        <Button variant="outline" size="sm" @click="handleEditing(false)">Done</Button>
-      </div>
+      <h2 class="mb-1 flex items-center gap-2">
+        <LogTypeIcon type="notes" icon="link" />
+        Quick links
+      </h2>
     </header>
 
     <!-- Content -->
     <div class="scrollbar-macos card flex flex-col divide-y overflow-y-auto rounded border">
       <!-- Loader -->
       <template v-if="isLoading">
-        <Skeleton v-for="n in 4" :key="n" class="h-8 w-28 rounded-md" />
+        <Spinner />
       </template>
 
       <!-- Error -->
