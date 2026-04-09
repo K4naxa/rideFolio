@@ -9,7 +9,7 @@ export function useRefillCreate() {
   return useMutation({
     mutationKey: ["create-refill"],
     mutationFn: async (data: RefillSchemaInput) => {
-      const response = await api.post("/logs/refill", data);
+      const response = await api.post("/refills", data);
       return response.data;
     },
     onSuccess(_, variables) {
@@ -50,7 +50,7 @@ export function useRefillDelete() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (variables: { refillId: string; vehicleId: string }) => {
-      const response = await api.delete(`/logs/refill/${variables.refillId}`);
+      const response = await api.delete(`/refills/${variables.refillId}`);
       return response.data;
     },
     onSuccess: (_, variables) => {

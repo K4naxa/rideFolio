@@ -55,7 +55,7 @@ export function useVehicleConsumptionChart(vehicleId: MaybeRef<string | undefine
       const limitDate = new Date();
       limitDate.setDate(limitDate.getDate() - unref(timeRange));
 
-      return await fetchApi<TRefillForClient[]>(`/logs/refills/chart/${unref(vehicleId)}/${limitDate.toISOString()}`);
+      return await fetchApi<TRefillForClient[]>(`/refills/chart/${unref(vehicleId)}/${limitDate.toISOString()}`);
     },
     enabled: computed(() => !!unref(vehicleId) && !!unref(timeRange)),
     placeholderData: (prev) => prev,

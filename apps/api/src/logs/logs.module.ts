@@ -12,6 +12,7 @@ import { MaintenancePartTransformer } from 'src/logs/maintenance/maintenance-par
 import { RefillsTransformerService } from './refills/refills.transformer.service';
 import { MaintenanceTransformerService } from './maintenance/maintenance.transformer.service';
 import { VehiclesModule } from '../vehicles/vehicles.module';
+import { RefillsController } from './refills/refills.controller';
 
 @Module({
   imports: [PrismaModule, forwardRef(() => LimitsModule), forwardRef(() => VehiclesModule)],
@@ -22,7 +23,7 @@ import { VehiclesModule } from '../vehicles/vehicles.module';
     MaintenanceTransformerService,
     RefillsTransformerService,
   ],
-  controllers: [LogsController],
+  controllers: [LogsController, RefillsController],
   providers: [
     LogsService,
     UnitConversionService,
