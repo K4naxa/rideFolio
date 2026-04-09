@@ -20,6 +20,7 @@ import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { Card, CardHeader } from "@/components/ui/card";
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
+import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
 // Register ECharts components
 use([CanvasRenderer, LineChart, TooltipComponent, GridComponent]);
@@ -221,9 +222,7 @@ onClickOutside(chartContainer, () => {
 <template>
   <div class="flex h-full w-full flex-col">
     <header class="mb-2 flex items-center gap-2">
-      <div class="bg-refill/10 rounded p-2">
-        <Icon name="fullRefill" class="text-refill" />
-      </div>
+      <LogTypeIcon type="refill" icon="refill" />
       <h2 class="flex items-center gap-2 font-medium">Consumption</h2>
     </header>
 

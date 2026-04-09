@@ -12,6 +12,7 @@ import { useModalStore } from "@/stores/modal";
 import type { Note } from "@repo/validation";
 import { RouterLink } from "vue-router";
 import { EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
 const { currentVehicleId } = useCurrentVehicle();
 
@@ -33,9 +34,7 @@ const modalStore = useModalStore();
   <div class="w-full">
     <div class="flex items-center justify-between">
       <h2 class="mb-1 flex items-center gap-2">
-        <span class="bg-notes/10 rounded p-2">
-          <Icon name="notes" class="text-notes size-4" />
-        </span>
+        <LogTypeIcon type="notes" size="default" icon="notes" />
         Notes
       </h2>
       <Button variant="ghost" size="icon-sm" @click="modalStore.onOpen('createNote')"><Icon name="plus" /></Button>
