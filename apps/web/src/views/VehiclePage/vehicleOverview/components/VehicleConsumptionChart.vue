@@ -1,48 +1,25 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, ref } from "vue";
 
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import VChart from "vue-echarts";
-import { graphic, use } from "echarts/core";
-import { CanvasRenderer } from "echarts/renderers";
-import { LineChart } from "echarts/charts";
-import { GridComponent, TooltipComponent } from "echarts/components";
-import { type EChartsOption } from "echarts";
-import { useThemeStore } from "@/stores/theme";
-import Label from "@/components/ui/label/Label.vue";
+
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useVehicleConsumptionChart } from "@/lib/queries/vehicles/vehicle-queries";
-import Icon from "@/components/icons/Icon.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
-import { onClickOutside } from "@vueuse/core";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { Card, CardHeader } from "@/components/ui/card";
-import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
+
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
-
-// Register ECharts components
-use([CanvasRenderer, LineChart, TooltipComponent, GridComponent]);
-
-const themeStore = useThemeStore();
-const isMobile = useIsMobile();
+import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
+import { Button } from "@/components/ui/button";
+import Icon from "@/components/icons/Icon.vue";
+import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
 
 /** Resolve a CSS color to rgba with the given alpha using a temporary canvas */
-function withAlpha(color: string, alpha: number): string {
-  const ctx = document.createElement("canvas").getContext("2d");
-  if (!ctx) return color;
-  ctx.fillStyle = color;
-  // Canvas normalizes any CSS color to #rrggbb or rgba
-  const hex = ctx.fillStyle;
-  // hex is "#rrggbb" format
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
+
 const { currentVehicleId } = useCurrentVehicle();
-const timeRange = ref(90); // days
+const dayRange = ref(30); // days
 
 const {
   data: chartData,
@@ -51,135 +28,7 @@ const {
   isError,
   isFetching,
   refetch,
-} = useVehicleConsumptionChart(currentVehicleId, timeRange);
-
-// Chart options
-const chartOptions = computed((): EChartsOption => {
-  if (!chartData.value || chartData.value.length === 0) {
-    return {};
-  }
-
-  const xAxisData = chartData.value
-    .filter((item) => typeof item.consumption?.value === "number")
-    .map((item) => {
-      const date = new Date(item.date);
-      return date.toLocaleDateString(undefined, {
-        month: "numeric",
-        day: "numeric",
-      });
-    });
-
-  const yAxisData = chartData.value
-    .filter((item) => typeof item.consumption?.value === "number")
-    .map((item) => ({
-      value: item.consumption?.value,
-      itemData: item,
-    }));
-
-  return {
-    tooltip: {
-      trigger: "axis",
-      backgroundColor: "transparent",
-      borderWidth: 0,
-      padding: 0,
-      extraCssText: "box-shadow: none; z-index: 0; ",
-      z: 0,
-
-      axisPointer: {
-        type: "line",
-        animation: true,
-        animationDurationUpdate: 200,
-        animationEasingUpdate: "cubicOut",
-        lineStyle: {
-          color: themeStore.colors.mutedForeground,
-          width: 1,
-          type: "dashed",
-          opacity: 0.3,
-        },
-      },
-    },
-
-    xAxis: {
-      type: "category",
-      boundaryGap: false,
-      data: xAxisData,
-      axisLabel: {
-        show: false,
-        color: themeStore.colors.mutedForeground,
-        fontSize: 10,
-        margin: 12,
-        opacity: 0.8,
-        overflow: "truncate",
-        formatter: (value: string) =>
-          new Date(value).toLocaleDateString(undefined, {
-            month: "short",
-            day: "numeric",
-          }),
-      },
-      axisTick: {
-        show: false,
-      },
-      axisLine: {
-        show: false,
-      },
-    },
-
-    yAxis: [
-      {
-        type: "value",
-        scale: true,
-
-        splitNumber: 4,
-        minInterval: 1,
-        axisLabel: {
-          show: !isMobile.value,
-          inside: true,
-          color: themeStore.colors.mutedForeground,
-          opacity: 0.7,
-          fontSize: 12,
-          verticalAlign: "bottom",
-        },
-        splitLine: {
-          lineStyle: {
-            color: themeStore.colors.mutedForeground,
-            opacity: 0.1,
-          },
-        },
-      },
-    ],
-
-    grid: {
-      left: "0",
-      right: "0",
-      bottom: "0",
-      top: "",
-      containLabel: false,
-    },
-
-    series: {
-      type: "line",
-      smooth: true,
-      connectNulls: true,
-
-      showSymbol: false,
-      symbol: "circle",
-      symbolSize: 6,
-      lineStyle: {
-        width: 2,
-        color: themeStore.colors.primary,
-      },
-      areaStyle: {
-        color: new graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: withAlpha(themeStore.colors.primary, 0.7) },
-          { offset: 0.5, color: withAlpha(themeStore.colors.primary, 0.4) },
-          { offset: 1, color: withAlpha(themeStore.colors.primary, 0.1) },
-        ]),
-        origin: "start",
-      },
-      data: yAxisData,
-    },
-  };
-});
+} = useVehicleConsumptionChart(currentVehicleId, dayRange);
 
 const avgConsumptionValue = computed(() => {
   if (!chartData.value) return null;
@@ -193,30 +42,6 @@ const avgConsumptionValue = computed(() => {
   const sum = validConsumptions.reduce((acc, val) => acc + val, 0);
   return (sum / validConsumptions.length).toFixed(1);
 });
-
-const chart = useTemplateRef("chart");
-const chartContainer = useTemplateRef("chartContainer");
-
-// Handle click outside to dismiss tooltip on mobile
-onClickOutside(chartContainer, () => {
-  if (chart.value) {
-    const chartInstance = chart.value;
-    // Hide tooltip
-    chartInstance.dispatchAction({
-      type: "hideTip",
-    });
-    // Hide axis pointer and symbol by dispatching a showTip with an invalid index
-    chartInstance.dispatchAction({
-      type: "downplay",
-      seriesIndex: 0,
-    });
-    // Additional dispatch to clear axis pointer
-    chartInstance.dispatchAction({
-      type: "updateAxisPointer",
-      currTrigger: "leave",
-    });
-  }
-});
 </script>
 
 <template>
@@ -227,7 +52,7 @@ onClickOutside(chartContainer, () => {
     </header>
 
     <!-- Chart -->
-    <Card class="relative flex h-full w-full flex-1 pb-0! shadow-none" ref="chartContainer">
+    <Card class="relative flex h-full w-full flex-1 pb-0! shadow-none">
       <CardHeader class="flex items-center justify-between">
         <div v-if="chartData?.length" class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">Avg.</span>
@@ -240,28 +65,11 @@ onClickOutside(chartContainer, () => {
           </Badge>
         </div>
 
-        <ResponsiveDropdown
-          :items="[
-            {
-              label: 'Last 30 days',
-            },
-            {
-              label: 'Last 60 days',
-            },
-            {
-              label: 'Last 90 days',
-            },
-            {
-              label: 'Last 365 days',
-            },
-          ]"
-        >
-          <template #trigger="{ item }">
-            <Button variant="ghost" type="button">
-              {{ item }}
-            </Button>
+        <ResponsivePopover>
+          <template #trigger>
+            <Button variant="ghost"> Last 30 refills <Icon name="chevronDown" /> </Button>
           </template>
-        </ResponsiveDropdown>
+        </ResponsivePopover>
       </CardHeader>
       <FetchError
         v-if="isError"
@@ -276,27 +84,8 @@ onClickOutside(chartContainer, () => {
       >
         <span class="text-muted-foreground animate-pulse"> <Spinner class="size-12" /> </span>
       </div>
-      <VChart :option="chartOptions" v-if="chartData" autoresize ref="chart" :update-options="{ notMerge: true }">
-        <template #tooltip="params: any">
-          <div class="bg-background/90 text-foreground rounded p-2 text-sm shadow-lg">
-            <div v-for="({ data }, i) in params" :key="i" class="flex flex-col gap-2">
-              <Label class="text-muted-foreground">
-                {{
-                  new Date(data.itemData?.date).toLocaleDateString(undefined, {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
-                }}
-              </Label>
-              <p>
-                <span class="text-base font-medium">{{ data.itemData?.consumption?.value }} </span>
-                <span class="text-muted-foreground ml-1 text-sm">{{ data.itemData?.consumption?.unit }}</span>
-              </p>
-            </div>
-          </div>
-        </template>
-      </VChart>
+      <ConsumptionChart :chart-data="chartData" />
+
       <Empty v-if="chartData && chartData.length < 1" class="card absolute inset-0 grid place-items-center">
         <EmptyContent>
           <EmptyTitle>Not enough data</EmptyTitle>
