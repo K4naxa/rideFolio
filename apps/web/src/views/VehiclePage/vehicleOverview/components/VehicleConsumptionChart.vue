@@ -15,11 +15,14 @@ import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import { Button } from "@/components/ui/button";
 import Icon from "@/components/icons/Icon.vue";
 import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
-
-/** Resolve a CSS color to rgba with the given alpha using a temporary canvas */
+import { type ConsumptionChartFilterValues } from "@repo/validation";
 
 const { currentVehicleId } = useCurrentVehicle();
-const dayRange = ref(30); // days
+
+const chartFilter = ref<ConsumptionChartFilterValues>({
+  mode: "count",
+  count: 30,
+});
 
 const {
   data: chartData,
@@ -28,19 +31,13 @@ const {
   isError,
   isFetching,
   refetch,
-} = useVehicleConsumptionChart(currentVehicleId, dayRange);
+} = useVehicleConsumptionChart(currentVehicleId, chartFilter);
 
 const avgConsumptionValue = computed(() => {
   if (!chartData.value) return null;
 
-  const validConsumptions = chartData.value
-    .filter((item) => typeof item.consumption?.value === "number")
-    .map((item) => item.consumption!.value);
-
-  if (validConsumptions.length === 0) return null;
-
-  const sum = validConsumptions.reduce((acc, val) => acc + val, 0);
-  return (sum / validConsumptions.length).toFixed(1);
+  const sum = chartData.value.reduce((acc, val) => acc + val.consumption.value, 0);
+  return (sum / chartData.value.length).toFixed(1);
 });
 </script>
 
@@ -67,7 +64,11 @@ const avgConsumptionValue = computed(() => {
 
         <ResponsivePopover>
           <template #trigger>
-            <Button variant="ghost"> Last 30 refills <Icon name="chevronDown" /> </Button>
+            <Button class="ml-auto" variant="outline"> Last 30 refills</Button>
+          </template>
+          <template #content> </template>
+          <template #footer>
+            <Button variant="secondary" class="w-full">Filter</Button>
           </template>
         </ResponsivePopover>
       </CardHeader>

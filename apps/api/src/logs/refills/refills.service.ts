@@ -2,7 +2,12 @@ import { UnitConversionService } from '../../utils/unit-conversion.service';
 import { Injectable, Logger } from '@nestjs/common';
 import { AppBadRequestException, AppNotFoundException } from 'src/exceptions';
 import { Prisma, Refill, Vehicle } from 'prisma/generated/client';
-import { RefillSchemaOutput, TRefillForClient } from '@repo/validation';
+import {
+  ConsumptionChartFilterValues,
+  ConsumptionChartValue,
+  RefillSchemaOutput,
+  TRefillForClient,
+} from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthValidationService } from 'src/utils/authValidation.service';
@@ -505,36 +510,68 @@ export class RefillsService {
     return this.refillTransformer.toClientRefill(refill, user);
   }
 
-  async getRefillsForChart(UserSession: UserSession, vehicleId: string, dateLimit: Date): Promise<TRefillForClient[]> {
-    await this.authValidation.hasAccessToVehicle(UserSession.user.id, vehicleId);
+  async getRefillsForChart(
+    UserSession: UserSession,
+    vehicleId: string,
+    filter: ConsumptionChartFilterValues,
+  ): Promise<ConsumptionChartValue[]> {
+    const vehicle = await this.authValidation.hasAccessToVehicle(UserSession.user.id, vehicleId);
 
-    const [user, refills] = await Promise.all([
-      this.prisma.user.findUnique({
-        where: { id: UserSession.user.id },
-        select: {
-          volumeUnit: true,
-          consumptionUnitCode_distance: true,
-          consumptionUnitCode_hour: true,
-        },
-      }),
+    const user = await this.prisma.user.findUnique({
+      where: { id: UserSession.user.id },
+      select: {
+        volumeUnit: true,
+        consumptionUnitCode_distance: true,
+        consumptionUnitCode_hour: true,
+      },
+    });
 
-      this.prisma.refill.findMany({
-        where: {
-          vehicleId,
-          date: { gte: dateLimit },
-          OR: [{ consumption_L_per_100km: { not: null } }, { consumption_L_per_hour: { not: null } }],
-        },
-        orderBy: { date: 'asc' },
-        select: this.refillTransformer.DB_refill_select(),
-      }),
-    ]);
+    let refills: Pick<Refill, 'date' | 'consumption_L_per_hour' | 'consumption_L_per_100km'>[] = [];
+    switch (filter.mode) {
+      case 'count':
+        refills = await this.prisma.refill.findMany({
+          where: {
+            vehicleId,
+            OR: [{ consumption_L_per_100km: { not: null } }, { consumption_L_per_hour: { not: null } }],
+          },
+          select: {
+            date: true,
+            consumption_L_per_100km: true,
+            consumption_L_per_hour: true,
+          },
+          orderBy: { date: 'asc' },
+          take: filter.count,
+        });
+        break;
+
+      case 'range': {
+        refills = await this.prisma.refill.findMany({
+          where: {
+            vehicleId,
+            OR: [{ consumption_L_per_100km: { not: null } }, { consumption_L_per_hour: { not: null } }],
+            AND: [{ date: { gte: filter.startDate } }, { date: { lte: filter.endDate } }],
+          },
+          select: {
+            date: true,
+            consumption_L_per_100km: true,
+            consumption_L_per_hour: true,
+          },
+          orderBy: { date: 'asc' },
+        });
+        break;
+      }
+
+      default: {
+        // Exhaustiveness check: TS will throw an error here for unhandled mode
+        const _exhaustiveCheck: never = filter;
+        throw new Error(`Unhandled filter mode: ${JSON.stringify(_exhaustiveCheck)}`);
+      }
+    }
 
     if (!user) throw AppBadRequestException.formError('User not found');
 
     // Single-pass grouping with running average
-    return refills.map((refill) => {
-      return this.refillTransformer.toClientRefill(refill, user);
-    });
+    return this.refillTransformer.toConsumptionChartValues(refills, vehicle.odometerType, user);
   }
 
   private validateOdometerValue(

@@ -16,3 +16,8 @@ export interface TRefillForClient {
   consumption: TConversionResult | null;
   creator: UserMinimal | null;
 }
+
+export type ConsumptionChartValue = {
+  date: Date;
+  consumption: TConversionResult;
+};

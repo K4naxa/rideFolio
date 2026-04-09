@@ -40,3 +40,23 @@ export const RefillSchema = z.object({
 
 export type RefillSchemaInput = z.input<typeof RefillSchema>;
 export type RefillSchemaOutput = z.output<typeof RefillSchema>;
+
+export const ConsumptionChartFilterSchema = z.discriminatedUnion("mode", [
+  z.object({
+    mode: z.literal("count"),
+    count: z.coerce.number().int().positive().max(500),
+  }),
+  z
+    .object({
+      mode: z.literal("range"),
+      startDate: z.date(),
+      endDate: z.date(),
+    })
+    .refine(
+      (d) => new Date(d.startDate) <= new Date(d.endDate),
+      "Start date must be before end date",
+    ),
+]);
+export type ConsumptionChartFilterValues = z.infer<
+  typeof ConsumptionChartFilterSchema
+>;

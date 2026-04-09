@@ -4,6 +4,8 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import { handleEmpty } from "@/lib/queries/util";
 import {
   type BasicVehicle,
+  type ConsumptionChartFilterValues,
+  type ConsumptionChartValue,
   type TAccessibleVehicle,
   type TRefillForClient,
   type VehicleDetails,
@@ -48,16 +50,16 @@ export function useVehicleDetailsQuery(vehicleId: MaybeRef<string | undefined>) 
   });
 }
 
-export function useVehicleConsumptionChart(vehicleId: MaybeRef<string | undefined>, timeRange: MaybeRef<number>) {
+export function useVehicleConsumptionChart(
+  vehicleId: MaybeRef<string | undefined>,
+  filter: MaybeRef<ConsumptionChartFilterValues>,
+) {
   return useQuery({
-    queryKey: computed(() => queryKeys.vehicles.consumptionChart(handleEmpty(vehicleId), unref(timeRange))),
+    queryKey: computed(() => queryKeys.vehicles.consumptionChart(handleEmpty(vehicleId), unref(filter))),
     queryFn: async () => {
-      const limitDate = new Date();
-      limitDate.setDate(limitDate.getDate() - unref(timeRange));
-
-      return await fetchApi<TRefillForClient[]>(`/refills/chart/${unref(vehicleId)}/${limitDate.toISOString()}`);
+      return await fetchApi<ConsumptionChartValue[]>(`/refills/chart/${unref(vehicleId)}`, { params: unref(filter) });
     },
-    enabled: computed(() => !!unref(vehicleId) && !!unref(timeRange)),
+    enabled: computed(() => !!unref(vehicleId) && !!unref(filter)),
     placeholderData: (prev) => prev,
   });
 }

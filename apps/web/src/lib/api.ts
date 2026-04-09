@@ -1,4 +1,4 @@
-import axios, { AxiosError } from "axios";
+import axios, { AxiosError, type AxiosRequestConfig } from "axios";
 import { toast } from "vue-sonner";
 
 export interface ApiError {
@@ -23,8 +23,9 @@ export const api = axios.create({
   formSerializer: { indexes: null },
 });
 
-export async function fetchApi<T>(url: string): Promise<T> {
-  const response = await api.get(url);
+// TODO(human): extend fetchApi to forward query params to axios
+export async function fetchApi<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+  const response = await api.get(url, config);
   return response.data;
 }
 
