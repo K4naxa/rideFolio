@@ -57,7 +57,7 @@ watch(isModalOpen, () => {
     <FormInput
       name="description"
       label="Description"
-      placeholder="Shown as tooltip on hover (optional)"
+      placeholder="Short description (optional)"
       :disabled="isSubmitting"
       type="text"
     />
