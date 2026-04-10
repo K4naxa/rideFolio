@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { CalendarNextProps } from "reka-ui";
-import { CalendarNext, useForwardProps } from "reka-ui";
 import type { HTMLAttributes } from "vue";
 import { reactiveOmit } from "@vueuse/core";
 import { ChevronRight } from "@lucide/vue";
+import { CalendarNext, useForwardProps } from "reka-ui";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -18,12 +18,7 @@ const forwardedProps = useForwardProps(delegatedProps);
   <CalendarNext
     data-slot="calendar-next-button"
     :class="
-      cn(
-        buttonVariants({ variant: 'outline' }),
-        'absolute right-1',
-        'size-7 bg-transparent p-0 opacity-50 hover:opacity-100',
-        props.class,
-      )
+      cn(buttonVariants({ variant: 'outline' }), 'size-8 bg-transparent p-0 opacity-50 hover:opacity-100', props.class)
     "
     v-bind="forwardedProps"
   >

@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { CalendarPrevProps } from "reka-ui";
-import { CalendarPrev, useForwardProps } from "reka-ui";
 import type { HTMLAttributes } from "vue";
 import { reactiveOmit } from "@vueuse/core";
 import { ChevronLeft } from "@lucide/vue";
+import { CalendarPrev, useForwardProps } from "reka-ui";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -18,12 +18,7 @@ const forwardedProps = useForwardProps(delegatedProps);
   <CalendarPrev
     data-slot="calendar-prev-button"
     :class="
-      cn(
-        buttonVariants({ variant: 'outline' }),
-        'absolute left-1',
-        'size-7 bg-transparent p-0 opacity-50 hover:opacity-100',
-        props.class,
-      )
+      cn(buttonVariants({ variant: 'outline' }), 'size-8 bg-transparent p-0 opacity-50 hover:opacity-100', props.class)
     "
     v-bind="forwardedProps"
   >
