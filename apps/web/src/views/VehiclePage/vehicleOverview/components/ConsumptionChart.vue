@@ -7,12 +7,13 @@ import { graphic, use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { LineChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
+import { UniversalTransition } from "echarts/features";
 import type { TRefillForClient } from "@repo/validation";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useThemeStore } from "@/stores/theme.ts";
 import { type EChartsOption } from "echarts";
 
-use([CanvasRenderer, LineChart, TooltipComponent, GridComponent]);
+use([CanvasRenderer, LineChart, TooltipComponent, GridComponent, UniversalTransition]);
 
 const props = defineProps<{
   chartData: TRefillForClient[] | undefined;
@@ -162,8 +163,9 @@ const chartOptions = computed((): EChartsOption => {
   };
 });
 
-// Handle click outside to dismiss tooltip on mobile
 const chartRef = useTemplateRef("chart");
+
+// Handle click outside to dismiss tooltip on mobile
 onClickOutside(chartRef, () => {
   if (chartRef.value) {
     const chartInstance = chartRef.value;
@@ -186,7 +188,7 @@ onClickOutside(chartRef, () => {
 </script>
 
 <template>
-  <VChart :option="chartOptions" v-if="chartData" autoresize ref="chart" :update-options="{ notMerge: true }">
+  <VChart :option="chartOptions" autoresize ref="chart">
     <template #tooltip="params: any">
       <div class="bg-background/90 text-foreground rounded p-2 text-sm shadow-lg">
         <div v-for="({ data }, i) in params" :key="i" class="flex flex-col gap-2">

@@ -13,7 +13,6 @@ import { Card, CardHeader } from "@/components/ui/card";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import { Button } from "@/components/ui/button";
-import Icon from "@/components/icons/Icon.vue";
 import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
 import { type ConsumptionChartFilterValues } from "@repo/validation";
 
@@ -27,7 +26,6 @@ const chartFilter = ref<ConsumptionChartFilterValues>({
 const {
   data: chartData,
   isLoading,
-  isPlaceholderData,
   isError,
   isFetching,
   refetch,
@@ -72,28 +70,31 @@ const avgConsumptionValue = computed(() => {
           </template>
         </ResponsivePopover>
       </CardHeader>
-      <FetchError
-        v-if="isError"
-        title="Failed to load consumption data"
-        :refetch
-        :isFetching
-        class="bg-background/80 absolute inset-0 z-10"
-      />
-      <div
-        v-if="isLoading || isPlaceholderData"
-        class="bg-card/30 absolute bottom-0 left-0 z-10 grid h-full w-full place-items-center"
-      >
-        <span class="text-muted-foreground animate-pulse"> <Spinner class="size-12" /> </span>
+      <div class="relative flex-1">
+        <ConsumptionChart :chart-data="chartData" />
+
+        <Transition name="fade">
+          <div v-if="isLoading" class="bg-card/30 absolute inset-0 z-10 grid place-items-center">
+            <span class="text-muted-foreground animate-pulse"> <Spinner class="size-12" /> </span>
+          </div>
+          <FetchError
+            v-else-if="isError"
+            title="Failed to load consumption data"
+            :refetch
+            :isFetching
+            class="bg-background/80 absolute inset-0 z-10"
+          />
+          <Empty
+            v-else-if="chartData && chartData.length < 1"
+            class="card absolute inset-0 z-10 grid place-items-center"
+          >
+            <EmptyContent>
+              <EmptyTitle>Not enough data</EmptyTitle>
+              <p class="text-muted-foreground m-auto text-center">Not enough data to display consumption chart.</p>
+            </EmptyContent>
+          </Empty>
+        </Transition>
       </div>
-      <ConsumptionChart :chart-data="chartData" />
-
-      <Empty v-if="chartData && chartData.length < 1" class="card absolute inset-0 grid place-items-center">
-        <EmptyContent>
-          <EmptyTitle>Not enough data</EmptyTitle>
-
-          <p class="text-muted-foreground m-auto text-center">Not enough data to display consumption chart.</p>
-        </EmptyContent>
-      </Empty>
     </Card>
   </div>
 </template>
