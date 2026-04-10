@@ -15,10 +15,10 @@ import { useRefillCreate } from "@/lib/queries/refills/refill-mutations";
 import { AxiosError } from "axios";
 import { useSelectedVehicle } from "@/lib/composables/useSelectedVehicle";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
-import FormDateInput from "@/components/forms/FormDateInput.vue";
 import Icon from "@/components/icons/Icon.vue";
 import FormInput from "@/components/forms/FormInput.vue";
 import FormError from "@/components/forms/FormError.vue";
+import FormDateTimeInput from "@/components/forms/FormDateTimeInput.vue";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { currencySymbol, preferredVolumeUnit } = useCurrentUser();
@@ -36,6 +36,7 @@ const formError = ref<string | null>(null);
 
 const { handleSubmit, resetForm, isSubmitting, values, setFieldValue, setFieldError } = useForm({
   validationSchema: RefillSchema,
+  name: "Refill Form",
 
   initialValues: {
     fullRefill: true,
@@ -140,7 +141,14 @@ const odometerPlaceholder = computed(() => {
 
       <!-- Date & Odometer -->
       <div class="gaps-md grid sm:grid-cols-2">
-        <FormDateInput name="date" label="Date" :initial-value="new Date()" disableFuture data-cy="date-input" />
+        <FormDateTimeInput
+          name="date"
+          label="Date"
+          :initialValue="new Date()"
+          :disableFuture="true"
+          preventDeselect
+          data-cy="date-input"
+        />
         <FormInput
           name="odometer"
           type="number"
