@@ -1,6 +1,7 @@
 import type { ClassValue } from "clsx";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { useTimeAgoIntl } from "@vueuse/core";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -42,6 +43,13 @@ export function getClientLocale() {
   return "en-US";
 }
 
+export function formatNumber(num: number | string, options?: Intl.NumberFormatOptions) {
+  const number = Number(num);
+
+  return new Intl.NumberFormat(undefined, {
+    ...options,
+  }).format(number);
+}
 export function formatDate(dateStr: string | Date | number, options?: Intl.DateTimeFormatOptions) {
   const date = new Date(dateStr);
   const locale = getClientLocale();
