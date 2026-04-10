@@ -17,6 +17,7 @@ import {
   CalendarNextButton,
   CalendarPrevButton,
 } from ".";
+import type { DateValue } from "@internationalized/date";
 
 const props = defineProps<CalendarRootProps & { class?: HTMLAttributes["class"]; disableFutureDates?: boolean }>();
 const emits = defineEmits<CalendarRootEmits>();
@@ -31,10 +32,10 @@ const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   <CalendarRoot
     v-slot="{ grid, weekDays }"
     data-slot="calendar"
-    :class="cn('p-3', props.class)"
+    :class="cn(props.class)"
     v-bind="forwarded"
     :week-starts-on="1"
-    :is-date-disabled="(date) => date.toDate(timeZone).getTime() > Date.now() && props.disableFutureDates"
+    :is-date-disabled="(date: DateValue) => date.toDate(timeZone).getTime() > Date.now() && props.disableFutureDates"
   >
     <CalendarHeader>
       <CalendarHeading />
