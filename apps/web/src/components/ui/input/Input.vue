@@ -10,7 +10,7 @@ defineOptions({
 
 interface InputProps {
   modelValue?: string | number | null;
-  type: "text" | "email" | "password" | "number" | "date" | "url" | "file";
+  type: "text" | "email" | "password" | "number" | "date" | "url" | "file" | "time";
   name?: string;
   label?: string;
   icon?: IconProps["name"];
