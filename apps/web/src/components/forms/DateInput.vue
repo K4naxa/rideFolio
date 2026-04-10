@@ -87,7 +87,7 @@ const formattedDate = computed(() => (props.modelValue ? df.value.format(props.m
       </PopoverTrigger>
       <PopoverContent class="w-auto p-0" key="DateInputContent">
         <Calendar
-          :v-model="selectedDate"
+          v-model="selectedDate"
           @update:model-value="onCalendarSelect"
           initial-focus
           :disable-future-dates="disableFuture"
