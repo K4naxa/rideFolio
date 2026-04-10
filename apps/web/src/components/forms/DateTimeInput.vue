@@ -15,7 +15,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { computed, ref, watch } from "vue";
 import { Input } from "@/components/ui/input";
-import { DateFormatter, type DateValue, fromDate, getLocalTimeZone } from "@internationalized/date";
+import { DateFormatter, type DateValue, fromDate, getLocalTimeZone, today } from "@internationalized/date";
 
 const isMobile = useIsMobile();
 const model = defineModel<Date | null>({ required: true });
@@ -117,12 +117,12 @@ watch(
       </PopoverTrigger>
       <PopoverContent class="flex w-auto flex-col gap-4 p-3" key="DateInputContent">
         <Calendar
-          attr="attr"
           v-model="selectedDate"
           :prevent-deselect="props.preventDeselect"
+          layout="month-and-year"
           @update:model-value="handleDateSelect"
           initial-focus
-          :disable-future-dates="disableFuture"
+          :max-value="disableFuture ? today(getLocalTimeZone()) : undefined"
         />
 
         <Input type="time" v-model="timeString" label="Time" class="w-full" />
@@ -147,7 +147,7 @@ watch(
             v-model="selectedDate"
             @update:model-value="handleDateSelect"
             initial-focus
-            :disable-future-dates="disableFuture"
+            :max-value="disableFuture ? today(getLocalTimeZone()) : undefined"
           />
 
           <!--          Time input-->
