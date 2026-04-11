@@ -1,49 +1,44 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { QuicklinkSchemaType } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
-import { LimitsService } from 'src/limits/limits.service';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { FAIR_USE_COUNT_LIMITS } from '../limits/limits.constants';
 
 @Injectable()
 export class QuicklinksService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly limitsService: LimitsService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   getQuicklinksForUser(userSession: UserSession) {
     return this.prisma.quickLink.findMany({ where: { userId: userSession.user.id } });
   }
 
   async createQuickLink(userSession: UserSession, quickLink: QuicklinkSchemaType) {
-    const sizeBytes = await this.limitsService.canCreateLog(userSession.user.id, userSession.user.id, quickLink);
+    const count = await this.prisma.quickLink.count({ where: { userId: userSession.user.id } });
+    const limit = FAIR_USE_COUNT_LIMITS['QuickLink'];
+    if (count >= limit)
+      throw new ForbiddenException({
+        code: 'RECORD_LIMIT_EXCEEDED',
+        message: `Record limit reached. Please contact support.`,
+      });
 
     return await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.incrementDatabaseStorageUsage(tx, userSession.user.id, sizeBytes);
       return tx.quickLink.create({
         data: {
           userId: userSession.user.id,
           url: quickLink.url,
           name: quickLink.name,
           description: quickLink.description,
-          sizeBytes,
         },
       });
     });
   }
 
   async deleteQuicklink(userSession: UserSession, id: string) {
-    const quicklink = await this.prisma.quickLink.findUnique({ where: { id } });
-    if (!quicklink) throw new Error('Quicklink not found');
-
-    return await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.decrementDatabaseStorageUsage(tx, userSession.user.id, quicklink.sizeBytes);
-      return tx.quickLink.delete({
-        where: {
-          userId: userSession.user.id,
-          id: id,
-        },
-      });
+    return this.prisma.quickLink.delete({
+      where: {
+        userId: userSession.user.id,
+        id: id,
+      },
     });
   }
 }

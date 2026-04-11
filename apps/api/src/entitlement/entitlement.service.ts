@@ -18,10 +18,10 @@ export class EntitlementService {
   constructor(private readonly prisma: PrismaService) {}
   private logger = new Logger(EntitlementService.name);
 
-  async getUserEntitlements(userSession: UserSession): Promise<UserEntitlements> {
+  async getUserEntitlements(userId: string): Promise<UserEntitlements> {
     const [userUsage, entitlements] = await Promise.all([
       this.prisma.user.findUnique({
-        where: { id: userSession.user.id },
+        where: { id: userId },
         select: {
           fileStorageBytes: true,
           _count: {
@@ -32,11 +32,11 @@ export class EntitlementService {
         },
       }),
 
-      this.getEffectiveLimits(userSession.user.id),
+      this.getEffectiveLimits(userId),
     ]);
 
     if (!userUsage || !entitlements) {
-      this.logger.error(`User with id ${userSession.user.id} not found`);
+      this.logger.error(`User with id ${userId} not found`);
       throw new Error('User not found');
     }
 

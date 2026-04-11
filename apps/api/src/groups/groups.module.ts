@@ -6,12 +6,12 @@ import { VehicleRepository } from 'src/vehicles/vehicleRepository';
 import { VehicleTransformerService } from 'src/vehicles/vehicleTransformer.service';
 import { OdometerService } from 'src/utils/odometer.service';
 import { UnitConversionService } from 'src/utils/unit-conversion.service';
-import { AuthValidationService } from 'src/utils/authValidation.service';
 import { GroupsTransformerService } from './groups.transformer.service';
 import { NotificationsModule } from 'src/notifications/notifications.module';
+import { AuthValidationModule } from '../utils/authValidation.module';
 
 @Module({
-  imports: [NotificationsModule],
+  imports: [NotificationsModule, AuthValidationModule],
   exports: [GroupsService, GroupsTransformerService],
   controllers: [GroupsController],
   providers: [
@@ -21,7 +21,6 @@ import { NotificationsModule } from 'src/notifications/notifications.module';
     VehicleTransformerService,
     OdometerService,
     UnitConversionService,
-    AuthValidationService,
     GroupsTransformerService,
   ],
 })

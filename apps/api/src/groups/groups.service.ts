@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { AppBadRequestException, AppForbiddenException, AppNotFoundException } from 'src/exceptions';
 import { Group, GroupMemberRole, Prisma } from 'prisma/generated/client';
 import { AccessibleGroup, GroupDetails, GroupInviteValues, GroupSchemaValues } from '@repo/validation';
@@ -13,7 +13,7 @@ import {
   GROUP_ROLE_UPDATED_NOTIFICATION,
   GROUP_VEHICLE_REMOVED_NOTIFICATION,
 } from 'src/notifications/definitions/group.notifications';
-import { FileTransformerService } from '../media/files/file-transformer.service';
+import { FAIR_USE_COUNT_LIMITS } from '../limits/limits.constants';
 
 @Injectable()
 export class GroupsService {
@@ -22,10 +22,20 @@ export class GroupsService {
     private readonly authValidationService: AuthValidationService,
     private readonly notificationService: NotificationService,
     private readonly groupTransformer: GroupsTransformerService,
-    private readonly fileTransformer: FileTransformerService,
   ) {}
 
   async createNewGroup(userSession: UserSession, newGroupDto: GroupSchemaValues): Promise<{ newGroupId: string }> {
+    // validate that user can create a new group
+    const count = await this.prisma.group.count({
+      where: { members: { some: { userId: userSession.user.id, role: 'OWNER' } } },
+    });
+    const limit = FAIR_USE_COUNT_LIMITS['Group'];
+    if (count >= limit)
+      throw new ForbiddenException({
+        code: 'RECORD_LIMIT_EXCEEDED',
+        message: `Group limit reached. Please contact support.`,
+      });
+
     const { vehicleIds, ...groupData } = newGroupDto;
     let createdGroup: Group | undefined;
 

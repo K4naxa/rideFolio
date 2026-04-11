@@ -4,22 +4,14 @@ import { VehiclesService } from 'src/vehicles/vehicles.service';
 import { VehiclesController } from 'src/vehicles/vehicles.controller';
 import { VehicleTransformerService } from 'src/vehicles/vehicleTransformer.service';
 import { UnitConversionService } from 'src/utils/unit-conversion.service';
-import { AuthValidationService } from 'src/utils/authValidation.service';
-import { LimitsModule } from 'src/limits/limits.module';
 import { TodosModule } from 'src/todos/todos.module';
 import { VehicleRepository } from 'src/vehicles/vehicleRepository';
 import { OdometerService } from 'src/utils/odometer.service';
+import { AuthValidationModule } from '../utils/authValidation.module';
 
 @Module({
-  imports: [PrismaModule, LimitsModule, forwardRef(() => TodosModule)],
-  providers: [
-    VehiclesService,
-    VehicleRepository,
-    VehicleTransformerService,
-    OdometerService,
-    UnitConversionService,
-    AuthValidationService,
-  ],
+  imports: [PrismaModule, forwardRef(() => TodosModule), AuthValidationModule],
+  providers: [VehiclesService, VehicleRepository, VehicleTransformerService, OdometerService, UnitConversionService],
   exports: [VehiclesService, VehicleRepository, VehicleTransformerService],
   controllers: [VehiclesController],
 })

@@ -26,10 +26,7 @@ export class RefillsService {
 
   async createRefill(userSession: UserSession, refillData: RefillSchemaOutput): Promise<void> {
     // 1. Check if the user has permission to create logs for the vehicle
-    const vehicle = await this.authValidation.hasAccessToVehicle(userSession.user.id, refillData.vehicleId);
-
-    // validate user storage limits
-    const byteSize = await this.limitsService.canCreateLog(userSession.user.id, vehicle.ownerId, refillData);
+    const vehicle = await this.authValidation.canCreateRecord(userSession.user.id, refillData.vehicleId, 'Refill');
 
     // 2. Fetch user, vehicle and previous log data
     const [user, previousRefill, nextRefill] = await Promise.all([
@@ -90,7 +87,6 @@ export class RefillsService {
           notes: refillData.notes,
           consumption_L_per_100km: isOdometerHourly ? null : currentConsumptionResult?.consumption,
           consumption_L_per_hour: isOdometerHourly ? currentConsumptionResult?.consumption : null,
-          sizeBytes: byteSize,
         },
       });
 
@@ -164,9 +160,6 @@ export class RefillsService {
         totalFuelConsumed: fuelLiters,
         totalFuelCost: refillData.costTotal ?? 0,
       });
-
-      // Update user's storage usage
-      await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, byteSize);
     });
   }
 
@@ -262,9 +255,6 @@ export class RefillsService {
         totalFuelConsumed: -existingRefill.fuelAmount_L,
         totalFuelCost: -(existingRefill.costTotal ?? 0),
       });
-
-      // Decrement storage
-      await this.limitsService.decrementDatabaseStorageUsage(tx, vehicle.ownerId, existingRefill.sizeBytes);
     });
   }
 
@@ -288,12 +278,6 @@ export class RefillsService {
     const isHourly = vehicle.odometerType === 'HOUR';
     const normalizedOdometer = this.unitConversion.normalizeOdometer(refillData.odometer, vehicle.odometerType);
     const fuelLiters = this.unitConversion.normalizeFuelAmount(refillData.fuelAmount, user.volumeUnit);
-    const newByteSize = await this.limitsService.canUpdateLog(
-      userSession.user.id,
-      vehicle.ownerId,
-      existingRefill.sizeBytes,
-      refillData,
-    );
 
     // Validate odometer against adjacent refills, excluding self
     const [previousRefill, nextRefill] = await Promise.all([
@@ -353,7 +337,6 @@ export class RefillsService {
           notes: refillData.notes,
           consumption_L_per_100km: null,
           consumption_L_per_hour: null,
-          sizeBytes: newByteSize,
         },
       });
 
@@ -440,9 +423,6 @@ export class RefillsService {
         totalFuelConsumed: fuelLiters,
         totalFuelCost: refillData.costTotal ?? 0,
       });
-
-      // Phase 7: Sync storage
-      await this.limitsService.syncDatabaseStorageUsage(tx, vehicle.ownerId, existingRefill.sizeBytes, newByteSize);
     });
   }
 

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AppBadRequestException, AppForbiddenException, AppNotFoundException } from 'src/exceptions';
 import { Prisma, VehicleType } from 'prisma/generated/client';
 import { ClientMaintenance, MaintenanceCategoryWithParts, MaintenanceInput } from '@repo/validation';
@@ -6,7 +6,6 @@ import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthValidationService } from 'src/utils/authValidation.service';
 import { UnitConversionService } from 'src/utils/unit-conversion.service';
-import { LimitsService } from 'src/limits/limits.service';
 import { MaintenancePartTransformer } from 'src/logs/maintenance/maintenance-part.transformer';
 import { MaintenanceTransformerService } from 'src/logs/maintenance/maintenance.transformer.service';
 import { VehicleAccessPrisma } from '../../auth/vehicle-access.prisma';
@@ -17,7 +16,6 @@ export class MaintenanceService {
     private prisma: PrismaService,
     private authValidation: AuthValidationService,
     private unitConversion: UnitConversionService,
-    private limitsService: LimitsService,
     private partTransformer: MaintenancePartTransformer,
     private maintenanceTransformer: MaintenanceTransformerService,
   ) {}
@@ -29,8 +27,6 @@ export class MaintenanceService {
     });
 
     if (!maintenance) throw new AppForbiddenException();
-
-    // Validate user has access to the vehicle this maintenance belongs to
 
     return this.maintenanceTransformer.toClientFormat(maintenance);
   }
@@ -45,7 +41,7 @@ export class MaintenanceService {
       throw AppBadRequestException.formError(`Vehicle type not found: ${String(vehicleType)}`);
     }
 
-    const categories = await this.prisma.maintenanceCategory.findMany({
+    return this.prisma.maintenanceCategory.findMany({
       where: {
         isActive: true,
         parts: { some: { vehicleTypes: { some: { id: vehicleType_id.id } } } },
@@ -80,25 +76,16 @@ export class MaintenanceService {
         },
       },
     });
-
-    Logger.error('found categories for vehicle type', vehicleType, categories);
-    return categories;
   }
 
   async createMaintenance(userSession: UserSession, maintenanceData: MaintenanceInput) {
-    // 1. validate access and return
-    const vehicle = await this.authValidation.hasAccessToVehicle(userSession.user.id, maintenanceData.vehicleId);
-
-    // validate storage limits
-    const sizeBytes = await this.limitsService.canCreateMaintenance(
+    const vehicle = await this.authValidation.canCreateRecord(
       userSession.user.id,
-      vehicle.ownerId,
-      maintenanceData,
+      maintenanceData.vehicleId,
+      'Maintenance',
     );
 
-    // TODO: create create logic for image to bucket upload & image to db
-
-    // 2. normalize data
+    // normalize data
     const isOdometerHourly = vehicle.odometerType === 'HOUR';
     const normalizedOdometer = this.unitConversion.normalizeOdometer(maintenanceData.odometer, vehicle.odometerType);
 
@@ -114,7 +101,6 @@ export class MaintenanceService {
           serviceProvider: maintenanceData.serviceProvider,
           costTotal: maintenanceData.totalCost,
           notes: maintenanceData.notes,
-          sizeBytes: sizeBytes,
         },
       });
 
@@ -139,22 +125,17 @@ export class MaintenanceService {
           where: { id: maintenanceData.vehicleId },
           data: { lifetimeTotalCost: { increment: maintenanceData.totalCost } },
         });
-
-        // Update user's storage usage
-        await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, sizeBytes);
       }
     });
   }
 
   async deleteMaintenance(userSession: UserSession, maintenanceId: string): Promise<void> {
     const maintenance = await this.prisma.maintenance.findUnique({
-      where: { id: maintenanceId },
+      where: { id: maintenanceId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
       include: { vehicle: { select: { id: true, ownerId: true } } },
     });
 
     if (!maintenance) throw new AppNotFoundException();
-
-    await this.authValidation.hasAccessToVehicle(userSession.user.id, maintenance.vehicleId);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.maintenance.delete({ where: { id: maintenanceId } });
@@ -174,9 +155,6 @@ export class MaintenanceService {
           data: { lifetimeTotalCost: { decrement: maintenance.costTotal } },
         });
       }
-
-      // Decrement storage
-      await this.limitsService.incrementDatabaseStorageUsage(tx, maintenance.vehicle.ownerId, maintenance.sizeBytes);
     });
   }
 

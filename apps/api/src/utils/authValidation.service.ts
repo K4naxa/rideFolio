@@ -1,24 +1,27 @@
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Injectable, Logger } from '@nestjs/common';
-import { AppNotFoundException } from 'src/exceptions';
+import { AppForbiddenException, AppNotFoundException } from 'src/exceptions';
 import { Group, Vehicle } from 'prisma/generated/client';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
+import { LimitsService } from '../limits/limits.service';
+import { FAIR_USE_MODEL } from '../limits/limits.constants';
 
 @Injectable()
 export class AuthValidationService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly limitsService: LimitsService,
+  ) {}
 
-  async hasAccessToVehicle(userId: string, vehicleId: string): Promise<Vehicle> {
-    const vehicle = await this.prisma.vehicle.findFirst({
-      where: { id: vehicleId, ...VehicleAccessPrisma.forUser(userId) },
-    });
-
-    // If no vehicle is found, throw an exception.
-    if (!vehicle) {
-      throw new AppNotFoundException();
-    }
+  async canCreateRecord(userId: string, vehicleId: string, recordModel: FAIR_USE_MODEL) {
+    const vehicle = await this.hasAccessToVehicle(userId, vehicleId);
+    await this.limitsService.enforceRecordLimit(vehicleId, recordModel);
 
     return vehicle;
+  }
+
+  async canCreateVehicle(userId: string) {
+    await this.limitsService.enforceVehicleLimit(userId);
   }
 
   async canAddVehiclesToGroup(userId: string, groupId: string): Promise<Group> {
@@ -40,9 +43,22 @@ export class AuthValidationService {
       Logger.error(
         'Permission denied: user: ' + userId + ' does not have permission to add vehicles to group: ' + groupId,
       );
-      throw new AppNotFoundException();
+      throw new AppForbiddenException();
     }
 
     return group;
+  }
+
+  async hasAccessToVehicle(userId: string, vehicleId: string): Promise<Vehicle> {
+    const vehicle = await this.prisma.vehicle.findFirst({
+      where: { id: vehicleId, ...VehicleAccessPrisma.forUser(userId) },
+    });
+
+    // If no vehicle is found, throw an exception.
+    if (!vehicle) {
+      throw new AppNotFoundException();
+    }
+
+    return vehicle;
   }
 }

@@ -12,10 +12,9 @@ import {
 } from '@repo/validation';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UserSession } from '@thallesp/nestjs-better-auth';
-import { LimitsService } from 'src/limits/limits.service';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
 import { FilesService } from 'src/media/files/files.service';
-import { Express } from 'express';
+import { AuthValidationService } from '../utils/authValidation.service';
 
 @Injectable()
 export class VehiclesService {
@@ -25,8 +24,8 @@ export class VehiclesService {
     private unitConversion: UnitConversionService,
     private vehicleRepository: VehicleRepository,
     private vehicleTransformer: VehicleTransformerService,
-    private limitsService: LimitsService,
     private filesService: FilesService,
+    private readonly authValidation: AuthValidationService,
   ) {}
 
   // ***       Management       ***
@@ -41,7 +40,7 @@ export class VehiclesService {
       await this.validateVehicleType(vehicleData.type);
 
       // Validate that user can create more vehicles
-      const byteSize = await this.limitsService.canCreateVehicle(userSession.user.id, vehicleData);
+      await this.authValidation.canCreateVehicle(userSession.user.id);
 
       const odometer_is_distance_type = vehicleData.odometerType !== 'HOUR';
       let formattedDistanceOdometer: number | null = vehicleData.odometer || null;
@@ -61,7 +60,6 @@ export class VehiclesService {
           data: {
             ...formattedVehicleData,
             ownerId: userSession.user.id,
-            sizeBytes: byteSize,
             initialOdometer_km: odometer_is_distance_type ? formattedDistanceOdometer : null,
             odometer_km: odometer_is_distance_type ? formattedDistanceOdometer : null,
             initialOdometer_hour: !odometer_is_distance_type ? formattedDistanceOdometer : null,
@@ -75,7 +73,6 @@ export class VehiclesService {
           await tx.vehicle.update({ where: { id: vehicle.id }, data: { imageAssetId: assetId } });
         }
 
-        await this.limitsService.incrementDatabaseStorageUsage(tx, userSession.user.id, byteSize);
         vehicleId = vehicle.id;
       });
 
@@ -137,29 +134,12 @@ export class VehiclesService {
   async delete(userSession: UserSession, vehicleId: string) {
     // TODO: Delete images from storage and update storage usage accordingly
 
-    const [vehicle, refillsSum, maintenancesSum, todosSum, notesSum, shoppingSum] = await Promise.all([
-      this.prisma.vehicle.findUnique({
-        where: { id: vehicleId, ownerId: userSession.user.id },
-        include: { imageAsset: { include: { files: true } } },
-      }),
-      this.prisma.refill.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-      this.prisma.maintenance.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-      this.prisma.todo.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-      this.prisma.note.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-      this.prisma.shoppingListItem.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-    ]);
+    const vehicle = await this.prisma.vehicle.findUnique({
+      where: { id: vehicleId, ownerId: userSession.user.id },
+      include: { imageAsset: { include: { files: true } } },
+    });
 
     if (!vehicle) throw new AppNotFoundException();
-
-    const vehicleBytes = vehicle.sizeBytes;
-    const refillsBytes = refillsSum._sum.sizeBytes ?? 0;
-    const maintenancesBytes = maintenancesSum._sum.sizeBytes ?? 0;
-    const todosBytes = todosSum._sum.sizeBytes ?? 0;
-    const notesBytes = notesSum._sum.sizeBytes ?? 0;
-    const shoppingListItemsBytes = shoppingSum._sum.sizeBytes ?? 0;
-
-    const totalBytes =
-      vehicleBytes + refillsBytes + maintenancesBytes + todosBytes + notesBytes + shoppingListItemsBytes;
 
     // Delete imageAsset from s3
     const imageAsset = vehicle.imageAsset;
@@ -172,8 +152,6 @@ export class VehiclesService {
         if (imageAsset) {
           await tx.mediaAsset.delete({ where: { id: imageAsset.id } });
         }
-        // update the user's database storage
-        await this.limitsService.decrementDatabaseStorageUsage(tx, userSession.user.id, totalBytes);
       });
     } catch (error) {
       this.logger.error('Something went wrong deleting a vehicle:', error);
@@ -210,20 +188,6 @@ export class VehiclesService {
       throw new AppNotFoundException();
     }
 
-    const [refillsSum, maintenancesSum, todosSum, notesSum, shoppingSum] = await Promise.all([
-      this.prisma.refill.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-      this.prisma.maintenance.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-      this.prisma.todo.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-      this.prisma.note.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-      this.prisma.shoppingListItem.aggregate({ where: { vehicleId }, _sum: { sizeBytes: true } }),
-    ]);
-
-    const refillBytes = refillsSum._sum.sizeBytes ?? 0;
-    const maintenanceBytes = maintenancesSum._sum.sizeBytes ?? 0;
-    const todoBytes = todosSum._sum.sizeBytes ?? 0;
-    const noteBytes = notesSum._sum.sizeBytes ?? 0;
-    const shoppingBytes = shoppingSum._sum.sizeBytes ?? 0;
-
     return {
       vehicle: this.vehicleTransformer.toBasicVehicle(vehicle),
       owner: { id: vehicle.owner.id, name: vehicle.owner.name },
@@ -242,16 +206,6 @@ export class VehiclesService {
         todos: vehicle._count.todos,
         notes: vehicle._count.notes,
         shoppingItems: vehicle._count.shoppingListItems,
-      },
-
-      storage: {
-        vehicleBytes: vehicle.sizeBytes,
-        refillBytes,
-        maintenanceBytes,
-        todoBytes,
-        noteBytes,
-        shoppingBytes,
-        totalBytes: vehicle.sizeBytes + refillBytes + maintenanceBytes + todoBytes + noteBytes + shoppingBytes,
       },
     };
   }
