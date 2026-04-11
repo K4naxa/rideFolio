@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { AppNotFoundException } from 'src/exceptions';
 import { ShoppingItem, ShoppingItemValues, ShoppingListDB_Select } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
-import { LimitsService } from 'src/limits/limits.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthValidationService } from 'src/utils/authValidation.service';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
@@ -12,20 +11,16 @@ export class ShoppingListService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly authValidation: AuthValidationService,
-    private readonly limitsService: LimitsService,
   ) {}
 
   async createItem(userSession: UserSession, itemDto: ShoppingItemValues): Promise<ShoppingItem> {
-    const vehicle = await this.authValidation.hasAccessToVehicle(userSession.user.id, itemDto.vehicleId);
-    const sizeBytes = await this.limitsService.canCreateLog(userSession.user.id, vehicle.ownerId, itemDto);
+    await this.authValidation.canCreateRecord(userSession.user.id, itemDto.vehicleId, 'ShoppingListItem');
 
     return await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, sizeBytes);
       return tx.shoppingListItem.create({
         data: {
           ...itemDto,
           createdById: userSession.user.id,
-          sizeBytes,
         },
         select: ShoppingListDB_Select,
       });
@@ -41,10 +36,8 @@ export class ShoppingListService {
   }
 
   async getItemsForVehicle(userSession: UserSession, vehicleId: string): Promise<ShoppingItem[]> {
-    await this.authValidation.hasAccessToVehicle(userSession.user.id, vehicleId);
-
     return this.prisma.shoppingListItem.findMany({
-      where: { vehicleId },
+      where: { vehicleId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
       select: ShoppingListDB_Select,
       orderBy: { createdAt: 'asc' },
     });
@@ -72,9 +65,6 @@ export class ShoppingListService {
     });
     if (!item) throw new AppNotFoundException();
 
-    await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.decrementDatabaseStorageUsage(tx, item.vehicle.ownerId, item.sizeBytes);
-      await tx.shoppingListItem.delete({ where: { id: item.id } });
-    });
+    await this.prisma.shoppingListItem.delete({ where: { id: item.id } });
   }
 }

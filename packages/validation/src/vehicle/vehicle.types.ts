@@ -122,14 +122,4 @@ export type VehicleDetails = {
     notes: number;
     shoppingItems: number;
   };
-
-  storage: {
-    vehicleBytes: number;
-    refillBytes: number;
-    maintenanceBytes: number;
-    todoBytes: number;
-    noteBytes: number;
-    shoppingBytes: number;
-    totalBytes: number;
-  };
 };

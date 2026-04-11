@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { AppForbiddenException, AppNotFoundException } from 'src/exceptions';
+import { AppNotFoundException } from 'src/exceptions';
 import { Vehicle } from 'prisma/generated/client';
 import { BaseTodo, TodoSchemaType } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthValidationService } from 'src/utils/authValidation.service';
 import { UnitConversionService } from 'src/utils/unit-conversion.service';
-import { LimitsService } from 'src/limits/limits.service';
 import { TodoFormatterService } from 'src/todos/todoFormatter.service';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
 
@@ -16,24 +15,16 @@ export class TodosService {
     private readonly prisma: PrismaService,
     private readonly unitConversion: UnitConversionService,
     private readonly authValidation: AuthValidationService,
-    private readonly limitsService: LimitsService,
     private readonly todoFormatter: TodoFormatterService,
   ) {}
 
   async createTodo(userSession: UserSession, todoDto: TodoSchemaType): Promise<BaseTodo> {
     // validate and enforce access
-    const vehicle = await this.prisma.vehicle.findFirst({
-      where: { id: todoDto.vehicleId, ...VehicleAccessPrisma.forUser(userSession.user.id) },
-    });
-
-    if (!vehicle) throw new AppForbiddenException();
-
-    const sizeBytes = await this.limitsService.canCreateLog(userSession.user.id, vehicle.ownerId, todoDto);
+    const vehicle = await this.authValidation.canCreateRecord(userSession.user.id, todoDto.vehicleId, 'Todo');
 
     const { dueOdometer_km, dueOdometer_hour } = this.normalizeOdometerForStorage(todoDto.dueOdometer, vehicle);
 
     const newTodo = await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.incrementDatabaseStorageUsage(tx, vehicle.ownerId, sizeBytes);
       return tx.todo.create({
         data: {
           vehicleId: todoDto.vehicleId,
@@ -44,7 +35,6 @@ export class TodosService {
           dueOdometer_km,
           dueOdometer_hour,
           createdById: userSession.user.id,
-          sizeBytes,
         },
         include: this.todoFormatter.DB_include_baseTodo(),
       });
@@ -95,14 +85,13 @@ export class TodosService {
   }
 
   async toggleTodoCompletion(userSession: UserSession, todoId: string, complete: boolean): Promise<BaseTodo> {
-    // validate user access and return a vehicle object
+    // Find the vehicle and validate access
     const vehicle = await this.prisma.todo
-      .findUnique({
+      .findUniqueOrThrow({
         where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
         select: { vehicle: { select: { odometerType: true, odometer_km: true, odometer_hour: true } } },
       })
-      .then((r) => r?.vehicle);
-    if (!vehicle) throw new AppNotFoundException();
+      .then((r) => r.vehicle);
 
     // if toggling !complete
     if (!complete) {
@@ -120,8 +109,6 @@ export class TodosService {
       return this.todoFormatter.toBaseTodo(updatedTodo);
     }
 
-    // We are completing the todo
-
     const updatedTodo = await this.prisma.todo.update({
       where: { id: todoId },
       data: {
@@ -137,55 +124,36 @@ export class TodosService {
   }
 
   async deleteTodo(userSession: UserSession, todoId: string) {
-    const todo = await this.prisma.todo.findUnique({
-      where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
-      include: { vehicle: { select: { ownerId: true } } },
-    });
-    if (!todo) throw new AppNotFoundException();
-
-    await this.prisma.$transaction(async (tx) => {
-      await tx.todo.delete({
-        where: {
-          id: todoId,
-          ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
-        },
-      });
-
-      // Decrement vehicle owner's storage usage
-      await this.limitsService.decrementDatabaseStorageUsage(tx, todo.vehicle.ownerId, todo.sizeBytes);
+    await this.prisma.todo.delete({
+      where: {
+        id: todoId,
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+      },
     });
   }
 
   async updateTodo(userSession: UserSession, todoId: string, todoDto: TodoSchemaType): Promise<BaseTodo> {
-    const oldTodo = await this.prisma.todo.findUnique({
-      where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
-      include: { vehicle: true },
-    });
-    if (!oldTodo) throw new AppNotFoundException();
+    const vehicle = await this.prisma.todo
+      .findFirstOrThrow({
+        where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+        select: { vehicle: true },
+      })
+      .then((r) => r.vehicle);
 
-    const ownerId = oldTodo.vehicle.ownerId;
-
-    const newSizeBytes = await this.limitsService.canUpdateLog(userSession.user.id, ownerId, oldTodo?.sizeBytes, {
-      ...oldTodo,
-      ...todoDto,
-    });
-
+    // Normalize odometer values
     const { dueOdometer, dueDate, ...directFields } = todoDto;
-    const { dueOdometer_km, dueOdometer_hour } = this.normalizeOdometerForStorage(dueOdometer, oldTodo.vehicle);
+    const { dueOdometer_km, dueOdometer_hour } = this.normalizeOdometerForStorage(dueOdometer, vehicle);
 
-    const updatedTodo = await this.prisma.$transaction(async (tx) => {
-      await this.limitsService.syncDatabaseStorageUsage(tx, ownerId, oldTodo.sizeBytes, newSizeBytes);
-      return tx.todo.update({
-        where: { id: todoId },
-        data: {
-          ...directFields,
-          dueDate: dueDate ? new Date(dueDate) : null,
-          dueOdometer_km,
-          dueOdometer_hour,
-          sizeBytes: newSizeBytes,
-        },
-        include: this.todoFormatter.DB_include_baseTodo(),
-      });
+    // Update
+    const updatedTodo = await this.prisma.todo.update({
+      where: { id: todoId },
+      data: {
+        ...directFields,
+        dueDate: dueDate ? new Date(dueDate) : null,
+        dueOdometer_km,
+        dueOdometer_hour,
+      },
+      include: this.todoFormatter.DB_include_baseTodo(),
     });
 
     return this.todoFormatter.toBaseTodo(updatedTodo);

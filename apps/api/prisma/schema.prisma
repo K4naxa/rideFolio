@@ -63,15 +63,8 @@ model User {
   subscription Subscription?
 
   // FILE STORAGE (counts against plan limits)
-  fileStorageBytes BigInt @default(0) // Only uploaded files
-
-  // TEXT STORAGE (for abuse protection only)
-  databaseStorageBytes    BigInt @default(0) // Logs, notes, metadata
-  maxDatabaseStorageBytes BigInt @default(3145728) // 3MB default
-
-  maxStorageBytes   BigInt         @default(0) // synced from plan limits, but stored here for quick access
-  storageUsageBytes BigInt         @default(0) // !IMPORTANT  TO BE REPLACED WITH NEW FILE AND database STORAGE
-  storageUsage      StorageUsage[]
+  fileStorageBytes BigInt @default(0)
+  fileStorageUsage FileStorageUsage[]
 
   volumeUnit VolumeUnitType @default(LITER)
 
@@ -112,7 +105,7 @@ model User {
   @@map("User")
 }
 
-model StorageUsage {
+model FileStorageUsage {
   id     String @id @default(cuid())
   userId String
 
@@ -131,8 +124,6 @@ model QuickLink {
   name        String
   url         String
   description String? @default("")
-
-  sizeBytes Int
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -193,7 +184,6 @@ model Vehicle {
   lifetimeTotalValidUnitsForConsumption_km   Float? @default(0)
   lifetimeTotalValidUnitsForConsumption_hour Float? @default(0)
 
-  sizeBytes Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -340,7 +330,6 @@ model Todo {
   createdById      String?
   completedById    String?
 
-  sizeBytes   Int
   createdBy   User? @relation("CreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   completedBy User? @relation("CompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
 
@@ -361,7 +350,6 @@ model Note {
   createdByUser User?    @relation("CreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedAt     DateTime @updatedAt
 
-  sizeBytes   Int
   createdAt   DateTime @default(now())
   createdById String?
 
@@ -382,7 +370,6 @@ model ShoppingListItem {
   updatedAt   DateTime  @updatedAt
   purchasedAt DateTime?
 
-  sizeBytes   Int
   createdById String?
   createdBy   User?   @relation("ShoppingListCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
@@ -411,7 +398,6 @@ model Refill {
   consumption_L_per_100km Float?
   consumption_L_per_hour  Float?
 
-  sizeBytes Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -438,7 +424,6 @@ model Maintenance {
   title           String
   notes           String?
 
-  sizeBytes Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
