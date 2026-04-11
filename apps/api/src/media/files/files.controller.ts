@@ -4,11 +4,13 @@ import { FilesService } from './files.service';
 import { Response } from 'express';
 import { ZodValidationPipe } from '../../pipes/zod-validation.pipe';
 import { cuid } from 'zod';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('files')
 export class FilesController {
   constructor(private readonly filesService: FilesService) {}
 
+  @Throttle({ default: { limit: 200, ttl: 1000 * 60 } })
   @Get(':fileId')
   async getFile(
     @Session() userSession: UserSession,
