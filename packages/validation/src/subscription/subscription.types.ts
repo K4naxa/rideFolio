@@ -78,7 +78,7 @@ export type PublicSubscriptionPlan = {
   features?: SubscriptionFeature[];
   primaryColor?: string;
   accentColor?: string;
-  maxStorageBytes: number;
+  maxFileStorageBytes: number;
   maxVehicles: number;
   fileUploadAllowed: boolean;
 };
