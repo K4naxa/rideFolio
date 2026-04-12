@@ -2,13 +2,13 @@
 import VChart from "vue-echarts";
 import Label from "../../../../components/ui/label/Label.vue";
 import { onClickOutside } from "@vueuse/core";
-import { computed, useTemplateRef } from "vue";
+import { computed, type TemplateRef, useTemplateRef } from "vue";
 import { graphic, use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { LineChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import { UniversalTransition } from "echarts/features";
-import type { TRefillForClient } from "@repo/validation";
+import type { ConsumptionChartValue } from "@repo/validation";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useThemeStore } from "@/stores/theme.ts";
 import { type EChartsOption } from "echarts";
@@ -16,7 +16,7 @@ import { type EChartsOption } from "echarts";
 use([CanvasRenderer, LineChart, TooltipComponent, GridComponent, UniversalTransition]);
 
 const props = defineProps<{
-  chartData: TRefillForClient[] | undefined;
+  chartData: ConsumptionChartValue[] | undefined;
 }>();
 
 const themeStore = useThemeStore();
@@ -163,10 +163,11 @@ const chartOptions = computed((): EChartsOption => {
   };
 });
 
-const chartRef = useTemplateRef("chart");
+const chartRef = useTemplateRef<InstanceType<typeof VChart>>("chart");
+const chartEl = computed<HTMLElement | null>(() => chartRef.value?.getDom() ?? null);
 
 // Handle click outside to dismiss tooltip on mobile
-onClickOutside(chartRef, () => {
+onClickOutside(chartEl, () => {
   if (chartRef.value) {
     const chartInstance = chartRef.value;
     // Hide tooltip
@@ -188,27 +189,29 @@ onClickOutside(chartRef, () => {
 </script>
 
 <template>
-  <VChart :option="chartOptions" autoresize ref="chart">
-    <template #tooltip="params: any">
-      <div class="bg-background/90 text-foreground rounded p-2 text-sm shadow-lg">
-        <div v-for="({ data }, i) in params" :key="i" class="flex flex-col gap-2">
-          <Label class="text-muted-foreground">
-            {{
-              new Date(data.itemData?.date).toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })
-            }}
-          </Label>
-          <p>
-            <span class="text-base font-medium">{{ data.itemData?.consumption?.value }} </span>
-            <span class="text-muted-foreground ml-1 text-sm">{{ data.itemData?.consumption?.unit }}</span>
-          </p>
+  <div class="h-full w-full">
+    <VChart :option="chartOptions" autoresize ref="chart">
+      <template #tooltip="params: any">
+        <div class="bg-background/90 text-foreground rounded p-2 text-sm shadow-lg">
+          <div v-for="({ data }, i) in params" :key="i" class="flex flex-col gap-2">
+            <Label class="text-muted-foreground">
+              {{
+                new Date(data.itemData?.date).toLocaleDateString(undefined, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })
+              }}
+            </Label>
+            <p>
+              <span class="text-base font-medium">{{ data.itemData?.consumption?.value }} </span>
+              <span class="text-muted-foreground ml-1 text-sm">{{ data.itemData?.consumption?.unit }}</span>
+            </p>
+          </div>
         </div>
-      </div>
-    </template>
-  </VChart>
+      </template>
+    </VChart>
+  </div>
 </template>
 
 <style scoped></style>
