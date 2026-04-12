@@ -144,7 +144,7 @@ function handleEdit() {
               </div>
               <div v-if="part.locations.length" class="flex flex-wrap gap-1">
                 <Badge v-for="loc in part.locations" :key="loc.id" variant="muted" class="text-xs font-normal">
-                  {{ loc.nameKey.split(".").pop() }}
+                  {{ loc.name }}
                 </Badge>
               </div>
             </div>
