@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { DateValue } from "@internationalized/date";
-import { DateFormatter, fromDate, getLocalTimeZone } from "@internationalized/date";
+import { DateFormatter, fromDate, getLocalTimeZone, toCalendarDate } from "@internationalized/date";
 import { CalendarIcon } from "@lucide/vue";
 
-import { computed, ref, watch } from "vue";
+import { computed, type Ref, ref, watch } from "vue";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -43,14 +43,14 @@ const emit = defineEmits<{
 const open = ref(false);
 const isMobile = useIsMobile();
 
-const selectedDate = ref<DateValue | undefined>(
-  props.modelValue ? fromDate(new Date(props.modelValue), getLocalTimeZone()) : undefined,
-);
+const selectedDate = ref(
+  props.modelValue ? toCalendarDate(fromDate(new Date(props.modelValue), getLocalTimeZone())) : undefined,
+) as Ref<DateValue | undefined>;
 
 watch(
   () => props.modelValue,
   (newVal) => {
-    selectedDate.value = newVal ? fromDate(new Date(newVal), getLocalTimeZone()) : undefined;
+    selectedDate.value = newVal ? toCalendarDate(fromDate(new Date(newVal), getLocalTimeZone())) : undefined;
   },
 );
 

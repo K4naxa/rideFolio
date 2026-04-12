@@ -13,9 +13,16 @@ import DrawerTrigger from "../ui/drawer/DrawerTrigger.vue";
 import DrawerClose from "../ui/drawer/DrawerClose.vue";
 import { Calendar } from "@/components/ui/calendar";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { computed, ref, watch } from "vue";
+import { computed, type Ref, ref, watch } from "vue";
 import { Input } from "@/components/ui/input";
-import { DateFormatter, type DateValue, fromDate, getLocalTimeZone, today } from "@internationalized/date";
+import {
+  DateFormatter,
+  type DateValue,
+  fromDate,
+  getLocalTimeZone,
+  toCalendarDate,
+  today,
+} from "@internationalized/date";
 
 const isMobile = useIsMobile();
 const model = defineModel<Date | null>({ required: true });
@@ -91,14 +98,14 @@ const timeString = computed({
   },
 });
 
-const selectedDate = ref<DateValue | undefined>(
-  model.value ? fromDate(new Date(model.value), getLocalTimeZone()) : undefined,
-);
+const selectedDate = ref(
+  model.value ? toCalendarDate(fromDate(new Date(model.value), getLocalTimeZone())) : undefined,
+) as Ref<DateValue | undefined>;
 
 watch(
   () => model.value,
   (newVal) => {
-    selectedDate.value = newVal ? fromDate(new Date(newVal), getLocalTimeZone()) : undefined;
+    selectedDate.value = newVal ? toCalendarDate(fromDate(new Date(newVal), getLocalTimeZone())) : undefined;
   },
 );
 </script>
