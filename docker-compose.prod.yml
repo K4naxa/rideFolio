@@ -1,0 +1,116 @@
+name: RideFolio-stack
+services:
+
+  #  Web server
+  web:
+    image: ghcr.io/k4naxa/ridefolio-web:latest
+    container_name: ridefolio-web
+    depends_on:
+      - api
+    restart: unless-stopped
+    networks:
+      - ridefolio-network
+      - traefik-network
+    expose:
+      - "80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ridefolio-web.rule=Host(`ridefolio.app`)"
+      - "traefik.http.routers.ridefolio-web.entrypoints=websecure"
+      - "traefik.http.routers.ridefolio-web.tls=true"
+      - "traefik.http.routers.ridefolio-web.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.ridefolio-web.service=ridefolio-web"
+      - "traefik.http.services.ridefolio-web.loadbalancer.server.port=80"
+      - "traefik.docker.network=traefik-network"
+
+
+  #  Backend server
+  api:
+    image: ghcr.io/k4naxa/ridefolio-api:latest
+    container_name: ridefolio-api
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+    networks:
+      - ridefolio-network
+      - ridefolio-db-network
+      - traefik-network
+    expose: [ "3000" ]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ridefolio-api.rule=Host(`ridefolio.app`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.ridefolio-api.priority=100"
+      - "traefik.http.routers.ridefolio-api.entrypoints=websecure"
+      - "traefik.http.routers.ridefolio-api.tls=true"
+      - "traefik.http.routers.ridefolio-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.ridefolio-api.service=ridefolio-api"
+      - "traefik.http.services.ridefolio-api.loadbalancer.server.port=3000"
+      - "traefik.docker.network=traefik-network"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - FRONTEND_URL=https://ridefolio.app
+      - BACKEND_URL=https://ridefolio.app
+      - BETTER_AUTH_URL=https://ridefolio.app
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - S3_PREFIX=production
+      # --- secrets + operational config from 1P ---
+      - DATABASE_URL
+      - BETTER_AUTH_SECRET
+      - BREVO_API_KEY
+      - BREVO_SENDER_EMAIL
+      - BREVO_SENDER_NAME
+      - ENCRYPTION_MASTER_KEY
+      - S3_ENDPOINT
+      - S3_REGION
+      - S3_BUCKET
+      - S3_ACCESS_KEY_ID
+      - S3_SECRET_ACCESS_KEY
+      - GOOGLE_CLIENT_ID
+      - GOOGLE_CLIENT_SECRET
+
+  # Database
+  db:
+    image: postgres:18
+    container_name: ridefolio-db
+    restart: unless-stopped
+    networks:
+      - ridefolio-db-network
+    environment:
+      POSTGRES_USER: ridefolio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ridefolio
+    expose: [ "5432" ]
+    volumes:
+      - ridefolio-db-data:/var/lib/postgresql
+
+
+
+  # Redis cache
+  redis:
+    image: redis:8.6.2
+    container_name: ridefolio-redis
+    expose: [ "6379" ]
+    networks:
+      - ridefolio-db-network
+    volumes:
+      - ridefolio-redis-data:/data
+
+networks:
+  ridefolio-network:
+    name: ridefolio-network
+    driver: bridge
+  ridefolio-db-network:
+    name: ridefolio-db-network
+    driver: bridge
+  traefik-network:
+    external: true
+
+volumes:
+  ridefolio-db-data:
+    name: ridefolio-db-data
+  ridefolio-redis-data:
+    name: ridefolio-redis-data
+

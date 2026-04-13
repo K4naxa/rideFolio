@@ -11,6 +11,11 @@ node_modules
 .env.development.local
 .env.test.local
 .env.production.local
+# .env.example is committed — it's a documentation-only inventory of
+# the keys prod needs, with public values filled in and REPLACE_ME
+# placeholders for secrets. Real secrets live in the 1Password
+# "RideFolio Production" Environment.
+!.env.example
 
 # Testing
 coverage

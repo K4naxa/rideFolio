@@ -2,11 +2,13 @@ import { seedVehicleTypes } from './seeds/vehicle-types';
 import { seedVehiclePartLocations } from './seeds/vehicle-part-locations';
 import { seedMaintenanceCategories } from './seeds/maintenance-categories';
 import { seedVehicleParts } from './seeds/vehicle-parts';
-import { seedSubscriptionPlans } from 'prisma/seeds/subscription-plans';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { seedSubscriptionPlans } from './seeds/subscription-plans';
 import { seedBenefitCampaigns } from './seeds/benefit-campaigns';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from './generated/client';
 
-const prisma = new PrismaService();
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL as string });
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log('🌱 Starting database seeding...\n');
