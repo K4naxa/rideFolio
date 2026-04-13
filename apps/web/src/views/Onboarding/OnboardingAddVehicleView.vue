@@ -34,6 +34,7 @@ const { data: vehicleTypes } = useVehicleTypes();
 
 const { handleSubmit, values } = useForm({
   validationSchema: CreateVehicleSchema,
+  name: "Onboarding - Add Vehicle",
 });
 
 const vehicleTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
@@ -64,9 +65,7 @@ function skipOnboarding() {
 
 const onSubmitVehicle = handleSubmit(async (inputValues) => {
   try {
-    const newVehicle = await createVehicleAsync({
-      ...inputValues,
-    });
+    const newVehicle = await createVehicleAsync(inputValues);
     await router.push(`/vehicles/${newVehicle.newVehicleId}`);
   } catch (error) {
     toast.error("Failed to create vehicle. Please try again.");
@@ -100,7 +99,7 @@ const onSubmitVehicle = handleSubmit(async (inputValues) => {
     <form v-else-if="!isLoadingUser && canCreateVehicle" class="space-y-8" @submit="onSubmitVehicle">
       <CardContent class="space-y-8">
         <Field v-slot="{ value, handleChange }" name="image">
-          <UploadImage disabled title="Upload a picture" :value="value" data-cy="image" @change="handleChange" />
+          <UploadImage title="Upload a picture" :value="value" @change="handleChange" data-cy="image" />
           <ErrorMessage name="image" class="text-destructive mt-1 ml-1 text-sm" />
         </Field>
 
