@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { admin, emailOTP } from 'better-auth/plugins';
+import { admin } from 'better-auth/plugins';
 import { EmailService } from 'src/email/email.service';
 
 import { prisma } from 'src/lib/prisma';
@@ -50,7 +50,12 @@ export const createAuth = (emailService: EmailService) => {
       },
     },
     emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: true,
       autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url }) => {
+        await emailService.sendEmailVerification({ userEmail: user.email, url });
+      },
     },
     databaseHooks: {
       user: {
@@ -81,17 +86,17 @@ export const createAuth = (emailService: EmailService) => {
     },
     plugins: [
       admin(),
-      emailOTP({
-        // Replace link-based email verification with OTP-based flow
-        overrideDefaultEmailVerification: true,
-        otpLength: 6,
-        expiresIn: 600, // 10 minutes
-        sendVerificationOTP: async ({ email, otp, type }) => {
-          if (type === 'email-verification') {
-            await emailService.sendOtpVerificationEmail({ userEmail: email, otp });
-          }
-        },
-      }),
+      // emailOTP({
+      //   // Replace link-based email verification with OTP-based flow
+      //   overrideDefaultEmailVerification: true,
+      //   otpLength: 6,
+      //   expiresIn: 600, // 10 minutes
+      //   sendVerificationOTP: async ({ email, otp, type }) => {
+      //     if (type === 'email-verification') {
+      //       await emailService.sendOtpVerificationEmail({ userEmail: email, otp });
+      //     }
+      //   },
+      // }),
     ],
 
     session: {
@@ -112,10 +117,9 @@ export const createAuth = (emailService: EmailService) => {
       errorURL: '/auth/error',
     },
 
-    // TODO: change these to configService for production use
     baseURL: process.env.BACKEND_URL || 'http://localhost:3001',
     trustedOrigins:
-      process.env.NODE_ENV === 'production' ? [process.env.FRONTEND_URL || 'http://localhost:5173'] : ['*'], // Allow all origins in development
+      process.env.NODE_ENV === 'developoment' ? ['*'] : [process.env.FRONTEND_URL || 'http://localhost:5173'], // Allow all origins in development
     basePath: '/api/auth',
     appName: 'RideFolio',
   });
