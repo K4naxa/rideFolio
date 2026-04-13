@@ -7,64 +7,155 @@ export class EmailTemplateService {
     <!DOCTYPE html>
     <html lang="en">
       <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="color-scheme" content="light dark">
-      <meta name="supported-color-schemes" content="light dark">
-      <title>Your RideFolio verification code</title>
-      <style>
-        :root { color-scheme: light dark; }
-        body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-        .email-body { background-color: #ffffff; padding: 20px 10px; }
-        .email-container { max-width: 480px; margin: 0 auto; }
-        .email-card { background-color: #ffffff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 32px; box-shadow: 0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1); }
-        .logo-section { text-align: center; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid #e5e5e5; }
-        .logo { font-size: 24px; font-weight: 700; color: #ff8c00 !important; text-decoration: none; letter-spacing: -0.5px; }
-        .email-title { font-size: 22px; font-weight: 600; color: #1e293b; margin: 0 0 8px 0; text-align: center; }
-        .email-subtitle { font-size: 14px; color: #64748b; margin: 0 0 24px 0; text-align: center; }
-        .otp-container { text-align: center; margin: 28px 0; }
-        .otp-code { display: inline-block; font-size: 40px; font-weight: 700; letter-spacing: 12px; color: #ff8c00; background-color: #fff7ed; border: 2px solid #fed7aa; border-radius: 12px; padding: 16px 32px; font-family: 'Courier New', monospace; }
-        .expiry-notice { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 20px; padding: 10px; background-color: #fffbeb; border-radius: 6px; font-size: 12px; color: #92400e; }
-        .security-notice { margin-top: 24px; padding: 16px; background-color: #f0fdf4; border-radius: 8px; border-left: 3px solid #22c55e; }
-        .security-title { font-size: 12px; font-weight: 600; color: #166534; margin: 0 0 4px 0; }
-        .security-text { font-size: 12px; color: #15803d; margin: 0; }
-        .footer { margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e5e5; text-align: center; }
-        .footer-text { font-size: 12px; color: #94a3b8; margin: 0 0 8px 0; }
-        @media (prefers-color-scheme: dark) {
-          .email-body { background-color: #030303 !important; }
-          .email-card { background-color: #0a0a0a !important; border-color: #262626 !important; }
-          .logo-section { border-bottom-color: #262626 !important; }
-          .email-title { color: #e5e5e5 !important; }
-          .email-subtitle { color: #a3a3a3 !important; }
-          .otp-code { color: #fb923c !important; background-color: #1c1008 !important; border-color: #7c2d12 !important; }
-          .expiry-notice { background-color: #1c1917 !important; color: #fbbf24 !important; }
-          .security-notice { background-color: #052e16 !important; border-left-color: #22c55e !important; }
-          .security-title { color: #4ade80 !important; }
-          .security-text { color: #86efac !important; }
-          .footer { border-top-color: #262626 !important; }
-          .footer-text { color: #737373 !important; }
-        }
-      </style>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="color-scheme" content="light dark">
+        <meta name="supported-color-schemes" content="light dark">
+        <title>Your RideFolio verification code</title>
+        <style>
+          :root { color-scheme: light dark; }
+
+          body {
+            margin: 0;
+            padding: 0;
+            background-color: #fbfaf7;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            color: #211f1b;
+          }
+
+          .wrap { background-color: #fbfaf7; padding: 48px 20px; }
+          .container { max-width: 440px; margin: 0 auto; }
+
+          .brand {
+            display: block;
+            margin-bottom: 40px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.1px;
+            color: #211f1b;
+            text-decoration: none;
+          }
+          .brand-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background-color: #d99523;
+            margin-right: 8px;
+            vertical-align: 1px;
+          }
+
+          .eyebrow {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #8a8679;
+            margin: 0 0 10px 0;
+          }
+          .title {
+            font-size: 26px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: #211f1b;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.3px;
+          }
+          .lede {
+            font-size: 15px;
+            color: #5a574e;
+            margin: 0 0 32px 0;
+          }
+
+          .code-block {
+            background-color: #ffffff;
+            border: 1px solid #ece7db;
+            border-radius: 10px;
+            padding: 24px 20px;
+            text-align: center;
+          }
+          .code {
+            display: inline-block;
+            font-family: 'SFMono-Regular', 'Roboto Mono', Menlo, Consolas, monospace;
+            font-size: 34px;
+            font-weight: 600;
+            letter-spacing: 10px;
+            color: #211f1b;
+            padding-left: 10px;
+          }
+          .code-meta {
+            margin: 14px 0 0 0;
+            font-size: 12px;
+            color: #8a8679;
+          }
+
+          .divider {
+            height: 1px;
+            background-color: #ece7db;
+            border: 0;
+            margin: 36px 0 20px 0;
+          }
+
+          .note {
+            font-size: 13px;
+            color: #5a574e;
+            margin: 0 0 8px 0;
+          }
+          .note strong { color: #211f1b; font-weight: 500; }
+
+          .footer {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #a09c90;
+          }
+          .footer a { color: #a09c90; text-decoration: underline; }
+
+          @media (prefers-color-scheme: dark) {
+            body { background-color: #0c0b09 !important; color: #ebe9e3 !important; }
+            .wrap { background-color: #0c0b09 !important; }
+            .brand { color: #ebe9e3 !important; }
+            .brand-dot { background-color: #e3a03a !important; }
+            .eyebrow { color: #8f8b7e !important; }
+            .title { color: #ebe9e3 !important; }
+            .lede { color: #a7a396 !important; }
+            .code-block {
+              background-color: #1a1814 !important;
+              border-color: #2e2b24 !important;
+            }
+            .code { color: #f6f3ea !important; }
+            .code-meta { color: #8f8b7e !important; }
+            .divider { background-color: #2e2b24 !important; }
+            .note { color: #a7a396 !important; }
+            .note strong { color: #ebe9e3 !important; }
+            .footer { color: #6f6c62 !important; }
+            .footer a { color: #6f6c62 !important; }
+          }
+        </style>
       </head>
       <body>
-      <div class="email-body">
-        <div class="email-container">
-        <div class="email-card">
-          <div class="logo-section"><a href="#" class="logo">RideFolio</a></div>
-          <h1 class="email-title">Verify Your Email</h1>
-          <p class="email-subtitle">Enter the code below to complete your registration</p>
-          <div class="otp-container">
-            <span class="otp-code">${otp}</span>
+        <div class="wrap">
+          <div class="container">
+            <a href="#" class="brand"><span class="brand-dot"></span>RideFolio</a>
+
+            <p class="eyebrow">Verification</p>
+            <h1 class="title">Your sign-in code</h1>
+            <p class="lede">Enter this code in RideFolio to finish signing in.</p>
+
+            <div class="code-block">
+              <div class="code">${otp}</div>
+              <p class="code-meta">Expires in 10 minutes</p>
+            </div>
+
+            <hr class="divider" />
+
+            <p class="note"><strong>Didn't request this?</strong> You can safely ignore this email — no changes will be made to your account.</p>
+            <p class="note">For your security, never share this code. RideFolio will never ask for it.</p>
+
+            <p class="footer">Sent by RideFolio · <a href="mailto:support@ridefolio.app">Help &amp; Support</a></p>
           </div>
-          <div class="expiry-notice"><span>This code expires in 10 minutes</span></div>
-          <div class="security-notice">
-            <p class="security-title">Security Notice</p>
-            <p class="security-text">Never share this code with anyone. RideFolio staff will never ask for your verification code.</p>
-          </div>
-          <div class="footer"><p class="footer-text">Need help? Contact our support team anytime.</p></div>
         </div>
-        </div>
-      </div>
       </body>
     </html>
     `;
@@ -75,344 +166,356 @@ export class EmailTemplateService {
     <!DOCTYPE html>
     <html lang="en">
       <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="color-scheme" content="light dark">
-      <meta name="supported-color-schemes" content="light dark">
-      <title>Welcome to RideFolio - Verify Your Email</title>
-      <style>
-        :root {
-        color-scheme: light dark;
-        }
-        
-        /* Base styles */
-        body {
-        margin: 0;
-        padding: 0;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-        }
-        
-        /* Light mode (default) */
-        .email-body {
-        background-color: #ffffff;
-        padding: 20px 10px;
-        }
-        
-        .email-container {
-        max-width: 480px;
-        margin: 0 auto;
-        }
-        
-        .email-card {
-        background-color: #ffffff;
-        border: 1px solid #e5e5e5;
-        border-radius: 12px;
-        padding: 32px;
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-        }
-        
-        .logo-section {
-        text-align: center;
-        margin-bottom: 24px;
-        padding-bottom: 24px;
-        border-bottom: 1px solid #e5e5e5;
-        }
-        
-        .logo {
-        font-size: 24px;
-        font-weight: 700;
-        color: #ff8c00!important;
-        text-decoration: none;
-        letter-spacing: -0.5px;
-        }
-        
-        .email-title {
-        font-size: 22px;
-        font-weight: 600;
-        color: #1e293b;
-        margin: 0 0 8px 0;
-        text-align: center;
-        }
-        
-        .email-subtitle {
-        font-size: 14px;
-        color: #64748b;
-        margin: 0 0 24px 0;
-        text-align: center;
-        }
-        
-        .email-content {
-        color: #334155;
-        font-size: 14px;
-        }
-        
-        .email-content p {
-        margin: 0 0 16px 0;
-        }
-        
-        .greeting {
-        font-size: 16px;
-        font-weight: 500;
-        color: #1e293b;
-        }
-        
-        .button-container {
-        text-align: center;
-        margin: 28px 0;
-        }
-        
-        .verify-button {
-        display: inline-block;
-        padding: 14px 32px;
-        background-color: #ff8c00;
-        color: #ffffff !important;
-        text-decoration: none;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        transition: background-color 0.2s;
-        }
-        
-        .verify-button:hover {
-        background-color: #e67e00;
-        }
-        
-        .link-section {
-        background-color: #fafafa;
-        border-radius: 8px;
-        padding: 16px;
-        margin-top: 24px;
-        }
-        
-        .link-label {
-        font-size: 12px;
-        color: #64748b;
-        margin: 0 0 8px 0;
-        }
-        
-        .link-url {
-        font-size: 12px;
-        color: #ff8c00;
-        word-break: break-all;
-        margin: 0;
-        }
-        
-        .expiry-notice {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        margin-top: 20px;
-        padding: 10px;
-        background-color: #fffbeb;
-        border-radius: 6px;
-        font-size: 12px;
-        color: #92400e;
-        }
-        
-        .security-notice {
-        margin-top: 24px;
-        padding: 16px;
-        background-color: #f0fdf4;
-        border-radius: 8px;
-        border-left: 3px solid #22c55e;
-        }
-        
-        .security-title {
-        font-size: 12px;
-        font-weight: 600;
-        color: #166534;
-        margin: 0 0 4px 0;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        }
-        
-        .security-text {
-        font-size: 12px;
-        color: #15803d;
-        margin: 0;
-        }
-        
-        .footer {
-        margin-top: 32px;
-        padding-top: 24px;
-        border-top: 1px solid #e5e5e5;
-        text-align: center;
-        }
-        
-        .footer-text {
-        font-size: 12px;
-        color: #94a3b8;
-        margin: 0 0 8px 0;
-        }
-        
-        /* Dark mode styles */
-        @media (prefers-color-scheme: dark) {
-        .email-body {
-          background-color: #030303 !important;
-        }
-        
-        .email-card {
-          background-color: #0a0a0a !important;
-          border-color: #262626 !important;
-          box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4) !important;
-        }
-        
-        .logo-section {
-          border-bottom-color: #262626 !important;
-        }
-        
-        .logo {
-          color: #d97706 !important;
-        }
-        
-        .email-title,
-        .greeting {
-          color: #e5e5e5 !important;
-        }
-        
-        .email-subtitle {
-          color: #a3a3a3 !important;
-        }
-        
-        .email-content {
-          color: #d4d4d4 !important;
-        }
-        
-        .verify-button {
-          background-color: #d97706 !important;
-        }
-        
-        .link-section {
-          background-color: #171717 !important;
-        }
-        
-        .link-label {
-          color: #a3a3a3 !important;
-        }
-        
-        .link-url {
-          color: #d97706 !important;
-        }
-        
-        .expiry-notice {
-          background-color: #1c1917 !important;
-          color: #fbbf24 !important;
-        }
-        
-        .security-notice {
-          background-color: #052e16 !important;
-          border-left-color: #22c55e !important;
-        }
-        
-        .security-title {
-          color: #4ade80 !important;
-        }
-        
-        .security-text {
-          color: #86efac !important;
-        }
-        
-        .footer {
-          border-top-color: #262626 !important;
-        }
-        
-        .footer-text {
-          color: #737373 !important;
-        }
-        }
-      </style>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="color-scheme" content="light dark">
+        <meta name="supported-color-schemes" content="light dark">
+        <title>Verify your RideFolio email</title>
+        <style>
+          :root { color-scheme: light dark; }
+
+          body {
+            margin: 0;
+            padding: 0;
+            background-color: #fbfaf7;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            color: #211f1b;
+          }
+
+          .wrap { background-color: #fbfaf7; padding: 48px 20px; }
+          .container { max-width: 440px; margin: 0 auto; }
+
+          .brand {
+            display: block;
+            margin-bottom: 40px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.1px;
+            color: #211f1b;
+            text-decoration: none;
+          }
+          .brand-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background-color: #d99523;
+            margin-right: 8px;
+            vertical-align: 1px;
+          }
+
+          .eyebrow {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #8a8679;
+            margin: 0 0 10px 0;
+          }
+          .title {
+            font-size: 26px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: #211f1b;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.3px;
+          }
+          .lede {
+            font-size: 15px;
+            color: #5a574e;
+            margin: 0 0 28px 0;
+          }
+
+          .cta {
+            display: inline-block;
+            padding: 12px 22px;
+            background-color: #d99523;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.1px;
+          }
+          .cta-meta {
+            font-size: 12px;
+            color: #8a8679;
+            margin: 14px 0 0 0;
+          }
+
+          .fallback {
+            margin-top: 28px;
+          }
+          .fallback-label {
+            font-size: 12px;
+            color: #8a8679;
+            margin: 0 0 6px 0;
+          }
+          .fallback-url {
+            display: block;
+            background-color: #ffffff;
+            border: 1px solid #ece7db;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: 'SFMono-Regular', 'Roboto Mono', Menlo, Consolas, monospace;
+            font-size: 12px;
+            color: #5a574e;
+            word-break: break-all;
+            text-decoration: none;
+          }
+
+          .divider {
+            height: 1px;
+            background-color: #ece7db;
+            border: 0;
+            margin: 36px 0 20px 0;
+          }
+
+          .note {
+            font-size: 13px;
+            color: #5a574e;
+            margin: 0 0 8px 0;
+          }
+          .note strong { color: #211f1b; font-weight: 500; }
+
+          .footer {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #a09c90;
+          }
+          .footer a { color: #a09c90; text-decoration: underline; }
+
+          @media (prefers-color-scheme: dark) {
+            body { background-color: #0c0b09 !important; color: #ebe9e3 !important; }
+            .wrap { background-color: #0c0b09 !important; }
+            .brand { color: #ebe9e3 !important; }
+            .brand-dot { background-color: #e3a03a !important; }
+            .eyebrow { color: #8f8b7e !important; }
+            .title { color: #ebe9e3 !important; }
+            .lede { color: #a7a396 !important; }
+            .cta { background-color: #e3a03a !important; color: #0c0b09 !important; }
+            .cta-meta { color: #8f8b7e !important; }
+            .fallback-label { color: #8f8b7e !important; }
+            .fallback-url {
+              background-color: #1a1814 !important;
+              border-color: #2e2b24 !important;
+              color: #a7a396 !important;
+            }
+            .divider { background-color: #2e2b24 !important; }
+            .note { color: #a7a396 !important; }
+            .note strong { color: #ebe9e3 !important; }
+            .footer { color: #6f6c62 !important; }
+            .footer a { color: #6f6c62 !important; }
+          }
+        </style>
       </head>
       <body>
-      <div class="email-body">
-        <div class="email-container">
-        <div class="email-card">
-          <!-- Logo Section -->
-          <div class="logo-section">
-          <a href="#" class="logo">
-            RideFolio
-          </a>
-          </div>
-          
-          <!-- Header -->
-          <h1 class="email-title">Verify Your Email Address</h1>
-          <p class="email-subtitle">One quick step to get started</p>
-          
-          
-          <!-- CTA Button -->
-          <div class="button-container">
-          <a href="${verificationUrl}" class="verify-button">Verify My Email</a>
-          </div>
-          
-          <!-- Alternative Link -->
-          <div class="link-section">
-          <p class="link-label">Or copy and paste this link into your browser:</p>
-          <p class="link-url">${verificationUrl}</p>
-          </div>
-          
-          <!-- Expiry Notice -->
-          <div class="expiry-notice">
-          <span>This verification link expires in 24 hours</span>
-          </div>
-          
-          <!-- Security Notice -->
-          <div class="security-notice">
-          <p class="security-title">
-            Security Notice
-          </p>
-          <p class="security-text">If you didn't create an account with RideFolio, you can safely ignore this email. No account will be created without verification.</p>
-          </div>
-          
-          <!-- Footer -->
-          <div class="footer">
-          <p class="footer-text">Need help? Contact our support team anytime.</p>
+        <div class="wrap">
+          <div class="container">
+            <a href="#" class="brand"><span class="brand-dot"></span>RideFolio</a>
+
+            <p class="eyebrow">Verification</p>
+            <h1 class="title">Verify your email</h1>
+            <p class="lede">Confirm your email address to finish setting up your RideFolio account.</p>
+
+            <a href="${verificationUrl}" class="cta">Verify email</a>
+            <p class="cta-meta">This link expires in 24 hours.</p>
+
+            <div class="fallback">
+              <p class="fallback-label">Or paste this link into your browser</p>
+              <a href="${verificationUrl}" class="fallback-url">${verificationUrl}</a>
+            </div>
+
+            <hr class="divider" />
+
+            <p class="note"><strong>Didn't sign up?</strong> You can safely ignore this email — no account will be created without verification.</p>
+            <p class="note">For your security, don't forward this email to anyone.</p>
+
+            <p class="footer">Sent by RideFolio · <a href="mailto:support@ridefolio.app">Help &amp; Support</a></p>
           </div>
         </div>
-        </div>
-      </div>
       </body>
     </html>
     `;
   }
 
-  getChangeEmailVerificationEmail(verificationUrl: string): string {
+  getChangeEmailVerification(verificationUrl: string): string {
     return `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .button { 
-              display: inline-block; 
-              padding: 12px 24px; 
-              background-color: #ff8c00;
-              color: white; 
-              text-decoration: none; 
-              border-radius: 5px;
-              margin: 20px 0;
+    <!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="color-scheme" content="light dark">
+        <meta name="supported-color-schemes" content="light dark">
+        <title>Confirm your new RideFolio email</title>
+        <style>
+          :root { color-scheme: light dark; }
+
+          body {
+            margin: 0;
+            padding: 0;
+            background-color: #fbfaf7;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+            color: #211f1b;
+          }
+
+          .wrap { background-color: #fbfaf7; padding: 48px 20px; }
+          .container { max-width: 440px; margin: 0 auto; }
+
+          .brand {
+            display: block;
+            margin-bottom: 40px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.1px;
+            color: #211f1b;
+            text-decoration: none;
+          }
+          .brand-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background-color: #d99523;
+            margin-right: 8px;
+            vertical-align: 1px;
+          }
+
+          .eyebrow {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #8a8679;
+            margin: 0 0 10px 0;
+          }
+          .title {
+            font-size: 26px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: #211f1b;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.3px;
+          }
+          .lede {
+            font-size: 15px;
+            color: #5a574e;
+            margin: 0 0 28px 0;
+          }
+
+          .cta {
+            display: inline-block;
+            padding: 12px 22px;
+            background-color: #d99523;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.1px;
+          }
+          .cta-meta {
+            font-size: 12px;
+            color: #8a8679;
+            margin: 14px 0 0 0;
+          }
+
+          .fallback { margin-top: 28px; }
+          .fallback-label {
+            font-size: 12px;
+            color: #8a8679;
+            margin: 0 0 6px 0;
+          }
+          .fallback-url {
+            display: block;
+            background-color: #ffffff;
+            border: 1px solid #ece7db;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: 'SFMono-Regular', 'Roboto Mono', Menlo, Consolas, monospace;
+            font-size: 12px;
+            color: #5a574e;
+            word-break: break-all;
+            text-decoration: none;
+          }
+
+          .divider {
+            height: 1px;
+            background-color: #ece7db;
+            border: 0;
+            margin: 36px 0 20px 0;
+          }
+
+          .note {
+            font-size: 13px;
+            color: #5a574e;
+            margin: 0 0 8px 0;
+          }
+          .note strong { color: #211f1b; font-weight: 500; }
+
+          .footer {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #a09c90;
+          }
+          .footer a { color: #a09c90; text-decoration: underline; }
+
+          @media (prefers-color-scheme: dark) {
+            body { background-color: #0c0b09 !important; color: #ebe9e3 !important; }
+            .wrap { background-color: #0c0b09 !important; }
+            .brand { color: #ebe9e3 !important; }
+            .brand-dot { background-color: #e3a03a !important; }
+            .eyebrow { color: #8f8b7e !important; }
+            .title { color: #ebe9e3 !important; }
+            .lede { color: #a7a396 !important; }
+            .cta { background-color: #e3a03a !important; color: #0c0b09 !important; }
+            .cta-meta { color: #8f8b7e !important; }
+            .fallback-label { color: #8f8b7e !important; }
+            .fallback-url {
+              background-color: #1a1814 !important;
+              border-color: #2e2b24 !important;
+              color: #a7a396 !important;
             }
-            .footer { margin-top: 30px; font-size: 12px; color: #666; }
-          </style>
-        </head>
-        <body>
+            .divider { background-color: #2e2b24 !important; }
+            .note { color: #a7a396 !important; }
+            .note strong { color: #ebe9e3 !important; }
+            .footer { color: #6f6c62 !important; }
+            .footer a { color: #6f6c62 !important; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="wrap">
           <div class="container">
-            <h2>Confirm Your New Email Address</h2>
-            <p>You requested to change your email address. Please confirm this change by clicking the button below:</p>
-            <a href="${verificationUrl}" class="button">Confirm Email Change</a>
-            <p>Or copy and paste this link into your browser:</p>
-            <p style="word-break: break-all; color: #007bff;">${verificationUrl}</p>
-            <p>This link will expire in 24 hours.</p>
-            <div class="footer">
-              <p>If you didn't request this change, please ignore this email.</p>
+            <a href="#" class="brand"><span class="brand-dot"></span>RideFolio</a>
+
+            <p class="eyebrow">Email change</p>
+            <h1 class="title">Confirm your new email</h1>
+            <p class="lede">You requested to update the email address on your RideFolio account. Confirm the change to start using this address to sign in.</p>
+
+            <a href="${verificationUrl}" class="cta">Confirm email change</a>
+            <p class="cta-meta">This link expires in 24 hours.</p>
+
+            <div class="fallback">
+              <p class="fallback-label">Or paste this link into your browser</p>
+              <a href="${verificationUrl}" class="fallback-url">${verificationUrl}</a>
             </div>
+
+            <hr class="divider" />
+
+            <p class="note"><strong>Didn't request this change?</strong> You can safely ignore this email — your current address will stay on the account.</p>
+            <p class="note">For your security, don't forward this email to anyone.</p>
+
+            <p class="footer">Sent by RideFolio · <a href="mailto:support@ridefolio.app">Help &amp; Support</a></p>
           </div>
-        </body>
-      </html>
+        </div>
+      </body>
+    </html>
     `;
   }
 }
