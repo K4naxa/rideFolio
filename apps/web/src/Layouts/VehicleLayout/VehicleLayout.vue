@@ -9,8 +9,8 @@ import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
 import { useElementBounding } from "@vueuse/core";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
-import { Button } from "@/components/ui/button";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
+import { Button } from "@/components/ui/button";
 
 interface VehicleTab {
   to: string;
@@ -84,31 +84,33 @@ const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.valu
 
     <!-- Vehicle navigation tabs -->
     <div class="flex flex-1 flex-col">
-      <nav class="sticky top-(--app-header-height) z-10 mb-0 h-(--vehicle-navbar-height) md:static">
+      <nav
+        class="sticky top-(--app-header-height) z-10 mb-0 flex h-(--vehicle-navbar-height) place-content-end md:static"
+      >
         <!-- Mobile nav -->
-        <MainContentWrapper
-          class="from-background bg-gradie flex items-center bg-linear-to-b to-transparent backdrop-blur-md"
-        >
-          <ScrollableNav class="flex gap-3">
-            <RouterLink
-              v-for="tab in VEHICLE_TABS"
-              :key="tab.id"
-              :to="tab.to"
-              v-slot="{ isExactActive, navigate }"
-              draggable="false"
-              custom
-            >
-              <Button
-                :variant="isExactActive ? 'default' : 'outline'"
-                :value="tab.id"
-                @click="navigate"
-                class="cursor-pointer rounded-full transition-colors duration-300 ease-in-out"
+        <MainContentWrapper class="bg-background items-center">
+          <div class="w-full">
+            <ScrollableNav class="flex w-full gap-2">
+              <RouterLink
+                v-for="tab in VEHICLE_TABS"
+                :key="tab.id"
+                :to="tab.to"
+                v-slot="{ isExactActive, navigate }"
+                draggable="false"
+                custom
               >
-                <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
-                <span class="">{{ tab.label }}</span>
-              </Button>
-            </RouterLink>
-          </ScrollableNav>
+                <Button
+                  :variant="isExactActive ? 'default' : 'outline'"
+                  :value="tab.id"
+                  @click="navigate"
+                  class="cursor-pointer transition-colors duration-300 ease-in-out"
+                >
+                  <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
+                  <span class="">{{ tab.label }}</span>
+                </Button>
+              </RouterLink>
+            </ScrollableNav>
+          </div>
         </MainContentWrapper>
       </nav>
 
@@ -124,6 +126,6 @@ const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.valu
 
 <style>
 :root {
-  --vehicle-navbar-height: 3rem;
+  --vehicle-navbar-height: 2.5rem;
 }
 </style>

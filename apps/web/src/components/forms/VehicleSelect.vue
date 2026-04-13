@@ -85,7 +85,7 @@ function handleSelect(value: string) {
             v-for="vehicle in filteredVehicles"
             v-bind:key="vehicle.vehicleData.id"
             @click="handleSelect(vehicle.vehicleData.id)"
-            class="hover:bg-popover-hover flex cursor-pointer items-center justify-between rounded select-none"
+            class="hover:bg-sidebar-accent flex cursor-pointer items-center justify-between rounded select-none"
           >
             <VehicleItem
               variant="small"
