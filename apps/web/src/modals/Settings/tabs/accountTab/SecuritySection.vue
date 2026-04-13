@@ -67,7 +67,9 @@ async function onEmailChangeSubmit(values: z.infer<typeof emailSchema>) {
         toast.error("Failed to change email. Please try again.");
       },
       onSuccess: () => {
-        toast.success("Confirmation email sent to your new address.");
+        toast.success("Request to change email sent. ", {
+          description: "Confirmation email sent to your new address.",
+        });
         showEmailChangeDialog.value = false;
       },
     },

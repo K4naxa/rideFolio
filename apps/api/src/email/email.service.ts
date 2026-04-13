@@ -17,6 +17,20 @@ export class EmailService {
     });
   }
 
+  async sendEmailVerification({ userEmail, url }: { userEmail: string; url: string }) {
+    try {
+      await this.sendEmail({
+        to: userEmail,
+        subject: 'Verify your email',
+        html: this.emailTemplates.getVerificationEmail(url),
+        text: `Please verify your email by clicking the link below:\n\n${url}\n\nIf you did not request this email, please ignore it.`,
+      });
+      this.logger.log(`Sent email verification to ${userEmail}`);
+    } catch (error) {
+      this.logger.error(`Failed to send email verification to ${userEmail}`, error);
+      throw new Error('Failed to send email verification');
+    }
+  }
   async sendOtpVerificationEmail({ userEmail, otp }: { userEmail: string; otp: string }) {
     try {
       await this.sendEmail({
