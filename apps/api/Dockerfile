@@ -27,6 +27,7 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=installer /app/ .
 COPY --from=pruner /app/out/full/ .
+RUN pnpm --filter api exec prisma generate
 RUN pnpm turbo build --filter=api...
 
 
