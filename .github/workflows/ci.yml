@@ -28,8 +28,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm --filter api exec prisma generate
+
+      # We build first so that our @repo/validation package is available for the lint job
+      - name: Build
+        run: pnpm build
+
       - name: Lint
         run: pnpm lint
 
-      - name: Build
-        run: pnpm build

@@ -252,7 +252,9 @@ export class VehiclesService {
       include: this.vehicleTransformer.DBInclude_BasicVehicleWithGroups(userSession.user.id),
     });
 
-    return this.vehicleTransformer.toBasicVehicle(vehicle!);
+    if (!vehicle) throw new AppNotFoundException();
+
+    return this.vehicleTransformer.toBasicVehicle(vehicle);
   }
 
   private async validateVehicleType(typeCode: string): Promise<void> {
