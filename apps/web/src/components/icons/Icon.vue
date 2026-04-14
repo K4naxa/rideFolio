@@ -87,7 +87,6 @@ import {
   Pause,
   Play,
   RectangleEllipsisIcon,
-  CreditCardIcon,
   ReceiptTextIcon,
 } from "@lucide/vue";
 import TooltipTrigger from "../ui/tooltip/TooltipTrigger.vue";

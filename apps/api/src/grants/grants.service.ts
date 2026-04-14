@@ -6,7 +6,6 @@ import { InputJsonValue } from '@prisma/client/runtime/client';
 import { GrantsTransformerService } from './grants.transformer.service';
 import { ClientUserGrant, ClientUserGrants } from '@repo/validation';
 import { Prisma } from 'prisma/generated/client';
-import { createCacheManager } from '@nestjs/cache-manager/dist/cache.providers';
 
 @Injectable()
 export class GrantsService {

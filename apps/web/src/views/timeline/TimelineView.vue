@@ -2,7 +2,6 @@
 import Icon from "@/components/icons/Icon.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import Button from "@/components/ui/button/Button.vue";
-import Skeleton from "@/components/ui/skeleton/Skeleton.vue";
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import { useTimelineQuery } from "@/lib/queries/timeline/timeline-query.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";

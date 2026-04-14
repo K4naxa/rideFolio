@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import Tooltip from "@/components/ui/tooltip/Tooltip.vue";
-import TooltipTrigger from "@/components/ui/tooltip/TooltipTrigger.vue";
-import TooltipContent from "@/components/ui/tooltip/TooltipContent.vue";
-import Button from "@/components/ui/button/Button.vue";
 import Icon from "@/components/icons/Icon.vue";
 
 import { useModalStore } from "@/stores/modal";

@@ -7,7 +7,6 @@ import {
   type ConsumptionChartFilterValues,
   type ConsumptionChartValue,
   type TAccessibleVehicle,
-  type TRefillForClient,
   type VehicleDetails,
   type VehicleType,
 } from "@repo/validation";
