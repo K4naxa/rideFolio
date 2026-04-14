@@ -2,7 +2,7 @@
 import VChart from "vue-echarts";
 import Label from "../../../../components/ui/label/Label.vue";
 import { onClickOutside } from "@vueuse/core";
-import { computed, type TemplateRef, useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
 import { graphic, use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { LineChart } from "echarts/charts";

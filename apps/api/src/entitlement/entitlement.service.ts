@@ -1,6 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { UserSession } from '@thallesp/nestjs-better-auth';
 import { UserEntitlements } from '@repo/validation';
 
 export type BENEFIT_JSON = {

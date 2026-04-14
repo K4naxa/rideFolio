@@ -30,7 +30,6 @@ import SidebarFooter from "../ui/sidebar/SidebarFooter.vue";
 import NotificationsPopover from "@/components/ResponsiveNotification.vue";
 import { SidebarGroupAction } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { useActionOptions } from "@/lib/composables/useActionOptions.ts";
 import { useAuth } from "@/lib/authClient.ts";
 import { Separator } from "@/components/ui/separator";
 import SidebarCreateLogPopover from "@/components/app-sidebar/components/SidebarCreateLogPopover.vue";
@@ -64,7 +63,6 @@ const mainSidebarLinks: MainSideBarLinks[] = [
   },
 ];
 
-const { actionOptions } = useActionOptions();
 const { isAdmin } = useAuth();
 
 const { data: vehicles } = useVehiclesAll();
