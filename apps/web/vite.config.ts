@@ -21,6 +21,7 @@ export default defineConfig({
         enabled: false,
       },
       workbox: {
+        cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
         navigateFallbackDenylist: [/\/api\/auth\/.*$/],
         runtimeCaching: [
