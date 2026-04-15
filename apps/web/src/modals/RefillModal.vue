@@ -130,6 +130,7 @@ const odometerPlaceholder = computed(() => {
     title="New Refill"
     description="Log a fuel refill for your vehicle."
     icon="refill"
+    iconType="refill"
     content-class="max-w-xl"
     key="CreateRefillModal"
   >

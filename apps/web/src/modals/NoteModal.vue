@@ -31,6 +31,7 @@ const handleClose = () => {
     @close="handleClose"
     :title="editableNote ? 'Edit Note' : 'New Note'"
     icon="notes"
+    iconType="notes"
     content-class="max-w-4xl lg:min-h-96"
   >
     <template #headerActions>

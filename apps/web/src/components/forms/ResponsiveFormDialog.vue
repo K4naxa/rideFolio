@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import type { HTMLAttributes } from "vue";
 import AnimatedSize from "@/components/ui/AnimatedSize.vue";
+import LogTypeIcon, { type LogIconType } from "@/components/icons/LogTypeIcon.vue";
 
 interface Props {
   open: boolean;
@@ -21,6 +22,7 @@ interface Props {
   description?: string;
   /** Optional icon shown next to the title */
   icon?: IconProps["name"];
+  iconType?: LogIconType;
   /** Extra classes applied to the desktop DialogScrollContent */
   contentClass?: HTMLAttributes["class"];
 }
@@ -46,7 +48,8 @@ function handleOpenChange(value: boolean) {
       <DialogScrollContent class="w-full max-w-lg" :class="contentClass">
         <DialogHeader>
           <DialogTitle>
-            <Icon v-if="icon" :name="icon" />
+            <LogTypeIcon v-if="icon" :type="iconType" size="default" :icon="props.icon" />
+
             {{ props.title }}
             <div v-if="$slots.headerActions" class="ml-auto flex items-center gap-2">
               <slot name="headerActions" />
@@ -81,7 +84,7 @@ function handleOpenChange(value: boolean) {
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex flex-col gap-1">
                     <DrawerTitle class="flex items-center gap-2">
-                      <Icon v-if="icon" :name="icon" />
+                      <LogTypeIcon v-if="icon" :type="iconType" size="default" :icon="props.icon" />
                       {{ props.title }}
                     </DrawerTitle>
                     <DrawerDescription v-if="props.description" class="text-left text-xs">

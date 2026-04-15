@@ -85,6 +85,7 @@ const isMobile = useIsMobile();
     title="Create Maintenance"
     description="Fill in the details below to create a new maintenance record."
     icon="maintenance"
+    iconType="maintenance"
     content-class="max-w-7xl"
   >
     <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-6">
