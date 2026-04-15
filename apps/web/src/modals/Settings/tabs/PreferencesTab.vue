@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
-import DialogDescription from "@/components/ui/dialog/DialogDescription.vue";
-import DialogHeader from "@/components/ui/dialog/DialogHeader.vue";
-import DialogTitle from "@/components/ui/dialog/DialogTitle.vue";
 import Label from "@/components/ui/label/Label.vue";
 
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
@@ -55,11 +52,6 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
 
 <template>
   <div class="flex flex-col">
-    <DialogHeader class="sr-only">
-      <DialogTitle>Preference settings</DialogTitle>
-      <DialogDescription> Manage your preference settings such as units and theme. </DialogDescription>
-    </DialogHeader>
-
     <div class="flex flex-col gap-10">
       <!--      Units -->
       <div class="flex flex-col gap-6">

@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import DialogDescription from "@/components/ui/dialog/DialogDescription.vue";
-import DialogHeader from "@/components/ui/dialog/DialogHeader.vue";
-import DialogTitle from "@/components/ui/dialog/DialogTitle.vue";
 import { authClient } from "@/lib/authClient";
 
 import SessionItem from "@/modals/Settings/components/SessionItem.vue";
@@ -56,11 +53,6 @@ function handleSessionRevoke(sessionToken: string) {
 </script>
 
 <template>
-  <DialogHeader class="hidden">
-    <DialogTitle>Sessions</DialogTitle>
-    <DialogDescription>Devices and browsers logged in to your account.</DialogDescription>
-  </DialogHeader>
-
   <div class="flex flex-col gap-10">
     <section>
       <header class="mb-5">

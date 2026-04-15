@@ -9,8 +9,8 @@ export function useRedeemCodeMutation() {
     mutationKey: ["redemption-code", "send"],
     mutationFn: async (code: string) => api.post<ClientUserGrant>(`/grants/redemption-code/${code}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [queryKeys.user.grants] });
-      queryClient.invalidateQueries({ queryKey: [queryKeys.user.entitlements] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.grants });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.entitlements });
     },
   });
 }
