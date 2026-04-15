@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="Monorepo All" pattern="file[rideFolio]:packages/validation/src/*||file[rideFolio]:apps/*" />
+</component>
