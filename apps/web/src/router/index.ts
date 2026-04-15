@@ -157,6 +157,12 @@ router.beforeEach(async (to) => {
     const isAuthenticated = sessionResult.data?.user !== undefined;
     const isAdmin = sessionResult.data?.user?.role === "admin";
 
+    if (isAuthenticated && !sessionResult.data?.user.onboardingCompleted) {
+      if (to.name !== "onboarding-preferences" && !to.path.startsWith("/onboarding")) {
+        return { name: "onboarding-preferences" };
+      }
+    }
+
     if (to.meta.guestOnly) {
       if (isAuthenticated) return { name: "Dashboard" };
     }

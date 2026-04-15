@@ -39,6 +39,12 @@ export const createAuth = (emailService: EmailService) => {
       additionalFields: {
         planId: {
           type: 'string',
+          input: false,
+          required: false,
+        },
+        onboardingCompleted: {
+          type: 'boolean',
+          required: false,
         },
       },
 
