@@ -42,7 +42,7 @@ const displayedItems = computed(() =>
   <div class="flex h-full max-h-96 min-h-0 flex-col">
     <div class="mb-1 flex items-center justify-between gap-2">
       <h2 class="mb-1 flex items-center gap-2">
-        <LogTypeIcon type="todo" size="default" icon="todo" />
+        <LogTypeIcon type="refill" size="default" icon="shopping" />
         Shopping list
       </h2>
 
