@@ -32,15 +32,18 @@ const modalStore = useModalStore();
 
 <template>
   <div class="w-full">
-    <div class="flex items-center justify-between">
+    <div class="mb-1 flex items-center justify-between gap-2">
       <h2 class="mb-1 flex items-center gap-2">
         <LogTypeIcon type="notes" size="default" icon="notes" />
-        Notes
+        To-dos
       </h2>
-      <Button variant="ghost" size="icon-sm" @click="modalStore.onOpen('createNote')"><Icon name="plus" /></Button>
+
+      <Button @click="modalStore.onOpen('createNote')" variant="ghost" size="icon-sm" class="shrink-0 cursor-pointer">
+        <Icon name="plus" />
+      </Button>
     </div>
 
-    <div class="scrollbar-macos w-full min-w-0 overflow-x-auto py-2 md:overflow-hidden">
+    <div class="scrollbar-macos w-full min-w-0 overflow-x-auto md:overflow-hidden">
       <div v-if="isNotesLoading" class="grid flex-1 place-items-center">
         <Spinner class="text-muted-foreground size-10" />
       </div>

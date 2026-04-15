@@ -41,9 +41,11 @@ const avgConsumptionValue = computed(() => {
 
 <template>
   <div class="flex h-full w-full flex-col">
-    <header class="mb-2 flex items-center gap-2">
-      <LogTypeIcon type="refill" icon="refill" />
-      <h2 class="flex items-center gap-2 font-medium">Consumption</h2>
+    <header class="mb-1 flex items-center justify-between gap-2">
+      <h2 class="mb-1 flex items-center gap-2">
+        <LogTypeIcon type="refill" size="default" icon="fullRefill" />
+        Consumption
+      </h2>
     </header>
 
     <!-- Chart -->
