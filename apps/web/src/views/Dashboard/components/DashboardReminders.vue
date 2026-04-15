@@ -8,8 +8,8 @@ import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
   <section class="flex min-h-0 flex-col">
     <header class="mb-1 flex items-center justify-between gap-2">
       <h2 class="mb-1 flex items-center gap-2">
-        <LogTypeIcon type="notes" size="default" icon="notes" />
-        Notes
+        <LogTypeIcon type="notes" size="default" icon="calendar" />
+        Reminders
       </h2>
     </header>
 
