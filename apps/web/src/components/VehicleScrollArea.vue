@@ -23,14 +23,14 @@ const props = defineProps<{
 
 <template>
   <ScrollableNav>
-    <nav v-if="vehicles && vehicles.length > 0" class="flex gap-4 md:gap-6">
+    <nav v-if="vehicles && vehicles.length > 0" class="flex gap-4 py-0.5 md:gap-6">
       <RouterLink
         :to="'/vehicles/' + vehicle.vehicleData.id"
         v-for="vehicle in vehicles"
         :key="vehicle.vehicleData.id"
         :class="
           cn(
-            'group cardBackground focus-visible:ring-ring/50 transition-[size, shadow] flex aspect-4/3 shrink-0 cursor-pointer flex-col overflow-hidden rounded border duration-200 outline-none hover:shadow-md focus-visible:ring-[3px] dark:bg-transparent',
+            'group bg-background-light focus-visible:ring-ring/50 transition-[size, shadow] flex aspect-4/3 shrink-0 cursor-pointer flex-col overflow-hidden rounded border duration-200 outline-none hover:shadow-md focus-visible:ring-[3px]',
             props.size === 'sm' && 'w-16',
             props.size === 'md' && 'w-42',
             props.size === 'lg' && 'h-48 lg:h-68',
@@ -47,25 +47,26 @@ const props = defineProps<{
             class="bg-card relative overflow-hidden rounded-b-none"
           />
           <div class="to-background-light dark:to-background absolute bottom-0 h-1/4 bg-linear-to-b from-transparent" />
-
-          <div class="absolute top-1 right-1">
-            <Badge v-if="vehicle.isOwnerUser" variant="accent"> <Icon name="user" /> Private</Badge>
-            <Badge v-else variant="secondary"> <Icon name="users" /> {{ vehicle.group?.name }}</Badge>
-          </div>
         </div>
 
         <!-- text -->
-        <div class="flex h-fit gap-2 p-2">
+        <div class="flex h-fit gap-2 p-2 md:p-4">
           <div class="flex flex-1 flex-col items-center justify-center truncate overflow-hidden">
-            <Label class="text-foreground block w-full truncate leading-tight md:text-base lg:text-lg">
-              {{ vehicle.vehicleData.name }}
-            </Label>
+            <div class="relative flex w-full items-center justify-between">
+              <Label class="text-foreground block w-full truncate leading-tight md:text-base lg:text-lg">
+                {{ vehicle.vehicleData.name }}
+              </Label>
+            </div>
             <span
               v-if="vehicle.vehicleData.make && vehicle.vehicleData.model"
               class="text-muted-foreground mt-auto block w-full truncate text-sm leading-tight md:text-sm lg:text-base"
             >
               {{ vehicle.vehicleData.make }} • {{ vehicle.vehicleData.model }}
             </span>
+          </div>
+          <div class="flex items-start gap-1">
+            <Badge v-if="vehicle.isOwnerUser" variant="muted"> <Icon name="user" /> Private</Badge>
+            <Badge v-else variant="secondary"> <Icon name="users" /> {{ vehicle.group?.name }}</Badge>
           </div>
         </div>
       </RouterLink>
