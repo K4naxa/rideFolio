@@ -53,13 +53,13 @@ const props = defineProps<{
         <div class="flex h-fit gap-2 p-2 md:p-4">
           <div class="flex flex-1 flex-col items-center justify-center truncate overflow-hidden">
             <div class="relative flex w-full items-center justify-between">
-              <Label class="text-foreground block w-full truncate leading-tight md:text-base lg:text-lg">
+              <Label class="text-foreground block w-full truncate text-base leading-tight">
                 {{ vehicle.vehicleData.name }}
               </Label>
             </div>
             <span
               v-if="vehicle.vehicleData.make && vehicle.vehicleData.model"
-              class="text-muted-foreground mt-auto block w-full truncate text-sm leading-tight md:text-sm lg:text-base"
+              class="text-muted-foreground w-full truncate text-sm leading-tight"
             >
               {{ vehicle.vehicleData.make }} • {{ vehicle.vehicleData.model }}
             </span>
