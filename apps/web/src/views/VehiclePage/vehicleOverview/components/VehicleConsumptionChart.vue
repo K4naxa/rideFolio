@@ -86,10 +86,7 @@ const avgConsumptionValue = computed(() => {
             :isFetching
             class="bg-background/80 absolute inset-0 z-10"
           />
-          <Empty
-            v-else-if="chartData && chartData.length < 1"
-            class="card absolute inset-0 z-10 grid place-items-center"
-          >
+          <Empty v-else-if="chartData && chartData.length < 1" class="card absolute inset-0 grid place-items-center">
             <EmptyContent>
               <EmptyTitle>Not enough data</EmptyTitle>
               <p class="text-muted-foreground m-auto text-center">Not enough data to display consumption chart.</p>
