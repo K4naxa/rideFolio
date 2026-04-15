@@ -141,6 +141,7 @@ img {
   --color-sand-700: hsl(41.5 8% 32%);
   --color-sand-800: hsl(46.7 8.6% 20.6%);
   --color-sand-900: hsl(36 9.4% 10.4%);
+  --color-sand-930: hsl(40 15% 5%);
   --color-sand-950: hsl(40 14.3% 4.1%);
 
 
@@ -164,7 +165,7 @@ img {
 
   /* Backgrounds */
   --color-background: var(--surface-0);
-  --color-background-light: var(--color-sand-150);
+  --color-background-light: var(--color-sand-50);
 
   --color-card: var(--surface-1);
   --color-muted: var(--surface-2);
@@ -274,7 +275,7 @@ img {
     --on-surface-subtle: hsl(40, 7%, 35%);
 
     --color-border: var(--surface-2);
-    --color-background-light: var(--color-sand-850);
+    --color-background-light: var(--color-sand-930);
 
 
     /* ── Status ──────────────────────────────── */
