@@ -59,7 +59,7 @@ ENV CI=true
 RUN pnpm install --prod --frozen-lockfile
 
 EXPOSE 3000
-CMD ["sh", "-c", "cd apps/api && pnpm dlx prisma migrate deploy && node dist/src/main.js"]
+CMD ["sh", "-c", "cd apps/api && pnpm exec prisma migrate deploy && node dist/src/main.js"]
 
 
 
