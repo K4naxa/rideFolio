@@ -61,23 +61,4 @@ RUN pnpm install --prod --frozen-lockfile
 EXPOSE 3000
 CMD ["sh", "-c", "cd apps/api && pnpm exec prisma migrate deploy && node dist/src/main.js"]
 
-
-
-# --- Stage 4: Install prod dependencies ---
-#FROM base AS prod-deps
-#WORKDIR /app
-#COPY --from=pruner /app/out/json/ .
-#RUN pnpm install --prod --shamefully-hoist --frozen-lockfile
-
-# --- Production runtime ---
-#FROM base AS production
-#WORKDIR /app
-#COPY --from=builder /app/apps/api/dist /app/dist
-#COPY --from=builder /app/apps/api/prisma /app/prisma
-#COPY --from=builder /app/apps/api/prisma.config.ts /app/
-## Required to run npx prisma migrate deploy
-#COPY --from=prod-deps /app/node_modules /app/node_modules
-#EXPOSE 3000
-#CMD ["sh", "-c", "pnpm dlx prisma migrate deploy && node dist/src/main"]
-
 # RUN to build : docker buildx build --platform linux/arm64 -f apps/api/Dockerfile -t ghcr.io/k4naxa/ridefolio-api:latest --push .
