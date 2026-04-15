@@ -70,6 +70,7 @@ import {
   ShieldCheckIcon,
   ShieldIcon,
   Ship,
+  ShoppingBasketIcon,
   ShoppingCart,
   Sparkle,
   StickyNote,
@@ -173,6 +174,7 @@ type IconName =
   | "database"
   | "help"
   | "timeline"
+  | "shopping"
   | "paperclip"
   | "location"
   | "receipt"
@@ -245,6 +247,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   files: Files,
   mail: Mail,
   logout: LogOut,
+  shopping: ShoppingBasketIcon,
   cake: CakeSlice,
   plus: Plus,
   minus: Minus,
