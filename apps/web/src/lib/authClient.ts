@@ -1,12 +1,21 @@
 import { useQueryClient } from "@tanstack/vue-query";
 import { createAuthClient } from "better-auth/vue";
-import { adminClient, emailOTPClient } from "better-auth/client/plugins";
+import { adminClient, emailOTPClient, inferAdditionalFields } from "better-auth/client/plugins";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { clearSwCaches } from "@/lib/composables/usePwa";
 
 export const authClient = createAuthClient({
-  plugins: [emailOTPClient(), adminClient()],
+  plugins: [
+    emailOTPClient(),
+    adminClient(),
+    inferAdditionalFields({
+      user: {
+        planId: { type: "string", required: false },
+        onboardingCompleted: { type: "boolean", required: false },
+      },
+    }),
+  ],
 });
 
 export function useAuth() {
@@ -29,10 +38,17 @@ export function useAuth() {
     });
   }
 
+  async function setOnboardingCompleted() {
+    await authClient.updateUser({
+      onboardingCompleted: true,
+    });
+  }
+
   return {
     session: session,
     isAuthenticated,
     isAdmin,
+    setOnboardingCompleted,
 
     signOut,
   };

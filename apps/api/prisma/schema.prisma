@@ -63,7 +63,7 @@ model User {
   subscription Subscription?
 
   // FILE STORAGE (counts against plan limits)
-  fileStorageBytes BigInt @default(0)
+  fileStorageBytes BigInt             @default(0)
   fileStorageUsage FileStorageUsage[]
 
   volumeUnit VolumeUnitType @default(LITER)
@@ -71,6 +71,8 @@ model User {
   consumptionUnitCode_distance DistanceConsumptionType @default(LITERS_PER_100KM)
   consumptionUnitCode_hour     TimeConsumptionTypes    @default(LITERS_PER_HOUR)
   currency                     String                  @default("EUR") // Default to Euro
+
+  onboardingCompleted Boolean @default(false)
 
   // A user can be a member of many groups.
   groupMemberships GroupMember[]

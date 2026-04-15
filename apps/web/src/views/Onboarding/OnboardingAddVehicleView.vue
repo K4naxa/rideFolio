@@ -25,8 +25,10 @@ import { useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 
 import { CreateVehicleSchema, FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useAuth } from "@/lib/authClient.ts";
 
 const router = useRouter();
+const auth = useAuth();
 
 const { canCreateVehicle, isLoadingUser, entitlements } = useCurrentUser();
 const { mutateAsync: createVehicleAsync, isPending: isCreatingVehicle } = useVehicleCreate();
@@ -59,13 +61,21 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
   })),
 );
 
-function skipOnboarding() {
-  router.push({ name: "Dashboard" });
+async function skipOnboarding() {
+  try {
+    await auth.setOnboardingCompleted();
+    await router.push({ name: "Dashboard" });
+  } catch (error) {
+    toast.error("Failed to complete onboarding. Please try again.");
+    console.error(error);
+  }
 }
 
 const onSubmitVehicle = handleSubmit(async (inputValues) => {
   try {
     const newVehicle = await createVehicleAsync(inputValues);
+    await auth.setOnboardingCompleted();
+
     await router.push(`/vehicles/${newVehicle.newVehicleId}`);
   } catch (error) {
     toast.error("Failed to create vehicle. Please try again.");

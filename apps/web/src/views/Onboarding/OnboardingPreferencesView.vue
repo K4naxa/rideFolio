@@ -26,8 +26,10 @@ import {
   getVolumeUnitNamekey,
   VOLUME_UNITS,
 } from "@repo/validation";
+import { useAuth } from "@/lib/authClient.ts";
 
 const router = useRouter();
+const auth = useAuth();
 const { user } = useCurrentUser();
 const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 
@@ -59,12 +61,13 @@ function handlePreferenceChange(key: string, value: string) {
   updatePreference({ key: key as never, value });
 }
 
-function goToVehicleStep() {
-  router.push({ name: "onboarding-add-vehicle" });
+async function goToVehicleStep() {
+  await router.push({ name: "onboarding-add-vehicle" });
 }
 
-function skipOnboarding() {
-  router.push({ name: "Dashboard" });
+async function skipOnboarding() {
+  await auth.setOnboardingCompleted();
+  await router.push({ name: "Dashboard" });
 }
 </script>
 
