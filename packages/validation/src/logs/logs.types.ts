@@ -1,4 +1,4 @@
-import { BaseTodo, TodoDueDate, TodoDueOdometer } from "../todo";
+import { BaseTodo } from "../todo";
 import { TConversionResult, VehicleMinimal } from "../vehicle";
 
 export type ActivityItem = RefillActivity | MaintenanceActivity | TodoActivity;
