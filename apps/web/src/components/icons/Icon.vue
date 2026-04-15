@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { type HTMLAttributes, ref, useTemplateRef } from "vue";
-import { computed } from "vue";
+import { computed, type HTMLAttributes, ref, useTemplateRef } from "vue";
 import {
   AlertTriangle,
   ArrowLeftIcon,
@@ -25,11 +24,13 @@ import {
   Cog,
   CreditCard,
   DatabaseIcon,
+  DownloadIcon,
   Droplets,
   Edit,
   EllipsisVerticalIcon,
   Files,
   FileText,
+  Film,
   FilterIcon,
   Fuel,
   Gauge,
@@ -44,16 +45,22 @@ import {
   LogOut,
   type LucideIcon,
   Mail,
-  MessageSquareText,
   MapPinIcon,
+  MessageSquareText,
   Minus,
   Moon,
   MoreHorizontal,
+  Music,
   NotebookPen,
   OctagonAlert,
+  PaperclipIcon,
+  Pause,
   Pin,
   PinOff,
+  Play,
   Plus,
+  ReceiptTextIcon,
+  RectangleEllipsisIcon,
   RotateCcwIcon,
   RouteIcon,
   SaveIcon,
@@ -63,6 +70,7 @@ import {
   ShieldCheckIcon,
   ShieldIcon,
   Ship,
+  ShoppingBasketIcon,
   ShoppingCart,
   Sparkle,
   StickyNote,
@@ -80,14 +88,6 @@ import {
   Wrench,
   WrenchIcon,
   X,
-  DownloadIcon,
-  Film,
-  Music,
-  PaperclipIcon,
-  Pause,
-  Play,
-  RectangleEllipsisIcon,
-  ReceiptTextIcon,
 } from "@lucide/vue";
 import TooltipTrigger from "../ui/tooltip/TooltipTrigger.vue";
 import Tooltip from "../ui/tooltip/Tooltip.vue";
@@ -174,6 +174,7 @@ type IconName =
   | "database"
   | "help"
   | "timeline"
+  | "shopping"
   | "paperclip"
   | "location"
   | "receipt"
@@ -246,6 +247,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   files: Files,
   mail: Mail,
   logout: LogOut,
+  shopping: ShoppingBasketIcon,
   cake: CakeSlice,
   plus: Plus,
   minus: Minus,

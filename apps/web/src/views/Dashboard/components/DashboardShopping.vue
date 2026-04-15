@@ -29,7 +29,7 @@ const MAX_ITEMS = 8;
   <section class="flex min-h-0 flex-col">
     <header class="mb-1 flex items-center justify-between gap-2">
       <h2 class="mb-1 flex items-center gap-2">
-        <LogTypeIcon type="notes" size="default" icon="notes" />
+        <LogTypeIcon type="notes" size="default" icon="shopping" />
         Shopping list
       </h2>
     </header>

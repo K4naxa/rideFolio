@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onBeforeUnmount, computed } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import Icon from "@/components/icons/Icon.vue";
 
 const props = defineProps<{
@@ -85,13 +85,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="group flex h-10 items-center gap-2.5 overflow-hidden rounded-lg border bg-muted/40 px-3 transition-all duration-300"
+    class="group bg-muted/40 flex h-10 items-center gap-2.5 overflow-hidden rounded-lg border px-3 transition-all duration-300"
     :class="isPlaying ? 'ring-primary/20 ring-1' : ''"
   >
     <!-- Play / pause -->
     <button
       type="button"
-      class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20"
+      class="bg-primary/10 text-primary hover:bg-primary/20 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
       :aria-label="isPlaying ? 'Pause' : 'Play'"
       @click.stop="toggle"
     >
@@ -101,26 +101,26 @@ onBeforeUnmount(() => {
     <!-- Progress bar (visible when playing or has been played) -->
     <div
       v-if="isPlaying || progress > 0"
-      class="relative h-1 min-w-0 flex-1 cursor-pointer rounded-full bg-border"
+      class="bg-border relative h-1 min-w-0 flex-1 cursor-pointer rounded-full"
       @click.stop="seek"
     >
       <div
-        class="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-75"
+        class="bg-primary absolute inset-y-0 left-0 rounded-full transition-[width] duration-75"
         :style="{ width: `${progress * 100}%` }"
       />
       <div
-        class="absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full bg-primary shadow-sm transition-[left] duration-75"
+        class="bg-primary absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full shadow-sm transition-[left] duration-75"
         :style="{ left: `calc(${progress * 100}% - 5px)` }"
       />
     </div>
 
     <!-- Filename (shown when not playing) -->
-    <span v-if="!isPlaying && progress === 0" class="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+    <span v-if="!isPlaying && progress === 0" class="text-muted-foreground min-w-0 flex-1 truncate text-xs">
       {{ name }}
     </span>
 
     <!-- Time -->
-    <span v-if="timeDisplay" class="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+    <span v-if="timeDisplay" class="text-muted-foreground shrink-0 text-[11px] tabular-nums">
       {{ timeDisplay }}
     </span>
 
@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
     <button
       v-if="removable"
       type="button"
-      class="ml-auto flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground opacity-0 transition-all hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+      class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive ml-auto flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-0 transition-all group-hover:opacity-100 [@media(hover:none)]:opacity-100"
       aria-label="Remove audio"
       @click.stop="emit('remove')"
     >

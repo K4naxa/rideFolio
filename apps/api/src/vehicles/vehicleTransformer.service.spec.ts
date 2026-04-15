@@ -1,4 +1,4 @@
-import { VehicleTransformerService, DB_BasicVehicle, DB_BasicVehicleWithGroups } from './vehicleTransformer.service';
+import { DB_BasicVehicle, DB_BasicVehicleWithGroups, VehicleTransformerService } from './vehicleTransformer.service';
 import { OdometerService } from '../utils/odometer.service';
 import { UnitConversionService } from '../utils/unit-conversion.service';
 

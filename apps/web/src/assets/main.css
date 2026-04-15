@@ -56,6 +56,40 @@ img {
 }
 
 
+
+/* Vertical Slide animation for content ( hidden extra settings )*/
+.verticalSlide-enter-active {
+  transition:
+    grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.verticalSlide-leave-active {
+  transition:
+    grid-template-rows 0.1s cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 0.1s cubic-bezier(0.4, 0, 0.6, 1);
+}
+.verticalSlide-enter-from {
+  opacity: 0;
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.verticalSlide-enter-to {
+  opacity: 1;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.verticalSlide-leave-from {
+  opacity: 1;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.verticalSlide-leave-to {
+  opacity: 0;
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+
 /* ── Part list transitions (TransitionGroup name="part-list") ── */
 
 .list-enter-active,

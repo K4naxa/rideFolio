@@ -1,5 +1,5 @@
-import { TConversionResult } from "../vehicle";
-import { UserMinimal } from "../user";
+import type { TConversionResult } from "../vehicle";
+import type { UserMinimal } from "../user";
 
 export interface TRefillForClient {
   id: string;

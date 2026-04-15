@@ -1,5 +1,5 @@
 import type { ImageAsset } from "../file";
-import { BasicVehicle, TVehicleOwner } from "../vehicle";
+import type { BasicVehicle, TVehicleOwner } from "../vehicle";
 
 // Group member roles
 export const GROUP_MEMBER_ROLES = {

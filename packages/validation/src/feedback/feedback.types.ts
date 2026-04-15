@@ -1,4 +1,4 @@
-import { MediaAsset } from "../file";
+import { type MediaAsset } from "../file";
 
 export type FeedbackStatus = "PENDING" | "REVIEWED" | "RESOLVED" | "CLOSED";
 

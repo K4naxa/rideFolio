@@ -23,7 +23,7 @@ import { toast } from "vue-sonner";
 import GroupErrorState from "./components/GroupErrorState.vue";
 import CardDescription from "@/components/ui/card/CardDescription.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 import AlertModal from "@/modals/alertModal.vue";
 import {

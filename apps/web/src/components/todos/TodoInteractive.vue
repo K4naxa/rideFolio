@@ -10,12 +10,12 @@ import DialogTrigger from "../ui/dialog/DialogTrigger.vue";
 import DialogContent from "../ui/dialog/DialogContent.vue";
 import {
   Drawer,
-  DrawerTrigger,
   DrawerContent,
+  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  DrawerDescription,
+  DrawerTrigger,
 } from "@/components/ui/drawer";
 import Button from "../ui/button/Button.vue";
 import Icon from "@/components/icons/Icon.vue";

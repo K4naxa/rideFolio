@@ -8,15 +8,46 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
+# Three-stage deploy: build -> push -> promote.
+# api and web are tightly coupled, so :latest only moves when BOTH succeed.
 jobs:
-  build-and-push:
-    name: Build & Push ${{ matrix.app }}
+  # Stage 1: build both images in parallel, no registry writes.
+  # fail-fast cancels the sibling if one build fails.
+  build:
+    name: Build ${{ matrix.app }}
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: true
+      matrix:
+        app: [ api, web ]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          platforms: linux/arm64
+          push: false
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  # Stage 2: push only sha-<commit> tags. Cache hit from stage 1 makes this near-instant.
+  # :latest is intentionally NOT pushed here — see promote job.
+  push:
+    name: Push ${{ matrix.app }}
+    needs: build
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         app: [ api, web ]
     steps:
@@ -39,7 +70,6 @@ jobs:
         with:
           images: ghcr.io/k4naxa/ridefolio-${{ matrix.app }}
           tags: |
-            type=raw,value=latest
             type=sha,format=short,prefix=sha-
 
       - name: Build and push
@@ -52,4 +82,39 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  # Stage 3: retag both sha-images to :latest back-to-back.
+  # Runs only if BOTH pushes succeeded, so VPS polling :latest never sees a mismatched pair.
+  # imagetools create is a manifest pointer update — no re-upload, no extra storage.
+  promote:
+    name: Promote to latest
+    needs: push
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute short SHA
+        id: sha
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Retag api and web to latest
+        env:
+          SHORT_SHA: ${{ steps.sha.outputs.short }}
+        run: |
+          docker buildx imagetools create \
+            -t ghcr.io/k4naxa/ridefolio-api:latest \
+            ghcr.io/k4naxa/ridefolio-api:sha-${SHORT_SHA}
+          docker buildx imagetools create \
+            -t ghcr.io/k4naxa/ridefolio-web:latest \
+            ghcr.io/k4naxa/ridefolio-web:sha-${SHORT_SHA}

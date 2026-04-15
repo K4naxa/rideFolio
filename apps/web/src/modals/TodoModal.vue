@@ -110,6 +110,7 @@ const onSubmit = handleSubmit(async (values) => {
     :title="creatingNew ? 'Create To-do' : 'Edit To-do'"
     description="Set a title, priority and optional due information."
     icon="todo"
+    iconType="todo"
     content-class="max-w-2xl"
     key="TodoModal"
   >
@@ -144,7 +145,7 @@ const onSubmit = handleSubmit(async (values) => {
         </Label>
       </div>
 
-      <Transition name="slide">
+      <Transition name="verticalSlide">
         <div v-show="showDueOptions" class="slide-panel" data-cy="due-options-panel">
           <div class="slide-content grid grid-cols-1 gap-4 md:grid-cols-2">
             <FormDateInput name="dueDate" label="Due date" placeholder="Select due date" data-cy="due-date-input" />
@@ -172,36 +173,6 @@ const onSubmit = handleSubmit(async (values) => {
 </template>
 
 <style scoped>
-.slide-enter-active {
-  transition:
-    grid-template-rows 0.15s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.slide-leave-active {
-  transition:
-    grid-template-rows 0.1s cubic-bezier(0.4, 0, 0.6, 1),
-    opacity 0.1s cubic-bezier(0.4, 0, 0.6, 1);
-}
-.slide-enter-from {
-  opacity: 0;
-  display: grid;
-  grid-template-rows: 0fr;
-}
-.slide-enter-to {
-  opacity: 1;
-  display: grid;
-  grid-template-rows: 1fr;
-}
-.slide-leave-from {
-  opacity: 1;
-  display: grid;
-  grid-template-rows: 1fr;
-}
-.slide-leave-to {
-  opacity: 0;
-  display: grid;
-  grid-template-rows: 0fr;
-}
 .slide-panel {
   will-change: grid-template-rows, opacity;
   backface-visibility: hidden;

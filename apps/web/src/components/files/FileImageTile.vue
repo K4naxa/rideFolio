@@ -25,10 +25,10 @@ const hasError = ref(false);
     :alt="name"
     :width="null"
     :height="null"
-    class="group relative aspect-square overflow-hidden rounded-xl border bg-muted"
+    class="group bg-muted relative aspect-square overflow-hidden rounded-xl border"
   >
     <!-- Error state -->
-    <div v-if="hasError" class="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground">
+    <div v-if="hasError" class="text-muted-foreground flex size-full flex-col items-center justify-center gap-1">
       <Icon name="alert" class="size-4" />
       <span class="text-[10px]">Failed</span>
     </div>

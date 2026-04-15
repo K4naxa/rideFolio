@@ -8,7 +8,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import Icon from "@/components/icons/Icon.vue";
-import { ref, watch, type HTMLAttributes } from "vue";
+import { type HTMLAttributes, ref, watch } from "vue";
 
 const props = defineProps<{
   src: string;

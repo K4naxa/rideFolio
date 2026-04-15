@@ -3,7 +3,7 @@ import { useField, useFieldArray } from "vee-validate";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import Icon from "@/components/icons/Icon.vue";
 import { Separator } from "@/components/ui/separator";
-import { BLOCKED_MIMETYPES, BLOCKED_EXTENSIONS, ALLOWED_IMAGE_TYPES } from "@repo/validation";
+import { ALLOWED_IMAGE_TYPES, BLOCKED_EXTENSIONS, BLOCKED_MIMETYPES } from "@repo/validation";
 import FileImageTile from "@/components/files/FileImageTile.vue";
 import FileVideoTile from "@/components/files/FileVideoTile.vue";
 import FileAudioPlayer from "@/components/files/FileAudioPlayer.vue";

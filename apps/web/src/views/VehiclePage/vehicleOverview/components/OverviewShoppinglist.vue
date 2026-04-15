@@ -11,6 +11,7 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { useShoppingToggle } from "@/lib/queries/shopping/shopping-mutations.ts";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { currencySymbol } = useCurrentUser();
@@ -40,7 +41,10 @@ const displayedItems = computed(() =>
 <template>
   <div class="flex h-full max-h-96 min-h-0 flex-col">
     <div class="mb-1 flex items-center justify-between gap-2">
-      <h2>Shopping list</h2>
+      <h2 class="mb-1 flex items-center gap-2">
+        <LogTypeIcon type="refill" size="default" icon="shopping" />
+        Shopping list
+      </h2>
 
       <Button
         @click="modalStore.onOpen('createShoppingItem')"

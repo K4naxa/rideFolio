@@ -42,12 +42,15 @@ const isMobile = useIsMobile();
 </script>
 <template>
   <div class="flex h-full max-h-96 min-h-0 min-w-0 flex-col">
-    <div class="flex items-center justify-between">
+    <div class="mb-1 flex items-center justify-between gap-2">
       <h2 class="mb-1 flex items-center gap-2">
-        <LogTypeIcon type="todo" icon="todo" />
-        Todos
+        <LogTypeIcon type="todo" size="default" icon="todo" />
+        To-dos
       </h2>
-      <Button variant="ghost" size="icon-sm" @click="modalStore.onOpen('createTodo')"><Icon name="plus" /></Button>
+
+      <Button @click="modalStore.onOpen('createTodo')" variant="ghost" size="icon-sm" class="shrink-0 cursor-pointer">
+        <Icon name="plus" />
+      </Button>
     </div>
 
     <div v-if="isTodosLoading" class="grid flex-1 place-items-center">

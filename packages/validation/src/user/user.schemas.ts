@@ -6,7 +6,6 @@ import {
   volumeUnitCodes,
 } from "./user.types";
 import { odometerTypeCodes } from "../vehicle";
-import { imageSchema, profileImageSchema } from "../file";
 
 export const nameSchema = z.object({
   name: z

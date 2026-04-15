@@ -23,4 +23,3 @@ export const GroupInviteSchema = z.object({
   groupId: z.cuid("Invalid group ID"),
 });
 export type GroupInviteValues = z.infer<typeof GroupInviteSchema>;
-export type GroupInviteInput = z.input<typeof GroupInviteSchema>;
