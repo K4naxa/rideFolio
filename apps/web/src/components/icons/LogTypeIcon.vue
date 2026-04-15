@@ -24,11 +24,11 @@ const logTypeIconVariants = cva("inline-flex items-center justify-center rounded
   },
 });
 
-type LogType = NonNullable<VariantProps<typeof logTypeIconVariants>["type"]>;
+export type LogIconType = NonNullable<VariantProps<typeof logTypeIconVariants>["type"]>;
 type LogSize = NonNullable<VariantProps<typeof logTypeIconVariants>["size"]>;
 
 interface Props {
-  type: LogType;
+  type?: LogIconType;
   size?: LogSize;
   /** Optional icon override. Defaults to the matching icon for `type`. */
   icon?: IconProps["name"];
