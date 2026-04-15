@@ -112,10 +112,7 @@ const handleClick = () => {
           <img
             :src="previewUrl"
             alt="Image preview"
-            :class="[
-              'mx-auto w-auto rounded-lg shadow-md',
-              variant === 'compact' ? 'max-h-32' : 'max-h-64',
-            ]"
+            :class="['mx-auto w-auto rounded-lg shadow-md', variant === 'compact' ? 'max-h-32' : 'max-h-64']"
           />
           <Button
             v-if="!props.disabled"

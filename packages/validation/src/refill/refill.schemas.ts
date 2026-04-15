@@ -1,5 +1,3 @@
-// ** Vehicle Refill Schema **
-
 import * as z from "zod";
 
 export const RefillSchema = z.object({

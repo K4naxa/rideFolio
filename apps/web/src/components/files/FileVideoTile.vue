@@ -25,7 +25,9 @@ const emit = defineEmits<{
     />
 
     <!-- Play overlay -->
-    <div class="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/20 transition-colors hover:bg-black/30">
+    <div
+      class="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/20 transition-colors hover:bg-black/30"
+    >
       <div class="flex size-10 items-center justify-center rounded-full bg-black/20 shadow-lg backdrop-blur-sm">
         <Icon name="play" class="text-foreground ml-0.5 size-4" />
       </div>

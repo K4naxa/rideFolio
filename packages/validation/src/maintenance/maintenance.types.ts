@@ -1,4 +1,4 @@
-import { TConversionResult } from "../vehicle";
+import type { TConversionResult } from "../vehicle";
 
 export type MaintenanceCategoryWithParts = {
   id: string;

@@ -14,12 +14,3 @@ export type Note = {
     type: string | null;
   };
 };
-
-export type EditableNote = {
-  id: string;
-  title: string | null;
-  content: string | null;
-  vehicleId: string;
-  pinned: boolean;
-  updatedAt: Date;
-};

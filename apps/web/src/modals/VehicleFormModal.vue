@@ -14,8 +14,8 @@ import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 import z from "zod";
 import FormInput from "@/components/forms/FormInput.vue";
-import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import type { ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
+import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 
 const router = useRouter();

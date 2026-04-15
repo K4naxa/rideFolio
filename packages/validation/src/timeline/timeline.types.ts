@@ -1,6 +1,6 @@
-import { TRefillForClient } from "../refill";
-import { ClientMaintenance } from "../maintenance";
-import { BaseTodo } from "../todo";
+import type { TRefillForClient } from "../refill";
+import type { ClientMaintenance } from "../maintenance";
+import type { BaseTodo } from "../todo";
 
 export const TimelineEventTypes = [
   "refill",

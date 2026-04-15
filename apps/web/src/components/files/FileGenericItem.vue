@@ -20,22 +20,18 @@ function download(url: string, filename: string) {
 </script>
 
 <template>
-  <div class="group flex h-10 items-center gap-2.5 rounded-lg border bg-muted/40 px-3">
-    <button
-      type="button"
-      class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5"
-      @click="download(src, name)"
-    >
-      <div class="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+  <div class="group bg-muted/40 flex h-10 items-center gap-2.5 rounded-lg border px-3">
+    <button type="button" class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5" @click="download(src, name)">
+      <div class="bg-muted text-muted-foreground flex size-6 shrink-0 items-center justify-center rounded-full">
         <Icon name="paperclip" class="size-3" />
       </div>
-      <span class="min-w-0 flex-1 truncate text-left text-xs text-muted-foreground">{{ name }}</span>
+      <span class="text-muted-foreground min-w-0 flex-1 truncate text-left text-xs">{{ name }}</span>
     </button>
 
     <button
       v-if="removable"
       type="button"
-      class="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground opacity-0 transition-all hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+      class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-0 transition-all group-hover:opacity-100 [@media(hover:none)]:opacity-100"
       aria-label="Remove file"
       @click.stop="emit('remove')"
     >

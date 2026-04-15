@@ -2,7 +2,6 @@ export * from "./user/index.js";
 export * from "./vehicle/index.js";
 export * from "./group/index.js";
 export * from "./refill/index.js";
-export * from "./statistics/index.js";
 export * from "./auth/index.js";
 export * from "./maintenance/index.js";
 export * from "./logs/index.js";

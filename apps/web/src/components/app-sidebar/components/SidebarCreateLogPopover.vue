@@ -2,8 +2,8 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import SidebarMenuButton from "../../ui/sidebar/SidebarMenuButton.vue";
 import Icons from "@/components/icons/Icon.vue";
-import { useActionOptions } from "@/lib/composables/useActionOptions.ts";
 import Icon from "@/components/icons/Icon.vue";
+import { useActionOptions } from "@/lib/composables/useActionOptions.ts";
 
 const { actionOptions } = useActionOptions();
 </script>

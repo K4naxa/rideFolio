@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/vue-query";
 import { createAuthClient } from "better-auth/vue";
-import { adminClient } from "better-auth/client/plugins";
-import { emailOTPClient } from "better-auth/client/plugins";
+import { adminClient, emailOTPClient } from "better-auth/client/plugins";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { clearSwCaches } from "@/lib/composables/usePwa";

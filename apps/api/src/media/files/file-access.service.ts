@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { MediaAsset, MediaAccessScope, MediaParentType } from 'prisma/generated/client';
+import { MediaAccessScope, MediaAsset, MediaParentType } from 'prisma/generated/client';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from '../../prisma/prisma.service';
 import { VehicleAccessPrisma } from '../../auth/vehicle-access.prisma';
-import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
+import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager';
 
 @Injectable()
 export class FileAccessService {

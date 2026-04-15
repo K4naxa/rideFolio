@@ -1,5 +1,5 @@
-import { TConversionResult, VehicleMinimal } from "../vehicle";
-import { UserMinimal } from "../user";
+import { type TConversionResult } from "../vehicle";
+import { type UserMinimal } from "../user";
 
 export type TodoDueOdometer = TConversionResult & {
   overdue: boolean;

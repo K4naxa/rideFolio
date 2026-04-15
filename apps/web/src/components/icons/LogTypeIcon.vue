@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
 import type { IconProps } from "@/components/icons/Icon.vue";
+import Icon from "@/components/icons/Icon.vue";
 import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { HTMLAttributes } from "vue";

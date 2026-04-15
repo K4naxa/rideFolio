@@ -7,12 +7,12 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-  DrawerFooter,
-  DrawerClose,
-  DrawerDescription,
 } from "@/components/ui/drawer";
 import { SIDEBAR_WIDTH, useSidebar } from "@/components/ui/sidebar/utils";
 import NotificationsList from "@/components/notifications/NotificationsList.vue";
@@ -87,7 +87,13 @@ onUnmounted(() => window.removeEventListener("keydown", handleKeydown));
   </Button>
 
   <!-- Mobile: Drawer slides in from left, stacking on top of the sidebar drawer -->
-  <Drawer v-if="isMobile" :open="open" @update:open="handleOpenChange" direction="left" :should-scale-background="false">
+  <Drawer
+    v-if="isMobile"
+    :open="open"
+    @update:open="handleOpenChange"
+    direction="left"
+    :should-scale-background="false"
+  >
     <DrawerContent class="bg-background text-foreground rounded-l-none rounded-r p-0">
       <DrawerHeader class="p-4">
         <DrawerTitle class="flex flex-row items-center gap-4">
