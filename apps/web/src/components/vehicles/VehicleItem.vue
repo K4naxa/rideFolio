@@ -32,15 +32,17 @@ defineEmits<{
     <VehicleAvatar
       :image="props.vehicle?.image"
       :type="props.vehicle?.type.code"
-      :class="cn('bg-primary/10 aspect-video h-16 w-fit shrink-0 rounded-sm', props.variant === 'small' && 'h-14')"
+      :class="
+        cn('aspect-video h-16 w-fit shrink-0 rounded-sm bg-(--surface-3)/60', props.variant === 'small' && 'h-14')
+      "
     />
-    <div class="">
+    <div class="overflow-hidden">
       <h3 :class="cn('truncate text-start text-lg leading-tight font-medium')">
         {{ props.vehicle?.name }}
       </h3>
       <div :class="cn('text-muted-foreground flex', props.variant === 'small' && 'text-sm')">
         <span v-if="props.vehicle?.make" class="truncate"> {{ props.vehicle?.make }} </span>
-        <span v-if="props.vehicle?.model" class="beforeDot">
+        <span v-if="props.vehicle?.model" class="beforeDot truncate">
           {{ props.vehicle?.model }}
         </span>
       </div>

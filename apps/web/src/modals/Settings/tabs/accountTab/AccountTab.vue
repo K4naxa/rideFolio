@@ -9,7 +9,6 @@ import SecuritySection from "@/modals/Settings/tabs/accountTab/SecuritySection.v
     <div class="flex flex-col gap-10">
       <AccountSection />
       <SecuritySection />
-      <!-- TODO: Accounts section that lists linked accounts (google, facebook, etc..) -->
       <DangerSection />
     </div>
   </div>

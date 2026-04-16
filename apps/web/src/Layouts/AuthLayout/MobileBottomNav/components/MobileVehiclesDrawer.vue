@@ -45,7 +45,7 @@ function handleCreateVehicleClick() {
         <span>Vehicles</span>
       </button>
     </DrawerTrigger>
-    <DrawerContent>
+    <DrawerContent dismissFromPill>
       <DrawerHeader class="flex-row">
         <div>
           <DrawerTitle>Your Vehicles</DrawerTitle>
@@ -113,7 +113,10 @@ function handleCreateVehicleClick() {
       </Empty>
 
       <!-- Vehicle list -->
-      <div v-else class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-5">
+      <div
+        v-else
+        class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pb-2"
+      >
         <RouterLink
           v-for="vehicle in vehicles"
           :key="vehicle.vehicleData.id"
