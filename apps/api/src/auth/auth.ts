@@ -125,7 +125,7 @@ export const createAuth = (emailService: EmailService) => {
 
     baseURL: process.env.BACKEND_URL || 'http://localhost:3001',
     trustedOrigins:
-      process.env.NODE_ENV === 'developoment' ? ['*'] : [process.env.FRONTEND_URL || 'http://localhost:5173'], // Allow all origins in development
+      process.env.NODE_ENV === 'development' ? ['*'] : [process.env.FRONTEND_URL || 'http://localhost:5173'], // Allow all origins in development
     basePath: '/api/auth',
     appName: 'RideFolio',
   });
