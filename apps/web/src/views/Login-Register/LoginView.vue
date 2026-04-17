@@ -79,8 +79,6 @@ const onSubmit = form.handleSubmit(async (values) => {
   <main class="grid min-h-dvh place-items-center p-2">
     <div class="w-full max-w-sm md:max-w-xl">
       <div class="flex flex-col gap-4">
-        <LoginTabs />
-
         <div
           class="border-primary/20 bg-primary/5 flex items-start gap-3 rounded-lg border p-3 text-sm"
           role="status"
@@ -92,12 +90,12 @@ const onSubmit = form.handleSubmit(async (values) => {
           </span>
           <div class="space-y-0.5">
             <p class="text-foreground font-medium">Ridefolio is in open beta</p>
-            <p class="text-muted-foreground leading-relaxed">
-              We're accepting new testers and shipping updates often — expect occasional brief downtime.
-            </p>
+            <p class="text-muted-foreground">We're accepting new testers</p>
+            <p class="text-muted-foreground">We are shipping updates often, expect occasional brief downtime.</p>
           </div>
         </div>
 
+        <LoginTabs />
         <form @submit.prevent="onSubmit" novalidate :aria-busy="form.isSubmitting.value" data-cy="login-form">
           <Card class="bg-card">
             <CardHeader class="flex flex-col items-center text-center">
