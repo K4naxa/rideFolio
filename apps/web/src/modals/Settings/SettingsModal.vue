@@ -6,7 +6,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useModalStore } from "@/stores/modal";
-import Icon from "@/components/icons/Icon.vue";
+import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 import AnimatedSize from "@/components/ui/AnimatedSize.vue";
 import { cn } from "@/lib/utils.ts";
@@ -14,7 +14,40 @@ import { cn } from "@/lib/utils.ts";
 import AccountTab from "@/modals/Settings/tabs/accountTab/AccountTab.vue";
 import SessionsTab from "@/modals/Settings/tabs/SessionsTab.vue";
 import PreferencesTab from "@/modals/Settings/tabs/PreferencesTab.vue";
-import { settingTabs, type SettingTab } from "@/modals/Settings/SettingTypes.ts";
+import ConnectionsTab from "@/modals/Settings/tabs/ConnectionsTab.vue";
+
+interface SettingTab {
+  id: string;
+  label: string;
+  description: string;
+  icon: IconProps["name"];
+}
+const settingTabs: SettingTab[] = [
+  {
+    id: "preferences",
+    label: "Preferences",
+    description: "Units, currency & display",
+    icon: "preferences",
+  },
+  {
+    id: "account",
+    label: "Account",
+    description: "Profile, email & password",
+    icon: "user",
+  },
+  {
+    id: "sessions",
+    label: "Sessions",
+    description: "Devices & active logins",
+    icon: "key",
+  },
+  {
+    id: "connections",
+    label: "Linked accounts",
+    description: "Manage your linked accounts",
+    icon: "link",
+  },
+] as const;
 
 const isMobile = useIsMobile();
 const { user } = useCurrentUser();
@@ -51,9 +84,7 @@ watch(
           <section v-if="activeTab === undefined">
             <DrawerHeader>
               <DrawerTitle>Settings</DrawerTitle>
-              <DrawerDescription class="sr-only">
-                Manage account, preferences and sessions.
-              </DrawerDescription>
+              <DrawerDescription class="sr-only"> Manage account, preferences and sessions. </DrawerDescription>
             </DrawerHeader>
             <nav class="flex flex-col">
               <button
@@ -91,9 +122,10 @@ watch(
               </div>
             </DrawerHeader>
             <div class="px-4 pb-6">
-              <PreferencesTab v-if="activeTab.id === 'preferences'" />
-              <AccountTab v-else-if="activeTab.id === 'account'" />
-              <SessionsTab v-else-if="activeTab.id === 'sessions'" />
+              <PreferencesTab v-if="activeTab?.id === 'preferences'" />
+              <AccountTab v-else-if="activeTab?.id === 'account'" />
+              <SessionsTab v-else-if="activeTab?.id === 'sessions'" />
+              <ConnectionsTab v-else-if="activeTab?.id === 'connections'" />
             </div>
           </section>
         </Transition>
@@ -150,6 +182,7 @@ watch(
             <PreferencesTab v-if="activeTab.id === 'preferences'" />
             <AccountTab v-else-if="activeTab.id === 'account'" />
             <SessionsTab v-else-if="activeTab.id === 'sessions'" />
+            <ConnectionsTab v-else-if="activeTab.id === 'connections'" />
           </section>
         </div>
       </div>
