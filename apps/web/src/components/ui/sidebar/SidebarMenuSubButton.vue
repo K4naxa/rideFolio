@@ -33,7 +33,7 @@ const { setOpenMobile } = useSidebar();
     @click="setOpenMobile(false)"
     :class="
       cn(
-        'text-sidebar-accent-foreground ring-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground' +
+        'text-sidebar-accent-foreground ring-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground cursor-default' +
           ' [&>svg]:text-sidebar-accent-foreground flex h-fit min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 py-0.5' +
           ' text-base outline-hidden focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50' +
           ' aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
