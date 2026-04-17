@@ -3,6 +3,10 @@
 .gitignore
 .gitattributes
 
+# CI/CD configs — not needed in image, would otherwise invalidate Docker layer cache
+# when only workflow files change.
+.github
+
 # IDE and editors
 .idea
 .vscode
