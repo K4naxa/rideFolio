@@ -50,7 +50,7 @@ export const sidebarMenuButtonVariants = cva(
   {
     variants: {
       variant: {
-        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        default: "hover:bg-(--surface-2) hover:text-sidebar-accent-foreground",
         secondary:
           "bg-secondary! text-secondary-foreground! shadow-xs hover:bg-secondary-hover! active:bg-secondary-hover!  hover:text-secondary-foreground!",
 
