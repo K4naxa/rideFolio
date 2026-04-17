@@ -35,6 +35,12 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      path: "/auth/link-callback",
+      name: "OAuth Callback",
+      component: () => import("@/views/Login-Register/OAuthCallbackView.vue"),
+      meta: { skipAuthGuard: true },
+    },
+    {
       path: "/onboarding",
       name: "Onboarding",
       component: () => import("@/views/Onboarding/OnboardingView.vue"),
@@ -152,6 +158,10 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
+  // OAuth popup callback must render without any redirect interference —
+  // it posts a message to the opener and closes itself.
+  if (to.meta.skipAuthGuard) return true;
+
   try {
     const sessionResult = await authClient.getSession();
     const isAuthenticated = sessionResult.data?.user !== undefined;
