@@ -37,7 +37,7 @@ defineEmits<{
       "
     />
     <div class="overflow-hidden">
-      <h3 :class="cn('truncate text-start text-lg leading-tight font-medium')">
+      <h3 :class="cn('truncate text-start text-base leading-tight font-medium')">
         {{ props.vehicle?.name }}
       </h3>
       <div :class="cn('text-muted-foreground flex', props.variant === 'small' && 'text-sm')">
