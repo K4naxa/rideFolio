@@ -25,6 +25,18 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      # Persists Turborepo's content-addressed cache across CI runs.
+      # key includes sha so each run saves a fresh tarball (GHA cache is immutable).
+      # restore-keys falls back to the most recent cache on this branch, then main.
+      - name: Cache turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ github.ref_name }}-
+            turbo-main-
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
