@@ -71,6 +71,7 @@ jobs:
           images: ghcr.io/k4naxa/ridefolio-${{ matrix.app }}
           tags: |
             type=sha,format=short,prefix=sha-
+            type=raw,value={{date 'YYYY.MM.DD'}}-${{ github.run_number }}
 
       - name: Build and push
         uses: docker/build-push-action@v6
@@ -107,6 +108,18 @@ jobs:
       - name: Compute short SHA
         id: sha
         run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      # Snapshot the currently-deployed :latest as :previous so rollback is one command.
+      # continue-on-error handles the first-ever deploy when :latest doesn't exist yet.
+      - name: Snapshot current latest as previous
+        continue-on-error: true
+        run: |
+          docker buildx imagetools create \
+            -t ghcr.io/k4naxa/ridefolio-api:previous \
+            ghcr.io/k4naxa/ridefolio-api:latest
+          docker buildx imagetools create \
+            -t ghcr.io/k4naxa/ridefolio-web:previous \
+            ghcr.io/k4naxa/ridefolio-web:latest
 
       - name: Retag api and web to latest
         env:
