@@ -66,16 +66,20 @@ function handleSelect(value: string) {
     <DropdownMenu v-model:open="isOpen">
       <DropdownMenuTrigger asChild class="w-full">
         <button
-          v-if="selectedVehicle"
           type="button"
-          :class="cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)"
+          :class="
+            selectedVehicle
+              ? cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)
+              : cn('inputField justify-between', props.triggerClass)
+          "
         >
-          <VehicleItem :vehicle="selectedVehicle.vehicleData" variant="small" />
-          <Icon name="chevronDown" class="text-muted-foreground mr-2" />
-        </button>
-        <button v-else type="button" :class="cn('inputField justify-between', props.triggerClass)">
-          <span class="text-muted-foreground py-2">{{ placeholder }}</span>
-          <Icon name="chevronDown" class="text-muted-foreground" />
+          <template v-if="selectedVehicle">
+            <VehicleItem :vehicle="selectedVehicle.vehicleData" variant="small" />
+          </template>
+          <template v-else>
+            <span class="text-muted-foreground py-2">{{ placeholder }}</span>
+          </template>
+          <Icon name="chevronDown" :class="['text-muted-foreground', selectedVehicle && 'mr-2']" />
         </button>
       </DropdownMenuTrigger>
 
@@ -113,16 +117,20 @@ function handleSelect(value: string) {
     <Drawer v-model:open="isOpen">
       <DrawerTrigger as-child>
         <button
-          v-if="selectedVehicle"
           type="button"
-          :class="cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)"
+          :class="
+            selectedVehicle
+              ? cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)
+              : cn('inputField justify-between', props.triggerClass)
+          "
         >
-          <VehicleItem :vehicle="selectedVehicle.vehicleData" variant="small" />
-          <Icon name="chevronDown" class="text-muted-foreground mr-2" />
-        </button>
-        <button v-else type="button" :class="cn('inputField justify-between', props.triggerClass)">
-          <span class="text-muted-foreground py-2">{{ placeholder }}</span>
-          <Icon name="chevronDown" class="text-muted-foreground" />
+          <template v-if="selectedVehicle">
+            <VehicleItem :vehicle="selectedVehicle.vehicleData" variant="small" />
+          </template>
+          <template v-else>
+            <span class="text-muted-foreground py-2">{{ placeholder }}</span>
+          </template>
+          <Icon name="chevronDown" :class="['text-muted-foreground', selectedVehicle && 'mr-2']" />
         </button>
       </DrawerTrigger>
       <DrawerContent>

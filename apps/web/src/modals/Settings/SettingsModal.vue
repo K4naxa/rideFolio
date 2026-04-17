@@ -162,7 +162,7 @@ watch(
                   'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
                   activeTab?.id === tab.id
                     ? 'sidebar-active-item font-medium'
-                    : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
+                    : 'text-muted-foreground hover:bg-popover-hover hover:text-foreground',
                 )
               "
             >
