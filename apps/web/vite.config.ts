@@ -23,7 +23,6 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
-        navigateFallbackDenylist: [/\/api\/auth\/.*$/],
         runtimeCaching: [
           {
             urlPattern: /\/api\/files\/.*/,
@@ -35,15 +34,24 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\/api\/(?!auth\/).*/,
+            urlPattern: /\/api\/auth\/.*/,
+            handler: "NetworkOnly",
+            method: "GET",
+          },
+          {
+            urlPattern: /\/api\/auth\/.*/,
+            handler: "NetworkOnly",
+            method: "POST",
+          },
+          {
+            urlPattern: /\/api\/.*/,
             handler: "NetworkOnly",
             options: {
               cacheName: "default-cache",
-              expiration: { maxAgeSeconds: 60 * 60 * 24 * 7 },
-              cacheableResponse: { statuses: [0, 200] },
             },
           },
         ],
+        navigateFallbackDenylist: [/^\/api\//],
       },
     }),
   ],
