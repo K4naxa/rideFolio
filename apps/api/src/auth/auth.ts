@@ -8,10 +8,10 @@ import Redis from 'ioredis';
 import { redisStorage } from '@better-auth/redis-storage';
 import { InternalServerErrorException } from '@nestjs/common';
 
-const redis = new Redis({
-  host: process.env.REDIS_HOST ?? 'localhost',
-  port: Number(process.env.REDIS_PORT ?? 6379),
-});
+if (!process.env.REDIS_URL) {
+  throw new Error('REDIS_URL is required');
+}
+const redis = new Redis(process.env.REDIS_URL);
 
 export const createAuth = (emailService: EmailService) => {
   return betterAuth({
