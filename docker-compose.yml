@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:latest
     container_name: postgres-ridefolio
+    restart: unless-stopped
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: root
@@ -13,6 +14,9 @@ services:
   redis:
     image: redis:latest
     container_name: redis-ridefolio
+    environment:
+      - REDIS_ARGS=--requirepass password --appendonly yes
+    restart: unless-stopped
     ports:
       - "6379:6379"
 

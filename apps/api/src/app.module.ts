@@ -51,7 +51,7 @@ import { GrantsModule } from './grants/grants.module';
             store: new CacheableMemory({ ttl: 60_000, lruSize: 5000 }),
           }),
           // L2: Redis for persistence across restarts/instances
-          new KeyvRedis(`redis://${config.get('REDIS_HOST', 'localhost')}:${config.get('REDIS_PORT', 6379)}`),
+          new KeyvRedis(config.get('REDIS_URL')),
         ],
       }),
       inject: [ConfigService],
@@ -74,8 +74,7 @@ import { GrantsModule } from './grants/grants.module';
     BullModule.forRootAsync({
       useFactory: (config: ConfigService) => ({
         connection: {
-          host: config.get('REDIS_HOST', 'localhost'),
-          port: config.get<number>('REDIS_PORT', 6379),
+          url: config.get('REDIS_URL'),
         },
       }),
       inject: [ConfigService],
