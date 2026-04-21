@@ -14,8 +14,7 @@ services:
   redis:
     image: redis:latest
     container_name: redis-ridefolio
-    environment:
-      - REDIS_ARGS=--requirepass password --appendonly yes
+    command: ["redis-server", "--requirepass", "password", "--appendonly", "yes"]
     restart: unless-stopped
     ports:
       - "6379:6379"
