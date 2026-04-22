@@ -15,7 +15,6 @@ export class S3Service implements OnModuleInit {
   private readonly logger = new Logger(S3Service.name);
   private client: S3Client;
   private bucket: string;
-  private s3Prefix: string;
 
   constructor(private readonly config: ConfigService) {}
 
@@ -25,12 +24,11 @@ export class S3Service implements OnModuleInit {
     const bucket = this.config.get<string>('S3_BUCKET');
     const accessKeyId = this.config.get<string>('S3_ACCESS_KEY_ID');
     const secretAccessKey = this.config.get<string>('S3_SECRET_ACCESS_KEY');
-    const prefix = this.config.get<string>('S3_PREFIX');
 
-    if (!endpoint || !region || !bucket || !accessKeyId || !secretAccessKey || !prefix) {
+    if (!endpoint || !region || !bucket || !accessKeyId || !secretAccessKey) {
       this.logger.warn(
         'S3 is not configured — file uploads will fail.' +
-          ' Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_PREFIX, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.',
+          ' Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.',
       );
       return;
     }
@@ -44,8 +42,6 @@ export class S3Service implements OnModuleInit {
       forcePathStyle: true, // Required for Hetzner S3-compatible storage
     });
 
-    this.s3Prefix = prefix;
-
     try {
       await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
       this.logger.log(`S3 connected: ${endpoint} / ${this.bucket}`);
@@ -57,13 +53,19 @@ export class S3Service implements OnModuleInit {
   }
 
   async upload(buffer: Buffer): Promise<string> {
-    const s3Key = this.s3Prefix + '/userFiles/' + crypto.randomUUID();
+    const s3Key = crypto.randomUUID();
 
     await this.client.send(
       new PutObjectCommand({
         Bucket: this.bucket,
         Key: s3Key,
         Body: buffer,
+        ContentType: 'application/octet-stream', // encrypted blobs are opaque
+        ChecksumAlgorithm: 'SHA256', // S3-side integrity check on upload
+        Metadata: {
+          // version of your encryption scheme, so you can migrate later
+          'x-ridefolio-enc-version': '1',
+        },
       }),
     );
 
@@ -118,7 +120,6 @@ export class S3Service implements OnModuleInit {
     const response = await this.client.send(
       new ListObjectsV2Command({
         Bucket: this.bucket,
-        Prefix: this.s3Prefix,
         ContinuationToken: continuationToken,
       }),
     );
