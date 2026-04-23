@@ -193,16 +193,18 @@ const handleCreateVehicleClick = () => {
         </SidebarMenuItem>
         <div
           v-if="user && entitlements && entitlements.maxFileStorageBytes !== 0"
-          class="bg-card my-2 space-y-2 rounded border px-3 py-2"
+          class="bg-muted/50 my-2 space-y-2 rounded border px-3 py-2"
         >
           <!--  header -->
           <div class="flex items-end justify-between gap-4">
             <Label class="text-muted-foreground wfu">Current Plan </Label>
-            <Badge variant="secondary" class="ml-auto capitalize">{{ capitalize(user.subscriptionPlan.code) }}</Badge>
+            <UBadge variant="subtle" class="ml-auto capitalize">
+              {{ capitalize(user.subscriptionPlan.code) }}
+            </UBadge>
           </div>
 
           <!--  progress bar -->
-          <Progressbar :percent="(entitlements.usedFileStorageBytes / entitlements.maxFileStorageBytes) * 100" />
+          <UProgress :modelValue="(entitlements.usedFileStorageBytes / entitlements.maxFileStorageBytes) * 100" />
           <div class="flex justify-between">
             <span class="text-muted-foreground text-xs">
               {{ formatBytes(entitlements.usedFileStorageBytes) }} used
