@@ -30,7 +30,7 @@ const props = defineProps<{
         :key="vehicle.vehicleData.id"
         :class="
           cn(
-            'group bg-muted/30 focus-visible:ring-ring/50 transition-[size, shadow] flex aspect-4/3 shrink-0 cursor-pointer flex-col overflow-hidden rounded border duration-200 outline-none hover:shadow-md focus-visible:ring-[3px]',
+            'group bg-background hover:bg-muted/50 focus-visible:ring-ring/50 transition-[size, shadow] flex aspect-4/3 shrink-0 cursor-pointer flex-col overflow-hidden rounded border duration-200 outline-none hover:shadow-md focus-visible:ring-[3px]',
             props.size === 'sm' && 'w-16',
             props.size === 'md' && 'w-42',
             props.size === 'lg' && 'h-48 lg:h-68',
@@ -46,7 +46,7 @@ const props = defineProps<{
             hover-effect
             class="bg-card relative overflow-hidden rounded-b-none"
           />
-          <div class="to-muted/30 dark:to-background absolute bottom-0 h-1/4 bg-linear-to-b from-transparent" />
+          <div class="to-background dark:to-background absolute bottom-0 h-1/4 bg-linear-to-b from-transparent" />
         </div>
 
         <!-- text -->
@@ -65,8 +65,8 @@ const props = defineProps<{
             </span>
           </div>
           <div class="flex items-start gap-1">
-            <Badge v-if="vehicle.isOwnerUser" variant="muted"> <Icon name="user" /> Private</Badge>
-            <Badge v-else variant="secondary"> <Icon name="users" /> {{ vehicle.group?.name }}</Badge>
+            <UBadge v-if="vehicle.isOwnerUser" variant="soft" color="neutral" icon="lucide:user"> Private</UBadge>
+            <UBadge v-else variant="subtle" icon="lucide:users"> {{ vehicle.group?.name }}</UBadge>
           </div>
         </div>
       </RouterLink>
