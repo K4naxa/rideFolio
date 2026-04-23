@@ -43,10 +43,9 @@ const MAX_ITEMS = 8;
         v-else-if="!displayedItems || displayedItems.length === 0"
         title="Shopping list is empty"
         description="Add items you need for your vehicles."
-        variant="soft"
       />
 
-      <ul v-else class="bg-elevated/50 divide-y overflow-x-hidden rounded border">
+      <ul v-else class="divide-y overflow-x-hidden rounded border">
         <li
           v-for="item in displayedItems.slice(0, MAX_ITEMS)"
           :key="item.id"
@@ -55,14 +54,14 @@ const MAX_ITEMS = 8;
           <Checkbox
             :model-value="item.isPurchased"
             @update:model-value="toggleItem({ itemId: item.id, purchased: !item.isPurchased })"
-            class="group-hover:bg-accent/10 group-hover:border-foreground/50 size-5 bg-transparent"
+            class="group-hover:border-foreground/50 size-5 bg-transparent"
             variant="secondary"
           />
           <div class="flex w-full items-center justify-between gap-4">
-            <span class="shopping-strike text-sm" :class="item.isPurchased && 'text-muted-foreground purchased'">
+            <span class="shopping-strike" :class="item.isPurchased && 'text-muted-foreground purchased'">
               {{ item.name }}
             </span>
-            <span class="text-muted-foreground shrink-0 text-xs" v-if="item.price">
+            <span class="text-muted-foreground shrink-0 text-sm" v-if="item.price">
               {{ item.price }} {{ currencySymbol }}
             </span>
           </div>

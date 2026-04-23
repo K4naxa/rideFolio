@@ -38,7 +38,7 @@ async function handleDeleteQuicklink(id: string) {
     </header>
 
     <!-- Content -->
-    <div class="scrollbar-macos bg-elevated/50 relative flex flex-col divide-y overflow-y-auto rounded border">
+    <div class="scrollbar-macos relative flex flex-col divide-y overflow-y-auto rounded border">
       <!-- Loader -->
       <template v-if="isLoading">
         <Spinner />

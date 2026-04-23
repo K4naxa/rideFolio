@@ -15,7 +15,6 @@ import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
       icon="lucide:calendar"
       title="Coming soon"
       description="Service reminders and scheduled maintenance will show up here."
-      variant="soft"
     />
   </section>
 </template>

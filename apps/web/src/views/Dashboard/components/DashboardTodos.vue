@@ -50,7 +50,7 @@ const MAX_ITEMS = 6;
       </div>
     </header>
 
-    <div class="scrollbar-macos max-h-96 overflow-y-auto">
+    <div class="scrollbar-macos max-h-96 overflow-y-auto p-0.5">
       <div v-if="isLoading" class="grid h-32 place-items-center">
         <Spinner class="text-muted-foreground size-8" />
       </div>
@@ -58,7 +58,6 @@ const MAX_ITEMS = 6;
       <UEmpty
         title="No Pending to-dos"
         description="Create one to start tracking tasks."
-        variant="soft"
         v-else-if="displayedTodos.length === 0"
       />
 
