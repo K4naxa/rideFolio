@@ -40,7 +40,7 @@ const MAX_ITEMS = 4;
       v-else-if="!notes || notes.length === 0"
       title="No notes yet"
       description="Jot down something about your vehicles."
-      variant="subtle"
+      variant="soft"
     />
     <ul v-else class="gaps-md grid grid-cols-1 md:grid-cols-2">
       <NoteItem v-for="note in notes.slice(0, MAX_ITEMS)" :key="note.id" :note="note" @note-click="handleNoteClick" />

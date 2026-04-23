@@ -58,7 +58,7 @@ const MAX_ITEMS = 6;
       <UEmpty
         title="No Pending to-dos"
         description="Create one to start tracking tasks."
-        variant="subtle"
+        variant="soft"
         v-else-if="displayedTodos.length === 0"
       />
 
