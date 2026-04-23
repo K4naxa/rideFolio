@@ -44,20 +44,7 @@ const router = createRouter({
       path: "/onboarding",
       name: "Onboarding",
       component: () => import("@/views/Onboarding/OnboardingView.vue"),
-      redirect: { name: "onboarding-preferences" },
       meta: { requiresAuth: true },
-      children: [
-        {
-          path: "preferences",
-          name: "onboarding-preferences",
-          component: () => import("@/views/Onboarding/OnboardingPreferencesView.vue"),
-        },
-        {
-          path: "add-vehicle",
-          name: "onboarding-add-vehicle",
-          component: () => import("@/views/Onboarding/OnboardingAddVehicleView.vue"),
-        },
-      ],
     },
     {
       path: "/",
@@ -168,8 +155,8 @@ router.beforeEach(async (to) => {
     const isAdmin = sessionResult.data?.user?.role === "admin";
 
     if (isAuthenticated && !sessionResult.data?.user.onboardingCompleted) {
-      if (to.name !== "onboarding-preferences" && !to.path.startsWith("/onboarding")) {
-        return { name: "onboarding-preferences" };
+      if (to.name !== "Onboarding" && !to.path.startsWith("/onboarding")) {
+        return { name: "Onboarding" };
       }
     }
 
