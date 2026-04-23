@@ -116,6 +116,39 @@ img {
   transition: transform 0.2s ease-out;
 }
 
+/* Theme colors */
+@theme static {
+  --color-neutral-50: oklch(98.5% 0 0);
+  --color-neutral-100: oklch(97% 0 0);
+  --color-neutral-200: oklch(92.2% 0 0);
+  --color-neutral-300: oklch(87% 0 0);
+  --color-neutral-400: oklch(70.8% 0 0);
+  --color-neutral-500: oklch(55.6% 0 0);
+  --color-neutral-600: oklch(43.9% 0 0);
+  --color-neutral-700: oklch(37.1% 0 0);
+  --color-neutral-800: oklch(26.9% 0 0);
+  --color-neutral-900: oklch(16.5% 0 0);
+  --color-neutral-950: oklch(12.5% 0 0);
+
+
+  --color-sand-50: hsl(0, 0%, 98%);
+  --color-sand-100: hsl(37, 0%, 96%);
+  --color-sand-200: hsl(37, 6%, 90%);
+  --color-sand-300: hsl(40, 6%, 83%);
+  --color-sand-400: hsl(40, 5%, 64%);
+  --color-sand-500: hsl(40, 5%, 45%);
+  --color-sand-600: hsl(40, 5%, 32%);
+  --color-sand-700: hsl(40, 5%, 25%);
+  --color-sand-800: hsl(40, 6%, 15%);
+  --color-sand-900: hsl(40, 10%, 9%);
+  --color-sand-950: hsl(40, 14%, 4%);
+
+
+  --color-primary: hsl(38, 72%, 50%);
+  --color-primary-foreground: hsl(40, 8%, 98%);
+
+}
+
 /* Custom colors */
 @theme {
   /* Sizing & Spacing */
@@ -129,21 +162,6 @@ img {
   --app-header-height: 3.5rem;
 
 
-  --color-sand-850: hsl(40 10% 12%);
-
-  --color-sand-50: hsl(40, 20%, 99%);
-  --color-sand-100: hsl(40, 18%, 97%);
-  --color-sand-150: hsl(40, 20%, 95%);
-  --color-sand-200: hsl(40, 22%, 89%);
-  --color-sand-300: hsl(40, 18%, 78%);
-  --color-sand-400: hsl(41.5 16.9% 69.8%);
-  --color-sand-500: hsl(40.9 10% 56.9%);
-  --color-sand-600: hsl(42.4 7.6% 44.1%);
-  --color-sand-700: hsl(41.5 8% 32%);
-  --color-sand-800: hsl(46.7 8.6% 20.6%);
-  --color-sand-900: hsl(36 9.4% 10.4%);
-  --color-sand-930: hsl(40 15% 5%);
-  --color-sand-950: hsl(40 14.3% 4.1%);
 
 
 }
@@ -154,14 +172,12 @@ img {
 @theme {
   --animate-spinner-dash: spinner-dash 2s ease-in-out infinite;
 
-  --surface-0: var(--color-sand-50); /* page background — warm gray, 95% */
-  --surface-1: var(--color-sand-100); /* cards, panels — bright warm white, 99% */
-  --surface-2: var(--color-sand-150); /* muted, inputs, table headers — 92% */
-  --surface-3: var(--color-sand-200); /* borders, tooltips — 87% */
+  --surface-0: var(--ui-bg); /* page background — warm gray, 95% */
+  --surface-1: var(--ui-bg); /* cards, panels — bright warm white, 99% */
+
+  --surface-2: color-mix(in oklab, var(--ui-bg-elevated) 50%, transparent);
+  --surface-3: var(--ui-bg-elevated); /* borders, tooltips — 87% */
   /* Foreground always reads off its surface number */
-  --on-surface-strong: hsl(40, 10%, 14%);
-  --on-surface-medium: hsl(40, 12%, 36%);
-  --on-surface-subtle: hsl(40, 12%, 70%);
 
 
   /* Backgrounds */
@@ -169,7 +185,7 @@ img {
   --color-background-light: var(--color-sand-50);
 
   --color-card: var(--surface-1);
-  --color-muted: var(--surface-2);
+  --color-muted: var(--ui-bg-muted);
   --color-popover: var(--surface-1);
 
   /* Hover */
@@ -178,15 +194,14 @@ img {
 
 
   /* Texts */
-  --color-foreground: var(--on-surface-strong);
-  --color-card-foreground: var(--on-surface-strong);
-  --color-popover-foreground: var(--color-card-foreground);
-  --color-muted-foreground: var(--on-surface-medium);
+  --color-foreground: var(--ui-text);
+  --color-card-foreground: var(--ui-text);
+  --color-popover-foreground: var(--ui-text);
+  --color-muted-foreground: var(--ui-text-muted);
 
 
   /* App Colors */
-  --color-primary: hsl(38, 72%, 50%);
-  --color-primary-foreground: hsl(40, 8%, 98%);
+
   --color-accent: hsl(30, 65%, 42%) ;
   --color-accent-foreground: hsl(39, 10%, 98%);
 
@@ -195,15 +210,15 @@ img {
   --color-secondary-hover: hsl(45, 8%, 80%);
 
   /* Lines */
-  --color-border: var(--surface-3);
+  --color-border: var(--ui-border);
   --color-input: var(--surface-2);
   --color-ring: var(--color-primary);
   --color-sidebar-accent: var(--surface-2);
-  --color-sidebar-accent-foreground: var(--on-surface-strong);
+  --color-sidebar-accent-foreground: var(--ui-text);
 
   /* Tables */
   --color-table-header-background: var(--surface-2);
-  --color-table-header-foreground: var(--on-surface-strong);
+  --color-table-header-foreground: var(--ui-text);
   --color-table-row-hover: var(--surface-2);
 
 
@@ -265,18 +280,7 @@ img {
 
   .dark {
 
-    --surface-0: var(--color-sand-950); /* page background */
-    --surface-1: var(--color-sand-900); /* cards, panels */
-    --surface-2: var(--color-sand-800); /* popovers, dropdowns (float above cards) */
-    --surface-3: var(--color-sand-700); /* tooltips, modals */
 
-    /* Foreground always reads off its surface number */
-    --on-surface-strong: hsl(40, 8%, 93%);
-    --on-surface-medium: hsl(40, 9%, 62%);
-    --on-surface-subtle: hsl(40, 7%, 35%);
-
-    --color-border: var(--surface-2);
-    --color-background-light: var(--color-sand-930);
 
 
     /* ── Status ──────────────────────────────── */
@@ -606,4 +610,3 @@ html.theme-transitioning [class*="border-"] {
   fill 250ms cubic-bezier(0.4, 0, 0.2, 1),
   stroke 250ms cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
-
