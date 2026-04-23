@@ -48,9 +48,14 @@ const isMobile = useIsMobile();
         To-dos
       </h2>
 
-      <Button @click="modalStore.onOpen('createTodo')" variant="ghost" size="icon-sm" class="shrink-0 cursor-pointer">
-        <Icon name="plus" />
-      </Button>
+      <UButton
+        @click="modalStore.onOpen('createTodo')"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        class="shrink-0"
+        icon="lucide:plus"
+      />
     </div>
 
     <div v-if="isTodosLoading" class="grid flex-1 place-items-center">
@@ -59,12 +64,11 @@ const isMobile = useIsMobile();
 
     <FetchError v-else-if="isTodosError" title="Failed to load to-dos" :refetch :isFetching />
 
-    <Empty v-else-if="displayedTodos.length === 0" class="card">
-      <EmptyHeader>
-        <EmptyTitle>No pending to-dos</EmptyTitle>
-        <EmptyDescription>Create one to start tracking tasks.</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <UEmpty
+      v-else-if="displayedTodos.length === 0"
+      title="No Pending to-dos"
+      description="Create one to start tracking tasks."
+    />
 
     <ScrollableNav v-else-if="isMobile">
       <div class="scrollbar-macos flex overflow-y-auto py-2 lg:h-full">
