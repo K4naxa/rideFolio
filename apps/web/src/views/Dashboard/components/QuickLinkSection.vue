@@ -38,7 +38,7 @@ async function handleDeleteQuicklink(id: string) {
     </header>
 
     <!-- Content -->
-    <div class="scrollbar-macos card relative flex flex-col divide-y overflow-y-auto rounded border">
+    <div class="scrollbar-macos bg-elevated/50 relative flex flex-col divide-y overflow-y-auto rounded border">
       <!-- Loader -->
       <template v-if="isLoading">
         <Spinner />
@@ -46,7 +46,7 @@ async function handleDeleteQuicklink(id: string) {
 
       <!-- Error -->
       <FetchError v-else-if="isError" title="Failed to load quick links" :refetch :isFetching class="border-0" />
-      <TransitionGroup v-else name="list" tag="ul">
+      <TransitionGroup v-else name="list" tag="ul" class="divide-y">
         <!-- Quicklinks -->
         <a
           v-for="link in links"
