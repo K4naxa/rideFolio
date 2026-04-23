@@ -26,7 +26,7 @@ defineExpose({
         :type="currentVehicle?.vehicleData.type.code"
         class="absolute inset-0 h-60 w-full rounded-none"
       />
-      <div class="absolute inset-0 bg-transparent md:bg-black/30" />
+      <div class="absolute inset-0 md:bg-black/30" />
     </div>
 
     <div class="relative z-10 -mt-14">
@@ -51,16 +51,16 @@ defineExpose({
             </div>
 
             <!-- Details -->
-            <ScrollableNav class="mt-2 flex shrink-0 gap-x-4 gap-y-1 overflow-hidden lg:gap-x-8">
+            <ScrollableNav class="mt-2 flex shrink-0 gap-x-4 gap-y-1 overflow-hidden lg:gap-x-6">
               <!-- Make -->
               <span
                 v-if="currentVehicle?.vehicleData.make"
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 Make:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.make }}
-                </Badge>
+                </UBadge>
               </span>
 
               <span
@@ -68,9 +68,9 @@ defineExpose({
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 Model:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.model }}
-                </Badge>
+                </UBadge>
               </span>
 
               <span
@@ -78,9 +78,9 @@ defineExpose({
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 Year:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.year }}
-                </Badge>
+                </UBadge>
               </span>
 
               <span
@@ -88,9 +88,9 @@ defineExpose({
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 License:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.licensePlate }}
-                </Badge>
+                </UBadge>
               </span>
 
               <span
@@ -98,9 +98,9 @@ defineExpose({
                 class="text-muted-foreground hidden items-center gap-2 text-base lg:flex"
               >
                 VIN:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.vin }}
-                </Badge>
+                </UBadge>
               </span>
             </ScrollableNav>
           </div>
