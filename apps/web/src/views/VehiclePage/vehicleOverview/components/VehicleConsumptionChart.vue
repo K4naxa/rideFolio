@@ -6,13 +6,10 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useVehicleConsumptionChart } from "@/lib/queries/vehicles/vehicle-queries";
 import FetchError from "@/components/ui/FetchError.vue";
-import Badge from "@/components/ui/badge/Badge.vue";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
 import { Card, CardHeader } from "@/components/ui/card";
 
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
-import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
-import { Button } from "@/components/ui/button";
 import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
 import { type ConsumptionChartFilterValues } from "@repo/validation";
 
@@ -49,12 +46,12 @@ const avgConsumptionValue = computed(() => {
     </header>
 
     <!-- Chart -->
-    <Card class="relative flex h-full w-full flex-1 pb-0! shadow-none">
+    <Card class="border-border bg-muted/50 relative flex h-full w-full flex-1 pb-0! shadow-none">
       <CardHeader class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">Avg.</span>
 
-          <Badge variant="secondary" class="bg-muted items-center gap-1 text-sm">
+          <UBadge label="Avg." variant="secondary" class="bg-muted items-center gap-1 text-sm">
             <span v-if="avgConsumptionValue" class="text-foreground font-medium">
               {{ avgConsumptionValue }}
             </span>
@@ -63,18 +60,12 @@ const avgConsumptionValue = computed(() => {
             <span v-if="chartData?.length" class="text-muted-foreground text-xs">
               {{ chartData[0].consumption?.unit ?? "L" }}
             </span>
-          </Badge>
+          </UBadge>
         </div>
 
-        <ResponsivePopover>
-          <template #trigger>
-            <Button class="ml-auto" variant="outline"> Last 30 refills</Button>
-          </template>
-          <template #content> </template>
-          <template #footer>
-            <Button variant="secondary" class="w-full">Filter</Button>
-          </template>
-        </ResponsivePopover>
+        <UButton variant="outline" color="neutral" trailing-icon="lucide:chevron-down" disabled>
+          Last 30 refills
+        </UButton>
       </CardHeader>
       <div class="relative flex-1">
         <ConsumptionChart :chart-data="chartData" />
