@@ -100,6 +100,7 @@ const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.valu
                 color="neutral"
                 exact
                 active-class="bg-primary! text-primary-foreground!"
+                class="shrink-0"
               >
                 <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
                 <span class="">{{ tab.label }}</span>
