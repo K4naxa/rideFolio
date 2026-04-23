@@ -17,6 +17,18 @@ export default defineConfig({
           primary: "#DB9824FF",
           neutral: "sand" as "neutral",
         },
+
+        empty: {
+          variants: {
+            variant: {
+              soft: {
+                root: "bg-elevated/50",
+                title: "text-toned",
+                description: "text-muted",
+              },
+            },
+          },
+        },
       },
     }),
     vueJsx(),
