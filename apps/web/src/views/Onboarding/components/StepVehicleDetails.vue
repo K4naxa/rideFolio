@@ -1,0 +1,109 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { ErrorMessage, Field } from "vee-validate";
+
+import FormInput from "@/components/forms/FormInput.vue";
+import Label from "@/components/ui/label/Label.vue";
+import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
+
+import { FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
+
+const props = defineProps<{ odometerType?: string }>();
+const formState = defineModel("formState", {
+  required: true,
+});
+
+const odometerTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
+  Object.values(ODOMETER_TYPES).map((type) => ({ value: type.code, label: type.label })),
+);
+const fuelTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
+  Object.values(FUEL_TYPES).map((type) => ({ value: type.code, label: type.label })),
+);
+</script>
+
+<template>
+  <section class="flex flex-1 flex-col gap-7">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight md:text-3xl">A few details</h1>
+      <p class="text-muted-foreground mt-1.5 text-[15px]">
+        Everything below is optional — skip if you'd rather add them later.
+      </p>
+    </div>
+
+    <div class="space-y-5">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <UFormField label="Odometer type" name="odometerType">
+          <ResponsiveSelect
+            :options="odometerTypeOptions"
+            :modelValue="formState.odometerType"
+            placeholder="Select the odometer type"
+            title="Select the vehicles odometer type"
+            triggerClass="inputField"
+            @update:model-value="formState.odometerType = $event"
+          />
+        </UFormField>
+
+        <UFormField label="Fuel type" name="fuelType">
+          <ResponsiveSelect
+            :options="fuelTypeOptions"
+            :modelValue="formState.fuelType"
+            placeholder="Select the fuel type"
+            title="Select the vehicles fuel type"
+            triggerClass="inputField"
+            @update:model-value="formState.fuelType = $event"
+          />
+        </UFormField>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <UFormField label="Odometer" name="odometer">
+          <Input
+            v-model="formState.odometer"
+            placeholder="300 000"
+            type="number"
+            autocomplete="off"
+            :min="0"
+            input-mode="numeric"
+            :suffix="getOdometerUnit(props.odometerType)"
+            data-cy="odometer"
+          />
+        </UFormField>
+        <UFormField label="Year" name="year">
+          <Input
+            v-model="formState.year"
+            placeholder="Year of manufacture"
+            type="number"
+            autocomplete="off"
+            :min="1900"
+            :max="new Date().getFullYear()"
+            data-cy="year"
+          />
+        </UFormField>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <UFormField label="VIN" name="vin">
+          <Input
+            v-model="formState.vin"
+            placeholder="14 character VIN"
+            toUpperCase
+            type="text"
+            data-cy="vin"
+            autocomplete="off"
+          />
+        </UFormField>
+        <UFormField name="licensePlate" label="License plate">
+          <Input
+            v-model="formState.licensePlate"
+            placeholder="ABC-123"
+            toUpperCase
+            type="text"
+            autocomplete="off"
+            data-cy="license-plate"
+            :maxLength="10"
+          />
+        </UFormField>
+      </div>
+    </div>
+  </section>
+</template>

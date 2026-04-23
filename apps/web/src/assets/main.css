@@ -17,7 +17,6 @@ html {
 /* !IMPORTANT: Fixes pixelation from downscaled images with object-cover */
 img {
   overflow-clip-margin: unset;
-  overflow: visible;
   transform: translate3d(0, 0, 1px);
 }
 
