@@ -91,24 +91,19 @@ const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.valu
         <MainContentWrapper class="bg-background items-center">
           <div class="w-full">
             <ScrollableNav class="flex w-full gap-2">
-              <RouterLink
+              <UButton
+                :to="tab.to"
                 v-for="tab in VEHICLE_TABS"
                 :key="tab.id"
-                :to="tab.to"
-                v-slot="{ isExactActive, navigate }"
                 draggable="false"
-                custom
+                variant="outline"
+                color="neutral"
+                exact
+                active-class="bg-primary! text-primary-foreground!"
               >
-                <Button
-                  :variant="isExactActive ? 'default' : 'outline'"
-                  :value="tab.id"
-                  @click="navigate"
-                  class="cursor-pointer transition-colors duration-300 ease-in-out"
-                >
-                  <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
-                  <span class="">{{ tab.label }}</span>
-                </Button>
-              </RouterLink>
+                <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
+                <span class="">{{ tab.label }}</span>
+              </UButton>
             </ScrollableNav>
           </div>
         </MainContentWrapper>
