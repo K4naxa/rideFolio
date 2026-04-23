@@ -22,8 +22,8 @@ const props = defineProps<{
 </script>
 
 <template>
-  <ScrollableNav>
-    <nav v-if="vehicles && vehicles.length > 0" class="flex gap-4 py-0.5 md:gap-6">
+  <ScrollableNav v-if="vehicles && vehicles.length">
+    <nav class="flex gap-4 py-0.5 md:gap-6">
       <RouterLink
         :to="'/vehicles/' + vehicle.vehicleData.id"
         v-for="vehicle in vehicles"
@@ -71,10 +71,12 @@ const props = defineProps<{
         </div>
       </RouterLink>
     </nav>
-    <div v-else class="text-muted-foreground h-fit text-center">
-      <h4>No Vehicles available</h4>
-      <p class="text-muted-foreground text-sm">Create your first vehicle to get started!</p>
-      <Button @click="openCreateVehicleModal" class="mt-3 mb-1">Create Vehicle</Button>
-    </div>
   </ScrollableNav>
+  <UEmpty
+    v-else
+    title="No Vehicles available"
+    description="Create your first vehicle to get started!"
+    :actions="[{ label: 'Create Vehicle', onClick: openCreateVehicleModal }]"
+    variant="outline"
+  />
 </template>
