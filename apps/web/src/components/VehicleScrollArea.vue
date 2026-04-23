@@ -39,15 +39,12 @@ const props = defineProps<{
         "
       >
         <!-- Vehicle image / type icon -->
-        <div class="relative flex h-3/4 flex-col">
-          <VehicleAvatar
-            :image="vehicle.vehicleData.image"
-            :type="vehicle.vehicleData.type.code"
-            hover-effect
-            class="bg-card relative overflow-hidden rounded-b-none"
-          />
-          <div class="to-background dark:to-background absolute bottom-0 h-1/4 bg-linear-to-b from-transparent" />
-        </div>
+        <VehicleAvatar
+          :image="vehicle.vehicleData.image"
+          :type="vehicle.vehicleData.type.code"
+          hover-effect
+          class="relative h-3/4 overflow-hidden rounded-b-none"
+        />
 
         <!-- text -->
         <div class="flex h-fit gap-2 p-2 md:p-4">
