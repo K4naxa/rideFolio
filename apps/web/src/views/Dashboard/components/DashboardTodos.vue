@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
 import TodoInteractive from "@/components/todos/TodoInteractive.vue";
-import Button from "@/components/ui/button/Button.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { useTodosAll } from "@/lib/queries/todos/todo-queries";
 import { computed, ref } from "vue";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { RouterLink } from "vue-router";
+
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
 const initialRenderTime = ref(Date.now());
@@ -47,12 +44,9 @@ const MAX_ITEMS = 6;
         To-dos
       </h2>
       <div class="flex items-center gap-1">
-        <Button variant="link" size="sm" as-child class="text-muted-foreground h-auto p-0 text-xs">
-          <RouterLink to="/todos" class="flex items-center gap-1">
-            View all
-            <Icon name="arrowRight" class="size-3" />
-          </RouterLink>
-        </Button>
+        <UButton to="/todos" color="neutral" trailing-icon="lucide:chevron-right" size="sm" variant="link">
+          View all
+        </UButton>
       </div>
     </header>
 
@@ -61,12 +55,13 @@ const MAX_ITEMS = 6;
         <Spinner class="text-muted-foreground size-8" />
       </div>
       <FetchError v-else-if="isError" title="Failed to load to-dos" :refetch :isFetching />
-      <Empty v-else-if="displayedTodos.length === 0" class="card">
-        <EmptyHeader>
-          <EmptyTitle>No pending to-dos</EmptyTitle>
-          <EmptyDescription>Create one to start tracking tasks.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <UEmpty
+        title="No Pending to-dos"
+        description="Create one to start tracking tasks."
+        variant="subtle"
+        v-else-if="displayedTodos.length === 0"
+      />
+
       <ul v-else class="flex flex-col gap-2">
         <TodoInteractive v-for="todo in displayedTodos.slice(0, MAX_ITEMS)" :key="todo.id" :todo="todo" show-vehicle />
       </ul>
