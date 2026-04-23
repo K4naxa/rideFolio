@@ -6,10 +6,19 @@ import vueJsx from "@vitejs/plugin-vue-jsx";
 import tailwindcss from "@tailwindcss/vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { VitePWA } from "vite-plugin-pwa";
+import ui from "@nuxt/ui/vite";
 
 export default defineConfig({
   plugins: [
     vue(),
+    ui({
+      ui: {
+        colors: {
+          primary: "#DB9824FF",
+          neutral: "sand" as "neutral",
+        },
+      },
+    }),
     vueJsx(),
     tailwindcss(),
     vueDevTools(),

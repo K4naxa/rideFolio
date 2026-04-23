@@ -3,6 +3,8 @@
 @import "@fontsource/roboto/700.css";
 
 @import "tailwindcss";
+@import "@nuxt/ui";
+
 @import "tw-animate-css";
 
 html {
