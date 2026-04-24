@@ -79,13 +79,12 @@ const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.valu
       <VehicleControls />
     </MobilePageHeader>
 
-    <VehicleHero ref="vehicleHeroEl" class="-mt-(--app-header-height)" />
+  <div class="flex min-w-0 flex-1 flex-col">
+    <VehicleHero ref="vehicleHeroEl" class="-mt-(--ui-header-height) lg:mt-0" />
 
     <!-- Vehicle navigation tabs -->
     <div class="flex flex-1 flex-col">
-      <nav
-        class="sticky top-(--app-header-height) z-10 mb-0 flex h-(--vehicle-navbar-height) place-content-end md:static"
-      >
+      <nav class="bg-background sticky top-0 z-10 mb-0 flex place-content-end py-1 md:static">
         <!-- Mobile nav -->
         <MainContentWrapper class="bg-background items-center">
           <div class="w-full">
@@ -97,8 +96,9 @@ const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.valu
                 draggable="false"
                 variant="outline"
                 color="neutral"
+                active-color="primary"
+                active-variant="solid"
                 exact
-                active-class="bg-primary! text-primary-foreground!"
                 class="shrink-0"
               >
                 <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
@@ -118,9 +118,3 @@ const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.valu
     </div>
   </div>
 </template>
-
-<style>
-:root {
-  --vehicle-navbar-height: 2.5rem;
-}
-</style>
