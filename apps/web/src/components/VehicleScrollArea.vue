@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import Button from "./ui/button/Button.vue";
 import { useModalStore } from "@/stores/modal";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import Badge from "@/components/ui/badge/Badge.vue";
 import Label from "@/components/ui/label/Label.vue";
-import Icon from "./icons/Icon.vue";
 import { cn } from "@/lib/utils.ts";
 
 const { data: vehicles } = useVehiclesAll();

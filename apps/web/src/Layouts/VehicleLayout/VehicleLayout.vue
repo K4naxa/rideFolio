@@ -10,7 +10,6 @@ import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.v
 import { useElementBounding } from "@vueuse/core";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
-import { Button } from "@/components/ui/button";
 
 interface VehicleTab {
   to: string;

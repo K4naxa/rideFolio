@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ErrorMessage, Field } from "vee-validate";
 
-import FormInput from "@/components/forms/FormInput.vue";
-import Label from "@/components/ui/label/Label.vue";
 import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
 
 import { FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";

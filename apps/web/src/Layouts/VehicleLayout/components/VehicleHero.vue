@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import Badge from "@/components/ui/badge/Badge.vue";
-
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-
 import { useTemplateRef } from "vue";
 
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";

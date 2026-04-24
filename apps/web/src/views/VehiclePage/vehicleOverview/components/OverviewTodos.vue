@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useVehicleTodos } from "@/lib/queries/todos/todo-queries";
@@ -8,9 +7,7 @@ import { computed, ref } from "vue";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 
 import TodoInteractive from "@/components/todos/TodoInteractive.vue";
-import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import FetchError from "@/components/ui/FetchError.vue";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
