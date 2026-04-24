@@ -9,7 +9,6 @@ import { useModalStore } from "@/stores/modal";
 import TodoTable from "@/views/VehiclePage/VehicleTodos/components/TodoTable.vue";
 import { computed } from "vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
-import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
 import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
@@ -60,58 +59,56 @@ const filteredTodos = computed(() => {
 });
 </script>
 <template>
-  <MainContentWrapper class="md:pt-8 lg:pt-20">
-    <template #mobile-header>
-      <MobilePageHeader class="justify-between">
-        <span class="text-lg font-medium"> Your Todos </span>
+  <Teleport to="#page-header-title" defer>
+    <span class="text-lg font-medium">Your Todos</span>
+  </Teleport>
 
-        <div class="flex gap-2">
-          <ResponsivePopover title="Filters">
-            <template #trigger>
-              <Button variant="outline" class="relative flex">
-                <Icon name="filter" />
-                <span class="hidden sm:inline">Filters</span>
-                <span
-                  v-if="vehicleIdFilter"
-                  class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
-                >
-                  1
-                </span>
-              </Button>
-            </template>
+  <Teleport to="#page-header-actions" defer>
+    <ResponsivePopover title="Filters">
+      <template #trigger>
+        <Button variant="outline" class="relative flex">
+          <Icon name="filter" />
+          <span class="hidden sm:inline">Filters</span>
+          <span
+            v-if="vehicleIdFilter"
+            class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
+          >
+            1
+          </span>
+        </Button>
+      </template>
 
-            <template #content>
-              <div class="gaps-sm flex flex-col md:w-sm">
-                <div>
-                  <VehicleSelect
-                    placeholder="Filter by vehicle"
-                    :value="vehicleIdFilter"
-                    @value-change="(value) => (vehicleIdFilter = value)"
-                  />
-                </div>
-              </div>
-            </template>
-
-            <template #footer="{ close }">
-              <Button
-                variant="outline"
-                @click="
-                  clearAllFilters();
-                  close();
-                "
-              >
-                Clear filters
-              </Button>
-            </template>
-          </ResponsivePopover>
-
-          <Button variant="default" size="icon" @click="modalStore.onOpen('createTodo')">
-            <Icon name="plus" class="stroke-current" />
-          </Button>
+      <template #content>
+        <div class="gaps-sm flex flex-col md:w-sm">
+          <div>
+            <VehicleSelect
+              placeholder="Filter by vehicle"
+              :value="vehicleIdFilter"
+              @value-change="(value) => (vehicleIdFilter = value)"
+            />
+          </div>
         </div>
-      </MobilePageHeader>
-    </template>
+      </template>
 
+      <template #footer="{ close }">
+        <Button
+          variant="outline"
+          @click="
+            clearAllFilters();
+            close();
+          "
+        >
+          Clear filters
+        </Button>
+      </template>
+    </ResponsivePopover>
+
+    <Button variant="default" size="icon" @click="modalStore.onOpen('createTodo')">
+      <Icon name="plus" class="stroke-current" />
+    </Button>
+  </Teleport>
+
+  <MainContentWrapper class="md:pt-8 lg:pt-20">
     <!-- Header -->
     <header class="mb-4 hidden justify-between gap-4 md:flex">
       <h1>Your Todos</h1>

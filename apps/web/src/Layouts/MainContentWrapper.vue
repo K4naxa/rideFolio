@@ -8,10 +8,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div data-slot="main-content-wrapper" class="h-full w-full">
-    <slot name="mobile-header" />
-    <div :class="cn('mainContentPadding mx-auto h-full w-full max-w-370', props.class)">
-      <slot />
-    </div>
+  <div :class="cn('mainContentPadding mx-auto h-full w-full max-w-370', props.class)">
+    <slot />
   </div>
 </template>

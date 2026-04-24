@@ -43,7 +43,6 @@ import Label from "@/components/ui/label/Label.vue";
 import { useTimeAgoIntl } from "@vueuse/core";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
-import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import {
   Drawer,
@@ -145,14 +144,15 @@ async function handleRemoveMember() {
 </script>
 
 <template lang="html">
-  <MainContentWrapper class="lg:pt-20">
-    <template #mobile-header>
-      <MobilePageHeader class="justify-between">
-        <span class="text-lg font-medium"> {{ data?.name }} </span>
-        <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
-      </MobilePageHeader>
-    </template>
+  <Teleport to="#page-header-title" defer>
+    <span class="text-lg font-medium">{{ data?.name }}</span>
+  </Teleport>
 
+  <Teleport to="#page-header-actions" defer>
+    <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
+  </Teleport>
+
+  <MainContentWrapper class="lg:pt-20">
     <!-- Loading State -->
     <div v-if="isLoading" class="flex flex-col items-center py-20">
       <Spinner class="text-muted-foreground size-8" />

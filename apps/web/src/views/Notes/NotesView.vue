@@ -10,7 +10,6 @@ import Input from "../../components/ui/input/Input.vue";
 import Icon from "@/components/icons/Icon.vue";
 
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
-import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 import Skeleton from "../../components/ui/skeleton/Skeleton.vue";
@@ -67,53 +66,51 @@ const filteredNotes = computed(() => {
 </script>
 
 <template>
+  <Teleport to="#page-header-title" defer>
+    <span class="text-lg font-medium">Your Notes</span>
+  </Teleport>
+
+  <Teleport to="#page-header-actions" defer>
+    <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
+      <template #trigger>
+        <Button variant="outline" size="icon" class="relative">
+          <Icon name="filter" />
+          <span
+            v-if="vehicleIdFilter"
+            class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
+          >
+            1
+          </span>
+        </Button>
+      </template>
+
+      <template #content>
+        <VehicleSelect
+          placeholder="Select a vehicle"
+          :value="vehicleIdFilter"
+          @value-change="(value: string) => (vehicleIdFilter = value)"
+        />
+      </template>
+
+      <template #footer="{ close }">
+        <Button
+          variant="outline"
+          @click="
+            clearAllFilters();
+            close();
+          "
+        >
+          Clear filters
+        </Button>
+      </template>
+    </ResponsivePopover>
+
+    <Button variant="secondary" size="icon" @click="modalStore.onOpen('createNote')">
+      <Icon name="plus" class="stroke-current" />
+    </Button>
+  </Teleport>
+
   <MainContentWrapper class="flex flex-1 flex-col lg:pt-20">
-    <template #mobile-header>
-      <MobilePageHeader class="justify-between">
-        <span class="text-lg font-medium"> Your Notes </span>
-
-        <div class="flex gap-2">
-          <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
-            <template #trigger>
-              <Button variant="outline" size="icon" class="relative">
-                <Icon name="filter" />
-                <span
-                  v-if="vehicleIdFilter"
-                  class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
-                >
-                  1
-                </span>
-              </Button>
-            </template>
-
-            <template #content>
-              <VehicleSelect
-                placeholder="Select a vehicle"
-                :value="vehicleIdFilter"
-                @value-change="(value: string) => (vehicleIdFilter = value)"
-              />
-            </template>
-
-            <template #footer="{ close }">
-              <Button
-                variant="outline"
-                @click="
-                  clearAllFilters();
-                  close();
-                "
-              >
-                Clear filters
-              </Button>
-            </template>
-          </ResponsivePopover>
-
-          <Button variant="secondary" size="icon" @click="modalStore.onOpen('createNote')">
-            <Icon name="plus" class="stroke-current" />
-          </Button>
-        </div>
-      </MobilePageHeader>
-    </template>
-
     <header class="mb-4 hidden justify-between gap-4 md:flex">
       <h1>Your Notes</h1>
 

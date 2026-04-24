@@ -12,9 +12,7 @@ const isMobile = useIsMobile();
 
 <template>
   <section v-if="isMobile">
-    <div
-      class="bg-background/85 bottom-safe-area! fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 items-center border-t px-1 py-1 backdrop-blur-md"
-    >
+    <div class="bottom-safe-area grid grid-cols-5 items-center border-t px-1 pt-1">
       <!-- Dashboard -->
       <RouterLink
         to="/dashboard"

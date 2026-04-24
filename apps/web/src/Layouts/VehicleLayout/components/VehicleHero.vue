@@ -1,18 +1,11 @@
 <script setup lang="ts">
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { useTemplateRef } from "vue";
 
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 
 const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
-
-const vehicleHeroNameEl = useTemplateRef("vehicleHeroNameEl");
-defineExpose({
-  vehicleHeroNameEl,
-});
 </script>
 
 <template>
@@ -23,11 +16,11 @@ defineExpose({
         :type="currentVehicle?.vehicleData.type.code"
         class="absolute inset-0 h-60 w-full rounded-none"
       />
-      <div class="absolute inset-0 md:bg-black/30" />
+      <div class="absolute inset-0 lg:bg-black/30" />
     </div>
 
     <div class="relative z-10 -mt-14">
-      <MainContentWrapper class="flex w-full justify-between">
+      <UContainer>
         <div class="flex w-full gap-8">
           <VehicleAvatar
             :image="currentVehicle?.vehicleData.image"
@@ -38,7 +31,7 @@ defineExpose({
           <div class="grid min-h-24 w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
             <!-- Name -->
             <div class="flex w-full place-items-end justify-between gap-4 text-white text-shadow-md">
-              <h1 id="vehicle-hero-name" ref="vehicleHeroNameEl" class="truncate text-3xl leading-tight text-inherit">
+              <h1 id="vehicle-hero-name" class="truncate text-3xl leading-tight text-inherit">
                 {{ currentVehicle?.vehicleData.name || "Unnamed Vehicle" }}
               </h1>
 
@@ -102,7 +95,7 @@ defineExpose({
             </ScrollableNav>
           </div>
         </div>
-      </MainContentWrapper>
+      </UContainer>
     </div>
   </div>
 </template>
