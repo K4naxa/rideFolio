@@ -4,6 +4,7 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import type { HTMLAttributes } from "vue";
 import { useNotifications } from "@/lib/composables/useNotifications.ts";
 import { cn } from "@/lib/utils.ts";
+import NotificationTrigger from "@/components/notifications/NotificationTrigger.vue";
 
 defineProps<{
   wrapperClass?: HTMLAttributes["class"];
@@ -25,7 +26,7 @@ const { hasUnreadNotifications } = useNotifications();
   >
     <!-- Left: always the sidebar trigger -->
     <div class="relative">
-      <SidebarTrigger v-if="!hideSidebarTrigger" class="-ml-1 shrink-0" />
+      <NotificationTrigger />
 
       <div v-if="hasUnreadNotifications" class="absolute top-1 right-1 flex size-2">
         <span class="relative flex size-2">
