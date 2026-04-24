@@ -8,7 +8,9 @@ import { type IconProps } from "@/components/icons/Icon.vue";
 
 import { useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 
-const formState = defineModel("formState", {
+import type { CreateVehicleSchemaType } from "@repo/validation";
+
+const formState = defineModel<Partial<CreateVehicleSchemaType>>("formState", {
   required: true,
 });
 

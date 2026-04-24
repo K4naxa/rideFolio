@@ -213,7 +213,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
             loading-auto
             trailing-icon="lucide:check"
             data-cy="submit"
-            @click="form.submit()"
+            @click="form?.submit()"
           >
             Finish
           </UButton>

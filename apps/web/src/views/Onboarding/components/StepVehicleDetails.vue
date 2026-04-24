@@ -4,9 +4,10 @@ import { computed } from "vue";
 import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
 
 import { FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
+import type { CreateVehicleSchemaType } from "@repo/validation";
 
 const props = defineProps<{ odometerType?: string }>();
-const formState = defineModel("formState", {
+const formState = defineModel<Partial<CreateVehicleSchemaType>>("formState", {
   required: true,
 });
 
