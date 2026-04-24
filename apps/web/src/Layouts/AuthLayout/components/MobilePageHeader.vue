@@ -1,6 +1,5 @@
 <!-- components/layout/MobilePageHeader.vue -->
 <script setup lang="ts">
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import type { HTMLAttributes } from "vue";
 import { useNotifications } from "@/lib/composables/useNotifications.ts";
