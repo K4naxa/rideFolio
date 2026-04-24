@@ -11,11 +11,14 @@ const formState = defineModel<Partial<CreateVehicleSchemaType>>("formState", {
   required: true,
 });
 
-const odometerTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
-  Object.values(ODOMETER_TYPES).map((type) => ({ value: type.code, label: type.label })),
+type OdometerType = NonNullable<CreateVehicleSchemaType["odometerType"]>;
+type FuelType = NonNullable<CreateVehicleSchemaType["fuelType"]>;
+
+const odometerTypeOptions = computed<ResponsiveSelectOption<OdometerType>[]>(() =>
+  Object.values(ODOMETER_TYPES).map((type) => ({ value: type.code as OdometerType, label: type.label })),
 );
-const fuelTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
-  Object.values(FUEL_TYPES).map((type) => ({ value: type.code, label: type.label })),
+const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
+  Object.values(FUEL_TYPES).map((type) => ({ value: type.code as FuelType, label: type.label })),
 );
 </script>
 
