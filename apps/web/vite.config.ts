@@ -17,6 +17,9 @@ export default defineConfig({
           primary: "#DB9824FF",
           neutral: "sand" as "neutral",
         },
+        container: {
+          base: "max-w-370",
+        },
 
         empty: {
           variants: {
