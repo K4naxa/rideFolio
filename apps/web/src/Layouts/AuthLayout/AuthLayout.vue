@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import AppSidebar from "@/components/app-sidebar/AppSidebar.vue";
-import SidebarProvider from "@/components/ui/sidebar/SidebarProvider.vue";
 import MobileBottomNav from "./MobileBottomNav/MobileBottomNav.vue";
 </script>
 <template>
   <div class="flex flex-col" id="authLayout">
-    <SidebarProvider>
+    <UDashboardGroup storage="cookie" class="bg-background">
       <AppSidebar />
 
-      <main class="mb-24 flex min-w-0 flex-1 flex-col md:mb-0" id="authMainSection">
-        <div class="flex flex-1 flex-col">
-          <RouterView />
-        </div>
-      </main>
-    </SidebarProvider>
+      <UDashboardPanel>
+        <ResponsiveNotification />
+        <RouterView />
+      </UDashboardPanel>
+    </UDashboardGroup>
   </div>
   <MobileBottomNav />
 </template>
