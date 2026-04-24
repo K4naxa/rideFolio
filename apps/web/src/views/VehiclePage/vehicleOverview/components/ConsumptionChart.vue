@@ -37,26 +37,20 @@ function withAlpha(color: string, alpha: number): string {
 
 // Chart options
 const chartOptions = computed((): EChartsOption => {
-  if (!props.chartData || props.chartData.length === 0) {
-    return {};
-  }
+  const filtered = (props.chartData ?? []).filter((item) => typeof item.consumption?.value === "number");
 
-  const xAxisData = props.chartData
-    .filter((item) => typeof item.consumption?.value === "number")
-    .map((item) => {
-      const date = new Date(item.date);
-      return date.toLocaleDateString(undefined, {
-        month: "numeric",
-        day: "numeric",
-      });
+  const xAxisData = filtered.map((item) => {
+    const date = new Date(item.date);
+    return date.toLocaleDateString(undefined, {
+      month: "numeric",
+      day: "numeric",
     });
+  });
 
-  const yAxisData = props.chartData
-    .filter((item) => typeof item.consumption?.value === "number")
-    .map((item) => ({
-      value: item.consumption?.value,
-      itemData: item,
-    }));
+  const yAxisData = filtered.map((item) => ({
+    value: item.consumption?.value,
+    itemData: item,
+  }));
 
   return {
     tooltip: {
