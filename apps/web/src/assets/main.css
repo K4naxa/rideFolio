@@ -138,9 +138,9 @@ img {
   --color-sand-400: hsl(40, 5%, 64%);
   --color-sand-500: hsl(40, 5%, 45%);
   --color-sand-600: hsl(40, 5%, 32%);
-  --color-sand-700: hsl(40, 5%, 25%);
-  --color-sand-800: hsl(40, 6%, 15%);
-  --color-sand-900: hsl(40, 10%, 9%);
+  --color-sand-700: hsl(40, 8%, 25%);
+  --color-sand-800: hsl(40, 12%, 15%);
+  --color-sand-900: hsl(40, 10%, 6%);
   --color-sand-950: hsl(40, 14%, 4%);
 
 
@@ -159,7 +159,8 @@ img {
   /* Fonts (Recommended: Add Inter from Google Fonts) */
   --font-roboto: "Roboto", sans-serif;
 
-  --app-header-height: 3.5rem;
+  --ui-header-height: 3.5rem;
+
 
 
 
@@ -279,7 +280,6 @@ img {
   }
 
   .dark {
-
 
 
 
