@@ -51,7 +51,7 @@ const avgConsumptionValue = computed(() => {
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">Avg.</span>
 
-          <UBadge label="Avg." variant="secondary" class="bg-muted items-center gap-1 text-sm">
+          <UBadge label="Avg." variant="soft" color="neutral" class="items-center gap-1 text-sm">
             <span v-if="avgConsumptionValue" class="text-foreground font-medium">
               {{ avgConsumptionValue }}
             </span>
