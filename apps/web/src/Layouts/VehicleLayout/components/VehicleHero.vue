@@ -4,8 +4,15 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
+import { computed } from "vue";
 
 const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
+
+const shouldRenderDetails = computed(() => {
+  if (!currentVehicle.value) return;
+  const { vehicleData } = currentVehicle.value;
+  return vehicleData.make || vehicleData.model || vehicleData.year || vehicleData.licensePlate || vehicleData.vin;
+});
 </script>
 
 <template>
@@ -28,7 +35,7 @@ const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
             class="hidden aspect-video h-28 w-fit shrink-0 shadow-md shadow-black/30 lg:block"
           />
 
-          <div class="grid min-h-24 w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
+          <div class="grid w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
             <!-- Name -->
             <div class="flex w-full place-items-end justify-between gap-4 text-white text-shadow-md">
               <h1 id="vehicle-hero-name" class="truncate text-3xl leading-tight text-inherit">
@@ -41,7 +48,10 @@ const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
             </div>
 
             <!-- Details -->
-            <ScrollableNav class="mt-2 flex shrink-0 gap-x-4 gap-y-1 overflow-hidden lg:gap-x-6">
+            <ScrollableNav
+              v-if="shouldRenderDetails"
+              class="mt-2 flex shrink-0 gap-x-4 gap-y-1 overflow-hidden lg:gap-x-6"
+            >
               <!-- Make -->
               <span
                 v-if="currentVehicle?.vehicleData.make"
