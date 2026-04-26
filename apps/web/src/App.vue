@@ -40,10 +40,10 @@ watch(needRefresh, (value) => {
 </script>
 
 <template>
-  <RouterView />
-
   <!--  Nuxt Wrapper -->
   <UApp>
+    <RouterView />
+
     <Toaster
       class="pointer-events-auto"
       :theme="themeStore.resolvedTheme"
