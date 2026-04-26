@@ -1,4 +1,5 @@
 import type { TConversionResult } from "../vehicle";
+import { UserMinimal } from "../user";
 
 export type MaintenanceCategoryWithParts = {
   id: string;
@@ -30,6 +31,10 @@ export type MaintenancePartDisplay = {
   customName?: string | null;
   label?: string | null;
   description?: string | null;
+  category: {
+    name: string;
+  };
+
   locations: PartLocation[];
 };
 
@@ -41,7 +46,7 @@ export type ClientMaintenance = {
   vehicleId: string;
   notes: string | null;
   costTotal: number | null;
-
+  creator: UserMinimal | null;
   parts: MaintenancePartDisplay[];
   odometerData: TConversionResult;
 };

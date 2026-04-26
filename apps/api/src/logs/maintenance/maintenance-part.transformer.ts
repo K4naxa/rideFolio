@@ -9,7 +9,11 @@ export class MaintenancePartTransformer {
   // Used to fetch Maintenance Parts for a given maintenance
   DB_MaintenancePart_Include() {
     return {
-      part: true,
+      part: {
+        include: {
+          category: true,
+        },
+      },
       location: true,
     } satisfies MaintenancePartInclude;
   }
@@ -37,6 +41,9 @@ export class MaintenancePartTransformer {
           name: dbPart.part.name,
           customName: dbPart.customName,
           label: dbPart.label,
+          category: {
+            name: dbPart.part.category.name,
+          },
           description: dbPart.description,
           // Add location if exists
           locations:

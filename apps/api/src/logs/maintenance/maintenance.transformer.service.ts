@@ -3,15 +3,24 @@ import { MaintenanceGetPayload, MaintenanceInclude } from '../../../prisma/gener
 import { UnitConversionService } from '../../utils/unit-conversion.service';
 import { MaintenancePartTransformer } from './maintenance-part.transformer';
 import { ClientMaintenance } from '@repo/validation';
+import { FileTransformerService } from '../../media/files/file-transformer.service';
 
 @Injectable()
 export class MaintenanceTransformerService {
   constructor(
     private readonly unitConversion: UnitConversionService,
     private readonly partTransformer: MaintenancePartTransformer,
+    private readonly fileTransformer: FileTransformerService,
   ) {}
   DB_ClientMaintenance_include() {
     return {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          ...this.fileTransformer.DBSelect_UserImage(),
+        },
+      },
       vehicle: {
         select: {
           odometerType: true,
@@ -42,6 +51,13 @@ export class MaintenanceTransformerService {
       costTotal: maintenance.costTotal,
       odometerData,
       parts: this.partTransformer.toDisplayFormat(maintenance.parts),
+      creator: maintenance.user
+        ? {
+            id: maintenance.user.id,
+            name: maintenance.user.name,
+            image: this.fileTransformer.resolveUserImage(maintenance.user),
+          }
+        : null,
     };
   }
 }
