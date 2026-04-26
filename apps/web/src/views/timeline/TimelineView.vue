@@ -46,8 +46,8 @@ const allItems = computed<TimelineItem[]>(() => data.value?.pages.flatMap((p) =>
 
 const typeFilters = [
   { type: "refill" as TimelineEventType, label: "Refills", icon: "refill" as const },
-  { type: "maintenance" as TimelineEventType, label: "Maintenance", icon: "maintenance" as const },
-  { type: "todo-completed" as TimelineEventType, label: "Completed", icon: "circleCheck" as const },
+  { type: "maintenance" as TimelineEventType, label: "Maintenances", icon: "maintenance" as const },
+  { type: "todo" as TimelineEventType, label: "Completed Tasks", icon: "circleCheck" as const },
 ] as const;
 
 const allTypesActive = computed(() => !filters.value.eventTypes || filters.value.eventTypes.length === 0);
