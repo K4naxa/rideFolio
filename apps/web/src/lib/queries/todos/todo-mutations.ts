@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { type ActivityItem, type BaseTodo, type TodoSchemaType } from "@repo/validation";
+import { type BaseTodo, type TodoSchemaType } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { toast } from "vue-sonner";
 
@@ -43,30 +43,11 @@ export function useTodoUpdate() {
       return response.data;
     },
     onSuccess: (updatedTodo) => {
-      // update vehicle todos cache
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byId(updatedTodo.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byVehicle(updatedTodo.vehicleId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
-
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(updatedTodo.vehicleId), (old) => {
-        if (!old) return old;
-        return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
-      });
-      // update all todos cache
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.all, (old) => {
-        if (!old) return old;
-        return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
-      });
-      // update upcoming activity cache if the updated todo has a due info
-      if (updatedTodo.dueDate || updatedTodo.dueOdometer) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
-      } else {
-        // if the updated todo no longer has due info, remove it from upcoming activity
-        queryClient.setQueryData<ActivityItem[]>(queryKeys.user.upcomingActivity, (old) => {
-          if (!old) return old;
-          return old.filter((activity) => {
-            return !(activity.type === "todo" && activity.data.id === updatedTodo.id);
-          });
-        });
-      }
     },
     onError: (error) => {
       console.error("Todo API: Update Error  ", error);
@@ -83,18 +64,9 @@ export function useTodoToggle() {
       return response.data;
     },
     onSuccess: (data) => {
-      // update vehicle todos cache
-
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(data.vehicleId), (old) => {
-        if (!old) return old;
-        return old.map((todo) => (todo.id === data.id ? data : todo));
-      });
-      // update all todos cache
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.all, (old) => {
-        if (!old) return old;
-        return old.map((todo) => (todo.id === data.id ? data : todo));
-      });
-
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byId(data.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byVehicle(data.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
     },
@@ -113,15 +85,11 @@ export function useTodoDelete() {
       return response.data;
     },
     onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byId(variables.todoId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byVehicle(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(variables.vehicleId), (old) => {
-        if (!old) return old;
-        return old.filter((todo) => todo.id !== variables.todoId);
-      });
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.all, (old) => {
-        if (!old) return old;
-        return old.filter((todo) => todo.id !== variables.todoId);
-      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
 
       toast.success("Todo deleted successfully");
     },
