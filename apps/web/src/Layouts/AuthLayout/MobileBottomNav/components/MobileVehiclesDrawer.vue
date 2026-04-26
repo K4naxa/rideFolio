@@ -4,7 +4,7 @@ import DrawerHeader from "../../../../components/ui/drawer/DrawerHeader.vue";
 import Icon from "@/components/icons/Icon.vue";
 import DrawerDescription from "../../../../components/ui/drawer/DrawerDescription.vue";
 import DrawerTitle from "../../../../components/ui/drawer/DrawerTitle.vue";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { useModalStore } from "@/stores/modal.ts";
 import { toast } from "vue-sonner";
@@ -14,10 +14,12 @@ import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useRoute } from "vue-router";
 
 const { data: vehicles, isLoading, isError } = useVehiclesAll();
 const { canCreateVehicle, entitlements } = useCurrentUser();
 
+const route = useRoute();
 const modalStore = useModalStore();
 const isOpen = ref(false);
 
@@ -33,17 +35,23 @@ function handleCreateVehicleClick() {
   modalStore.onOpen("createVehicle");
   isOpen.value = false;
 }
+
+const isVehiclePage = computed(() => route.matched.some((route) => route.name === "vehicle-layout"));
 </script>
 
 <template>
   <Drawer v-model:open="isOpen" placement="bottom">
     <DrawerTrigger asChild>
-      <button
-        class="text-muted-foreground active:text-primary flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
+      <UButton
+        variant="link"
+        color="neutral"
+        activeColor="primary"
+        :active="isVehiclePage"
+        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
       >
         <Icon name="carFront" class="size-6" />
         <span>Vehicles</span>
-      </button>
+      </UButton>
     </DrawerTrigger>
     <DrawerContent dismissFromPill>
       <DrawerHeader class="flex-row">
@@ -55,14 +63,13 @@ function handleCreateVehicleClick() {
           <span class="text-muted-foreground text-xs font-medium">
             {{ entitlements?.usedVehicles }} / {{ entitlements?.maxVehicles }}
           </span>
-          <Button
-            size="icon"
-            class="bg-primary/10 text-primary grid place-items-center"
+          <UButton
+            size="lg"
+            variant="subtle"
+            icon="i-lucide-plus"
             :class="cn(!canCreateVehicle && 'opacity-50')"
             @click="handleCreateVehicleClick"
-          >
-            <Icon name="plus" />
-          </Button>
+          />
         </div>
       </DrawerHeader>
 
@@ -117,16 +124,16 @@ function handleCreateVehicleClick() {
         v-else
         class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pb-2"
       >
-        <RouterLink
+        <UButton
+          variant="link"
+          activeVariant="subtle"
           v-for="vehicle in vehicles"
           :key="vehicle.vehicleData.id"
           :to="`/vehicles/${vehicle.vehicleData.id}`"
           @click="isOpen = false"
-          class="rounded"
-          active-class="bg-sidebar-accent"
         >
           <VehicleItem :vehicle="vehicle.vehicleData" />
-        </RouterLink>
+        </UButton>
       </div>
     </DrawerContent>
   </Drawer>

@@ -78,7 +78,7 @@ const router = createRouter({
         },
         {
           path: "/vehicles/:vehicleId",
-          name: "Vehicle Layout",
+          name: "vehicle-layout",
           meta: { requiresAuth: true },
           component: () => import("@/Layouts/VehicleLayout/VehicleLayout.vue"),
           children: [
