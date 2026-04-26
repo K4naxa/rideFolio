@@ -53,6 +53,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
+import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 const isMobile = useIsMobile();
 
@@ -144,13 +145,11 @@ async function handleRemoveMember() {
 </script>
 
 <template lang="html">
-  <Teleport to="#page-header-title" defer>
-    <span class="text-lg font-medium">{{ data?.name }}</span>
-  </Teleport>
-
-  <Teleport to="#page-header-actions" defer>
-    <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
-  </Teleport>
+  <MobileHeader :title="data?.name" show-back>
+    <template #actions>
+      <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
+    </template>
+  </MobileHeader>
 
   <MainContentWrapper class="lg:pt-20">
     <!-- Loading State -->

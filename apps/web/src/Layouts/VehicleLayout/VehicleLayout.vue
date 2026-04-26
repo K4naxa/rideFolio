@@ -4,7 +4,8 @@ import { RouterView } from "vue-router";
 import { computed, useTemplateRef } from "vue";
 import VehicleHero from "./components/VehicleHero.vue";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
-import ScrollableNav from "@/components/ui/ScrollableNav.vue";
+import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
+
 import type { NavigationMenuItem } from "@nuxt/ui";
 
 const { currentVehicleId, currentVehicle } = useCurrentVehicle();
@@ -43,15 +44,11 @@ const { style } = useScrollShadow(scrollEl, { orientation: "horizontal" });
 </script>
 
 <template>
-  <Teleport to="#page-header-title" defer>
-    <h1 class="truncate transition-opacity duration-150">
-      {{ currentVehicle?.vehicleData.name }}
-    </h1>
-  </Teleport>
-
-  <Teleport to="#page-header-actions" defer>
-    <VehicleControls />
-  </Teleport>
+  <MobileHeader :title="currentVehicle?.vehicleData.name" show-back back-to="/dashboard">
+    <template #actions>
+      <VehicleControls />
+    </template>
+  </MobileHeader>
 
   <div class="flex min-w-0 flex-1 flex-col">
     <VehicleHero />

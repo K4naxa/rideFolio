@@ -18,6 +18,7 @@ import { useVehicles } from "@/lib/composables/useVehicles.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { cn } from "@/lib/utils.ts";
 import { Spinner } from "@/components/ui/spinner";
+import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 // ─── Filters state ──────────────────────────────────────────────────────────
 
@@ -117,14 +118,14 @@ function dateGroupLabel(timestamp: Date | string): string {
   return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
-const groupedItems = computed(() => {
+const groupedItems = computed<{ dateGroup: string; items: TimelineItem[] }[]>(() => {
   const groups = new Map<string, TimelineItem[]>();
   for (const item of allItems.value) {
     const key = dateGroupLabel(item.timestamp);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(item);
   }
-  return [...groups.entries()];
+  return [...groups.entries()].map(([dateGroup, items]) => ({ dateGroup, items }));
 });
 
 // ─── Event type visual config ─────────────────────────────────────────────────
@@ -175,56 +176,56 @@ function handleItemClick(item: TimelineItem) {
 </script>
 
 <template>
-  <Teleport to="#page-header-title" defer>
-    <h1>Timeline</h1>
-  </Teleport>
+  <MobileHeader title="Timeline">
+    <template #actions>
+      <Button
+        v-if="activeFilterCount > 0"
+        variant="ghost"
+        size="sm"
+        class="text-muted-foreground"
+        @click="clearAllFilters"
+      >
+        <Icon name="close" />
+        <span>Clear</span>
+      </Button>
 
-  <Teleport to="#page-header-actions" defer>
-    <Button
-      v-if="activeFilterCount > 0"
-      variant="ghost"
-      size="sm"
-      class="text-muted-foreground"
-      @click="clearAllFilters"
-    >
-      <Icon name="close" />
-      <span class="">Clear</span>
-    </Button>
+      <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
+        <template #trigger>
+          <UChip :show="advancedFilterCount > 0" :text="advancedFilterCount" size="3xl">
+            <UButton
+              variant="outline"
+              color="neutral"
+              active-color="primary"
+              :active="advancedFilterCount > 0"
+              size="sm"
+              leading-icon="i-lucide-filter"
+            >
+              <span class="hidden sm:inline">Filters</span>
+            </UButton>
+          </UChip>
+        </template>
 
-    <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
-      <template #trigger>
-        <Button variant="outline" size="sm" class="relative">
-          <Icon name="filter" />
-          <span class="hidden sm:inline">Filters</span>
-          <span
-            v-if="advancedFilterCount > 0"
-            class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
-          >
-            {{ advancedFilterCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #content>
-        <div class="gaps-sm flex flex-col md:w-sm">
-          <VehicleSelect
-            placeholder="Select a vehicle"
-            :value="tempVehicleId"
-            @value-change="(value: string) => (tempVehicleId = value)"
-          />
-          <div class="gaps-sm grid grid-cols-2">
-            <DateInput placeholder="Select a date" label="From" v-model="tempStartDate" />
-            <DateInput placeholder="Select a date" label="To" v-model="tempEndDate" />
+        <template #content>
+          <div class="gaps-sm flex flex-col md:w-sm">
+            <VehicleSelect
+              placeholder="Select a vehicle"
+              :value="tempVehicleId"
+              @value-change="(value: string) => (tempVehicleId = value)"
+            />
+            <div class="gaps-sm grid grid-cols-2">
+              <DateInput placeholder="Select a date" label="From" v-model="tempStartDate" />
+              <DateInput placeholder="Select a date" label="To" v-model="tempEndDate" />
+            </div>
           </div>
-        </div>
-      </template>
+        </template>
 
-      <template #footer="{ close }">
-        <Button variant="outline" @click="clearAdvancedFilters(close)">Clear filters</Button>
-        <Button variant="default" @click="applyFilters(close)">Apply</Button>
-      </template>
-    </ResponsivePopover>
-  </Teleport>
+        <template #footer="{ close }">
+          <Button variant="outline" @click="clearAdvancedFilters(close)">Clear filters</Button>
+          <Button variant="default" @click="applyFilters(close)">Apply</Button>
+        </template>
+      </ResponsivePopover>
+    </template>
+  </MobileHeader>
 
   <MainContentWrapper class="flex flex-1 flex-col lg:pt-20">
     <header class="mb-4 hidden md:block"><h1>Timeline</h1></header>
@@ -367,7 +368,7 @@ function handleItemClick(item: TimelineItem) {
 
       <!-- ── Timeline ─────────────────────────────────────────────── -->
       <div v-else class="flex flex-col" key="timeline">
-        <template v-for="([dateGroup, groupItems], groupIdx) in groupedItems" :key="dateGroup">
+        <template v-for="({ dateGroup, items: groupItems }, groupIdx) in groupedItems" :key="dateGroup">
           <!-- Date-group divider -->
           <div
             :class="

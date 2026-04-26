@@ -13,6 +13,7 @@ import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 import { useFilters } from "@/lib/composables/useFilters.ts";
+import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 const modalStore = useModalStore();
 
@@ -59,54 +60,55 @@ const filteredTodos = computed(() => {
 });
 </script>
 <template>
-  <Teleport to="#page-header-title" defer>
-    <span class="text-lg font-medium">Your Todos</span>
-  </Teleport>
+  <MobileHeader title="Your Todos">
+    <template #actions>
+      <ResponsivePopover title="Filters">
+        <template #trigger>
+          <UChip :show="vehicleIdFilter" text="1" size="3xl">
+            <UButton
+              color="neutral"
+              active-color="primary"
+              :active="vehicleIdFilter"
+              size="lg"
+              variant="outline"
+              square
+              icon="i-lucide-filter"
+            />
+          </UChip>
+        </template>
 
-  <Teleport to="#page-header-actions" defer>
-    <ResponsivePopover title="Filters">
-      <template #trigger>
-        <Button variant="outline" class="relative flex">
-          <Icon name="filter" />
-          <span class="hidden sm:inline">Filters</span>
-          <span
-            v-if="vehicleIdFilter"
-            class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
-          >
-            1
-          </span>
-        </Button>
-      </template>
-
-      <template #content>
-        <div class="gaps-sm flex flex-col md:w-sm">
-          <div>
+        <template #content>
+          <div class="gaps-sm flex flex-col md:w-sm">
             <VehicleSelect
               placeholder="Filter by vehicle"
               :value="vehicleIdFilter"
               @value-change="(value) => (vehicleIdFilter = value)"
             />
           </div>
-        </div>
-      </template>
+        </template>
 
-      <template #footer="{ close }">
-        <Button
-          variant="outline"
-          @click="
-            clearAllFilters();
-            close();
-          "
-        >
-          Clear filters
-        </Button>
-      </template>
-    </ResponsivePopover>
+        <template #footer="{ close }">
+          <Button
+            variant="outline"
+            @click="
+              clearAllFilters();
+              close();
+            "
+          >
+            Clear filters
+          </Button>
+        </template>
+      </ResponsivePopover>
 
-    <Button variant="default" size="icon" @click="modalStore.onOpen('createTodo')">
-      <Icon name="plus" class="stroke-current" />
-    </Button>
-  </Teleport>
+      <UButton
+        variant="outline"
+        leading-icon="i-lucide-plus"
+        size="lg"
+        square
+        @click="modalStore.onOpen('createTodo')"
+      />
+    </template>
+  </MobileHeader>
 
   <MainContentWrapper class="md:pt-8 lg:pt-20">
     <!-- Header -->
@@ -140,25 +142,26 @@ const filteredTodos = computed(() => {
       </div>
 
       <div class="order-first flex items-center gap-2 md:order-last">
-        <Input
+        <UInput
+          leading-icon="i-lucide-search"
+          size="lg"
           v-model="searchQuery"
           type="text"
-          icon="search"
           class="w-full max-w-96"
-          placeholder="Search from todos..."
+          placeholder="Search..."
         />
         <ResponsivePopover title="Filters">
           <template #trigger>
-            <Button variant="outline" class="relative hidden h-full! md:flex">
-              <Icon name="filter" />
-              <span class="hidden sm:inline">Filters</span>
-              <span
-                v-if="vehicleIdFilter"
-                class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
-              >
-                1
-              </span>
-            </Button>
+            <UButton
+              variant="outline"
+              color="neutral"
+              active-color="primary"
+              :active="vehicleIdFilter"
+              size="lg"
+              class="relative hidden md:flex"
+              leading-icon="i-lucide-filter"
+              label="Filters"
+            />
           </template>
 
           <template #content>

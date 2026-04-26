@@ -12,10 +12,11 @@ import Icon from "@/components/icons/Icon.vue";
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import VehicleSelect from "@/components/forms/VehicleSelect.vue";
-import Skeleton from "../../components/ui/skeleton/Skeleton.vue";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { useFilters } from "@/lib/composables/useFilters.ts";
+import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
+import { Spinner } from "@/components/ui/spinner";
 
 const { data: notes, isLoading } = useAllNotes();
 
@@ -66,49 +67,39 @@ const filteredNotes = computed(() => {
 </script>
 
 <template>
-  <Teleport to="#page-header-title" defer>
-    <span class="text-lg font-medium">Your Notes</span>
-  </Teleport>
+  <MobileHeader title="Your Notes">
+    <template #actions>
+      <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
+        <template #trigger>
+          <UChip :show="vehicleIdFilter" text="1" size="3xl">
+            <UButton color="neutral" leading-icon="i-lucide-filter" square variant="outline" />
+          </UChip>
+        </template>
 
-  <Teleport to="#page-header-actions" defer>
-    <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
-      <template #trigger>
-        <Button variant="outline" size="icon" class="relative">
-          <Icon name="filter" />
-          <span
-            v-if="vehicleIdFilter"
-            class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
+        <template #content>
+          <VehicleSelect
+            placeholder="Select a vehicle"
+            :value="vehicleIdFilter"
+            @value-change="(value: string) => (vehicleIdFilter = value)"
+          />
+        </template>
+
+        <template #footer="{ close }">
+          <Button
+            variant="outline"
+            @click="
+              clearAllFilters();
+              close();
+            "
           >
-            1
-          </span>
-        </Button>
-      </template>
+            Clear filters
+          </Button>
+        </template>
+      </ResponsivePopover>
 
-      <template #content>
-        <VehicleSelect
-          placeholder="Select a vehicle"
-          :value="vehicleIdFilter"
-          @value-change="(value: string) => (vehicleIdFilter = value)"
-        />
-      </template>
-
-      <template #footer="{ close }">
-        <Button
-          variant="outline"
-          @click="
-            clearAllFilters();
-            close();
-          "
-        >
-          Clear filters
-        </Button>
-      </template>
-    </ResponsivePopover>
-
-    <Button variant="secondary" size="icon" @click="modalStore.onOpen('createNote')">
-      <Icon name="plus" class="stroke-current" />
-    </Button>
-  </Teleport>
+      <UButton variant="outline" leading-icon="i-lucide-plus" square @click="modalStore.onOpen('createNote')" />
+    </template>
+  </MobileHeader>
 
   <MainContentWrapper class="flex flex-1 flex-col lg:pt-20">
     <header class="mb-4 hidden justify-between gap-4 md:flex">
@@ -140,25 +131,28 @@ const filteredNotes = computed(() => {
         </Button>
       </div>
       <div class="order-first flex items-center gap-2 md:order-last">
-        <Input
+        <UInput
+          leading-icon="i-lucide-search"
+          size="lg"
           v-model="searchQuery"
           type="text"
-          icon="search"
           class="w-full max-w-96"
-          placeholder="Search from notes..."
+          placeholder="Search..."
         />
         <ResponsivePopover title="Filters">
           <template #trigger>
-            <Button variant="outline" class="relative hidden h-full! md:flex">
-              <Icon name="filter" />
-              <span class="hidden sm:inline">Filters</span>
-              <span
-                v-if="vehicleIdFilter"
-                class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
-              >
-                1
-              </span>
-            </Button>
+            <UChip :show="vehicleIdFilter" text="1" size="3xl">
+              <UButton
+                variant="outline"
+                color="neutral"
+                active-color="primary"
+                :active="vehicleIdFilter"
+                size="lg"
+                class="relative hidden md:flex"
+                leading-icon="i-lucide-filter"
+                label="Filters"
+              />
+            </UChip>
           </template>
 
           <template #content>
@@ -191,16 +185,7 @@ const filteredNotes = computed(() => {
     <div class="w-full">
       <!-- ── Loading skeletons ────────────────────────────────────── -->
       <div v-if="isLoading" class="flex flex-col">
-        <div v-for="i in 5" :key="i" class="mb-6 flex gap-3">
-          <div class="flex w-8 shrink-0 flex-col items-center gap-2">
-            <Skeleton class="size-8 rounded-full" />
-            <Skeleton class="h-16 w-0.5 rounded-full" />
-          </div>
-          <div class="flex-1 space-y-2 pt-1">
-            <Skeleton class="h-3 w-24 rounded" />
-            <Skeleton class="h-14 w-full rounded-lg" />
-          </div>
-        </div>
+        <Spinner />
       </div>
 
       <!-- ── Empty state ──────────────────────────────────────────── -->
