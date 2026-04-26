@@ -178,16 +178,14 @@ function handleItemClick(item: TimelineItem) {
 <template>
   <MobileHeader title="Timeline">
     <template #actions>
-      <Button
+      <UButton
         v-if="activeFilterCount > 0"
-        variant="ghost"
-        size="sm"
-        class="text-muted-foreground"
+        leading-icon="i-lucide-x"
+        variant="link"
+        color="neutral"
+        label="Clear"
         @click="clearAllFilters"
-      >
-        <Icon name="close" />
-        <span>Clear</span>
-      </Button>
+      />
 
       <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
         <template #trigger>
@@ -195,9 +193,9 @@ function handleItemClick(item: TimelineItem) {
             <UButton
               variant="outline"
               color="neutral"
+              square
               active-color="primary"
               :active="advancedFilterCount > 0"
-              size="sm"
               leading-icon="i-lucide-filter"
             >
               <span class="hidden sm:inline">Filters</span>
@@ -234,36 +232,32 @@ function handleItemClick(item: TimelineItem) {
     <div class="bg-background top-0 mb-4 flex h-14 items-center gap-4 md:sticky">
       <ScrollableNav class="scrollbar-none flex justify-between gap-8">
         <div class="flex items-center gap-2 overflow-x-auto">
-          <button
-            :class="
-              cn(
-                'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
-                allTypesActive
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground',
-              )
-            "
+          <UButton
+            class="rounded-full"
+            variant="outline"
+            color="neutral"
+            activeVariant="solid"
+            activeColor="primary"
+            :active="allTypesActive"
             @click="setAllTypes"
           >
             All
-          </button>
+          </UButton>
 
-          <button
+          <UButton
+            class="rounded-full"
+            variant="outline"
+            color="neutral"
+            activeColor="primary"
+            activeVariant="solid"
+            :active="isTypeActive(tf.type)"
             v-for="tf in typeFilters"
             :key="tf.type"
-            :class="
-              cn(
-                'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
-                isTypeActive(tf.type)
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground',
-              )
-            "
             @click="toggleEventType(tf.type)"
           >
             <Icon :name="tf.icon" size="sm" />
             {{ tf.label }}
-          </button>
+          </UButton>
         </div>
       </ScrollableNav>
 
@@ -416,7 +410,7 @@ function handleItemClick(item: TimelineItem) {
 
               <!-- Content card -->
               <div
-                class="card cardHover mb-4 min-w-0 flex-1 cursor-pointer overflow-hidden rounded border border-l-2"
+                class="border-border bg-muted/50 cardHover mb-4 min-w-0 flex-1 cursor-pointer overflow-hidden rounded border border-l-2"
                 :class="typeConfig[item.type].accentClass"
                 role="button"
                 tabindex="0"
@@ -578,6 +572,6 @@ function handleItemClick(item: TimelineItem) {
 <style scoped>
 @reference "@/assets/main.css";
 .infoSectionWrapper {
-  @apply text-muted-foreground bg-background-light flex flex-wrap gap-x-8 gap-y-2 px-3 py-2 text-sm md:justify-normal;
+  @apply text-muted-foreground bg-elevated/50 flex flex-wrap gap-x-8 gap-y-2 px-3 py-2 text-sm md:justify-normal;
 }
 </style>
