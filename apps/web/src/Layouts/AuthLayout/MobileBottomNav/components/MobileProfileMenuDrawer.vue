@@ -55,12 +55,12 @@ function handleClose() {
     <DrawerContent>
       <DrawerHeader>
         <div class="flex items-center justify-between gap-4">
-          <h2 class="text-highlighted font-semibold">Me</h2>
+          <DrawerTitle>Me</DrawerTitle>
 
           <UButton color="neutral" variant="ghost" icon="i-lucide-x" @click="isOpen = false" />
         </div>
       </DrawerHeader>
-      <div>
+      <div class="px-2.5">
         <!-- User identity card -->
         <div class="bg-elevated/50 flex items-center gap-4 rounded px-2 py-2">
           <UAvatar class="size-12 rounded-lg" :alt="user?.name" :src="user?.image?.thumbnail.url" />
@@ -126,10 +126,7 @@ function handleClose() {
       <Separator />
 
       <DrawerFooter class="p-0">
-        <UButton variant="link" size="xl" color="error" @click="handleLogout">
-          <Icon name="logout" />
-          <span>Log out</span>
-        </UButton>
+        <UButton variant="link" size="xl" color="error" icon="i-lucide-log-out" label="Log out" @click="handleLogout" />
       </DrawerFooter>
     </DrawerContent>
   </Drawer>
