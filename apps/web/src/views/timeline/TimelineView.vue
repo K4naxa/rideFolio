@@ -1,24 +1,23 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
-import Button from "@/components/ui/button/Button.vue";
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import { useTimelineQuery } from "@/lib/queries/timeline/timeline-query.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import type { TimelineEventType, TimelineItem, TimelineQueryInput } from "@repo/validation";
 import { computed, ref } from "vue";
+import { useTimeAgoIntl } from "@vueuse/core";
 import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 import DateInput from "@/components/forms/DateInput.vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
-import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useVehicles } from "@/lib/composables/useVehicles.ts";
 import { useModalStore } from "@/stores/modal.ts";
-import { cn } from "@/lib/utils.ts";
 import { Spinner } from "@/components/ui/spinner";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
+import { formatDateTime } from "@/lib/utils.ts";
 
 // ─── Filters state ──────────────────────────────────────────────────────────
 
@@ -30,7 +29,6 @@ const filters = ref<TimelineQueryInput>({
   endDate: null,
 });
 
-// Temporary state used inside the filter sheet before confirming
 const tempVehicleId = ref<string>("");
 const tempStartDate = ref<Date | undefined>(undefined);
 const tempEndDate = ref<Date | undefined>(undefined);
@@ -109,67 +107,47 @@ const selectedVehicleName = computed(
   () => vehicles.value?.find((v) => v.vehicleData.id === filters.value.vehicleId)?.vehicleData.name ?? null,
 );
 
-// ─── Timeline grouping ───────────────────────────────────────────────────────
-
-function dateGroupLabel(timestamp: Date | string): string {
-  const date = new Date(timestamp);
-  const today = new Date();
-  if (date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth()) return "This Month";
-  return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-}
-
-const groupedItems = computed<{ dateGroup: string; items: TimelineItem[] }[]>(() => {
-  const groups = new Map<string, TimelineItem[]>();
-  for (const item of allItems.value) {
-    const key = dateGroupLabel(item.timestamp);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(item);
-  }
-  return [...groups.entries()].map(([dateGroup, items]) => ({ dateGroup, items }));
-});
-
-// ─── Event type visual config ─────────────────────────────────────────────────
+// ─── Per-type display config ─────────────────────────────────────────────────
 
 const typeConfig = {
   refill: {
-    icon: "refill" as const,
     label: "Fuel Refill",
-    iconClass: "text-refill",
-    bgClass: "bg-refill/10 dark:bg-refill/15",
-    accentClass: "border-l-refill",
-    badgeClass: "bg-refill/10 text-refill",
   },
   maintenance: {
     icon: "maintenance" as const,
     label: "Maintenance",
-    iconClass: "text-maintenance",
-    bgClass: "bg-maintenance/10 dark:bg-maintenance/15",
-    accentClass: "border-l-maintenance",
-    badgeClass: "bg-maintenance/10 text-maintenance",
   },
-  "todo-completed": {
-    icon: "circleCheck" as const,
+  todo: {
     label: "Task Completed",
-    iconClass: "text-success",
-    bgClass: "bg-success/10 dark:bg-success/15",
-    accentClass: "border-l-success",
-    badgeClass: "bg-success/10 text-success",
   },
 } as const;
 
 const isMobile = useIsMobile();
 const modalStore = useModalStore();
 
-function handleItemClick(item: TimelineItem) {
-  switch (item.type) {
+// ─── UTimeline items ─────────────────────────────────────────────────────────
+
+const timelineItems = computed(() =>
+  allItems.value.map((item) => ({
+    value: `${item.type}-${item.data.id}`,
+    date: item.timestamp,
+    typeLabel: typeConfig[item.type].label,
+    type: item.type,
+    vehicleLabel: getVehicleNameById(item.data.vehicleId),
+    raw: item,
+  })),
+);
+
+function handleSelect(_event: Event, item: { raw: TimelineItem }) {
+  switch (item.raw.type) {
     case "refill":
-      modalStore.onOpen("refillDetails", item.data.id);
+      modalStore.onOpen("refillDetails", item.raw.data.id);
       break;
     case "maintenance":
-      modalStore.onOpen("maintenanceDetails", item.data.id);
+      modalStore.onOpen("maintenanceDetails", item.raw.data.id);
       break;
-    case "todo-completed":
-      modalStore.onOpen("todoDetails", item.data.id);
+    case "todo":
+      modalStore.onOpen("todoDetails", item.raw.data.id);
       break;
   }
 }
@@ -218,8 +196,8 @@ function handleItemClick(item: TimelineItem) {
         </template>
 
         <template #footer="{ close }">
-          <Button variant="outline" @click="clearAdvancedFilters(close)">Clear filters</Button>
-          <Button variant="default" @click="applyFilters(close)">Apply</Button>
+          <UButton variant="outline" color="neutral" label="Clear filters" @click="clearAdvancedFilters(close)" />
+          <UButton label="Apply" @click="applyFilters(close)" />
         </template>
       </ResponsivePopover>
     </template>
@@ -245,14 +223,14 @@ function handleItemClick(item: TimelineItem) {
           </UButton>
 
           <UButton
+            v-for="tf in typeFilters"
+            :key="tf.type"
             class="rounded-full"
             variant="outline"
             color="neutral"
             activeColor="primary"
             activeVariant="solid"
             :active="isTypeActive(tf.type)"
-            v-for="tf in typeFilters"
-            :key="tf.type"
             @click="toggleEventType(tf.type)"
           >
             <Icon :name="tf.icon" size="sm" />
@@ -262,29 +240,29 @@ function handleItemClick(item: TimelineItem) {
       </ScrollableNav>
 
       <div v-if="!isMobile" class="ml-auto flex items-center gap-2">
-        <Button
+        <UButton
           v-if="activeFilterCount > 0"
           variant="ghost"
+          color="neutral"
           size="sm"
-          class="text-muted-foreground"
+          leading-icon="i-lucide-x"
+          label="Clear"
           @click="clearAllFilters"
-        >
-          <Icon name="close" />
-          <span class="hidden sm:inline">Clear</span>
-        </Button>
+        />
 
         <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
           <template #trigger>
-            <Button variant="outline" size="sm" class="relative">
-              <Icon name="filter" />
-              <span class="hidden sm:inline">Filters</span>
-              <span
-                v-if="advancedFilterCount > 0"
-                class="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full text-[10px] leading-none font-bold"
+            <UChip :show="advancedFilterCount > 0" :text="advancedFilterCount" size="3xl">
+              <UButton
+                variant="outline"
+                color="neutral"
+                leading-icon="i-lucide-filter"
+                active-color="primary"
+                :active="advancedFilterCount > 0"
               >
-                {{ advancedFilterCount }}
-              </span>
-            </Button>
+                Filters
+              </UButton>
+            </UChip>
           </template>
 
           <template #content>
@@ -302,8 +280,14 @@ function handleItemClick(item: TimelineItem) {
           </template>
 
           <template #footer="{ close }">
-            <Button variant="outline" @click="clearAdvancedFilters(close)">Clear filters</Button>
-            <Button variant="default" @click="applyFilters(close)">Apply</Button>
+            <UButton
+              variant="outline"
+              color="neutral"
+              class="justify-center"
+              label="Clear filters"
+              @click="clearAdvancedFilters(close)"
+            />
+            <UButton label="Apply" class="justify-center" @click="applyFilters(close)" />
           </template>
         </ResponsivePopover>
       </div>
@@ -337,7 +321,7 @@ function handleItemClick(item: TimelineItem) {
       leave-to-class="opacity-0"
       mode="out-in"
     >
-      <!-- ── Loading skeletons ────────────────────────────────────── -->
+      <!-- ── Loading ──────────────────────────────────────────────── -->
       <div v-if="isLoading" key="loading" class="flex flex-col">
         <Spinner class="mx-auto size-12" />
       </div>
@@ -355,223 +339,110 @@ function handleItemClick(item: TimelineItem) {
         <p class="text-muted-foreground mt-1 max-w-xs text-sm">
           Try adjusting your filters or check back once you've logged some activity.
         </p>
-        <Button v-if="activeFilterCount > 0" variant="outline" size="sm" class="mt-5" @click="clearAllFilters">
-          Clear filters
-        </Button>
+        <UButton
+          v-if="activeFilterCount > 0"
+          variant="outline"
+          color="neutral"
+          class="mt-5"
+          label="Clear filters"
+          @click="clearAllFilters"
+        />
       </div>
 
       <!-- ── Timeline ─────────────────────────────────────────────── -->
-      <div v-else class="flex flex-col" key="timeline">
-        <template v-for="({ dateGroup, items: groupItems }, groupIdx) in groupedItems" :key="dateGroup">
-          <!-- Date-group divider -->
-          <div
-            :class="
-              cn(
-                'from-background mobileOffScreenScroll sticky top-0 z-10 mb-4 flex items-center gap-3 bg-linear-to-b to-transparent py-1 backdrop-blur-sm md:top-14',
-                groupIdx > 0 && 'mt-8',
-              )
-            "
-          >
-            <span class="text-muted-foreground shrink-0 text-xs font-semibold tracking-widest uppercase">
-              {{ dateGroup }}
-            </span>
-            <div class="bg-border h-px flex-1" />
-          </div>
+      <div v-else key="timeline" class="flex flex-col">
+        <UTimeline
+          :items="timelineItems"
+          color="primary"
+          @select="handleSelect"
+          :ui="{
+            indicator: 'bg-background shrink-0',
+            date: 'float-end ms-1 cursor-default',
+            description:
+              'px-3 py-2 bg-elevated/50 hover:bg-elevated ring ring-default mt-2 rounded text-default cursor-pointer',
+          }"
+        >
+          <template #indicator="{ item }">
+            <LogTypeIcon v-if="item" :type="item.type" class="rounded-full" />
+          </template>
+          <template #title="{ item }">
+            <span class="font-medium">{{ item.typeLabel }}</span>
+            <span class="text-muted-foreground ml-1 font-normal">on {{ item.vehicleLabel }}</span>
+          </template>
 
-          <!-- Items -->
-          <TransitionGroup
-            enter-active-class="transition-all duration-300 ease-out"
-            leave-active-class="transition-all duration-100 hidden"
-            enter-from-class="opacity-0"
-            leave-to-class="opacity-0 translate-x-20"
-            move-class="transition-all duration-200 ease-out"
-          >
-            <div v-for="(item, itemIdx) in groupItems" :key="`${item.type}-${item.data.id}`" class="flex gap-4">
-              <!-- Icon + connector -->
-              <div class="flex w-8 shrink-0 flex-col items-center">
-                <div
-                  class="w-px flex-1"
-                  :class="cn('mb-1 w-px flex-1', itemIdx === 0 ? 'bg-transparent' : 'bg-border')"
-                  style="min-height: 1.5rem"
-                />
-                <div
-                  :class="
-                    cn('flex size-8 shrink-0 items-center justify-center rounded-full', typeConfig[item.type].bgClass)
-                  "
-                >
-                  <Icon :name="typeConfig[item.type].icon" size="sm" :class="typeConfig[item.type].iconClass" />
-                </div>
-                <!-- Connector line to next item -->
-                <div
-                  :class="cn('mt-1 w-px flex-1', itemIdx === groupItems.length - 1 ? 'bg-transparent' : 'bg-border')"
-                  style="min-height: 1.5rem"
-                />
-              </div>
+          <template #date="{ item }">
+            <UTooltip :text="formatDateTime(item.date)">
+              <span>{{ useTimeAgoIntl(new Date(item.date)) }}</span>
+            </UTooltip>
+          </template>
 
-              <!-- Content card -->
-              <div
-                class="border-border bg-muted/50 cardHover mb-4 min-w-0 flex-1 cursor-pointer overflow-hidden rounded border border-l-2"
-                :class="typeConfig[item.type].accentClass"
-                role="button"
-                tabindex="0"
-                @click="handleItemClick(item)"
-                @keydown.enter="handleItemClick(item)"
-              >
-                <!-- ── Refill ── -->
-                <template v-if="item.type === 'refill'">
-                  <div class="border-b px-3 py-2">
-                    <div class="flex items-start justify-between gap-3">
-                      <Badge :class="typeConfig['refill'].badgeClass" class="font-medium">Fuel Refill</Badge>
-                      <div class="flex items-center gap-4">
-                        <Badge v-if="!filters.vehicleId" variant="accent">
-                          {{ getVehicleNameById(item.data.vehicleId) }}
-                        </Badge>
-                        <span class="text-muted-foreground flex shrink-0 items-center gap-2 text-sm">
-                          <Icon name="calendar" size="sm" />
-                          {{ new Date(item.timestamp).toLocaleDateString() }}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p v-if="item.data.notes" class="text-muted-foreground mt-1.5 text-sm">
-                      {{ item.data.notes }}
-                    </p>
-                  </div>
-
-                  <div class="infoSectionWrapper">
-                    <div class="flex flex-col gap-1">
-                      <Label class="text-xs"><Icon name="refill" size="sm" /> Amount</Label>
-                      <span>
-                        <span class="text-card-foreground font-medium">{{ item.data.fuelVolume.value }}</span>
-                        {{ item.data.fuelVolume.unit }}
-                      </span>
-                    </div>
-
-                    <div class="flex flex-col gap-1">
-                      <Label class="text-xs"><Icon name="odoDistance" size="sm" /> Odometer</Label>
-                      <span>
-                        <span class="text-card-foreground font-medium">{{ item.data.odometer.value }}</span>
-                        {{ item.data.odometer.unit }}
-                      </span>
-                    </div>
-
-                    <div v-if="item.data.costTotal" class="flex flex-col gap-1">
-                      <Label class="text-xs"><Icon name="billing" size="sm" /> Cost</Label>
-                      <span>
-                        <span class="text-card-foreground font-medium">{{ item.data.costTotal.toFixed(2) }}</span>
-                        {{ user.currencySymbol }}
-                      </span>
-                    </div>
-                  </div>
-                </template>
-
-                <!-- ── Maintenance ── -->
-                <template v-else-if="item.type === 'maintenance'">
-                  <div class="border-b px-3 py-2">
-                    <div class="flex items-start justify-between gap-3">
-                      <Badge :class="typeConfig['maintenance'].badgeClass" class="font-medium">Maintenance</Badge>
-                      <div class="flex items-center gap-4">
-                        <Badge v-if="!filters.vehicleId" variant="accent">
-                          {{ getVehicleNameById(item.data.vehicleId) }}
-                        </Badge>
-                        <span class="text-muted-foreground flex shrink-0 items-center gap-2 text-sm">
-                          <Icon name="calendar" size="sm" />
-                          {{ new Date(item.timestamp).toLocaleDateString() }}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p class="mt-1.5 text-sm font-medium">{{ item.data.title }}</p>
-                    <p v-if="item.data.notes" class="text-muted-foreground text-sm">{{ item.data.notes }}</p>
-                  </div>
-
-                  <div v-if="item.data.parts.length > 0" class="flex flex-wrap gap-2 border-b px-3 py-2">
-                    <Label class="text-muted-foreground">Parts:</Label>
-                    <Badge
-                      variant="muted"
-                      class="rounded-full font-medium"
-                      v-for="part in item.data.parts"
-                      :key="part.groupId"
-                    >
-                      {{ part.customName ?? part.partCode }}
-                      <span v-if="part.locations.length" class="ml-1">{{ part.locations.length }}</span>
-                    </Badge>
-                  </div>
-
-                  <div class="infoSectionWrapper">
-                    <div v-if="item.data.serviceProvider" class="flex flex-col gap-1">
-                      <Label class="text-xs"><Icon name="location" size="sm" /> Service</Label>
-                      <span class="text-card-foreground font-medium">{{ item.data.serviceProvider }}</span>
-                    </div>
-
-                    <div class="flex flex-col gap-1">
-                      <Label class="text-xs"><Icon name="odoDistance" size="sm" /> Odometer</Label>
-                      <span>
-                        <span class="text-card-foreground font-medium">{{ item.data.odometerData.value }}</span>
-                        {{ item.data.odometerData.unit }}
-                      </span>
-                    </div>
-
-                    <div v-if="item.data.costTotal" class="flex flex-col gap-1">
-                      <Label class="text-xs"><Icon name="billing" size="sm" /> Cost</Label>
-                      <span>
-                        <span class="text-card-foreground font-medium">{{ item.data.costTotal.toFixed(2) }}</span>
-                        {{ user.currencySymbol }}
-                      </span>
-                    </div>
-                  </div>
-                </template>
-
-                <!-- ── Todo Completed ── -->
-                <template v-else-if="item.type === 'todo-completed'">
-                  <div class="border-b px-3 py-2">
-                    <div class="flex items-start justify-between gap-3">
-                      <Badge :class="typeConfig['todo-completed'].badgeClass" class="font-medium">Task Completed</Badge>
-                      <div class="flex items-center gap-4">
-                        <Badge v-if="!filters.vehicleId" variant="accent">
-                          {{ getVehicleNameById(item.data.vehicleId) }}
-                        </Badge>
-                        <span class="text-muted-foreground flex shrink-0 items-center gap-2 text-sm">
-                          <Icon name="calendar" size="sm" />
-                          {{ new Date(item.timestamp).toLocaleDateString() }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="px-3 py-2">
-                    <p class="text-sm font-medium">{{ item.data.title }}</p>
-                    <p v-if="item.data.description" class="text-muted-foreground mt-1 text-sm">
-                      {{ item.data.description }}
-                    </p>
-                  </div>
-                </template>
-              </div>
+          <template #description="{ item }">
+            <!-- ── Refill ── -->
+            <div v-if="item.raw.type === 'refill'" class="text-muted-foreground flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              <span class="inline-flex items-center gap-1">
+                <Icon name="refill" size="sm" />
+                <span class="text-foreground font-medium">{{ item.raw.data.fuelVolume.value }}</span>
+                {{ item.raw.data.fuelVolume.unit }}
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <Icon name="odoDistance" size="sm" />
+                <span class="text-foreground font-medium">{{ item.raw.data.odometer.value }}</span>
+                {{ item.raw.data.odometer.unit }}
+              </span>
+              <span v-if="item.raw.data.costTotal" class="inline-flex items-center gap-1">
+                <Icon name="billing" size="sm" />
+                <span class="text-foreground font-medium">{{ item.raw.data.costTotal.toFixed(2) }}</span>
+                {{ user.currencySymbol }}
+              </span>
+              <p v-if="item.raw.data.notes" class="basis-full italic">{{ item.raw.data.notes }}</p>
             </div>
 
-            <!-- Load more / End indicator -->
-            <div class="mt-4 flex justify-center pb-8" key="load-more">
-              <Button
-                v-if="hasNextPage"
-                variant="outline"
-                size="sm"
-                :disabled="isFetchingNextPage"
-                @click="fetchNextPage()"
-              >
-                <Icon v-if="isFetchingNextPage" name="retry" class="animate-spin" />
-                {{ isFetchingNextPage ? "Loading…" : "Load more" }}
-              </Button>
-              <p v-else class="text-muted-foreground text-xs">All events loaded</p>
+            <!-- ── Maintenance ── -->
+            <div v-else-if="item.raw.type === 'maintenance'" class="flex flex-col gap-1 text-sm">
+              <p class="text-foreground font-medium">{{ item.raw.data.title }}</p>
+              <div class="text-muted-foreground flex flex-wrap gap-x-6 gap-y-1">
+                <span v-if="item.raw.data.serviceProvider" class="inline-flex items-center gap-1">
+                  <Icon name="location" size="sm" />
+                  {{ item.raw.data.serviceProvider }}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <Icon name="odoDistance" size="sm" />
+                  <span class="text-foreground font-medium">{{ item.raw.data.odometerData.value }}</span>
+                  {{ item.raw.data.odometerData.unit }}
+                </span>
+                <span v-if="item.raw.data.costTotal" class="inline-flex items-center gap-1">
+                  <Icon name="billing" size="sm" />
+                  <span class="text-foreground font-medium">{{ item.raw.data.costTotal.toFixed(2) }}</span>
+                  {{ user.currencySymbol }}
+                </span>
+              </div>
+              <p v-if="item.raw.data.notes" class="text-muted-foreground italic">{{ item.raw.data.notes }}</p>
             </div>
-          </TransitionGroup>
-        </template>
+
+            <!-- ── Todo completed ── -->
+            <div v-else-if="item.raw.type === 'todo'" class="flex flex-col gap-1 text-sm">
+              <p class="text-foreground font-medium">{{ item.raw.data.title }}</p>
+              <p v-if="item.raw.data.description" class="text-muted-foreground">{{ item.raw.data.description }}</p>
+            </div>
+          </template>
+        </UTimeline>
+
+        <!-- Load more / End indicator -->
+        <div class="mt-6 flex justify-center pb-8">
+          <UButton
+            v-if="hasNextPage"
+            variant="outline"
+            color="neutral"
+            size="sm"
+            :disabled="isFetchingNextPage"
+            @click="fetchNextPage()"
+          >
+            <Icon v-if="isFetchingNextPage" name="retry" class="animate-spin" />
+            {{ isFetchingNextPage ? "Loading…" : "Load more" }}
+          </UButton>
+          <p v-else class="text-muted-foreground text-xs">All events loaded</p>
+        </div>
       </div>
     </Transition>
   </MainContentWrapper>
 </template>
-
-<style scoped>
-@reference "@/assets/main.css";
-.infoSectionWrapper {
-  @apply text-muted-foreground bg-elevated/50 flex flex-wrap gap-x-8 gap-y-2 px-3 py-2 text-sm md:justify-normal;
-}
-</style>
