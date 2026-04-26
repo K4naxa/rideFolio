@@ -149,6 +149,11 @@ img {
 
 }
 
+
+:root{
+  --ui-header-height: 3.5rem;
+
+}
 /* Custom colors */
 @theme {
   /* Sizing & Spacing */
@@ -159,7 +164,6 @@ img {
   /* Fonts (Recommended: Add Inter from Google Fonts) */
   --font-roboto: "Roboto", sans-serif;
 
-  --ui-header-height: 3.5rem;
 
 
 
