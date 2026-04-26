@@ -22,6 +22,9 @@ export default defineConfig({
         },
 
         empty: {
+          defaultVariants: {
+            variant: "soft",
+          },
           variants: {
             variant: {
               soft: {
