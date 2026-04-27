@@ -64,6 +64,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@iconify-json/lucide": "^1.2.104",
     "@repo/oxlint-config": "workspace:*",
     "@tanstack/eslint-plugin-query": "^5.96.2",
     "@tanstack/vue-query-devtools": "^6.1.13",
