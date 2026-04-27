@@ -70,7 +70,7 @@ const filteredNotes = computed(() => {
     <template #actions>
       <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
         <template #trigger>
-          <UChip :show="vehicleIdFilter" text="1" size="3xl">
+          <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
             <UButton color="neutral" leading-icon="i-lucide-filter" square variant="outline" />
           </UChip>
         </template>
@@ -140,12 +140,12 @@ const filteredNotes = computed(() => {
         />
         <ResponsivePopover title="Filters">
           <template #trigger>
-            <UChip :show="vehicleIdFilter" text="1" size="3xl">
+            <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
               <UButton
                 variant="outline"
                 color="neutral"
                 active-color="primary"
-                :active="vehicleIdFilter"
+                :active="!!vehicleIdFilter"
                 size="lg"
                 class="relative hidden md:flex"
                 leading-icon="i-lucide-filter"
