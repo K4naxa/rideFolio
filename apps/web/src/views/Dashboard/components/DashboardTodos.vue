@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import TodoInteractive from "@/components/todos/TodoInteractive.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { useTodosAll } from "@/lib/queries/todos/todo-queries";
@@ -61,8 +60,10 @@ const MAX_ITEMS = 6;
         v-else-if="displayedTodos.length === 0"
       />
 
-      <ul v-else class="flex flex-col gap-2">
-        <TodoInteractive v-for="todo in displayedTodos.slice(0, MAX_ITEMS)" :key="todo.id" :todo="todo" show-vehicle />
+      <ul class="w-full space-y-2">
+        <TransitionGroup name="list">
+          <TodoItem v-for="todo in displayedTodos.slice(0, MAX_ITEMS)" :key="todo.id" :todo="todo" show-vehicle />
+        </TransitionGroup>
       </ul>
     </div>
   </section>

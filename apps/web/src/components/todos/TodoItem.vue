@@ -2,13 +2,13 @@
 import type { BaseTodo } from "@repo/validation";
 import { computed } from "vue";
 import { useTimeAgo } from "@vueuse/core";
-import Badge from "../ui/badge/Badge.vue";
-import Checkbox from "../ui/checkbox/Checkbox.vue";
+
 import { Label } from "@/components/ui/label";
 import Icon from "@/components/icons/Icon.vue";
 import { useTodoToggle } from "@/lib/queries/todos/todo-mutations.ts";
 import { useVehicles } from "@/lib/composables/useVehicles.ts";
 import { cn } from "@/lib/utils.ts";
+import { useModalStore } from "@/stores/modal.ts";
 
 const props = defineProps<{
   todo: BaseTodo;
@@ -17,6 +17,7 @@ const props = defineProps<{
 }>();
 
 const { mutate: toggleTodo } = useTodoToggle();
+const modalStore = useModalStore();
 
 const { getVehicleNameById } = useVehicles();
 
@@ -36,67 +37,35 @@ const odometerText = computed(() => {
 
 <template>
   <div
-    :class="
-      cn(
-        'card group cardHover cursor-pointer px-3 py-2 transition-colors duration-150 md:max-h-full md:w-full',
-        isOverdue && 'border-l-destructive! border-l-3!',
-      )
-    "
+    @click.prevent="modalStore.onOpen('todoDetails', todo.id)"
+    class="bg-elevated/50 hover:bg-elevated group block rounded px-4 py-3"
   >
-    <div class="flex w-full items-center gap-4">
-      <span
-        class="w-fit truncate text-sm font-medium line-through"
-        :class="todo.isCompleted && 'text-muted-foreground completed'"
-      >
+    <div class="flex w-full items-center justify-between gap-4">
+      <span class="text-sm font-medium line-through" :class="cn(todo.isCompleted && 'completed', isOverdue)">
         {{ todo.title }}
       </span>
-
-      <div class="ml-auto flex gap-4">
-        <Badge
-          v-if="props.showVehicle"
-          variant="accent"
-          class="bg-sidebar-accent text-sidebar-accent-foreground border-border border"
-        >
+      <div class="ml-auto flex items-center gap-2">
+        <span v-if="props.showVehicle" class="text-muted-foreground text-xs">
           {{ getVehicleNameById(todo.vehicleId) }}
-        </Badge>
-
-        <Checkbox
-          :model-value="todo.isCompleted"
-          :aria-label="`Mark &quot;${todo.title}&quot; as ${todo.isCompleted ? 'incomplete' : 'complete'}`"
+        </span>
+        <UCheckbox
           @click.stop
-          @update:model-value="
-            toggleTodo({
-              todoId: todo.id,
-              complete: !todo.isCompleted,
-            })
-          "
-          class="group-hover:border-primary size-6"
-          variant="secondary"
+          :default-value="todo.isCompleted"
+          size="xl"
+          @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"
         />
       </div>
     </div>
-
-    <span
-      v-if="todo.description && !props.minimized"
-      class="text-muted-foreground block overflow-hidden text-start text-sm"
-    >
-      {{ todo.description }}
-    </span>
-
+    <span class="text-muted text-sm" v-if="todo.description">{{ todo.description }}</span>
     <div v-if="hasDueInfo" class="mt-2 flex items-center gap-2 text-xs [&_svg]:size-4">
       <Label class="text-muted-foreground text-xs">Due: </Label>
-
-      <Badge
-        v-if="todo.dueDate && dueDateAgo"
-        :variant="todo.dueDate.overdue && !todo.isCompleted ? 'destructive' : 'muted'"
-      >
+      <UBadge v-if="todo.dueDate" variant="subtle" :color="todo.dueDate?.overdue ? 'error' : 'neutral'">
         <Icon name="calendar" /> {{ dueDateAgo }}
-      </Badge>
-
-      <Badge v-if="todo.dueOdometer" :variant="todo.dueOdometer.overdue && !todo.isCompleted ? 'destructive' : 'muted'">
+      </UBadge>
+      <UBadge v-if="todo.dueOdometer" variant="subtle" :color="todo.dueOdometer?.overdue ? 'error' : 'neutral'">
         <Icon name="odoDistance" />
         {{ odometerText }}
-      </Badge>
+      </UBadge>
     </div>
   </div>
 </template>
