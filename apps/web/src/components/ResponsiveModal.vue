@@ -22,7 +22,7 @@ const props = withDefaults(
     dismissible?: boolean;
 
     // info
-    date?: string;
+    date?: Date | string;
     vehicleId?: string;
   }>(),
   { dismissible: true },
