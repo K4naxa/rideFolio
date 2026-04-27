@@ -6,7 +6,6 @@ import { computed } from "vue";
 
 import Button from "../../components/ui/button/Button.vue";
 
-import Input from "../../components/ui/input/Input.vue";
 import Icon from "@/components/icons/Icon.vue";
 
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";

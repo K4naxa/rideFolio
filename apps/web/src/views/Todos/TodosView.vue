@@ -2,7 +2,6 @@
 import Icon from "@/components/icons/Icon.vue";
 import Button from "@/components/ui/button/Button.vue";
 
-import Input from "@/components/ui/input/Input.vue";
 import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import { useTodosAll } from "@/lib/queries/todos/todo-queries";
 import { useModalStore } from "@/stores/modal";
