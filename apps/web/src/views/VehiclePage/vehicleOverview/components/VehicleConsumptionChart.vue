@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useAverage } from "@vueuse/math";
 
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 
@@ -28,12 +29,8 @@ const {
   refetch,
 } = useVehicleConsumptionChart(currentVehicleId, chartFilter);
 
-const avgConsumptionValue = computed(() => {
-  if (!chartData.value?.length) return null;
-
-  const sum = chartData.value.reduce((acc, val) => acc + val.consumption.value, 0);
-  return (sum / chartData.value.length).toFixed(1);
-});
+const averageConsumption = useAverage(() => chartData.value?.map((entry) => entry.consumption.value) || []);
+const avgConsumptionDisplay = computed(() => (chartData.value?.length ? averageConsumption.value.toFixed(1) : null));
 </script>
 
 <template>
@@ -52,8 +49,8 @@ const avgConsumptionValue = computed(() => {
           <span class="text-muted-foreground text-sm">Avg.</span>
 
           <UBadge label="Avg." variant="soft" color="neutral" class="items-center gap-1 text-sm">
-            <span v-if="avgConsumptionValue" class="text-foreground font-medium">
-              {{ avgConsumptionValue }}
+            <span v-if="avgConsumptionDisplay" class="text-foreground font-medium">
+              {{ avgConsumptionDisplay }}
             </span>
             <span v-else class="text-muted-foreground text-xs font-thin"> N/A </span>
 
