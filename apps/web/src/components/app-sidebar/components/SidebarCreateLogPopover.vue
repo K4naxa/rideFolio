@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
 import { useActionOptions } from "@/lib/composables/useActionOptions.ts";
+import { ref } from "vue";
 
 const { actionOptions } = useActionOptions();
+
+const isOpen = ref(false);
 </script>
 
 <template>
-  <UPopover :content="{ side: 'right', align: 'start' }">
+  <UPopover v-model:open="isOpen" :content="{ side: 'right', align: 'start' }">
     <UButton icon="i-lucide-plus" label="Add activity" color="primary" variant="solid" block />
 
     <template #content>
@@ -18,7 +21,10 @@ const { actionOptions } = useActionOptions();
           :key="option.label"
           :data-cy="option.cypressDataAttr"
           class="flex items-start gap-4 rounded px-3 py-2 text-left"
-          @click="option.onClick()"
+          @click="
+            option.onClick();
+            isOpen = false;
+          "
         >
           <span :class="['flex items-center justify-center rounded p-2', option.iconBg]">
             <Icon :name="option.icon" :class="['size-5', option.iconColor]" />
