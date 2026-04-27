@@ -7,7 +7,6 @@ import { ref } from "vue";
 import { type ModalType, useModalStore } from "@/stores/modal.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useAuth } from "@/lib/authClient.ts";
-import { useRouter } from "vue-router";
 import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
 import MobileGroupsDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileGroupsDrawer.vue";
 
@@ -16,15 +15,9 @@ const isOpen = ref(false);
 const modalStore = useModalStore();
 const { user } = useCurrentUser();
 const auth = useAuth();
-const router = useRouter();
 
 function handleModalOpen(modal: ModalType) {
   modalStore.onOpen(modal);
-  isOpen.value = false;
-}
-
-function handleNavigate(to: string) {
-  router.push(to);
   isOpen.value = false;
 }
 
