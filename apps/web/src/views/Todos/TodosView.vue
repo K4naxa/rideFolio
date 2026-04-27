@@ -1,15 +1,12 @@
 <script lang="ts" setup>
-import Icon from "@/components/icons/Icon.vue";
 import Button from "@/components/ui/button/Button.vue";
 
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import { useTodosAll } from "@/lib/queries/todos/todo-queries";
 import { useModalStore } from "@/stores/modal";
 import TodoTable from "@/views/VehiclePage/VehicleTodos/components/TodoTable.vue";
 import { computed } from "vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import VehicleSelect from "@/components/forms/VehicleSelect.vue";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 import { useFilters } from "@/lib/composables/useFilters.ts";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
@@ -63,11 +60,11 @@ const filteredTodos = computed(() => {
     <template #actions>
       <ResponsivePopover title="Filters">
         <template #trigger>
-          <UChip :show="vehicleIdFilter" text="1" size="3xl">
+          <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
             <UButton
               color="neutral"
               active-color="primary"
-              :active="vehicleIdFilter"
+              :active="!!vehicleIdFilter"
               size="lg"
               variant="outline"
               square
@@ -81,7 +78,7 @@ const filteredTodos = computed(() => {
             <VehicleSelect
               placeholder="Filter by vehicle"
               :value="vehicleIdFilter"
-              @value-change="(value) => (vehicleIdFilter = value)"
+              @value-change="(value: string) => (vehicleIdFilter = value)"
             />
           </div>
         </template>
@@ -109,35 +106,42 @@ const filteredTodos = computed(() => {
     </template>
   </MobileHeader>
 
-  <MainContentWrapper class="md:pt-8 lg:pt-20">
+  <UContainer class="pt-4 sm:pt-6">
     <!-- Header -->
     <header class="mb-4 hidden justify-between gap-4 md:flex">
       <h1>Your Todos</h1>
 
-      <Button variant="default" class="" @click="modalStore.onOpen('createTodo')">
-        <Icon name="plus" />
-        Create Todo
-      </Button>
+      <UButton icon="i-lucide-plus" label="Create To-do" @click="modalStore.onOpen('createTodo')" />
     </header>
 
     <!-- controls -->
     <div class="mb-4 flex w-full flex-col justify-between gap-4 md:flex-row">
       <!--      Type filters-->
       <div class="flex items-center gap-2">
-        <Button size="sm" class="rounded-full" :variant="allTypesActive ? 'default' : 'outline'" @click="clearTypes">
-          All
-        </Button>
+        <UButton
+          class="shrink-0 rounded-full"
+          variant="outline"
+          color="neutral"
+          activeVariant="solid"
+          activeColor="primary"
+          :active="allTypesActive"
+          @click="clearTypes()"
+          label="All"
+        />
 
-        <Button
-          v-for="type in TYPE_FILTERS"
-          :key="type.type"
-          size="sm"
-          class="rounded-full"
-          :variant="isTypeActive(type.type) ? 'default' : 'outline'"
-          @click="toggleType(type.type)"
+        <UButton
+          v-for="tf in TYPE_FILTERS"
+          :key="tf.type"
+          class="shrink-0 rounded-full"
+          variant="outline"
+          color="neutral"
+          activeColor="primary"
+          activeVariant="solid"
+          :active="isTypeActive(tf.type)"
+          @click="toggleType(tf.type)"
         >
-          {{ type.label }}
-        </Button>
+          {{ tf.label }}
+        </UButton>
       </div>
 
       <div class="order-first flex items-center gap-2 md:order-last">
@@ -151,16 +155,18 @@ const filteredTodos = computed(() => {
         />
         <ResponsivePopover title="Filters">
           <template #trigger>
-            <UButton
-              variant="outline"
-              color="neutral"
-              active-color="primary"
-              :active="vehicleIdFilter"
-              size="lg"
-              class="relative hidden md:flex"
-              leading-icon="i-lucide-filter"
-              label="Filters"
-            />
+            <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
+              <UButton
+                variant="outline"
+                color="neutral"
+                active-color="primary"
+                :active="!!vehicleIdFilter"
+                size="lg"
+                class="relative hidden md:flex"
+                leading-icon="i-lucide-filter"
+                label="Filters"
+              />
+            </UChip>
           </template>
 
           <template #content>
@@ -169,7 +175,7 @@ const filteredTodos = computed(() => {
                 <VehicleSelect
                   placeholder="Filter by vehicle"
                   :value="vehicleIdFilter"
-                  @value-change="(value) => (vehicleIdFilter = value)"
+                  @value-change="(value: string) => (vehicleIdFilter = value)"
                 />
               </div>
             </div>
@@ -197,25 +203,26 @@ const filteredTodos = computed(() => {
         <Spinner class="mx-auto my-10" />
       </div>
 
-      <!-- ── Empty state ──────────────────────────────────────────── -->
-      <Empty v-else-if="!filteredTodos.length" class="mt-20">
-        <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-todo text-todo-foreground">
-            <Icon name="todo" />
-          </EmptyMedia>
-          <EmptyTitle>No todos found</EmptyTitle>
-          <EmptyDescription>
-            {{
-              hasActiveFilters ? "Try adjusting your filters or search query." : "Get started by creating a new todo!"
-            }}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button v-if="hasActiveFilters" variant="outline" size="sm" @click="clearAllFilters"> Clear filters </Button>
-        </EmptyContent>
-      </Empty>
+      <UEmpty
+        v-else-if="filteredTodos.length === 0"
+        class="mt-6"
+        title="No todos found"
+        :description="
+          hasActiveFilters ? 'Try adjusting your filters or search query.' : 'Get started by creating a new note'
+        "
+        :actions="[
+          hasActiveFilters
+            ? {
+                label: 'Clear filters',
+                onClick: clearAllFilters,
+                color: 'neutral',
+                variant: 'subtle',
+              }
+            : { label: 'Create your first task', variant: 'subtle', onClick: () => modalStore.onOpen('createTodo') },
+        ]"
+      />
 
       <TodoTable :todos="filteredTodos" :showVehicle="!vehicleIdFilter" />
     </div>
-  </MainContentWrapper>
+  </UContainer>
 </template>
