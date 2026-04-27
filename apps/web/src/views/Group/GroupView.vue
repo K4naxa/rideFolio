@@ -145,13 +145,13 @@ async function handleRemoveMember() {
 </script>
 
 <template lang="html">
-  <MobileHeader :title="data?.name" show-back>
+  <MobileHeader :title="data?.name">
     <template #actions>
       <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
     </template>
   </MobileHeader>
 
-  <MainContentWrapper class="lg:pt-20">
+  <UContainer class="pt-4 sm:pt-6">
     <!-- Loading State -->
     <div v-if="isLoading" class="flex flex-col items-center py-20">
       <Spinner class="text-muted-foreground size-8" />
@@ -379,7 +379,7 @@ async function handleRemoveMember() {
                         .map((role) => ({ label: role.label, value: role.code }))
                     "
                     :modelValue="member.role"
-                    @select="(value) => handleUpdateRoleClick(member.user.id, value as GroupMemberRoleCode)"
+                    @select="(value: string) => handleUpdateRoleClick(member.user.id, value as GroupMemberRoleCode)"
                     placeholder="Role"
                   />
                   <span v-else class="text-muted-foreground text-sm">
@@ -526,7 +526,7 @@ async function handleRemoveMember() {
         </section>
       </div>
     </div>
-  </MainContentWrapper>
+  </UContainer>
 
   <AlertModal
     title="Transfer group ownership"
