@@ -6,8 +6,6 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { useGroupsAll } from "@/lib/queries/groups/group-queries";
 import { useModalStore } from "@/stores/modal";
 import { ref } from "vue";
-import No from "zod/v4/locales/no.ts";
-import { p } from "vue-router/dist/index-C3eYkdSl";
 
 const { data: groups, isLoading, isError } = useGroupsAll();
 const modalStore = useModalStore();
