@@ -1,5 +1,5 @@
 import type { TConversionResult } from "../vehicle";
-import { UserMinimal } from "../user";
+import type { UserMinimal } from "../user";
 
 export type MaintenanceCategoryWithParts = {
   id: string;
