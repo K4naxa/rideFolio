@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Icon from "@/components/icons/Icon.vue";
-import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useModalStore } from "@/stores/modal.ts";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useTodoById } from "@/lib/queries/todos/todo-queries.ts";
 import { computed } from "vue";
 import { useTodoToggle } from "@/lib/queries/todos/todo-mutations.ts";
-import { formatDateTime } from "@/lib/utils.ts";
+import ResponsiveModal from "@/components/ResponsiveModal.vue";
 
 const modalStore = useModalStore();
 
@@ -21,25 +18,7 @@ function handleOpenChange(value: boolean) {
 const { mutateAsync: toggleTodo } = useTodoToggle();
 const { data: todo, isLoading } = useTodoById(todoId);
 
-const { data: vehicles } = useVehiclesAll();
-const vehicle = computed(() => vehicles.value?.find((v) => v.vehicleData.id === todo.value?.vehicleId)?.vehicleData);
-
-const referenceDate = computed(() => {
-  const t = todo.value;
-  if (!t) return null;
-  if (t.completedData?.date) return new Date(t.completedData.date);
-  if (t.createdData?.date) return new Date(t.createdData.date);
-  return null;
-});
-
-const dateParts = computed(() => {
-  const d = referenceDate.value;
-  if (!d) return null;
-  return {
-    day: d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
-    time: d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
-  };
-});
+const referenceDate = computed(() => todo.value?.completedData?.date ?? todo.value?.createdData?.date ?? undefined);
 
 const dueDateFormatted = computed(() => {
   if (!todo.value?.dueDate?.date) return null;
@@ -61,136 +40,118 @@ function handleEdit() {
   if (!todo.value) return;
   modalStore.onOpen("createTodo", todo.value.id);
 }
+
+function handleCompletedToggle(bool: boolean) {
+  if (!todo.value) return;
+
+  switch (bool) {
+    case true:
+      toggleTodo({ todoId: todo.value.id, complete: true });
+      break;
+    case false:
+      toggleTodo({ todoId: todo.value.id, complete: false });
+  }
+}
 </script>
 
 <template>
-  <ResponsiveFormDialog
+  <ResponsiveModal
     :open="isOpen"
     @update:open="handleOpenChange"
     title="Task"
     icon="todo"
     icon-type="todo"
     content-class="max-w-xl"
+    :date="referenceDate"
+    :vehicleId="todo?.vehicleId"
   >
-    <template #headerActions>
+    <template #actions>
       <UButton variant="ghost" color="neutral" icon="i-lucide-edit" class="text-muted" square @click="handleEdit" />
     </template>
-    <!-- Loading -->
-    <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
-      <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-      <span class="text-muted-foreground text-sm">Loading details...</span>
-    </div>
 
-    <template v-else-if="todo">
-      <!-- Vehicle + date -->
-      <div v-if="vehicle" class="flex items-center gap-3">
-        <VehicleAvatar :image="vehicle.image" :type="vehicle.type.code" class="h-11 w-14 shrink-0 rounded-lg" />
-        <div class="flex min-w-0 flex-1 flex-col">
-          <span class="text-foreground truncate leading-tight font-semibold tracking-tight">
-            {{ vehicle.name }}
-          </span>
-          <span class="text-muted-foreground mt-0.5 truncate text-xs">
-            {{ [vehicle.make, vehicle.model].filter(Boolean).join(" · ") }}
-          </span>
-        </div>
-        <div v-if="dateParts" class="shrink-0 text-right">
-          <div class="text-foreground text-[12.5px] font-medium">{{ dateParts.day }}</div>
-          <div class="text-muted-foreground mt-0.5 font-mono text-[11.5px]">{{ dateParts.time }}</div>
-        </div>
+    <template #body>
+      <!-- Loading -->
+      <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
+        <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
+        <span class="text-muted-foreground text-sm">Loading details...</span>
       </div>
 
-      <!--      Todo: move status tag to modal header-->
-      <!-- Status -->
-      <!--      <div class="flex flex-wrap items-center gap-1.5">-->
-      <!--        <Badge v-if="todo.isCompleted" class="bg-success/10 text-success gap-1 border-transparent">-->
-      <!--          <Icon name="circleCheck" size="sm" />-->
-      <!--          Completed-->
-      <!--        </Badge>-->
-      <!--        <Badge v-else-if="isOverdue" class="bg-destructive/10 text-destructive gap-1 border-transparent">-->
-      <!--          <Icon name="alert" size="sm" />-->
-      <!--          Overdue-->
-      <!--        </Badge>-->
-      <!--        <Badge v-else class="bg-todo/10 text-todo gap-1 border-transparent">-->
-      <!--          <Icon name="circle" size="sm" />-->
-      <!--          Open-->
-      <!--        </Badge>-->
-      <!--      </div>-->
-
-      <!-- Title + description -->
-      <div class="bg-elevated/50 flex flex-col gap-2 rounded px-3 py-2.5">
-        <h2 class="text-foreground text-lg leading-tight font-medium">{{ todo.title }}</h2>
-        <p v-if="todo.description" class="text-toned text-sm leading-relaxed">
-          {{ todo.description }}
-        </p>
-      </div>
-
-      <!-- Due / Completed metric tiles -->
-
-      <div v-if="!todo.isCompleted && (dueDateFormatted || dueOdometerText)" class="grid grid-cols-2 gap-2">
-        <div
-          v-if="dueDateFormatted"
-          class="border-border flex flex-col gap-1 rounded-md border px-3 py-2.5"
-          :class="todo.dueDate?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'"
-        >
-          <span
-            class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
-            :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-destructive/80'"
-          >
-            <Icon name="calendar" size="sm" />
-            Due date
-          </span>
-          <span
-            class="text-foreground text-sm font-semibold tracking-tight"
-            :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-destructive'"
-          >
-            {{ dueDateFormatted }}
-          </span>
+      <div v-else-if="todo" class="flex flex-col gap-4">
+        <!-- Title + description -->
+        <div class="flex flex-col gap-1">
+          <h2 class="text-foreground text-lg leading-tight font-medium">{{ todo.title }}</h2>
+          <p v-if="todo.description" class="text-toned text-sm leading-relaxed">
+            {{ todo.description }}
+          </p>
         </div>
 
-        <div
-          v-if="dueOdometerText"
-          class="border-border flex flex-col gap-1 rounded-md border px-3 py-2.5"
-          :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'"
-        >
-          <span
-            class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
-            :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-destructive/80'"
+        <!-- Due / Completed metric tiles -->
+
+        <div v-if="!todo.isCompleted && (dueDateFormatted || dueOdometerText)" class="grid grid-cols-2 gap-2">
+          <div
+            v-if="dueDateFormatted"
+            class="border-border flex flex-col gap-1 rounded-md border px-3 py-2.5"
+            :class="todo.dueDate?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'"
           >
-            <Icon name="odoDistance" size="sm" />
-            Due odometer
-          </span>
-          <span
-            class="text-foreground text-sm font-semibold tracking-tight"
-            :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-destructive'"
+            <span
+              class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
+              :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-destructive/80'"
+            >
+              <Icon name="calendar" size="sm" />
+              Due date
+            </span>
+            <span
+              class="text-foreground text-sm font-semibold tracking-tight"
+              :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-destructive'"
+            >
+              {{ dueDateFormatted }}
+            </span>
+          </div>
+
+          <div
+            v-if="dueOdometerText"
+            class="border-border flex flex-col gap-1 rounded-md border px-3 py-2.5"
+            :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'"
           >
-            {{ dueOdometerText }}
-          </span>
+            <span
+              class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
+              :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-destructive/80'"
+            >
+              <Icon name="odoDistance" size="sm" />
+              Due odometer
+            </span>
+            <span
+              class="text-foreground text-sm font-semibold tracking-tight"
+              :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-destructive'"
+            >
+              {{ dueOdometerText }}
+            </span>
+          </div>
         </div>
-      </div>
 
-      <!-- Logged by -->
-
-      <!--      Action buttons-->
-      <div class="mt-2 ml-auto">
-        <UButton
-          v-if="!todo.isCompleted"
-          icon="i-lucide-check"
-          label="Mark as completed"
-          size="lg"
-          loading-auto
-          @click="toggleTodo({ todoId: todo.id, complete: true })"
-        />
-        <UButton
-          v-else
-          icon="i-lucide-x"
-          variant="outline"
-          color="error"
-          label="Undo completion"
-          size="lg"
-          loading-auto
-          @click="toggleTodo({ todoId: todo.id, complete: false })"
-        />
+        <!-- Logged by -->
       </div>
     </template>
-  </ResponsiveFormDialog>
+
+    <template #footer>
+      <UButton
+        v-if="todo && !todo.isCompleted"
+        icon="i-lucide-check"
+        label="Mark as completed"
+        size="lg"
+        loading-auto
+        @click="handleCompletedToggle(true)"
+      />
+      <UButton
+        v-else
+        icon="i-lucide-x"
+        variant="outline"
+        color="error"
+        label="Undo completion"
+        size="lg"
+        loading-auto
+        @click="handleCompletedToggle(false)"
+      />
+    </template>
+  </ResponsiveModal>
 </template>

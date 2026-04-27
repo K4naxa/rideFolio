@@ -6,9 +6,9 @@ import { useTimeAgo } from "@vueuse/core";
 import { Label } from "@/components/ui/label";
 import Icon from "@/components/icons/Icon.vue";
 import { useTodoToggle } from "@/lib/queries/todos/todo-mutations.ts";
-import { useVehicles } from "@/lib/composables/useVehicles.ts";
 import { cn } from "@/lib/utils.ts";
 import { useModalStore } from "@/stores/modal.ts";
+import { useGetVehicleInfo } from "@/lib/composables/useVehicles.ts";
 
 const props = defineProps<{
   todo: BaseTodo;
@@ -19,7 +19,7 @@ const props = defineProps<{
 const { mutate: toggleTodo } = useTodoToggle();
 const modalStore = useModalStore();
 
-const { getVehicleNameById } = useVehicles();
+const { getVehicleName } = useGetVehicleInfo();
 
 const isOverdue = computed(
   () => (props.todo.dueOdometer?.overdue || props.todo.dueDate?.overdue) && !props.todo.isCompleted,
@@ -46,7 +46,7 @@ const odometerText = computed(() => {
       </span>
       <div class="ml-auto flex items-center gap-2">
         <span v-if="props.showVehicle" class="text-muted-foreground text-xs">
-          {{ getVehicleNameById(todo.vehicleId) }}
+          {{ getVehicleName(todo.vehicleId) }}
         </span>
         <UCheckbox
           @click.stop
