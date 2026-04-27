@@ -11,7 +11,7 @@ const modalStore = useModalStore();
 const isOpen = computed(() => modalStore.isOpen && modalStore.type === "refillDetails");
 const refillId = computed(() => (isOpen.value ? modalStore.itemId : undefined));
 
-function handleOpenChange(value: boolean) {
+function handleOpenChange(value: boolean | undefined) {
   if (!value && modalStore.type === "refillDetails") modalStore.onClose();
 }
 

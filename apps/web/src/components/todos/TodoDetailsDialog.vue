@@ -11,7 +11,7 @@ const modalStore = useModalStore();
 const isOpen = computed(() => modalStore.isOpen && modalStore.type === "todoDetails");
 const todoId = computed(() => (isOpen.value ? modalStore.itemId : undefined));
 
-function handleOpenChange(value: boolean) {
+function handleOpenChange(value: boolean | undefined) {
   if (!value && modalStore.type === "todoDetails") modalStore.onClose();
 }
 
