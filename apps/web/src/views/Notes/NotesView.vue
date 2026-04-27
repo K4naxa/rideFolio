@@ -6,13 +6,9 @@ import { computed } from "vue";
 
 import Button from "../../components/ui/button/Button.vue";
 
-import Icon from "@/components/icons/Icon.vue";
-
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { useFilters } from "@/lib/composables/useFilters.ts";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { Spinner } from "@/components/ui/spinner";
@@ -23,11 +19,11 @@ const { usersOwnVehicles } = useCurrentUser();
 
 const modalStore = useModalStore();
 
-const TYPE_FILTERS = [
+const typeFilters = [
   { type: "pinned", label: "Pinned" },
   { type: "own", label: "Own vehicles" },
 ];
-type NoteFilterTypes = (typeof TYPE_FILTERS)[number]["type"];
+type NoteFilterTypes = (typeof typeFilters)[number]["type"];
 
 const {
   vehicleIdFilter,
@@ -100,34 +96,41 @@ const filteredNotes = computed(() => {
     </template>
   </MobileHeader>
 
-  <MainContentWrapper class="flex flex-1 flex-col lg:pt-20">
+  <UContainer class="flex flex-1 flex-col pt-4 sm:pt-6">
     <header class="mb-4 hidden justify-between gap-4 md:flex">
       <h1>Your Notes</h1>
 
-      <Button variant="default" class="" @click="modalStore.onOpen('createNote')">
-        <Icon name="plus" />
-        Create Note
-      </Button>
+      <UButton icon="i-lucide-plus" label="Create Note" @click="modalStore.onOpen('createNote')" />
     </header>
 
     <!-- controls -->
     <div class="mb-4 flex w-full flex-col justify-between gap-4 md:flex-row">
       <!--      Type filters-->
       <div class="flex items-center gap-2">
-        <Button size="sm" class="rounded-full" :variant="allTypesActive ? 'default' : 'outline'" @click="clearTypes">
-          All
-        </Button>
+        <UButton
+          class="shrink-0 rounded-full"
+          variant="outline"
+          color="neutral"
+          activeVariant="solid"
+          activeColor="primary"
+          :active="allTypesActive"
+          @click="clearTypes()"
+          label="All"
+        />
 
-        <Button
-          v-for="type in TYPE_FILTERS"
-          :key="type.type"
-          size="sm"
-          class="rounded-full"
-          :variant="isTypeActive(type.type) ? 'default' : 'outline'"
-          @click="toggleType(type.type)"
+        <UButton
+          v-for="tf in typeFilters"
+          :key="tf.type"
+          class="shrink-0 rounded-full"
+          variant="outline"
+          color="neutral"
+          activeColor="primary"
+          activeVariant="solid"
+          :active="isTypeActive(tf.type)"
+          @click="toggleType(tf.type)"
         >
-          {{ type.label }}
-        </Button>
+          {{ tf.label }}
+        </UButton>
       </div>
       <div class="order-first flex items-center gap-2 md:order-last">
         <UInput
@@ -167,15 +170,16 @@ const filteredNotes = computed(() => {
           </template>
 
           <template #footer="{ close }">
-            <Button
+            <UButton
               variant="outline"
+              color="neutral"
+              size="lg"
+              label="Clear filters"
               @click="
                 clearAllFilters();
                 close();
               "
-            >
-              Clear filters
-            </Button>
+            />
           </template>
         </ResponsivePopover>
       </div>
@@ -188,27 +192,27 @@ const filteredNotes = computed(() => {
       </div>
 
       <!-- ── Empty state ──────────────────────────────────────────── -->
-      <Empty v-else-if="filteredNotes.length === 0" class="mt-20">
-        <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-notes text-notes-foreground">
-            <Icon name="notes" />
-          </EmptyMedia>
-          <EmptyTitle>No notes found</EmptyTitle>
-          <EmptyDescription>
-            {{
-              hasActiveFilters ? "Try adjusting your filters or search query." : "Get started by creating a new note!"
-            }}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button v-if="hasActiveFilters" variant="outline" size="sm" class="mt-5" @click="clearAllFilters">
-            Clear filters
-          </Button>
-        </EmptyContent>
-      </Empty>
+      <UEmpty
+        v-else-if="filteredNotes.length === 0"
+        class="mt-6"
+        title="No notes found"
+        :description="
+          hasActiveFilters ? 'Try adjusting your filters or search query.' : 'Get started by creating a new note'
+        "
+        :actions="[
+          hasActiveFilters
+            ? {
+                label: 'Clear filters',
+                onClick: clearAllFilters,
+                color: 'neutral',
+                variant: 'subtle',
+              }
+            : { label: 'Create your first note', variant: 'subtle', onClick: () => modalStore.onOpen('createNote') },
+        ]"
+      />
 
       <!--      Notes list -->
       <NotesList v-if="filteredNotes && filteredNotes.length > 0" :notes="filteredNotes" />
     </div>
-  </MainContentWrapper>
+  </UContainer>
 </template>
