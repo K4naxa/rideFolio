@@ -7,6 +7,7 @@ import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useTodoById } from "@/lib/queries/todos/todo-queries.ts";
 import { computed } from "vue";
 import { useTodoToggle } from "@/lib/queries/todos/todo-mutations.ts";
+import { formatDateTime } from "@/lib/utils.ts";
 
 const modalStore = useModalStore();
 
@@ -85,7 +86,7 @@ function handleEdit() {
       <div v-if="vehicle" class="flex items-center gap-3">
         <VehicleAvatar :image="vehicle.image" :type="vehicle.type.code" class="h-11 w-14 shrink-0 rounded-lg" />
         <div class="flex min-w-0 flex-1 flex-col">
-          <span class="text-foreground truncate text-[15px] leading-tight font-semibold tracking-tight">
+          <span class="text-foreground truncate leading-tight font-semibold tracking-tight">
             {{ vehicle.name }}
           </span>
           <span class="text-muted-foreground mt-0.5 truncate text-xs">
@@ -117,32 +118,18 @@ function handleEdit() {
 
       <!-- Title + description -->
       <div class="bg-elevated/50 flex flex-col gap-2 rounded px-3 py-2.5">
-        <h2 class="text-foreground text-lg leading-tight font-medium tracking-tight">{{ todo.title }}</h2>
-        <p v-if="todo.description" class="text-foreground/80 text-sm leading-relaxed">
+        <h2 class="text-foreground text-lg leading-tight font-medium">{{ todo.title }}</h2>
+        <p v-if="todo.description" class="text-toned text-sm leading-relaxed">
           {{ todo.description }}
         </p>
       </div>
 
-      <div
-        v-if="todo.completedData?.odometer"
-        class="border-success/30 bg-success/5 flex flex-col rounded-md border px-1.5 py-1"
-      >
-        <span class="text-success/80 inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase">
-          <Icon name="odoDistance" size="sm" />
-          Completed at
-        </span>
-        <span class="text-success inline-flex items-baseline gap-1 text-base font-semibold tracking-tight">
-          {{ todo.completedData.odometer.value.toLocaleString() }}
-          <span class="text-success/70 text-xs font-medium">{{ todo.completedData.odometer.unit }}</span>
-        </span>
-      </div>
-
       <!-- Due / Completed metric tiles -->
 
-      <div v-else class="flex flex-wrap gap-2">
+      <div v-if="!todo.isCompleted && (dueDateFormatted || dueOdometerText)" class="grid grid-cols-2 gap-2">
         <div
           v-if="dueDateFormatted"
-          class="border-border bg-card flex flex-col gap-1 rounded-md border px-3 py-2.5"
+          class="border-border flex flex-col gap-1 rounded-md border px-3 py-2.5"
           :class="todo.dueDate?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'"
         >
           <span
@@ -162,7 +149,7 @@ function handleEdit() {
 
         <div
           v-if="dueOdometerText"
-          class="border-border bg-card flex flex-col gap-1 rounded-md border px-3 py-2.5"
+          class="border-border flex flex-col gap-1 rounded-md border px-3 py-2.5"
           :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'"
         >
           <span
@@ -183,19 +170,12 @@ function handleEdit() {
 
       <!-- Logged by -->
 
-      <span v-if="todo.completedData?.user">
-        <UAvatar :src="todo.completedData.user.image?.thumbnail.url" :alt="todo.completedData.user.name" />
-        Completed by
-        <strong class="text-foreground/80 font-medium">{{ todo.completedData.user.name }}</strong>
-      </span>
-
       <!--      Action buttons-->
-      <div>
+      <div class="mt-2 ml-auto">
         <UButton
           v-if="!todo.isCompleted"
           icon="i-lucide-check"
           label="Mark as completed"
-          class="mt-4"
           size="lg"
           loading-auto
           @click="toggleTodo({ todoId: todo.id, complete: true })"
@@ -206,7 +186,6 @@ function handleEdit() {
           variant="outline"
           color="error"
           label="Undo completion"
-          class="mt-4"
           size="lg"
           loading-auto
           @click="toggleTodo({ todoId: todo.id, complete: false })"
