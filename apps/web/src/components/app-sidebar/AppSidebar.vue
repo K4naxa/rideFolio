@@ -76,16 +76,16 @@ const items: NavigationMenuItem[][] = [
       icon: "i-lucide-house",
       to: "/dashboard",
     },
-    // {
-    //   label: "Notes",
-    //   icon: "i-lucide-sticky-note",
-    //   to: "/notes",
-    // },
-    // {
-    //   label: "To-dos",
-    //   icon: "i-lucide-list-check",
-    //   to: "/todos",
-    // },
+    {
+      label: "Notes",
+      icon: "i-lucide-sticky-note",
+      to: "/notes",
+    },
+    {
+      label: "To-dos",
+      icon: "i-lucide-list-check",
+      to: "/todos",
+    },
     {
       label: "Timeline",
       icon: "i-lucide-users",

@@ -75,14 +75,14 @@ function handleClose() {
         <p class="text-muted-foreground px-4 pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">
           Workspace
         </p>
-        <!--        <UButton variant="link" size="xl" color="neutral" @click="handleNavigate('/notes')">-->
-        <!--          <Icon name="notes" />-->
-        <!--          <span>Notes</span>-->
-        <!--        </UButton>-->
-        <!--        <UButton variant="link" size="xl" color="neutral" @click="handleNavigate('/todos')">-->
-        <!--          <Icon name="todo" />-->
-        <!--          <span>To-dos</span>-->
-        <!--        </UButton>-->
+        <UButton variant="link" size="xl" active-color="primary" color="neutral" to="/notes" @click="isOpen = false">
+          <Icon name="notes" />
+          <span>Notes</span>
+        </UButton>
+        <UButton variant="link" size="xl" to="/todos" active-color="primary" color="neutral" @click="isOpen = false">
+          <Icon name="todo" />
+          <span>To-dos</span>
+        </UButton>
         <MobileGroupsDrawer @navigation="handleClose()" />
       </nav>
 
