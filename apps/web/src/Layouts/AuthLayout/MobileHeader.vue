@@ -50,7 +50,7 @@ function handleBack() {
 
       <template #title>
         <slot name="title">
-          <h1 v-if="title" class="truncate text-base leading-tight font-medium">
+          <h1 v-if="title" class="truncate text-lg leading-tight font-medium">
             {{ title }}
           </h1>
         </slot>
