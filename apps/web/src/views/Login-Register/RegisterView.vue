@@ -87,7 +87,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     <div class="w-full max-w-sm md:max-w-xl">
       <div class="flex flex-col gap-4">
         <LoginTabs />
-        <Card class="bg-card">
+        <Card class="bg-elevated/30">
           <CardHeader class="flex flex-col items-center text-center">
             <h1 class="text-xl">Create your account</h1>
             <p class="text-muted-foreground">Fill the following fields to create a new account</p>

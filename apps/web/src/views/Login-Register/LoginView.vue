@@ -97,7 +97,7 @@ const onSubmit = form.handleSubmit(async (values) => {
 
         <LoginTabs />
         <form @submit.prevent="onSubmit" novalidate :aria-busy="form.isSubmitting.value" data-cy="login-form">
-          <Card class="bg-card">
+          <Card class="bg-elevated/30">
             <CardHeader class="flex flex-col items-center text-center">
               <h1 class="text-xl">Welcome back</h1>
               <p class="text-muted-foreground text-balance">Log in to your account to continue</p>
