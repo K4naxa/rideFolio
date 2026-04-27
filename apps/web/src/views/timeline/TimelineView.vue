@@ -128,7 +128,7 @@ const modalStore = useModalStore();
 const timelineItems = computed(() =>
   allItems.value.map((item) => ({
     value: `${item.type}-${item.data.id}`,
-    date: item.timestamp,
+    date: String(item.timestamp),
     typeLabel: typeConfig[item.type].label,
     type: item.type,
     vehicleLabel: getVehicleName(item.data.vehicleId),
@@ -373,7 +373,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
 
           <template #description="{ item }">
             <!-- ── Refill ── -->
-            <div v-if="item.type === 'refill'" class="flex flex-col gap-2">
+            <div v-if="item.raw.type === 'refill'" class="flex flex-col gap-2">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span class="inline-flex items-baseline gap-1">
                   <span class="text-default text-base leading-none font-medium tracking-tight">
@@ -426,7 +426,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
             </div>
 
             <!-- ── Maintenance ── -->
-            <div v-else-if="item.type === 'maintenance'" class="flex flex-col gap-2">
+            <div v-else-if="item.raw.type === 'maintenance'" class="flex flex-col gap-2">
               <p class="text-foreground text-base leading-snug font-medium">
                 {{ item.raw.data.title }}
               </p>
@@ -468,7 +468,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
             </div>
 
             <!-- ── Todo completed ── -->
-            <div v-else-if="item.type === 'todo'" class="flex flex-col gap-1.5">
+            <div v-else-if="item.raw.type === 'todo'" class="flex flex-col gap-1.5">
               <div class="flex items-center gap-2">
                 <span
                   class="bg-todo text-todo-foreground inline-flex size-4.5 items-center justify-center rounded-full"
