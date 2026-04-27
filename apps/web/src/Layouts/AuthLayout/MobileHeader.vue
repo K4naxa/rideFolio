@@ -33,7 +33,7 @@ function handleBack() {
     <UDashboardNavbar
       :toggle="false"
       :ui="{
-        root: 'lg:hidden h-(--ui-header-height) border-b-0',
+        root: 'lg:hidden h-(--ui-header-height) ',
         left: 'min-w-0 flex items-center gap-1',
         center: 'min-w-0 flex-1',
         right: 'flex items-center gap-1',
