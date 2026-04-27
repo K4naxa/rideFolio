@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Icon from "@/components/icons/Icon.vue";
-import Badge from "@/components/ui/badge/Badge.vue";
-import Button from "@/components/ui/button/Button.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useModalStore } from "@/stores/modal.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useTodoById } from "@/lib/queries/todos/todo-queries.ts";
 import { computed } from "vue";
+import { useTodoToggle } from "@/lib/queries/todos/todo-mutations.ts";
 
 const modalStore = useModalStore();
 
@@ -18,14 +17,11 @@ function handleOpenChange(value: boolean) {
   if (!value && modalStore.type === "todoDetails") modalStore.onClose();
 }
 
+const { mutateAsync: toggleTodo } = useTodoToggle();
 const { data: todo, isLoading } = useTodoById(todoId);
 
 const { data: vehicles } = useVehiclesAll();
 const vehicle = computed(() => vehicles.value?.find((v) => v.vehicleData.id === todo.value?.vehicleId)?.vehicleData);
-
-const isOverdue = computed(
-  () => (todo.value?.dueOdometer?.overdue || todo.value?.dueDate?.overdue) && !todo.value?.isCompleted,
-);
 
 const referenceDate = computed(() => {
   const t = todo.value;
@@ -186,21 +182,35 @@ function handleEdit() {
       </div>
 
       <!-- Logged by -->
-      <div
-        v-if="todo.completedData?.user || todo.createdData?.user"
-        class="text-muted-foreground inline-flex items-center gap-2 text-xs"
-      >
-        <span class="bg-muted text-muted-foreground inline-flex size-5 items-center justify-center rounded-full">
-          <Icon name="user" size="sm" class="size-3" />
-        </span>
-        <span v-if="todo.completedData?.user">
-          Completed by
-          <strong class="text-foreground/80 font-medium">{{ todo.completedData.user.name }}</strong>
-        </span>
-        <span v-else-if="todo.createdData?.user">
-          Created by
-          <strong class="text-foreground/80 font-medium">{{ todo.createdData.user.name }}</strong>
-        </span>
+
+      <span v-if="todo.completedData?.user">
+        <UAvatar :src="todo.completedData.user.image?.thumbnail.url" :alt="todo.completedData.user.name" />
+        Completed by
+        <strong class="text-foreground/80 font-medium">{{ todo.completedData.user.name }}</strong>
+      </span>
+
+      <!--      Action buttons-->
+      <div>
+        <UButton
+          v-if="!todo.isCompleted"
+          icon="i-lucide-check"
+          label="Mark as completed"
+          class="mt-4"
+          size="lg"
+          loading-auto
+          @click="toggleTodo({ todoId: todo.id, complete: true })"
+        />
+        <UButton
+          v-else
+          icon="i-lucide-x"
+          variant="outline"
+          color="error"
+          label="Undo completion"
+          class="mt-4"
+          size="lg"
+          loading-auto
+          @click="toggleTodo({ todoId: todo.id, complete: false })"
+        />
       </div>
     </template>
   </ResponsiveFormDialog>
