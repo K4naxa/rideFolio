@@ -21,6 +21,27 @@ export default defineConfig({
           base: "max-w-370",
         },
 
+        input: {
+          defaultVariants: {
+            size: "xl",
+          },
+        },
+        inputNumber: {
+          defaultVariants: {
+            size: "xl",
+          },
+        },
+        inputDate: {
+          defaultVariants: {
+            size: "xl",
+          },
+        },
+        textarea: {
+          defaultVariants: {
+            size: "lg",
+          },
+        },
+
         empty: {
           defaultVariants: {
             variant: "soft",
