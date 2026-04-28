@@ -57,13 +57,13 @@ const onUsernameSubmit = handleUsernameSubmit(async (values) => {
         <Label>Username</Label>
         <span class="text-muted-foreground text-sm">{{ user?.name }}</span>
       </div>
-      <Button variant="outline" @click="showUsernameChangeDialog = true" type="button" size="sm"> Change </Button>
+      <UButton color="neutral" variant="outline" @click="showUsernameChangeDialog = true" label="Change" />
     </div>
 
     <!-- Username dialog -->
     <ResponsiveFormDialog
       :open="showUsernameChangeDialog"
-      @update:open="(val) => (showUsernameChangeDialog = val)"
+      @update:open="(val) => (val ? (showUsernameChangeDialog = val) : (showUsernameChangeDialog = false))"
       title="Change Username"
       description="Update your account username."
     >
