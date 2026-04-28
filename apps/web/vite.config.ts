@@ -20,6 +20,11 @@ export default defineConfig({
         container: {
           base: "max-w-370",
         },
+        modal: {
+          slots: {
+            overlay: "bg-black/50! backdrop-blur-sm",
+          },
+        },
 
         input: {
           defaultVariants: {
