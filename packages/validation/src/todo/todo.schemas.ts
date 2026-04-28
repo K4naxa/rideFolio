@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const TodoSchema = z.object({
+export const todoSchema = z.object({
   vehicleId: z.string().min(1, "Vehicle required").trim(),
   // Mandatory Title
   title: z
@@ -9,14 +9,10 @@ export const TodoSchema = z.object({
     .trim()
     .max(100, "100 Character limit passed"),
   // Optional Description
-  description: z
-    .string()
-    .max(500, "500 Character limit passed")
-    .optional()
-    .nullable(),
+  description: z.string().max(500, "500 Character limit passed").optional(),
   // Optional Due Date
-  dueDate: z.coerce.date().optional().nullable(),
-  dueOdometer: z.coerce.number().optional().nullable(),
+  dueDate: z.coerce.date().optional(),
+  dueOdometer: z.coerce.number().optional(),
 });
 
-export type TodoSchemaType = z.infer<typeof TodoSchema>;
+export type TodoSchemaType = z.infer<typeof todoSchema>;
