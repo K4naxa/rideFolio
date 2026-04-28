@@ -240,9 +240,6 @@ importers:
       '@fontsource/roboto':
         specifier: ^5.2.10
         version: 5.2.10
-      '@formkit/auto-animate':
-        specifier: ^0.9.0
-        version: 0.9.0
       '@internationalized/date':
         specifier: ^3.12.0
         version: 3.12.0
