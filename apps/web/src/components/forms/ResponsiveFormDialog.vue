@@ -46,7 +46,6 @@ const dismissGuard = useExtensionSafeDismiss();
       header: 'border-b border-default px-4 pb-3',
       body: 'flex-1 overflow-y-auto overscroll-contain px-4 py-4',
       footer: 'border-t border-default px-4 py-3',
-      overlay: 'bg-black/50 backdrop-blur-sm',
     }"
     :content="dismissGuard"
   >
