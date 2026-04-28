@@ -3,14 +3,43 @@ import { cn } from "@/lib/utils.ts";
 
 const open = defineModel<boolean>("open", { default: false });
 
-const props = defineProps<{
-  title?: string;
-  description?: string;
-  contentClass?: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    title?: string;
+    description?: string;
+    contentClass?: string;
+
+    cancelText?: string;
+    cancelVariant?: "solid" | "outline" | "soft" | "subtle" | "ghost" | "link";
+
+    confirmText?: string;
+    confirmVariant?: "solid" | "outline" | "soft" | "subtle" | "ghost" | "link";
+    confirmColor?: "error" | "primary" | "secondary" | "success" | "info" | "warning" | "neutral";
+  }>(),
+  {
+    cancelText: "Cancel",
+    cancelVariant: "outline",
+
+    confirmText: "Confirm",
+    confirmVariant: "solid",
+    confirmColor: "error",
+  },
+);
+
+const emits = defineEmits(["confirm", "cancel"]);
 
 function close() {
   open.value = false;
+}
+
+function handleCancel() {
+  close();
+  emits("cancel");
+}
+
+function handleConfirm() {
+  close();
+  emits("confirm");
 }
 </script>
 
@@ -35,8 +64,23 @@ function close() {
     </template>
 
     <template #footer>
-      <div class="grid w-full grid-cols-2 justify-end gap-2 sm:flex">
-        <slot name="footer" :close="close" />
+      <div class="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
+        <UButton
+          :variant="cancelVariant"
+          color="neutral"
+          @click="handleCancel()"
+          :label="cancelText"
+          size="lg"
+          class="w-full justify-center sm:w-auto"
+        />
+        <UButton
+          :variant="props.confirmVariant"
+          :color="props.confirmColor"
+          :label="confirmText"
+          @click="handleConfirm()"
+          size="lg"
+          class="w-full justify-center sm:w-auto"
+        />
       </div>
     </template>
   </UModal>
