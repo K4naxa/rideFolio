@@ -2,6 +2,7 @@
 <script setup lang="ts">
 import { type IconProps } from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
+import { useExtensionSafeDismiss } from "@/lib/composables/useExtensionSafeDismiss";
 import type { HTMLAttributes } from "vue";
 import LogTypeIcon, { type LogIconType } from "@/components/icons/LogTypeIcon.vue";
 import { cn } from "@/lib/utils.ts";
@@ -28,6 +29,7 @@ function handleOpenChange(value: boolean) {
 }
 
 const isMobile = useIsMobile();
+const dismissGuard = useExtensionSafeDismiss();
 </script>
 
 <template>
@@ -46,6 +48,7 @@ const isMobile = useIsMobile();
       footer: 'border-t border-default px-4 py-3',
       overlay: 'bg-black/50 backdrop-blur-sm',
     }"
+    :content="dismissGuard"
   >
     <template #title>
       <div class="flex items-center gap-2">
@@ -75,6 +78,7 @@ const isMobile = useIsMobile();
       wrapper: 'flex-1 min-w-0',
       overlay: 'bg-black/30 backdrop-blur-sm',
     }"
+    :content="dismissGuard"
   >
     <template #title>
       <div class="flex items-center gap-2">
