@@ -25,6 +25,11 @@ export default defineConfig({
             overlay: "bg-black/50! backdrop-blur-sm",
           },
         },
+        drawer: {
+          slots: {
+            overlay: "bg-black/50! backdrop-blur-sm",
+          },
+        },
 
         input: {
           defaultVariants: {
@@ -54,7 +59,6 @@ export default defineConfig({
           variants: {
             variant: {
               soft: {
-                root: "bg-elevated/50",
                 title: "text-toned",
                 description: "text-muted",
               },
