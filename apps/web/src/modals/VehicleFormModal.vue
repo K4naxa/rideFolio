@@ -1,22 +1,27 @@
 <script setup lang="ts">
 import { type IconProps } from "@/components/icons/Icon.vue";
-import Button from "@/components/ui/button/Button.vue";
-import Spinner from "@/components/ui/spinner/Spinner.vue";
+
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import UploadImage from "@/components/ui/UploadImage.vue";
 import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
 import { useVehicleByIdQuery, useVehiclesAll, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
-import { CreateVehicleSchema, FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
-import { ErrorMessage, Field, useForm } from "vee-validate";
-import { computed, watch } from "vue";
+import {
+  CreateVehicleSchema,
+  type CreateVehicleSchemaType,
+  FUEL_TYPES,
+  type FuelTypeCode,
+  getOdometerUnit,
+  ODOMETER_TYPES,
+  type OdometerTypeCode,
+} from "@repo/validation";
+import { computed, reactive, watch } from "vue";
 import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 import z from "zod";
-import FormInput from "@/components/forms/FormInput.vue";
 import type { ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
+import type { FormSubmitEvent } from "@nuxt/ui";
 
 const router = useRouter();
 
@@ -31,7 +36,7 @@ function handleClose() {
   modalStore.onClose();
 }
 
-const { mutateAsync: createVehicleAsync, isPending: createPending } = useVehicleCreate();
+const { mutateAsync: createVehicleAsync } = useVehicleCreate();
 const { mutateAsync: updateVehicleAsync } = useVehicleUpdate();
 const { data: vehicles } = useVehiclesAll();
 const { data: vehicleTypes } = useVehicleTypes({ enabled: isModalOpen });
@@ -53,16 +58,25 @@ const clientSchema = CreateVehicleSchema.extend({
     ),
 });
 
-// Form logic
-const { handleSubmit, values, resetForm } = useForm({
-  name: "Vehicle form",
-  validationSchema: clientSchema,
-});
+const initialState: CreateVehicleSchemaType = {
+  image: undefined,
+  name: "",
+  type: "",
+  make: undefined,
+  model: undefined,
+  year: undefined,
+  odometerType: "KILOMETER",
+  vin: undefined,
+  odometer: undefined,
+  licensePlate: undefined,
+  fuelType: "GASOLINE",
+};
 
-const onSubmit = handleSubmit(async (data) => {
-  // if there's no modalData, we're creating a new vehicle.
+const formState = reactive<CreateVehicleSchemaType>(initialState);
+
+async function onSubmit(values: FormSubmitEvent<CreateVehicleSchemaType>) {
   if (isCreatingNew.value) {
-    await createVehicleAsync(data, {
+    await createVehicleAsync(values.data, {
       onSuccess: (data) => {
         toast.success("Vehicle created successfully");
         handleClose();
@@ -77,7 +91,7 @@ const onSubmit = handleSubmit(async (data) => {
       return;
     }
     await updateVehicleAsync(
-      { vehicleId: editableVehicle.value.id, data },
+      { vehicleId: editableVehicle.value.id, data: values.data },
       {
         onSuccess: () => {
           toast.success("Vehicle updated successfully");
@@ -89,9 +103,9 @@ const onSubmit = handleSubmit(async (data) => {
       },
     );
   }
-});
+}
 
-const vehicleTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
+const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
   (vehicleTypes?.value ?? []).map((type) => ({
     value: type.code,
     label: type.code,
@@ -99,53 +113,30 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
   })),
 );
 
-const odometerTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
-  Object.values(ODOMETER_TYPES).map((type) => ({
-    value: type.code,
-    label: type.label,
-  })),
+const odometerTypeOptions = computed<ResponsiveSelectOption[]>(() =>
+  Object.values(ODOMETER_TYPES).map((type) => ({ value: type.code, label: type.label })),
 );
 
-const fuelTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
-  Object.values(FUEL_TYPES).map((type) => ({
-    value: type.code,
-    label: type.label,
-  })),
+const fuelTypeOptions = computed<ResponsiveSelectOption[]>(() =>
+  Object.values(FUEL_TYPES).map((type) => ({ value: type.code, label: type.label })),
 );
 
 watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
   if (open && vehicle) {
-    resetForm({
-      values: {
-        name: vehicle.name,
-        type: vehicle.type.code,
-        make: vehicle.make || "",
-        model: vehicle.model || "",
-        year: vehicle.year || undefined,
-        odometerType: vehicle.odometerData?.type || undefined,
-        vin: vehicle.vin || "",
-        odometer: vehicle.odometerData?.value || undefined,
-        licensePlate: vehicle.licensePlate || "",
-        fuelType: vehicle.fuelType || undefined,
-        // TODO: add image support
-      },
+    Object.assign(formState, {
+      name: vehicle.name,
+      type: vehicle.type.code,
+      make: vehicle.make || "",
+      model: vehicle.model || "",
+      year: vehicle.year || undefined,
+      odometerType: vehicle.odometerData?.type || undefined,
+      vin: vehicle.vin || "",
+      odometer: vehicle.odometerData?.value || undefined,
+      licensePlate: vehicle.licensePlate || "",
+      fuelType: vehicle.fuelType || undefined,
     });
   } else {
-    resetForm({
-      values: {
-        image: undefined,
-        name: "",
-        type: "",
-        make: "",
-        model: "",
-        year: undefined,
-        odometerType: undefined,
-        vin: "",
-        odometer: undefined,
-        licensePlate: "",
-        fuelType: undefined,
-      },
-    });
+    Object.assign(formState, initialState);
   }
 });
 </script>
@@ -162,37 +153,44 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
     "
     content-class="max-w-3xl"
   >
-    <form @submit="onSubmit" class="space-y-8">
+    <UForm ref="form" :schema="clientSchema" :state="formState" @submit="onSubmit" class="space-y-8">
       <!-- Image Upload -->
-
-      <Field v-slot="{ value, handleChange }" name="image">
-        <UploadImage title="Upload a picture" :value="value" @change="handleChange" data-cy="image" />
-        <ErrorMessage name="image" class="text-destructive mt-1 ml-1 text-sm" />
-      </Field>
+      <UFormField name="image" label="Vehicle image">
+        <UFileUpload
+          icon="i-lucide-camera"
+          label="Drop the vehicles image here"
+          description="JPG, PNG, Gif, WEBP (max. 10MB)"
+          v-model="formState.image"
+          accept="image/*"
+          class=""
+        />
+      </UFormField>
 
       <!-- Identity -->
       <div class="space-y-4">
         <SectionHeader>Identity</SectionHeader>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormInput label="Name" placeholder="Weekend Toy" name="name" type="text" data-cy="name" autocomplete="off" />
+          <UFormField name="name" label="Vehicle name" required>
+            <UInput
+              v-model="formState.name"
+              placeholder="What should we call this vehicle? "
+              type="text"
+              data-cy="name"
+              autocomplete="off"
+              class="w-full"
+            />
+          </UFormField>
 
-          <Field v-slot="{ value, handleChange }" name="type">
-            <div>
-              <ResponsiveSelect
-                :options="vehicleTypeOptions"
-                :modelValue="value"
-                @update:model-value="handleChange"
-                :disabled="!isCreatingNew"
-                placeholder="Choose a type"
-                description="What type of vehicle are you adding?"
-                title="Vehicle type"
-                label="Vehicle type"
-                triggerClass="inputField"
-              />
-              <ErrorMessage name="type" class="text-destructive mt-1 ml-1 text-sm" data-cy="type-error" />
-            </div>
-          </Field>
+          <UFormField name="type" required label="Vehicle type">
+            <ResponsiveSelect
+              :options="vehicleTypeOptions"
+              v-model="formState.type"
+              placeholder="What type of vehicle is this?"
+              title="Select the vehicles type"
+              triggerClass="inputField"
+            />
+          </UFormField>
         </div>
       </div>
 
@@ -201,20 +199,41 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
         <SectionHeader>Vehicle info</SectionHeader>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormInput label="Make" placeholder="Porsche" name="make" type="text" data-cy="make" autocomplete="off" />
+          <UFormField name="make" label="Make">
+            <UInput
+              v-model="formState.make"
+              placeholder="Toyota..."
+              name="make"
+              type="text"
+              data-cy="make"
+              autocomplete="off"
+              class="w-full"
+            />
+          </UFormField>
 
-          <FormInput label="Model" placeholder="911" name="model" type="text" data-cy="model" autocomplete="off" />
+          <UFormField name="model" label="Model">
+            <UInput
+              v-model="formState.model"
+              placeholder="Corolla..."
+              type="text"
+              data-cy="model"
+              autocomplete="off"
+              class="w-full"
+            />
+          </UFormField>
 
-          <FormInput
-            label="Year"
-            placeholder="1997"
-            type="number"
-            name="year"
-            autocomplete="off"
-            :min="1900"
-            :max="new Date().getFullYear()"
-            data-cy="year"
-          />
+          <UFormField label="Year" name="year">
+            <UInput
+              class="w-full"
+              v-model="formState.year"
+              placeholder="YYYY"
+              type="number"
+              autocomplete="off"
+              :min="1900"
+              :max="new Date().getFullYear()"
+              data-cy="year"
+            />
+          </UFormField>
         </div>
       </div>
 
@@ -223,55 +242,41 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
         <SectionHeader>Tracking</SectionHeader>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field v-slot="{ value, handleChange }" name="odometerType">
-            <div>
-              <ResponsiveSelect
-                :options="odometerTypeOptions"
-                :modelValue="value"
-                @update:model-value="handleChange"
-                :disabled="!isCreatingNew"
-                placeholder="Select unit"
-                description="What unit does the odometer use?"
-                title="Odometer unit"
-                label="Odometer unit"
-                triggerClass="inputField"
-              />
-              <ErrorMessage
-                name="odometerType"
-                class="text-destructive mt-1 ml-1 text-sm"
-                data-cy="odometer-type-error"
-              />
-            </div>
-          </Field>
+          <UFormField label="Odometer type" name="odometerType">
+            <ResponsiveSelect
+              :options="odometerTypeOptions"
+              v-model="formState.odometerType"
+              placeholder="Select the odometer type"
+              title="Select the vehicles odometer type"
+              @update:model-value="formState.odometerType = $event as OdometerTypeCode"
+            />
+          </UFormField>
 
-          <FormInput
-            label="Current reading"
-            :disabled="!isCreatingNew"
-            placeholder="58000"
-            name="odometer"
-            type="number"
-            autocomplete="off"
-            :min="0"
-            input-mode="numeric"
-            :suffix="getOdometerUnit(values.odometerType)"
-            data-cy="odometer"
-          />
-
-          <Field v-slot="{ value, handleChange }" name="fuelType">
-            <div>
-              <ResponsiveSelect
-                :options="fuelTypeOptions"
-                :modelValue="value"
-                @update:model-value="handleChange"
-                :disabled="!isCreatingNew"
-                placeholder="Select fuel"
-                title="Fuel type"
-                label="Fuel type"
-                triggerClass="inputField"
-              />
-              <ErrorMessage name="fuelType" class="text-destructive mt-1 ml-1 text-sm" data-cy="fuel-type-error" />
-            </div>
-          </Field>
+          <UFormField label="Odometer" name="odometer">
+            <UInput
+              class="w-full"
+              v-model="formState.odometer"
+              :placeholder="Number(300000).toLocaleString()"
+              type="number"
+              autocomplete="off"
+              :min="0"
+              input-mode="numeric"
+              data-cy="odometer"
+            >
+              <template v-if="formState.odometerType" #trailing>
+                {{ getOdometerUnit(formState.odometerType) }}
+              </template>
+            </UInput>
+          </UFormField>
+          <UFormField label="Fuel type" name="fuelType">
+            <ResponsiveSelect
+              :options="fuelTypeOptions"
+              v-model="formState.fuelType"
+              placeholder="Select the fuel type"
+              title="Select the vehicles fuel type"
+              @update:model-value="formState.fuelType = $event as FuelTypeCode"
+            />
+          </UFormField>
         </div>
       </div>
 
@@ -280,41 +285,43 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
         <SectionHeader>Registration</SectionHeader>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormInput
-            label="License plate"
-            placeholder="ABC-123"
-            toUpperCase
-            name="licensePlate"
-            initialValue=""
-            type="text"
-            autocomplete="off"
-            data-cy="license-plate"
-            :maxLength="10"
-          />
-
-          <FormInput
-            label="VIN"
-            placeholder="17-character identifier"
-            toUpperCase
-            name="vin"
-            type="text"
-            data-cy="vin"
-            autocomplete="off"
-          />
+          <UFormField label="VIN" name="vin">
+            <UInput
+              class="w-full"
+              v-model="formState.vin"
+              placeholder="14 character VIN"
+              toUpperCase
+              type="text"
+              data-cy="vin"
+              autocomplete="off"
+              @update:model-value="(v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)"
+            />
+          </UFormField>
+          <UFormField name="licensePlate" label="License plate">
+            <UInput
+              class="w-full"
+              v-model="formState.licensePlate"
+              placeholder="ABC-123"
+              toUpperCase
+              type="text"
+              autocomplete="off"
+              @update:model-value="(v) => (formState.licensePlate = typeof v === 'string' ? v.toUpperCase() : v)"
+              data-cy="license-plate"
+              :maxLength="10"
+            />
+          </UFormField>
         </div>
       </div>
-    </form>
 
-    <template #footer>
-      <Button v-if="createPending" disabled variant="submit">
-        <Spinner class="mr-2" />
-        {{ isCreatingNew ? "Creating…" : "Updating…" }}
-      </Button>
-      <Button v-else type="button" @click="onSubmit" variant="submit" data-cy="submit">
-        {{ isCreatingNew ? "Create" : "Update" }}
-      </Button>
-
-      <Button type="button" variant="outline" class="w-full sm:w-auto" @click="handleClose"> Cancel </Button>
-    </template>
+      <div class="flex items-center justify-between gap-4">
+        <UButton
+          :label="isCreatingNew ? 'Create vehicle' : 'Update vehicle'"
+          type="submit"
+          data-cy="submit"
+          loading-auto
+          class="ml-auto w-full justify-center sm:w-fit"
+        />
+      </div>
+    </UForm>
   </ResponsiveFormDialog>
 </template>
