@@ -73,7 +73,7 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
           <UInput
             class="w-full"
             v-model="formState.year"
-            placeholder="Year of manufacture"
+            placeholder="YYYY"
             type="number"
             autocomplete="off"
             :min="1900"
@@ -93,6 +93,7 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
             type="text"
             data-cy="vin"
             autocomplete="off"
+            @update:model-value="(v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)"
           />
         </UFormField>
         <UFormField name="licensePlate" label="License plate">
@@ -103,6 +104,7 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
             toUpperCase
             type="text"
             autocomplete="off"
+            @update:model-value="(v) => (formState.licensePlate = typeof v === 'string' ? v.toUpperCase() : v)"
             data-cy="license-plate"
             :maxLength="10"
           />
