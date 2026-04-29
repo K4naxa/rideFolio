@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { type TabsItem } from "@nuxt/ui";
+import type { TabsItem } from "@nuxt/ui";
 
 const route = useRoute();
 const router = useRouter();

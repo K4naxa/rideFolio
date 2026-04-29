@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
-import { type SelectItem } from "@nuxt/ui";
+import type { SelectItem } from "@nuxt/ui";
 
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { computed, type HTMLAttributes, ref } from "vue";
