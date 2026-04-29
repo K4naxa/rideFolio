@@ -41,9 +41,9 @@ const formState = reactive<Partial<CreateVehicleSchemaType>>({
   model: "",
   make: "",
   type: undefined,
-  year: null,
-  licensePlate: null,
-  odometer: null,
+  year: undefined,
+  licensePlate: undefined,
+  odometer: undefined,
   image: undefined,
   odometerType: "KILOMETER",
   fuelType: "GASOLINE",
@@ -117,7 +117,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
 </script>
 
 <template>
-  <div class="bg-background min-h-dvh md:flex md:items-center md:justify-center md:p-6">
+  <div class="min-h-dvh md:flex md:items-center md:justify-center md:p-6">
     <div class="flex min-h-dvh flex-col md:min-h-0 md:w-full md:max-w-xl">
       <!-- Top bar: [back]  step label  [skip] + progress bar below -->
       <header class="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-4 md:px-0 md:pt-0 md:pb-6">
@@ -145,15 +145,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
       </header>
 
       <!-- Card: full-bleed on mobile, UCard on desktop -->
-      <UCard
-        class="flex flex-1 flex-col"
-        :ui="{
-          root:
-            'flex flex-1 flex-col rounded-none border-0 bg-transparent shadow-none ring-0 ' +
-            'md:flex-none md:rounded-xl md:border md:border-default md:bg-default md:shadow-sm',
-          body: 'flex flex-1 flex-col px-4 py-2 md:px-8 md:py-8',
-        }"
-      >
+      <UPageCard :variant="isMobile ? 'ghost' : 'outline'">
         <div
           ref="stepContainerRef"
           class="md:transition-height flex flex-1 flex-col md:overflow-hidden md:duration-300 md:ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -184,18 +176,23 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
             </Transition>
           </UForm>
         </div>
-      </UCard>
+      </UPageCard>
 
       <!-- Footer CTAs: sticky on mobile, inline on desktop -->
       <footer
         v-if="step !== 2 || canCreateVehicle || isLoadingUser"
-        class="bg-background/95 border-border/60 sticky bottom-0 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:px-0 md:py-5 md:backdrop-blur-none"
+        class="sticky bottom-0 mt-auto border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:px-0 md:py-5 md:backdrop-blur-none"
       >
         <div class="flex items-center gap-3 md:justify-end">
-          <UButton v-if="step > 1" color="neutral" variant="outline" class="flex-1 md:flex-none" @click="goBack">
-            <ChevronLeft class="size-4" />
-            Back
-          </UButton>
+          <UButton
+            v-if="step > 1"
+            color="neutral"
+            variant="outline"
+            class="flex-1 md:flex-none"
+            @click="goBack"
+            icon="i-lucide-chevron-left"
+            label="Back"
+          />
 
           <UButton
             v-if="step < TOTAL_STEPS"
@@ -203,20 +200,18 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
             :disabled="step === 2 && !canAdvanceFromBasics"
             trailing-icon="lucide:chevron-right"
             @click="goNext"
-          >
-            Continue
-          </UButton>
+            label="Next"
+          />
 
           <UButton
             v-else
             class="flex-1 md:flex-none"
             loading-auto
-            trailing-icon="lucide:check"
+            icon="lucide:check"
             data-cy="submit"
             @click="form?.submit()"
-          >
-            Finish
-          </UButton>
+            label="Finish"
+          />
         </div>
       </footer>
     </div>
