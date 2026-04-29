@@ -348,12 +348,12 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
       <div v-else key="timeline" class="flex flex-col">
         <UTimeline
           :items="timelineItems"
-          color="primary"
+          color="neutral"
           @select="handleSelect"
           :ui="{
             indicator: 'bg-background shrink-0',
             date: 'float-end ms-1 cursor-default',
-            description: 'px-3 py-2.5 bg-muted/30   ring ring-default mt-2 rounded text-foreground cursor-pointer',
+            description: 'px-3 py-2.5 bg-elevated/50   ring ring-default mt-2 rounded text-foreground cursor-pointer',
           }"
         >
           <template #indicator="{ item }">
