@@ -9,15 +9,7 @@ import { useSocialAccounts, type SocialProvider } from "@/lib/composables/useSoc
 import Button from "@/components/ui/button/Button.vue";
 import Icon from "@/components/icons/Icon.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import AlertDialog from "@/components/AlertDialog.vue";
 
 type ProviderId = SocialProvider;
 
@@ -156,7 +148,7 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
         <div class="flex items-center gap-4 px-4 py-3.5">
           <!-- Provider mark -->
           <div
-            class="bg-background-light border-border grid size-11 shrink-0 place-items-center rounded-lg border"
+            class="bg-elevated border-border grid size-11 shrink-0 place-items-center rounded-lg border"
             :class="findAccount(provider.id) ? '' : 'opacity-60 saturate-75'"
           >
             <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" class="size-6" aria-hidden="true">
@@ -184,18 +176,15 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <span class="text-foreground text-sm font-medium">{{ provider.label }}</span>
-              <span
-                v-if="findAccount(provider.id)"
-                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
-              >
+              <UBadge variant="soft" color="success" v-if="findAccount(provider.id)">
                 <span class="relative flex size-1.5">
-                  <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                  <span class="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+                  <span class="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-60" />
+                  <span class="bg-success relative inline-flex size-1.5 rounded-full" />
                 </span>
                 Connected
-              </span>
+              </UBadge>
             </div>
-            <p class="text-muted-foreground mt-0.5 truncate text-xs">
+            <p class="text-muted-foreground mt-1 truncate text-xs">
               <template v-if="findAccount(provider.id)">
                 Linked {{ formatDate(findAccount(provider.id)?.createdAt) }}
               </template>
@@ -221,11 +210,9 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
             </template>
 
             <template v-else>
-              <Button
+              <UButton
                 variant="ghost"
-                size="sm"
-                type="button"
-                class="text-muted-foreground hover:text-foreground"
+                color="neutral"
                 @click="toggleDetails(provider.id)"
                 :aria-expanded="expandedProvider === provider.id"
                 :aria-label="expandedProvider === provider.id ? 'Hide connection details' : 'Show connection details'"
@@ -236,16 +223,10 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
                   class="size-4 transition-transform duration-200"
                   :class="expandedProvider === provider.id && 'rotate-180'"
                 />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                type="button"
-                class="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                @click="pendingUnlink = provider.id"
-              >
+              </UButton>
+              <UButton color="error" variant="ghost" type="button" @click="pendingUnlink = provider.id">
                 Disconnect
-              </Button>
+              </UButton>
             </template>
           </div>
         </div>
@@ -321,24 +302,19 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
       {{ connectedCount }} of {{ providers.length }} providers connected · More sign-in options are on the way.
     </p>
 
-    <!-- Unlink confirmation -->
-    <AlertDialog :open="!!pendingUnlink" @update:open="(v: boolean) => !v && !isUnlinking && (pendingUnlink = null)">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Disconnect {{ pendingUnlink ? labelFor(pendingUnlink) : "" }}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            You won't be able to sign in with {{ pendingUnlink ? labelFor(pendingUnlink) : "" }} until you reconnect it.
-            Make sure you have another way to access your account.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="isUnlinking">Cancel</AlertDialogCancel>
-          <Button variant="destructive" :disabled="isUnlinking" @click.prevent="confirmUnlink">
-            <span v-if="isUnlinking" class="flex items-center gap-2"><Spinner /> Disconnecting</span>
-            <span v-else>Disconnect</span>
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
+    <AlertDialog
+      :open="!!pendingUnlink"
+      @update:open="(v: boolean) => !v && !isUnlinking && (pendingUnlink = null)"
+      :title="'Disconnect ' + (pendingUnlink ? labelFor(pendingUnlink) : '') + '?'"
+      :onConfirm="confirmUnlink"
+      @cancel="pendingUnlink = null"
+      confirmText="Disconnect"
+    >
+      <p class="text-foreground">
+        You won't be able to sign in with {{ pendingUnlink ? labelFor(pendingUnlink) : "" }} until you reconnect it.
+        <br />
+        Make sure you have another way to access your account.
+      </p>
     </AlertDialog>
   </div>
 </template>

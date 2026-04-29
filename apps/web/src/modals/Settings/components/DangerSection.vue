@@ -26,7 +26,7 @@ async function deleteAccount() {
     <AlertDialog
       title="Delete Account"
       content-class="max-w-md"
-      @confirm="deleteAccount"
+      :onConfirm="deleteAccount"
       confirmText="Delete"
       confirmColor="error"
     >

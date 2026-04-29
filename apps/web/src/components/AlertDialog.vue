@@ -15,6 +15,8 @@ const props = withDefaults(
     confirmText?: string;
     confirmVariant?: "solid" | "outline" | "soft" | "subtle" | "ghost" | "link";
     confirmColor?: "error" | "primary" | "secondary" | "success" | "info" | "warning" | "neutral";
+
+    onConfirm: () => void | Promise<void>;
   }>(),
   {
     cancelText: "Cancel",
@@ -26,7 +28,7 @@ const props = withDefaults(
   },
 );
 
-const emits = defineEmits(["confirm", "cancel"]);
+const emits = defineEmits(["cancel"]);
 
 function close() {
   open.value = false;
@@ -37,9 +39,9 @@ function handleCancel() {
   emits("cancel");
 }
 
-function handleConfirm() {
+async function handleConfirm() {
+  await props.onConfirm();
   close();
-  emits("confirm");
 }
 </script>
 
@@ -60,7 +62,7 @@ function handleConfirm() {
     <slot name="trigger" />
 
     <template #body>
-      <slot name="body" />
+      <slot />
     </template>
 
     <template #footer>
@@ -77,6 +79,7 @@ function handleConfirm() {
           :variant="props.confirmVariant"
           :color="props.confirmColor"
           :label="confirmText"
+          loadingAuto
           @click="handleConfirm()"
           size="lg"
           class="w-full justify-center sm:w-auto"
