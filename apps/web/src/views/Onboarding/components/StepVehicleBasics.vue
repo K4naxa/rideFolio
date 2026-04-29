@@ -81,7 +81,7 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
             :modelValue="formState.type"
             placeholder="What type of vehicle is this?"
             title="Select the vehicles type"
-            triggerClass="inputField"
+            triggerClass="w-full"
             @update:model-value="formState.type = $event"
           />
         </UFormField>
