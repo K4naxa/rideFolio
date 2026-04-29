@@ -50,9 +50,16 @@ const dismissGuard = useExtensionSafeDismiss();
     :content="dismissGuard"
   >
     <template #title>
-      <div class="flex items-center gap-2">
+      <div class="flex w-full items-center gap-2">
         <LogTypeIcon v-if="iconType" :type="iconType" :icon="icon" size="default" />
         {{ title }}
+        <UButton
+          variant="ghost"
+          color="neutral"
+          class="absolute top-4 right-2 ml-auto"
+          icon="i-lucide-x"
+          @click="open = false"
+        />
       </div>
     </template>
 
