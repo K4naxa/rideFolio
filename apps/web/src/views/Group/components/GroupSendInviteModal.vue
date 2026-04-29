@@ -62,7 +62,11 @@ const submit = handleSubmit(async (values) => {
 <template>
   <ResponsiveFormDialog
     :open="props.open"
-    @update:open="(val) => emit('update:open', val)"
+    @update:open="
+      (val) => {
+        val && emit('update:open', val);
+      }
+    "
     title="Invite Member"
     description="Invite a new member to your group"
   >
