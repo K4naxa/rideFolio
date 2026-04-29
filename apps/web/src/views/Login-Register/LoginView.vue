@@ -8,7 +8,6 @@ import FormError from "@/components/forms/FormError.vue";
 import LoginTabs from "./components/LoginTabs.vue";
 import { useSocialAccounts } from "@/lib/composables/useSocialAccounts.ts";
 import type { FormSubmitEvent } from "@nuxt/ui";
-import { addNetworkDelay } from "@/lib/utils.ts";
 
 const route = useRoute();
 const router = useRouter();
@@ -40,7 +39,6 @@ function clearAuthError() {
 
 async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
   clearAuthError();
-  await addNetworkDelay(1000);
   await authClient.signIn.email(
     {
       email: payload.data.email,
@@ -93,7 +91,7 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
           title="Welcome back"
           description="Log in to your account to continue"
           :ui="{
-            title: 'text-xl',
+            title: 'text-xl sm:text-2xl',
             description: ' text-base',
             wrapper: 'items-center mb-2',
             body: 'text-center',
