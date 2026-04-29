@@ -25,10 +25,10 @@ export const CreateVehicleBodySchema = z.object({
   type: z.string().min(1, "Vehicle type is required").trim(),
 
   // Optional Year
-  year: z.coerce.number().nullable().optional(),
+  year: z.coerce.number().optional(),
 
   // Optional odometer count
-  odometer: z.coerce.number().nullable().optional(),
+  odometer: z.coerce.number().optional(),
 
   // Mandatory odometer type
   odometerType: z.enum(odometerTypeCodes, {
