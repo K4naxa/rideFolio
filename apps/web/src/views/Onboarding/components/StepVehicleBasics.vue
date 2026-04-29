@@ -48,8 +48,8 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
 
     <template v-else>
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight md:text-3xl">Add your first ride</h1>
-        <p class="text-muted-foreground mt-1.5 text-[15px]">Just the essentials — you can flesh out the rest after.</p>
+        <h1>Add your first ride</h1>
+        <p class="text-muted mt-1.5">Just the essentials. You can flesh out the rest after.</p>
       </div>
 
       <div class="space-y-5">
@@ -65,12 +65,13 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
         </UFormField>
 
         <UFormField name="name" label="Vehicle name" required>
-          <Input
+          <UInput
             v-model="formState.name"
             placeholder="What should we call this vehicle? "
             type="text"
             data-cy="name"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
@@ -87,17 +88,25 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <UFormField name="make" label="Make">
-            <Input
+            <UInput
               v-model="formState.make"
               placeholder="Toyota..."
               name="make"
               type="text"
               data-cy="make"
               autocomplete="off"
+              class="w-full"
             />
           </UFormField>
           <UFormField name="model" label="Model">
-            <Input v-model="formState.model" placeholder="Corolla..." type="text" data-cy="model" autocomplete="off" />
+            <UInput
+              v-model="formState.model"
+              placeholder="Corolla..."
+              type="text"
+              data-cy="model"
+              autocomplete="off"
+              class="w-full"
+            />
           </UFormField>
         </div>
       </div>

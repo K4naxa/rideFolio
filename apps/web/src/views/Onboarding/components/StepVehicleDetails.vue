@@ -25,10 +25,8 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
 <template>
   <section class="flex flex-1 flex-col gap-7">
     <div>
-      <h1 class="text-2xl font-semibold tracking-tight md:text-3xl">A few details</h1>
-      <p class="text-muted-foreground mt-1.5 text-[15px]">
-        Everything below is optional — skip if you'd rather add them later.
-      </p>
+      <h1>A few details</h1>
+      <p class="text-muted mt-1.5">Everything below is optional, skip if you'd rather add them later.</p>
     </div>
 
     <div class="space-y-5">
@@ -58,19 +56,22 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <UFormField label="Odometer" name="odometer">
-          <Input
+          <UInput
+            class="w-full"
             v-model="formState.odometer"
-            placeholder="300 000"
+            :placeholder="Number(300000).toLocaleString()"
             type="number"
             autocomplete="off"
             :min="0"
             input-mode="numeric"
-            :suffix="getOdometerUnit(props.odometerType)"
             data-cy="odometer"
-          />
+          >
+            <template v-if="props.odometerType" #trailing> {{ getOdometerUnit(props.odometerType) }} </template>
+          </UInput>
         </UFormField>
         <UFormField label="Year" name="year">
-          <Input
+          <UInput
+            class="w-full"
             v-model="formState.year"
             placeholder="Year of manufacture"
             type="number"
@@ -84,7 +85,8 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <UFormField label="VIN" name="vin">
-          <Input
+          <UInput
+            class="w-full"
             v-model="formState.vin"
             placeholder="14 character VIN"
             toUpperCase
@@ -94,7 +96,8 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
           />
         </UFormField>
         <UFormField name="licensePlate" label="License plate">
-          <Input
+          <UInput
+            class="w-full"
             v-model="formState.licensePlate"
             placeholder="ABC-123"
             toUpperCase

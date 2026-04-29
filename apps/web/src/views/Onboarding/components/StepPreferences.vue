@@ -50,8 +50,8 @@ function handleChange(key: string, value: string) {
 <template>
   <section class="flex flex-1 flex-col gap-7">
     <div>
-      <h1 class="text-2xl font-semibold tracking-tight md:text-3xl">Welcome to RideFolio</h1>
-      <p class="text-muted-foreground mt-1.5 text-[15px]">Let's tailor the app to the units you think in.</p>
+      <h1>Welcome to RideFolio</h1>
+      <p class="text-muted mt-1.5">Let's tailor the app to the units you think in.</p>
     </div>
 
     <div class="space-y-5">
