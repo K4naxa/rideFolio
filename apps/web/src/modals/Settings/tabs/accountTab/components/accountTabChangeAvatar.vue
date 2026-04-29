@@ -4,9 +4,7 @@ import { computed, ref } from "vue";
 import { useUserImageDelete, useUserImageUpdate } from "@/lib/queries/user/user-mutations.ts";
 import { toast } from "vue-sonner";
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
-import UserAvatar from "@/components/ui/UserAvatar.vue";
 import Label from "../../../../../components/ui/label/Label.vue";
-import Button from "../../../../../components/ui/button/Button.vue";
 import { safeParse, treeifyError } from "zod";
 import { profileImageSchema } from "@repo/validation";
 
