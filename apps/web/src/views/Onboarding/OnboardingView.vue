@@ -2,7 +2,6 @@
 import { computed, reactive, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
-import { ChevronLeft } from "@lucide/vue";
 
 import StepPreferences from "./components/StepPreferences.vue";
 import StepVehicleBasics from "./components/StepVehicleBasics.vue";
