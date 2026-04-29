@@ -165,7 +165,7 @@ router.beforeEach(async (to) => {
     }
 
     if (to.meta.requiresAuth) {
-      if (!isAuthenticated) return { name: "" };
+      if (!isAuthenticated) return { name: "login" };
     }
 
     if (to.meta.adminOnly) {
