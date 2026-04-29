@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  select: [value: string | undefined];
+  select: [value: string];
 }>();
 
 const isMobile = useIsMobile();
@@ -46,9 +46,11 @@ const isOpen = ref(false);
 
 const selectedOption = computed(() => props.options.find((opt) => opt.value === modelValue.value));
 
-function handleSelect(selectedValue: string | undefined) {
+function handleSelect(selectedValue: string) {
   modelValue.value = selectedValue;
-  emit("select", selectedValue);
+
+  if (selectedValue) emit("select", selectedValue);
+
   isOpen.value = false;
 }
 
