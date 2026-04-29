@@ -99,6 +99,7 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
         <LoginTabs />
 
         <UPageCard
+          class="bg-elevated/50"
           title="Create your account"
           description="Fill the following fields to create a new account"
           :ui="{
@@ -112,21 +113,34 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 
           <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="space-y-5">
             <UFormField name="username" label="Username" hint="Visible to other users">
-              <UInput v-model="formState.username" placeholder="Enter your username" class="w-full" />
+              <UInput v-model="formState.username" variant="subtle" placeholder="Enter your username" class="w-full" />
             </UFormField>
 
             <UFormField name="email" label="Email">
-              <UInput v-model="formState.email" type="email" placeholder="Enter your email" class="w-full" />
+              <UInput
+                v-model="formState.email"
+                variant="subtle"
+                type="email"
+                placeholder="Enter your email"
+                class="w-full"
+              />
             </UFormField>
 
             <UFormField name="password" label="Password">
-              <UInput v-model="formState.password" type="password" placeholder="Enter your password" class="w-full" />
+              <UInput
+                v-model="formState.password"
+                variant="subtle"
+                type="password"
+                placeholder="Enter your password"
+                class="w-full"
+              />
             </UFormField>
 
             <UFormField name="confirmPassword" label="Confirm Password">
               <UInput
                 v-model="formState.confirmPassword"
                 type="password"
+                variant="subtle"
                 placeholder="Confirm your password"
                 class="w-full"
               />
@@ -136,7 +150,7 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
           </UForm>
           <USeparator class="my-2" label="or continue with" />
           <UButton
-            variant="outline"
+            variant="subtle"
             color="neutral"
             label="Login with Google"
             icon="i-simple-icons:google"

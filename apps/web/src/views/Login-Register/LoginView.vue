@@ -90,6 +90,7 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
         <UPageCard
           title="Welcome back"
           description="Log in to your account to continue"
+          class="bg-elevated/50"
           :ui="{
             title: 'text-xl sm:text-2xl',
             description: ' text-base',
@@ -98,7 +99,7 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
           }"
         >
           <UButton
-            variant="outline"
+            variant="subtle"
             color="neutral"
             label="Login with Google"
             icon="i-simple-icons:google"
@@ -113,14 +114,26 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
 
           <UForm :schema="loginSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
             <UFormField name="email" label="Email">
-              <UInput v-model="formState.email" placeholder="Enter your email" type="email" class="w-full" />
+              <UInput
+                v-model="formState.email"
+                variant="subtle"
+                placeholder="Enter your email"
+                type="email"
+                class="w-full"
+              />
             </UFormField>
 
             <UFormField name="password" label="Password">
               <template #hint>
                 <ULink to="#" disabled tabindex="-1">Forgot password?</ULink>
               </template>
-              <UInput v-model="formState.password" placeholder="Enter your password" type="password" class="w-full" />
+              <UInput
+                v-model="formState.password"
+                variant="subtle"
+                placeholder="Enter your password"
+                type="password"
+                class="w-full"
+              />
             </UFormField>
 
             <UCheckbox v-model="formState.rememberMe" name="remember" label="Remember me" />
