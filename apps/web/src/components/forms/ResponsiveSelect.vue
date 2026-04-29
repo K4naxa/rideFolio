@@ -5,6 +5,7 @@ import { type SelectItem } from "@nuxt/ui";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { computed, type HTMLAttributes, ref } from "vue";
 import Label from "../ui/label/Label.vue";
+import { cn } from "@/lib/utils.ts";
 
 export type ResponsiveSelectOption = SelectItem & {
   value: string;
@@ -51,18 +52,18 @@ function handleSelect(selectedValue: string | undefined) {
   isOpen.value = false;
 }
 
-function getItemIcon(value: string | undefined) {
-  if (!value) return;
-
-  const item = props.options.find((opt) => opt.value === value);
-  return item?.icon;
-}
-
-function getItemSymbol(value: string | undefined) {
-  if (!value) return;
-  const item = props.options.find((opt) => opt.value === value);
-  return item?.symbol;
-}
+// function getItemIcon(value: string | undefined) {
+//   if (!value) return;
+//
+//   const item = props.options.find((opt) => opt.value === value);
+//   return item?.icon;
+// }
+//
+// function getItemSymbol(value: string | undefined) {
+//   if (!value) return;
+//   const item = props.options.find((opt) => opt.value === value);
+//   return item?.symbol;
+// }
 </script>
 
 <template>
@@ -74,8 +75,9 @@ function getItemSymbol(value: string | undefined) {
     v-if="!isMobile"
     :items="props.options"
     v-model="modelValue"
-    class="w-full"
+    :class="props.triggerClass"
     :placeholder="placeholder"
+    variant="outline"
     size="xl"
   >
     <template #item="{ item }">
@@ -86,11 +88,13 @@ function getItemSymbol(value: string | undefined) {
   </USelect>
 
   <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" class="w-full" handleOnly>
-    <UButton variant="outline" color="neutral" size="xl" class="w-full">
-      <template #leading>
-        <Icon v-if="getItemIcon(modelValue)" :name="getItemIcon(modelValue)" class="h-4 w-4" />
-        <span v-else-if="getItemSymbol(modelValue)" class="text-muted-foreground">{{ getItemSymbol(modelValue) }}</span>
-      </template>
+    <UButton
+      variant="outline"
+      color="neutral"
+      size="xl"
+      class="justify-start"
+      :class="cn('w-fit justify-start', props.triggerClass)"
+    >
       <span v-if="selectedOption">{{ selectedOption.label }}</span>
       <span class="text-muted" v-else>{{ placeholder }}</span>
 
