@@ -71,6 +71,5 @@ const props = defineProps<{
     title="No Vehicles available"
     description="Create your first vehicle to get started!"
     :actions="[{ label: 'Create Vehicle', onClick: openCreateVehicleModal }]"
-    variant="outline"
   />
 </template>
