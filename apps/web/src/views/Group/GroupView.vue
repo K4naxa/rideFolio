@@ -34,7 +34,6 @@ import {
 } from "@/lib/queries/groups/group-mutations";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import { PlusIcon } from "@lucide/vue";
 
 import GroupAddVehicleForm from "./components/GroupAddVehicleForm.vue";
@@ -379,7 +378,9 @@ async function handleRemoveMember() {
                         .map((role) => ({ label: role.label, value: role.code }))
                     "
                     :modelValue="member.role"
-                    @select="(value: string) => handleUpdateRoleClick(member.user.id, value as GroupMemberRoleCode)"
+                    @select="
+                      (value: string | undefined) => handleUpdateRoleClick(member.user.id, value as GroupMemberRoleCode)
+                    "
                     placeholder="Role"
                   />
                   <span v-else class="text-muted-foreground text-sm">
