@@ -1,31 +1,23 @@
-<script setup lang="ts" generic="T extends string | number">
+<script setup lang="ts">
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
-import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
+import { type SelectItem } from "@nuxt/ui";
+
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { computed, type HTMLAttributes, ref } from "vue";
 import Label from "../ui/label/Label.vue";
-import { cn } from "@/lib/utils.ts";
 
-export interface ResponsiveSelectOption<T> {
-  value: T;
+export type ResponsiveSelectOption = SelectItem & {
+  value: string;
   label: string;
   icon?: IconProps["name"] | null;
   symbol?: string;
   disabled?: boolean;
-}
+};
+
+const modelValue = defineModel<string | undefined>();
 
 interface Props {
-  options: ResponsiveSelectOption<T>[];
-  modelValue?: T;
+  options: ResponsiveSelectOption[];
   placeholder?: string;
   title?: string;
   label?: string;
@@ -45,29 +37,31 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  "update:modelValue": [value: T];
-  select: [value: T];
+  select: [value: string | undefined];
 }>();
 
 const isMobile = useIsMobile();
-const isDrawerOpen = ref(false);
+const isOpen = ref(false);
 
-const selectedOption = computed(() => props.options.find((opt) => opt.value === props.modelValue));
+const selectedOption = computed(() => props.options.find((opt) => opt.value === modelValue.value));
 
-function handleSelect(value: T) {
-  emit("update:modelValue", value);
-  emit("select", value);
-  isDrawerOpen.value = false;
+function handleSelect(selectedValue: string | undefined) {
+  modelValue.value = selectedValue;
+  emit("select", selectedValue);
+  isOpen.value = false;
 }
 
-// Convert value for Select component (requires string)
-function toSelectValue(value: T | undefined): string {
-  return value !== undefined ? String(value) : "";
+function getItemIcon(value: string | undefined) {
+  if (!value) return;
+
+  const item = props.options.find((opt) => opt.value === value);
+  return item?.icon;
 }
 
-function fromSelectValue(value: string): T {
-  const option = props.options.find((opt) => String(opt.value) === value);
-  return option?.value as T;
+function getItemSymbol(value: string | undefined) {
+  if (!value) return;
+  const item = props.options.find((opt) => opt.value === value);
+  return item?.symbol;
 }
 </script>
 
@@ -75,89 +69,58 @@ function fromSelectValue(value: string): T {
   <!-- Desktop -->
   <Label v-if="label" class="group-aria-invalid:text-destructive mb-1 ml-1 font-medium">{{ label }}</Label>
 
-  <Select
+  <USelect
+    v-model:open="isOpen"
     v-if="!isMobile"
-    :model-value="toSelectValue(modelValue)"
-    :disabled="disabled"
-    @update:model-value="(value) => handleSelect(fromSelectValue(String(value)))"
+    :items="props.options"
+    v-model="modelValue"
+    class="w-full"
+    :placeholder="placeholder"
+    size="xl"
   >
-    <SelectTrigger :class="cn('w-full', inputStyle ? 'bg-input border-border text-base' : '', triggerClass)">
-      <template v-if="selectedOption">
-        <span class="placeholder:text-muted-foreground text-foreground flex items-center gap-2">
-          <Icon :name="selectedOption.icon" v-if="selectedOption.icon" class="h-4 w-4" />
-          <span v-if="selectedOption.symbol" class="text-muted-foreground">{{ selectedOption.symbol }} </span>
-          {{ selectedOption.label }}
-        </span>
+    <template #item="{ item }">
+      <Icon :name="item?.icon" v-if="item && item.icon" class="h-4 w-4" />
+      <span v-else-if="item?.symbol" class="text-muted-foreground">{{ item?.symbol }}</span>
+      {{ item?.label }}
+    </template>
+  </USelect>
+
+  <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" class="w-full" handleOnly>
+    <UButton variant="outline" color="neutral" size="xl" class="w-full">
+      <template #leading>
+        <Icon v-if="getItemIcon(modelValue)" :name="getItemIcon(modelValue)" class="h-4 w-4" />
+        <span v-else-if="getItemSymbol(modelValue)" class="text-muted-foreground">{{ getItemSymbol(modelValue) }}</span>
       </template>
-      <SelectValue v-else :placeholder="placeholder" />
-    </SelectTrigger>
-    <SelectContent :class="contentClass">
-      <SelectItem
-        v-for="option in options"
-        :key="String(option.value)"
-        :value="String(option.value)"
-        :disabled="option.disabled"
-      >
-        <span class="flex items-center gap-2">
-          <Icon :name="option.icon" v-if="option.icon" class="h-4 w-4" />
-          <span v-if="option.symbol" class="text-muted-foreground">{{ option.symbol }}</span>
-          {{ option.label }}
-        </span>
-      </SelectItem>
-    </SelectContent>
-  </Select>
+      <span v-if="selectedOption">{{ selectedOption.label }}</span>
+      <span class="text-muted" v-else>{{ placeholder }}</span>
 
-  <!-- Mobile Drawer -->
-  <Drawer v-else v-model:open="isDrawerOpen">
-    <DrawerTrigger as-child>
-      <Button
-        role="combobox"
-        :disabled="disabled"
-        variant="outline"
-        :class="
-          cn(
-            'h-fit w-full justify-between truncate text-base font-normal',
-            !modelValue && 'text-muted-foreground',
-            inputStyle ? 'bg-input! border-border! border px-3 py-2! text-base' : '',
-            triggerClass,
-          )
-        "
-      >
-        <span v-if="selectedOption" class="flex items-center gap-2">
-          <Icon :name="selectedOption.icon" v-if="selectedOption.icon" class="h-4 w-4" />
-          <span v-if="selectedOption.symbol">{{ selectedOption.symbol }}</span>
-          {{ selectedOption.label }}
-        </span>
-        <span v-else>{{ placeholder }}</span>
-        <Icon name="chevronDown" class="ml-2 h-4 w-4 shrink-0 opacity-50" />
-      </Button>
-    </DrawerTrigger>
-    <DrawerContent>
-      <DrawerHeader class="text-left">
-        <DrawerTitle>{{ title }}</DrawerTitle>
-        <DrawerDescription v-if="description">{{ description }}</DrawerDescription>
-      </DrawerHeader>
+      <template #trailing>
+        <Icon name="chevronDown" class="ml-auto h-4 w-4 shrink-0 opacity-50" />
+      </template>
+    </UButton>
 
-      <ul class="flex flex-col gap-1 pb-2" role="listbox">
-        <Button
-          variant="menu"
-          role="option"
-          v-for="option in options"
-          :key="String(option.value)"
-          :aria-selected="modelValue === option.value"
-          :disabled="option.disabled"
-          :class="cn('flex h-12 items-center justify-start text-base', modelValue === option.value && '')"
+    <template #body>
+      <div class="flex flex-col gap-1 overflow-y-auto overscroll-contain pb-2">
+        <UButton
+          v-for="option in props.options"
+          :key="option.value"
+          :label="option.label"
+          :value="option.value"
+          :active="option.value === modelValue"
           @click="handleSelect(option.value)"
+          variant="link"
+          size="xl"
+          class="text-lg"
+          color="neutral"
+          active-color="primary"
+          activeVariant="subtle"
         >
-          <Icon :name="option.icon" v-if="option.icon" />
-
-          <span v-if="option.symbol" class="text-muted-foreground mr-2">{{ option.symbol }}</span>
-
-          {{ option.label }}
-
-          <Icon v-if="modelValue === option.value" name="check" class="text-primary ml-auto" />
-        </Button>
-      </ul>
-    </DrawerContent>
-  </Drawer>
+          <template #leading>
+            <Icon :name="option.icon" v-if="option.icon" class="h-4 w-4" />
+            <span v-if="option.symbol" class="text-muted-foreground">{{ option.symbol }}</span>
+          </template>
+        </UButton>
+      </div>
+    </template>
+  </UDrawer>
 </template>
