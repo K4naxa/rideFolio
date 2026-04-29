@@ -42,7 +42,8 @@ const hourlyConsumptionUnits = consumptionUnits_hour.map((unit) => ({
   label: getConsumptionUnitNamekey(unit.code),
 }));
 
-function handleChange(key: string, value: string) {
+function handleChange(key: string, value: string | undefined) {
+  if (!value) return;
   updatePreference({ key: key as never, value });
 }
 </script>
