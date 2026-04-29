@@ -24,7 +24,7 @@ defineEmits<{ (e: "skip"): void }>();
 
 const { data: vehicleTypes } = useVehicleTypes();
 
-const vehicleTypeOptions = computed<ResponsiveSelectOption<string>[]>(() =>
+const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
   (vehicleTypes?.value ?? []).map((type) => ({
     value: type.code,
     label: type.code,

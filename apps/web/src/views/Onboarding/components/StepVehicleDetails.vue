@@ -14,10 +14,10 @@ const formState = defineModel<Partial<CreateVehicleSchemaType>>("formState", {
 type OdometerType = NonNullable<CreateVehicleSchemaType["odometerType"]>;
 type FuelType = NonNullable<CreateVehicleSchemaType["fuelType"]>;
 
-const odometerTypeOptions = computed<ResponsiveSelectOption<OdometerType>[]>(() =>
+const odometerTypeOptions = computed<ResponsiveSelectOption[]>(() =>
   Object.values(ODOMETER_TYPES).map((type) => ({ value: type.code as OdometerType, label: type.label })),
 );
-const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
+const fuelTypeOptions = computed<ResponsiveSelectOption[]>(() =>
   Object.values(FUEL_TYPES).map((type) => ({ value: type.code as FuelType, label: type.label })),
 );
 </script>
@@ -37,8 +37,7 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
             :modelValue="formState.odometerType"
             placeholder="Select the odometer type"
             title="Select the vehicles odometer type"
-            triggerClass="inputField"
-            @update:model-value="formState.odometerType = $event"
+            @update:model-value="formState.odometerType = $event as OdometerType"
           />
         </UFormField>
 
@@ -48,8 +47,7 @@ const fuelTypeOptions = computed<ResponsiveSelectOption<FuelType>[]>(() =>
             :modelValue="formState.fuelType"
             placeholder="Select the fuel type"
             title="Select the vehicles fuel type"
-            triggerClass="inputField"
-            @update:model-value="formState.fuelType = $event"
+            @update:model-value="formState.fuelType = $event as FuelType"
           />
         </UFormField>
       </div>
