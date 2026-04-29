@@ -268,7 +268,7 @@ img {
 
 @layer base {
   h1 {
-    @apply text-foreground text-xl lg:text-2xl  font-medium;
+    @apply text-foreground text-xl lg:text-2xl  font-semibold;
   }
 
   h2 {
