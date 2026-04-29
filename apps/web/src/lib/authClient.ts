@@ -30,7 +30,7 @@ export function useAuth() {
     authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          router.push({ name: "Login" });
+          router.push({ name: "login" });
           queryClient.clear();
           clearSwCaches();
         },

@@ -6,13 +6,13 @@ const router = createRouter({
   routes: [
     {
       path: "/login",
-      name: "Login",
+      name: "login",
       component: () => import("@/views/Login-Register/LoginView.vue"),
       meta: { guestOnly: true },
     },
     {
       path: "/register",
-      name: "Register",
+      name: "register",
       component: () => import("@/views/Login-Register/RegisterView.vue"),
       meta: { guestOnly: true },
     },
@@ -165,7 +165,7 @@ router.beforeEach(async (to) => {
     }
 
     if (to.meta.requiresAuth) {
-      if (!isAuthenticated) return { name: "Login" };
+      if (!isAuthenticated) return { name: "" };
     }
 
     if (to.meta.adminOnly) {
@@ -175,7 +175,7 @@ router.beforeEach(async (to) => {
     return true;
   } catch (e) {
     console.error("Error checking authentication status:", e);
-    return { name: "Login" };
+    return { name: "login" };
   }
 });
 
