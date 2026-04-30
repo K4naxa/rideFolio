@@ -168,7 +168,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
 
       <!-- Identity -->
       <div class="space-y-4">
-        <SectionHeader>Identity</SectionHeader>
+        <SectionHeader>Vehicle info</SectionHeader>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <UFormField name="name" label="Vehicle name" required>
@@ -178,7 +178,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               type="text"
               data-cy="name"
               autocomplete="off"
-              class="w-full"
+              class="span-co w-full"
             />
           </UFormField>
 
@@ -188,15 +188,12 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               v-model="formState.type"
               placeholder="What type of vehicle is this?"
               title="Select the vehicles type"
-              triggerClass="inputField"
+              triggerClass="w-full"
             />
           </UFormField>
         </div>
-      </div>
 
-      <!-- Vehicle info -->
-      <div class="space-y-4">
-        <SectionHeader>Vehicle info</SectionHeader>
+        <!-- Vehicle info -->
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <UFormField name="make" label="Make">
@@ -248,6 +245,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               v-model="formState.odometerType"
               placeholder="Select the odometer type"
               title="Select the vehicles odometer type"
+              triggerClass="w-full"
               @update:model-value="formState.odometerType = $event as OdometerTypeCode"
             />
           </UFormField>
@@ -274,6 +272,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               v-model="formState.fuelType"
               placeholder="Select the fuel type"
               title="Select the vehicles fuel type"
+              triggerClass="w-full"
               @update:model-value="formState.fuelType = $event as FuelTypeCode"
             />
           </UFormField>

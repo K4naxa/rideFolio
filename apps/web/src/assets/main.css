@@ -118,30 +118,60 @@ img {
 
 /* Theme colors */
 @theme static {
-  --color-neutral-50: oklch(98.5% 0 0);
-  --color-neutral-100: oklch(97% 0 0);
-  --color-neutral-200: oklch(92.2% 0 0);
-  --color-neutral-300: oklch(87% 0 0);
-  --color-neutral-400: oklch(70.8% 0 0);
-  --color-neutral-500: oklch(55.6% 0 0);
-  --color-neutral-600: oklch(43.9% 0 0);
-  --color-neutral-700: oklch(37.1% 0 0);
-  --color-neutral-800: oklch(26.9% 0 0);
-  --color-neutral-900: oklch(16.5% 0 0);
-  --color-neutral-950: oklch(12.5% 0 0);
 
 
-  --color-sand-50: hsl(0, 0%, 98%);
-  --color-sand-100: hsl(37, 0%, 96%);
-  --color-sand-200: hsl(37, 6%, 90%);
-  --color-sand-300: hsl(36, 6%, 83%);
-  --color-sand-400: hsl(36, 5%, 64%);
-  --color-sand-500: hsl(36, 5%, 45%);
-  --color-sand-600: hsl(36, 5%, 32%);
-  --color-sand-700: hsl(36, 8%, 20%);
-  --color-sand-800: hsl(30, 12%, 14%);
-  --color-sand-900: hsl(36, 10%, 6%);
-  --color-sand-950: hsl(36, 14%, 4%);
+
+  /*--color-sand-50: hsl(0, 0%, 98%);*/
+  /*--color-sand-100: hsl(30, 0%, 96%);*/
+  /*--color-sand-200: hsl(30, 6%, 90%);*/
+  /*--color-sand-300: hsl(30, 6%, 83%);*/
+  /*--color-sand-400: hsl(30, 5%, 64%);*/
+  /*--color-sand-500: hsl(30, 5%, 45%);*/
+  /*--color-sand-600: hsl(30, 5%, 32%);*/
+  /*--color-sand-700: hsl(30, 10%, 24%);*/
+  /*--color-sand-800: hsl(30, 13%, 13%);*/
+  /*--color-sand-900: hsl(30, 24%, 7%);*/
+  /*--color-sand-950: hsl(30, 10%, 4%);*/
+
+
+  --color-sand-50: hsl(30 33.3% 98.8%);
+  --color-sand-100: hsl(32.3 30.2% 96.6%);
+  --color-sand-200: hsl(36.3 35.2% 90.8%);
+  --color-sand-300: hsl(36.4 19.8% 83.3%);
+  --color-sand-400: hsl(36.4 12.5% 64.1%);
+  --color-sand-500: hsl(36.5 9.8% 46.1%);
+  --color-sand-600: hsl(34.7 10.4% 35.9%);
+  --color-sand-700: hsl(38.6 10.6% 25.9%);
+  --color-sand-800: hsl(38.2 12.4% 17.5%);
+  --color-sand-900: hsl(34.3 15.6% 8.8%);
+  --color-sand-950: hsl(40 23.1% 2.5%);
+
+
+
+  --color-new-50: oklch(98.5% .001 50);
+  --color-new-100: oklch(97% .001 50);
+  --color-new-200: oklch(92.2% .003 24);
+  --color-new-300: oklch(87% .005 28);
+  --color-new-400: oklch(70.8% .01 28);
+  --color-new-500: oklch(55.6% .007 36);
+  --color-new-600: oklch(43.9% .005 35);
+  --color-new-700: oklch(37.1% .005 33);
+  --color-new-800: oklch(26.9% 0.003 17);
+  --color-new-900: oklch(20.5% 0.003 28);
+  --color-new-950: oklch(14.5% 0.004 25);
+
+
+  --color-stone-50: oklch(98.5% 0.001 106.423);
+  --color-stone-100: oklch(97% 0.001 106.424);
+  --color-stone-200: oklch(92.3% 0.003 48.717);
+  --color-stone-300: oklch(86.9% 0.005 56.366);
+  --color-stone-400: oklch(70.9% 0.01 56.259);
+  --color-stone-500: oklch(55.3% 0.013 58.071);
+  --color-stone-600: oklch(44.4% 0.011 73.639);
+  --color-stone-700: oklch(37.4% 0.01 67.558);
+  --color-stone-800: oklch(26.8% 0.007 34.298);
+  --color-stone-900: oklch(21.6% 0.006 56.043);
+  --color-stone-950: oklch(14.7% 0.004 49.25);
 
 
   --color-primary: hsl(38, 72%, 50%);
@@ -268,19 +298,19 @@ img {
 
 @layer base {
   h1 {
-    @apply text-foreground text-xl lg:text-2xl  font-semibold;
+    @apply text-xl lg:text-2xl  font-semibold;
   }
 
   h2 {
-    @apply text-foreground text-base font-medium md:text-lg;
+    @apply text-base font-medium md:text-lg;
   }
 
   h3 {
-    @apply text-foreground text-base font-medium;
+    @apply  text-base font-medium;
   }
 
   h4 {
-    @apply text-foreground text-sm leading-tight font-medium;
+    @apply  text-sm leading-tight font-medium;
   }
 
   .dark {
@@ -329,7 +359,11 @@ img {
 }
 
 @utility bottom-safe-area {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
+
+  @media (min-width: 640px) {
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem);
+  }
 }
 
 @utility sidebar-active-item {
