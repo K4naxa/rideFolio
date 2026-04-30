@@ -33,12 +33,10 @@ async function deleteAccount() {
       <template #trigger>
         <UButton color="error" size="lg" variant="subtle" class="w-full" label="Delete Account" />
       </template>
-      <template #body>
-        <span class="text-muted">
-          Are you sure you want to delete your account? <br />
-          <strong>This action cannot be undone.</strong>
-        </span>
-      </template>
+      <span class="text-muted">
+        Are you sure you want to delete your account? <br />
+        <strong>This action cannot be undone.</strong>
+      </span>
     </AlertDialog>
   </div>
 </template>
