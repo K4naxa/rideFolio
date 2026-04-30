@@ -6,7 +6,6 @@ import { computed, reactive, ref, useTemplateRef } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 import { z } from "zod";
-import LoginTabs from "./components/LoginTabs.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useSocialAccounts } from "@/lib/composables/useSocialAccounts.ts";
 import FormError from "@/components/forms/FormError.vue";
@@ -93,57 +92,41 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 </script>
 
 <template>
-  <main class="grid min-h-dvh place-items-center p-2">
-    <div class="w-full max-w-sm md:max-w-xl">
-      <div class="flex flex-col gap-4">
-        <LoginTabs />
+  <main class="flex min-h-dvh flex-col p-2">
+    <div class="mb-4 flex items-center justify-between">
+      <UButton variant="link" to="/login" color="neutral" icon="i-lucide-chevron-left" class="">
+        Back to login
+      </UButton>
 
-        <UPageCard
-          class="bg-elevated/50"
-          title="Create your account"
-          description="Fill the following fields to create a new account"
-          :ui="{
-            title: 'text-xl sm:text-2xl',
-            description: ' text-base',
-            wrapper: 'items-center mb-2',
-            body: 'text-center',
-          }"
-        >
+      <UColorModeButton />
+    </div>
+    <UContainer class="w-full md:max-w-md">
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col items-center gap-4">
+          <h1>Create your account</h1>
+
           <FormError :message="authError" v-if="authError" />
 
-          <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="space-y-5">
-            <UFormField name="username" label="Username" hint="Visible to other users">
-              <UInput v-model="formState.username" variant="subtle" placeholder="Enter your username" class="w-full" />
-            </UFormField>
-
+          <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
             <UFormField name="email" label="Email">
-              <UInput
-                v-model="formState.email"
-                variant="subtle"
-                type="email"
-                placeholder="Enter your email"
-                class="w-full"
-              />
+              <UInput v-model="formState.email" type="email" placeholder="Enter your email" class="w-full" />
             </UFormField>
 
-            <UFormField name="password" label="Password">
-              <UInput
-                v-model="formState.password"
-                variant="subtle"
-                type="password"
-                placeholder="Enter your password"
-                class="w-full"
-              />
+            <UFormField name="password" label="Password" help="Must be at least 8 characters long">
+              <UInput v-model="formState.password" type="password" placeholder="Enter your password" class="w-full" />
             </UFormField>
 
             <UFormField name="confirmPassword" label="Confirm Password">
               <UInput
                 v-model="formState.confirmPassword"
                 type="password"
-                variant="subtle"
                 placeholder="Confirm your password"
                 class="w-full"
               />
+            </UFormField>
+
+            <UFormField name="username" label="Username" help="This will be your public display name">
+              <UInput v-model="formState.username" placeholder="Enter your username" class="w-full" />
             </UFormField>
 
             <UButton type="submit" class="w-full justify-center" label="Register" loading-auto />
@@ -154,19 +137,19 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
             color="neutral"
             label="Login with Google"
             icon="i-simple-icons:google"
-            class="justify-center gap-2.5"
+            class="w-full justify-center gap-2.5"
             :disabled="activeProvider === 'google'"
             @click="onGoogleLogin"
           />
-        </UPageCard>
+        </div>
         <div
-          class="text-muted-foreground [&_a:hover]:text-primary text-center text-xs [&_a]:underline [&_a]:underline-offset-4"
+          class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
         >
-          By using this service, you agree to the
+          By using this service, you agree to our
           <RouterLink to="/terms">Terms of Service</RouterLink> and
           <RouterLink to="/privacy">Privacy Policy</RouterLink>.
         </div>
       </div>
-    </div>
+    </UContainer>
   </main>
 </template>

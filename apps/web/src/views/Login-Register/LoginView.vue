@@ -5,7 +5,6 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import { authClient } from "@/lib/authClient";
 import FormError from "@/components/forms/FormError.vue";
 
-import LoginTabs from "./components/LoginTabs.vue";
 import { useSocialAccounts } from "@/lib/composables/useSocialAccounts.ts";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
@@ -66,86 +65,47 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
 </script>
 
 <template>
-  <main class="grid min-h-dvh place-items-center p-2">
-    <div class="w-full max-w-sm md:max-w-xl">
+  <main class="flex min-h-dvh flex-col p-2">
+    <div class="mb-4 flex w-full items-center justify-end">
+      <UColorModeButton />
+    </div>
+    <UContainer class="w-full md:max-w-md">
       <div class="flex flex-col gap-4">
-        <div
-          class="border-primary/20 bg-primary/5 flex items-start gap-3 rounded-lg border p-3 text-sm"
-          role="status"
-          aria-live="polite"
-        >
-          <span class="relative mt-1 flex size-2 shrink-0" aria-hidden="true">
-            <span class="bg-primary absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" />
-            <span class="bg-primary relative inline-flex size-2 rounded-full" />
-          </span>
-          <div class="space-y-0.5">
-            <p class="text-foreground font-medium">Ridefolio is in open beta</p>
-            <p class="text-muted-foreground">We're accepting new testers</p>
-            <p class="text-muted-foreground">We are shipping updates often, expect occasional brief downtime.</p>
-          </div>
-        </div>
-
-        <LoginTabs />
-
-        <UPageCard
-          title="Welcome back"
-          description="Log in to your account to continue"
-          class="bg-elevated/50"
-          :ui="{
-            title: 'text-xl sm:text-2xl',
-            description: ' text-base',
-            wrapper: 'items-center mb-2',
-            body: 'text-center',
-          }"
-        >
-          <UButton
-            variant="subtle"
-            color="neutral"
-            label="Login with Google"
-            icon="i-simple-icons:google"
-            class="justify-center gap-2.5"
-            :disabled="activeProvider === 'google'"
-            @click="onGoogleLogin"
-          />
-
-          <USeparator label="or" class="my-3" />
-
+        <div class="flex flex-col items-center gap-4">
+          <h1>Sign in to Ridefolio</h1>
           <FormError :message="authError" v-if="authError" />
 
           <UForm :schema="loginSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
             <UFormField name="email" label="Email">
-              <UInput
-                v-model="formState.email"
-                variant="subtle"
-                placeholder="Enter your email"
-                type="email"
-                class="w-full"
-              />
+              <UInput v-model="formState.email" placeholder="Enter your email" type="email" class="w-full" />
             </UFormField>
 
             <UFormField name="password" label="Password">
               <template #hint>
                 <ULink to="#" disabled tabindex="-1">Forgot password?</ULink>
               </template>
-              <UInput
-                v-model="formState.password"
-                variant="subtle"
-                placeholder="Enter your password"
-                type="password"
-                class="w-full"
-              />
+              <UInput v-model="formState.password" placeholder="Enter your password" type="password" class="w-full" />
             </UFormField>
-
-            <UCheckbox v-model="formState.rememberMe" name="remember" label="Remember me" />
 
             <UButton type="submit" label="Continue" loading-auto class="w-full justify-center" />
           </UForm>
 
+          <USeparator label="or" />
+          <UButton
+            variant="subtle"
+            color="neutral"
+            label="Login with Google"
+            icon="i-simple-icons:google"
+            class="w-full justify-center gap-2.5"
+            :disabled="activeProvider === 'google'"
+            @click="onGoogleLogin"
+          />
+
           <p class="text-muted-foreground text-center text-sm">
-            Don't have an account?
-            <UButton variant="link" to="/register" label="Sign up" class="cursor-default" />
+            New to Ridefolio?
+            <UButton variant="link" to="/register" label="Create an account" />
           </p>
-        </UPageCard>
+        </div>
 
         <div
           class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
@@ -155,6 +115,6 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
           <RouterLink to="/privacy">Privacy Policy</RouterLink>.
         </div>
       </div>
-    </div>
+    </UContainer>
   </main>
 </template>
