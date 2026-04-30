@@ -12,6 +12,7 @@ import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
     </header>
 
     <UEmpty
+      variant="outline"
       icon="lucide:calendar"
       title="Coming soon"
       description="Service reminders and scheduled maintenance will show up here."
