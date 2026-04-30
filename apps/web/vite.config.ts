@@ -13,8 +13,9 @@ export default defineConfig({
     ui({
       ui: {
         colors: {
-          primary: "#DB9824FF",
-          neutral: "sand" as "neutral",
+          // primary: "#DB9824FF",
+          primary: "amber",
+          neutral: "new" as "neutral",
         },
         container: {
           base: "max-w-370",
@@ -38,6 +39,9 @@ export default defineConfig({
         inputNumber: {
           defaultVariants: {
             size: "xl",
+          },
+          variants: {
+            size: {},
           },
         },
         inputDate: {
