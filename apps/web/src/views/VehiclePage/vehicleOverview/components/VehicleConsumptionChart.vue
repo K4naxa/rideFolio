@@ -43,7 +43,7 @@ const avgConsumptionDisplay = computed(() => (chartData.value?.length ? averageC
     </header>
 
     <!-- Chart -->
-    <Card class="border-border bg-muted/50 relative flex h-full w-full flex-1 pb-0! shadow-none">
+    <Card class="border-border relative flex h-full w-full flex-1 border pb-0! shadow-none">
       <CardHeader class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">Avg.</span>
