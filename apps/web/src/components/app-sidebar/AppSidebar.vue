@@ -128,7 +128,7 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
   <UDashboardSidebar
     v-if="!isMobile"
     resizable
-    :ui="{ root: 'min-w-72 md:min-w-none max-w-[85dwv] sm:max-w-none', footer: 'border-t border-default' }"
+    :ui="{ root: 'min-w-72 max-w-[85dwv] ', footer: 'border-t border-default' }"
   >
     <template #header>
       <div class="flex w-full items-center justify-between gap-4">
