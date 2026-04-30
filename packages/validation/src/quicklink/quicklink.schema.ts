@@ -15,11 +15,7 @@ export const QuicklinkSchema = z.object({
       return val;
     })
     .pipe(z.url().trim()),
-  description: z
-    .string()
-    .max(200, "200 Character limit passed")
-    .optional()
-    .nullable(),
+  description: z.string().max(200, "200 Character limit passed").optional(),
 });
 
 export type QuicklinkSchemaType = z.infer<typeof QuicklinkSchema>;
