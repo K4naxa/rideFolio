@@ -26,7 +26,8 @@ interface Props {
   disabled?: boolean;
   triggerClass?: HTMLAttributes["class"];
   contentClass?: HTMLAttributes["class"];
-  inputStyle?: boolean;
+  variant?: "outline" | "ghost" | "soft" | "subtle" | undefined;
+  color?: "primary" | "secondary" | "neutral" | "info" | "success" | "warning" | "error";
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -35,6 +36,8 @@ const props = withDefaults(defineProps<Props>(), {
   description: "",
   disabled: false,
   inputStyle: false,
+  variant: "outline",
+  color: "neutral",
 });
 
 const emit = defineEmits<{
@@ -76,10 +79,11 @@ function handleSelect(selectedValue: string) {
     v-model:open="isOpen"
     v-if="!isMobile"
     :items="props.options"
+    :variant="variant"
+    :color="color"
     v-model="modelValue"
     :class="props.triggerClass"
     :placeholder="placeholder"
-    variant="outline"
     size="xl"
   >
     <template #item="{ item }">
@@ -91,14 +95,14 @@ function handleSelect(selectedValue: string) {
 
   <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" class="w-full" handleOnly>
     <UButton
-      variant="outline"
-      color="neutral"
+      :variant="variant"
+      :color="color"
       size="xl"
       class="justify-start"
       :class="cn('w-fit justify-start', props.triggerClass)"
     >
       <span v-if="selectedOption">{{ selectedOption.label }}</span>
-      <span class="text-muted" v-else>{{ placeholder }}</span>
+      <span class="text-dimmed text- font-normal" v-else>{{ placeholder }}</span>
 
       <template #trailing>
         <Icon name="chevronDown" class="ml-auto h-4 w-4 shrink-0 opacity-50" />
