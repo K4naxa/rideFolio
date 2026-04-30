@@ -101,54 +101,51 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
       <UColorModeButton />
     </div>
     <UContainer class="w-full md:max-w-md">
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-col items-center gap-4">
-          <h1>Create your account</h1>
+      <div class="flex flex-col items-center gap-4">
+        <h1>Create your account</h1>
 
-          <FormError :message="authError" v-if="authError" />
+        <FormError :message="authError" v-if="authError" />
 
-          <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
-            <UFormField name="email" label="Email">
-              <UInput v-model="formState.email" type="email" placeholder="Enter your email" class="w-full" />
-            </UFormField>
+        <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
+          <UFormField name="email" label="Email">
+            <UInput v-model="formState.email" type="email" placeholder="Enter your email" class="w-full" />
+          </UFormField>
 
-            <UFormField name="password" label="Password" help="Must be at least 8 characters long">
-              <UInput v-model="formState.password" type="password" placeholder="Enter your password" class="w-full" />
-            </UFormField>
+          <UFormField name="password" label="Password" help="Must be at least 8 characters long">
+            <UInput v-model="formState.password" type="password" placeholder="Enter your password" class="w-full" />
+          </UFormField>
 
-            <UFormField name="confirmPassword" label="Confirm Password">
-              <UInput
-                v-model="formState.confirmPassword"
-                type="password"
-                placeholder="Confirm your password"
-                class="w-full"
-              />
-            </UFormField>
+          <UFormField name="confirmPassword" label="Confirm Password">
+            <UInput
+              v-model="formState.confirmPassword"
+              type="password"
+              placeholder="Confirm your password"
+              class="w-full"
+            />
+          </UFormField>
 
-            <UFormField name="username" label="Username" help="This will be your public display name">
-              <UInput v-model="formState.username" placeholder="Enter your username" class="w-full" />
-            </UFormField>
+          <UFormField name="username" label="Username" help="This will be your public display name">
+            <UInput v-model="formState.username" placeholder="Enter your username" class="w-full" />
+          </UFormField>
 
-            <UButton type="submit" class="w-full justify-center" label="Register" loading-auto />
-          </UForm>
-          <USeparator class="my-2" label="or continue with" />
-          <UButton
-            variant="subtle"
-            color="neutral"
-            label="Login with Google"
-            icon="i-simple-icons:google"
-            class="w-full justify-center gap-2.5"
-            :disabled="activeProvider === 'google'"
-            @click="onGoogleLogin"
-          />
-        </div>
-        <div
-          class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
-        >
-          By using this service, you agree to our
-          <RouterLink to="/terms">Terms of Service</RouterLink> and
-          <RouterLink to="/privacy">Privacy Policy</RouterLink>.
-        </div>
+          <UButton type="submit" class="w-full justify-center" label="Register" loading-auto />
+        </UForm>
+        <USeparator class="my-2" label="or continue with" />
+        <UButton
+          variant="subtle"
+          color="neutral"
+          label="Login with Google"
+          icon="i-simple-icons:google"
+          class="w-full justify-center gap-2.5"
+          :disabled="activeProvider === 'google'"
+          @click="onGoogleLogin"
+        />
+      </div>
+      <div
+        class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+      >
+        By using this service, you agree to our
+        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </UContainer>
   </main>

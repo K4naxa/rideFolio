@@ -70,50 +70,47 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
       <UColorModeButton />
     </div>
     <UContainer class="w-full md:max-w-md">
-      <div class="flex flex-col gap-4">
-        <div class="flex flex-col items-center gap-4">
-          <h1>Sign in to Ridefolio</h1>
-          <FormError :message="authError" v-if="authError" />
+      <div class="flex flex-col items-center gap-4">
+        <h1>Sign in to Ridefolio</h1>
+        <FormError :message="authError" v-if="authError" />
 
-          <UForm :schema="loginSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
-            <UFormField name="email" label="Email">
-              <UInput v-model="formState.email" placeholder="Enter your email" type="email" class="w-full" />
-            </UFormField>
+        <UForm :schema="loginSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
+          <UFormField name="email" label="Email">
+            <UInput v-model="formState.email" placeholder="Enter your email" type="email" class="w-full" />
+          </UFormField>
 
-            <UFormField name="password" label="Password">
-              <template #hint>
-                <ULink to="#" disabled tabindex="-1">Forgot password?</ULink>
-              </template>
-              <UInput v-model="formState.password" placeholder="Enter your password" type="password" class="w-full" />
-            </UFormField>
+          <UFormField name="password" label="Password">
+            <template #hint>
+              <ULink to="#" disabled tabindex="-1">Forgot password?</ULink>
+            </template>
+            <UInput v-model="formState.password" placeholder="Enter your password" type="password" class="w-full" />
+          </UFormField>
 
-            <UButton type="submit" label="Continue" loading-auto class="w-full justify-center" />
-          </UForm>
+          <UButton type="submit" label="Continue" loading-auto class="w-full justify-center" />
+        </UForm>
 
-          <USeparator label="or" />
-          <UButton
-            variant="subtle"
-            color="neutral"
-            label="Login with Google"
-            icon="i-simple-icons:google"
-            class="w-full justify-center gap-2.5"
-            :disabled="activeProvider === 'google'"
-            @click="onGoogleLogin"
-          />
+        <USeparator label="or" />
+        <UButton
+          variant="subtle"
+          color="neutral"
+          label="Login with Google"
+          icon="i-simple-icons:google"
+          class="w-full justify-center gap-2.5"
+          :disabled="activeProvider === 'google'"
+          @click="onGoogleLogin"
+        />
 
-          <p class="text-muted-foreground text-center text-sm">
-            New to Ridefolio?
-            <UButton variant="link" to="/register" label="Create an account" />
-          </p>
-        </div>
+        <p class="text-muted-foreground text-center text-sm">
+          New to Ridefolio?
+          <UButton variant="link" to="/register" label="Create an account" />
+        </p>
+      </div>
 
-        <div
-          class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
-        >
-          By using this service, you agree to our
-          <RouterLink to="/terms">Terms of Service</RouterLink> and
-          <RouterLink to="/privacy">Privacy Policy</RouterLink>.
-        </div>
+      <div
+        class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+      >
+        By using this service, you agree to our
+        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </UContainer>
   </main>
