@@ -37,6 +37,7 @@ const fuelTypeOptions = computed<ResponsiveSelectOption[]>(() =>
             :modelValue="formState.odometerType"
             placeholder="Select the odometer type"
             title="Select the vehicles odometer type"
+            triggerClass="w-full"
             @update:model-value="formState.odometerType = $event as OdometerType"
           />
         </UFormField>
@@ -45,6 +46,7 @@ const fuelTypeOptions = computed<ResponsiveSelectOption[]>(() =>
           <ResponsiveSelect
             :options="fuelTypeOptions"
             :modelValue="formState.fuelType"
+            triggerClass="w-full"
             placeholder="Select the fuel type"
             title="Select the vehicles fuel type"
             @update:model-value="formState.fuelType = $event as FuelType"

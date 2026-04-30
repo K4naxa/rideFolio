@@ -60,7 +60,6 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
             description="JPG, PNG, Gif, WEBP (max. 10MB)"
             v-model="formState.image"
             accept="image/*"
-            class=""
           />
         </UFormField>
 

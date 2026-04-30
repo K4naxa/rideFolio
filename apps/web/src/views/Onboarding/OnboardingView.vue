@@ -116,103 +116,101 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
 </script>
 
 <template>
-  <div class="min-h-dvh md:flex md:items-center md:justify-center md:p-6">
-    <div class="flex min-h-dvh flex-col md:min-h-0 md:w-full md:max-w-xl">
-      <!-- Top bar: [back]  step label  [skip] + progress bar below -->
-      <header class="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-4 md:px-0 md:pt-0 md:pb-6">
-        <div class="flex h-9 items-center gap-2">
-          <UButton
-            icon="lucide:chevron-left"
-            v-if="step > 1"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            aria-label="Back"
-            class="-ml-2"
-            @click="goBack"
-          />
-          <div v-else class="size-8" aria-hidden="true" />
+  <UContainer class="flex min-h-dvh max-w-xl flex-col pt-4 sm:pt-6">
+    <!-- Top bar: [back]  step label  [skip] + progress bar below -->
+    <header class="pb-8">
+      <div class="flex h-9 items-center gap-2">
+        <UButton
+          icon="lucide:chevron-left"
+          v-if="step > 1"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          aria-label="Back"
+          class="-ml-2"
+          @click="goBack"
+        />
+        <div v-else class="size-8" aria-hidden="true" />
 
-          <p class="text-muted-foreground flex-1 text-center text-[11px] font-medium tracking-[0.14em] uppercase">
-            Step {{ step }} of {{ TOTAL_STEPS }} · {{ STEP_LABELS[step] }}
-          </p>
+        <p class="text-muted-foreground flex-1 text-center text-[11px] font-medium tracking-[0.14em] uppercase">
+          Step {{ step }} of {{ TOTAL_STEPS }} · {{ STEP_LABELS[step] }}
+        </p>
 
-          <UButton variant="ghost" class="-mr-2" @click="skipOnboarding"> Skip </UButton>
-        </div>
+        <UButton variant="ghost" class="-mr-2" @click="skipOnboarding"> Skip </UButton>
+      </div>
 
-        <UProgress v-model="progressPercent" size="sm" />
-      </header>
+      <UProgress v-model="progressPercent" size="sm" />
+    </header>
 
-      <!-- Card: full-bleed on mobile, UCard on desktop -->
-      <UPageCard :variant="isMobile ? 'ghost' : 'outline'">
-        <div
-          ref="stepContainerRef"
-          class="md:transition-height flex flex-1 flex-col md:overflow-hidden md:duration-300 md:ease-[cubic-bezier(0.22,1,0.36,1)]"
-        >
-          <UForm ref="form" :schema="CreateVehicleSchema" :state="formState" @submit="submitVehicle">
-            <Transition
-              mode="out-in"
-              :enter-from-class="stepEnterFromClass"
-              enter-active-class="transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              :leave-to-class="stepLeaveToClass"
-              leave-active-class="transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              @before-leave="onStepBeforeLeave"
-              @enter="onStepEnter"
-              @after-enter="onStepAfterEnter"
-            >
-              <div :key="step" class="flex flex-1 flex-col">
-                <StepPreferences v-if="step === 1" />
-                <StepVehicleBasics
-                  v-model:form-state="formState"
-                  v-else-if="step === 2"
-                  :can-create-vehicle="canCreateVehicle"
-                  :is-loading-user="isLoadingUser"
-                  :max-vehicles="entitlements?.maxVehicles"
-                  @skip="skipOnboarding"
-                />
-                <StepVehicleDetails v-else v-model:form-state="formState" />
-              </div>
-            </Transition>
-          </UForm>
-        </div>
-      </UPageCard>
-
-      <!-- Footer CTAs: sticky on mobile, inline on desktop -->
-      <footer
-        v-if="step !== 2 || canCreateVehicle || isLoadingUser"
-        class="sticky bottom-0 mt-auto border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:border-0 md:bg-transparent md:px-0 md:py-5 md:backdrop-blur-none"
+    <!-- Card: full-bleed on mobile, UCard on desktop -->
+    <div>
+      <div
+        ref="stepContainerRef"
+        class="md:transition-height flex flex-1 flex-col md:overflow-hidden md:duration-300 md:ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
-        <div class="flex items-center gap-3 md:justify-end">
-          <UButton
-            v-if="step > 1"
-            color="neutral"
-            variant="outline"
-            class="flex-1 md:flex-none"
-            @click="goBack"
-            icon="i-lucide-chevron-left"
-            label="Back"
-          />
-
-          <UButton
-            v-if="step < TOTAL_STEPS"
-            class="group flex-1 md:flex-none"
-            :disabled="step === 2 && !canAdvanceFromBasics"
-            trailing-icon="lucide:chevron-right"
-            @click="goNext"
-            label="Next"
-          />
-
-          <UButton
-            v-else
-            class="flex-1 md:flex-none"
-            loading-auto
-            icon="lucide:check"
-            data-cy="submit"
-            @click="form?.submit()"
-            label="Finish"
-          />
-        </div>
-      </footer>
+        <UForm ref="form" :schema="CreateVehicleSchema" :state="formState" @submit="submitVehicle">
+          <Transition
+            mode="out-in"
+            :enter-from-class="stepEnterFromClass"
+            enter-active-class="transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            :leave-to-class="stepLeaveToClass"
+            leave-active-class="transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            @before-leave="onStepBeforeLeave"
+            @enter="onStepEnter"
+            @after-enter="onStepAfterEnter"
+          >
+            <div :key="step" class="flex flex-1 flex-col">
+              <StepPreferences v-if="step === 1" />
+              <StepVehicleBasics
+                v-model:form-state="formState"
+                v-else-if="step === 2"
+                :can-create-vehicle="canCreateVehicle"
+                :is-loading-user="isLoadingUser"
+                :max-vehicles="entitlements?.maxVehicles"
+                @skip="skipOnboarding"
+              />
+              <StepVehicleDetails v-else v-model:form-state="formState" />
+            </div>
+          </Transition>
+        </UForm>
+      </div>
     </div>
-  </div>
+
+    <!-- Footer CTAs: sticky on mobile, inline on desktop -->
+    <footer v-if="step !== 2 || canCreateVehicle || isLoadingUser" class="bottom-safe-area mt-auto pt-6 sm:mt-0">
+      <div class="flex items-center gap-3 md:justify-end">
+        <UButton
+          v-if="step > 1"
+          color="neutral"
+          variant="outline"
+          class="flex-1 md:flex-none"
+          :size="isMobile ? 'lg' : 'md'"
+          @click="goBack"
+          icon="i-lucide-chevron-left"
+          label="Back"
+        />
+
+        <UButton
+          v-if="step < TOTAL_STEPS"
+          class="group flex-1 justify-center md:flex-none"
+          :disabled="step === 2 && !canAdvanceFromBasics"
+          trailing-icon="lucide:chevron-right"
+          @click="goNext"
+          :size="isMobile ? 'lg' : 'md'"
+          label="Next"
+        />
+
+        <UButton
+          v-else
+          class="flex-1 md:flex-none"
+          loading-auto
+          :size="isMobile ? 'lg' : 'md'"
+          icon="lucide:check"
+          data-cy="submit"
+          @click="form?.submit()"
+          label="Finish"
+        />
+      </div>
+    </footer>
+  </UContainer>
 </template>
