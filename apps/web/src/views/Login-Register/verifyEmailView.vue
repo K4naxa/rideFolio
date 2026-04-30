@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import CardContent from "@/components/ui/card/CardContent.vue";
-
 import { authClient } from "@/lib/authClient";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -112,35 +110,36 @@ async function resendEmail() {
 
       <UColorModeButton />
     </div>
-    <UContainer class="flex w-full flex-col items-center gap-4 md:max-w-md">
+    <UContainer class="flex w-full flex-col items-center gap-4 md:max-w-lg">
       <UIcon name="i-lucide-mail" class="text-primary bg-primary/10 size-14 rounded p-3" />
       <h1>Verify your email</h1>
       <div class="w-full space-y-2 text-center">
-        <p class="text-muted">We sent a verification link to</p>
-        <p class="text-primary" :title="email" data-cy="verify-email-address">
+        <p class="text-muted">We have sent you an email with a link to verify your email address.</p>
+
+        <p class="text-default" :title="email" data-cy="verify-email-address">
           {{ email }}
         </p>
       </div>
 
-      <CardContent class="flex flex-col gap-5">
-        <div class="mt-6 flex flex-col items-center">
-          <p class="text-muted-foreground text-sm">Didn't receive the link?</p>
-          <UButton
-            variant="ghost"
-            class="w-full"
-            :disabled="!canResend"
-            @click="resendEmail"
-            loadingAuto
-            data-cy="resend-email"
-            icon="i-lucide-rotate-ccw"
-            :label="resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : 'Resend verification email'"
-          >
-            <span v-if="isResending">Sending…</span>
-            <span v-else-if="resendCooldown > 0">Resend available in {{ resendCooldown }}s</span>
-            <span v-else>Resend verification email</span>
-          </UButton>
-        </div>
-      </CardContent>
+      <USeparator />
+
+      <div class="flex flex-col items-center">
+        <p class="text-muted-foreground text-sm">Didn't receive the link?</p>
+        <UButton
+          variant="ghost"
+          class="w-full"
+          :disabled="!canResend"
+          @click="resendEmail"
+          loadingAuto
+          data-cy="resend-email"
+          icon="i-lucide-rotate-ccw"
+          :label="resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : 'Resend verification email'"
+        >
+          <span v-if="isResending">Sending…</span>
+          <span v-else-if="resendCooldown > 0">Resend available in {{ resendCooldown }}s</span>
+          <span v-else>Resend verification email</span>
+        </UButton>
+      </div>
     </UContainer>
   </main>
 </template>
