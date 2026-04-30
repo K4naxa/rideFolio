@@ -205,7 +205,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
     <header class="mb-4 hidden md:block"><h1>Timeline</h1></header>
 
     <!-- ── Type filter chips + advanced filters ──────────────── -->
-    <div class="bg-background top-0 mb-4 flex h-14 items-center gap-4 md:sticky">
+    <div class="bg-background top-0 z-10 mb-4 flex h-14 w-full items-center gap-4 md:sticky">
       <ScrollableNav class="scrollbar-none flex justify-between gap-2">
         <UButton
           class="shrink-0 rounded-full"
@@ -353,7 +353,8 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
           :ui="{
             indicator: 'bg-background shrink-0',
             date: 'float-end ms-1 cursor-default',
-            description: 'px-3 py-2.5 bg-elevated/50   ring ring-default mt-2 rounded text-foreground cursor-pointer',
+            description:
+              'px-3 py-2.5 bg-elevated/50   border border-default mt-2 rounded text-foreground cursor-pointer',
           }"
         >
           <template #indicator="{ item }">
