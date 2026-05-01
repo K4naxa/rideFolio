@@ -1,82 +1,31 @@
 <script setup lang="ts">
-import { RouterLink } from "vue-router";
-import Sidebar from "../ui/sidebar/Sidebar.vue";
-import SidebarHeader from "../ui/sidebar/SidebarHeader.vue";
-import SidebarMenuItem from "../ui/sidebar/SidebarMenuItem.vue";
-import SidebarContent from "../ui/sidebar/SidebarContent.vue";
-import SidebarGroup from "../ui/sidebar/SidebarGroup.vue";
-import SidebarMenuButton from "../ui/sidebar/SidebarMenuButton.vue";
-import SidebarGroupLabel from "../ui/sidebar/SidebarGroupLabel.vue";
-import SidebarGroupContent from "../ui/sidebar/SidebarGroupContent.vue";
-import SidebarMenuSub from "../ui/sidebar/SidebarMenuSub.vue";
-import SidebarMenuSubItem from "../ui/sidebar/SidebarMenuSubItem.vue";
-import SidebarMenuSubButton from "../ui/sidebar/SidebarMenuSubButton.vue";
 import { useModalStore } from "@/stores/modal.ts";
-import { useSidebar } from "@/components/ui/sidebar/utils.ts";
 import AppLogo from "../icons/AppLogo.vue";
-import Icon, { type IconProps } from "../icons/Icon.vue";
 import { useGroupsAll } from "@/lib/queries/groups/group-queries.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
-import { useCurrentGroup } from "@/lib/composables/useCurrentGroup.ts";
 
 import { toast } from "vue-sonner";
-import { capitalize, formatBytes } from "@/lib/utils.ts";
-import Label from "../ui/label/Label.vue";
-import Badge from "../ui/badge/Badge.vue";
+// import { capitalize, formatBytes } from "@/lib/utils.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import Progressbar from "@/components/ui/Progressbar.vue";
 import NavUser from "@/components/app-sidebar/components/NavUser.vue";
-import SidebarFooter from "../ui/sidebar/SidebarFooter.vue";
-import NotificationsPopover from "@/components/ResponsiveNotification.vue";
-import { SidebarGroupAction } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useAuth } from "@/lib/authClient.ts";
-import { Separator } from "@/components/ui/separator";
 import SidebarCreateLogPopover from "@/components/app-sidebar/components/SidebarCreateLogPopover.vue";
-
-interface MainSideBarLinks {
-  label: string;
-  icon: IconProps["name"];
-  to: string;
-}
-
-const mainSidebarLinks: MainSideBarLinks[] = [
-  {
-    label: "Dashboard",
-    icon: "home",
-    to: "/dashboard",
-  },
-  {
-    label: "Notes",
-    icon: "notes",
-    to: "/notes",
-  },
-  {
-    label: "To-dos",
-    icon: "todo",
-    to: "/todos",
-  },
-  {
-    label: "Timeline",
-    icon: "timeline",
-    to: "/timeline",
-  },
-];
+import type { NavigationMenuItem } from "@nuxt/ui";
+import { computed } from "vue";
+import NotificationTrigger from "@/components/notifications/NotificationTrigger.vue";
 
 const { isAdmin } = useAuth();
 
 const { data: vehicles } = useVehiclesAll();
 
 const { data: groups } = useGroupsAll();
-const { currentGroupId } = useCurrentGroup();
 
-const { user, canCreateVehicle, entitlements } = useCurrentUser();
+const { canCreateVehicle, entitlements } = useCurrentUser();
 
 const isMobile = useIsMobile();
 
 const modalStore = useModalStore();
-const { setOpenMobile } = useSidebar();
-
 const handleCreateVehicleClick = () => {
   if (!canCreateVehicle.value) {
     toast.warning("Vehicle Limit Reached", {
@@ -87,136 +36,156 @@ const handleCreateVehicleClick = () => {
     return;
   }
   modalStore.onOpen("createVehicle");
-  setOpenMobile(false);
+  close();
 };
+
+const handleCreateGroupClick = () => {
+  modalStore.onOpen("group");
+  close();
+};
+const vehicleItems = computed<NavigationMenuItem[]>(() => [
+  {
+    label: "Vehicles",
+    icon: "i-lucide-car-front",
+    defaultOpen: true,
+    slot: "vehicles" as const,
+    children: (vehicles.value ?? []).map((vehicle) => ({
+      label: vehicle.vehicleData.name,
+      to: "/vehicles/" + vehicle.vehicleData.id,
+    })),
+  },
+]);
+
+const groupItems = computed<NavigationMenuItem[]>(() => [
+  {
+    label: "Groups",
+    icon: "i-lucide-users",
+    defaultOpen: true,
+    slot: "groups" as const,
+    children: (groups.value ?? []).map((groups) => ({
+      label: groups.name,
+      to: "/groups/" + groups.id,
+    })),
+  },
+]);
+
+const items: NavigationMenuItem[][] = [
+  [
+    {
+      label: "Dashboard",
+      icon: "i-lucide-house",
+      to: "/dashboard",
+    },
+    {
+      label: "Notes",
+      icon: "i-lucide-sticky-note",
+      to: "/notes",
+    },
+    {
+      label: "To-dos",
+      icon: "i-lucide-list-check",
+      to: "/todos",
+    },
+    {
+      label: "Timeline",
+      icon: "i-lucide-users",
+      to: "/timeline",
+    },
+  ],
+  [
+    {
+      label: "Feedback",
+      icon: "i-lucide-message-circle",
+      to: "https://github.com/nuxt-ui-templates/dashboard",
+      target: "_blank",
+    },
+    {
+      label: "Help & Support",
+      icon: "i-lucide-info",
+      to: "https://github.com/nuxt/ui",
+      target: "_blank",
+    },
+  ],
+];
+
+const utilityItems = computed<NavigationMenuItem[]>(() => [
+  {
+    label: "Send Feedback",
+    icon: "i-lucide-message-circle",
+    onSelect: () => modalStore.onOpen("feedback"),
+  },
+  // {
+  //   label: "Help & Support",
+  //   icon: "i-lucide-life-buoy",
+  //   to: "https://github.com/nuxt/ui",
+  //   target: "_blank",
+  // },
+  ...(isAdmin.value ? [{ label: "Admin Controls", icon: "i-lucide-shield", to: "/admin" }] : []),
+]);
 </script>
 
 <template>
-  <Sidebar class="h-full border-r">
-    <SidebarHeader>
-      <SidebarMenuItem class="flex items-center justify-between gap-4">
+  <UDashboardSidebar
+    v-if="!isMobile"
+    resizable
+    :ui="{ root: 'min-w-72 max-w-[85dwv] ', footer: 'border-t border-default' }"
+  >
+    <template #header>
+      <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <AppLogo class="size-7" />
           <h1 class="text-lg font-medium">RideFolio</h1>
         </div>
-        <NotificationsPopover />
-      </SidebarMenuItem>
-    </SidebarHeader>
+        <NotificationTrigger />
+      </div>
+    </template>
 
-    <SidebarContent class="bottom-safe-area">
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <SidebarMenuItem v-if="!isMobile">
-            <SidebarCreateLogPopover />
-          </SidebarMenuItem>
-          <SidebarMenuItem :key="link.label" v-for="link in mainSidebarLinks">
-            <RouterLink custom v-slot="{ isActive, navigate }" :to="link.to">
-              <SidebarMenuButton :isActive="isActive" @click="navigate">
-                <Icon :name="link.icon" />
-                {{ link.label }}
-              </SidebarMenuButton>
-            </RouterLink>
-          </SidebarMenuItem>
-        </SidebarGroupContent>
-      </SidebarGroup>
+    <template #default="{ collapsed }">
+      <SidebarCreateLogPopover v-if="!isMobile" />
 
-      <SidebarGroup>
-        <SidebarGroupLabel>
-          <Icon name="carFront" />
-          Vehicles
-          <span class="text-muted-foreground mr-6 ml-auto text-xs font-medium">
-            {{ entitlements?.usedVehicles }} / {{ entitlements?.maxVehicles }}
-          </span>
-          <SidebarGroupAction
-            :class="[!canCreateVehicle && 'opacity-50']"
-            aria-label="Create vehicle"
-            @click="handleCreateVehicleClick"
-            data-cy="create-vehicle-button"
-          >
-            <Icon name="plus" />
-          </SidebarGroupAction>
-        </SidebarGroupLabel>
-        <SidebarGroupContent v-if="vehicles && vehicles?.length > 0" class="mb">
-          <SidebarMenuSub>
-            <SidebarMenuSubItem v-for="vehicle in vehicles" :key="vehicle.vehicleData.id">
-              <RouterLink :to="`/vehicles/${vehicle.vehicleData.id}`" v-slot="{ isActive, navigate }" custom>
-                <SidebarMenuSubButton :is-active="isActive" @click="navigate">
-                  {{ vehicle.vehicleData.name }}
-                </SidebarMenuSubButton>
-              </RouterLink>
-            </SidebarMenuSubItem>
-          </SidebarMenuSub>
-        </SidebarGroupContent>
-      </SidebarGroup>
+      <UNavigationMenu :collapsed="collapsed" :items="items[0]" orientation="vertical" />
 
-      <SidebarGroup data-slot="groups" class="mb-4">
-        <SidebarGroupLabel>
-          <Icon name="users" />
-          Groups
-
-          <SidebarGroupAction
-            class="ml-auto"
+      <UNavigationMenu :collapsed="collapsed" :items="vehicleItems" orientation="vertical">
+        <template #vehicles-trailing>
+          <UButton
+            icon="i-lucide-plus"
+            color="neutral"
             variant="ghost"
-            size="icon-sm"
-            @click="
-              modalStore.onOpen('group');
-              setOpenMobile(false);
-            "
-          >
-            <Icon name="plus" />
-          </SidebarGroupAction>
-        </SidebarGroupLabel>
-        <SidebarGroupContent v-if="groups && groups.length > 0">
-          <SidebarMenuSub>
-            <SidebarMenuSubItem v-for="group in groups" :key="group.id">
-              <SidebarMenuSubButton asChild :is-active="currentGroupId === group.id">
-                <RouterLink :to="`/groups/${group.id}`">{{ group.name }}</RouterLink>
-              </SidebarMenuSubButton>
-            </SidebarMenuSubItem>
-          </SidebarMenuSub>
-        </SidebarGroupContent>
-      </SidebarGroup>
+            size="xs"
+            :aria-label="`Add vehicle (${entitlements?.usedVehicles ?? 0} / ${entitlements?.maxVehicles ?? '∞'})`"
+            @click.stop="handleCreateVehicleClick"
+          />
+        </template>
+      </UNavigationMenu>
 
-      <SidebarFooter class="mt-auto">
-        <SidebarMenuItem v-if="isAdmin">
-          <RouterLink custom v-slot="{ isActive, navigate }" to="/admin">
-            <SidebarMenuButton :isActive="isActive" @click="navigate">
-              <Icon name="userLock" /> Admin Controls
-            </SidebarMenuButton>
-          </RouterLink>
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton @click="modalStore.onOpen('feedback')">
-            <Icon name="feedback" />
-            Send Feedback
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-        <div
-          v-if="user && entitlements && entitlements.maxFileStorageBytes !== 0"
-          class="bg-card my-2 space-y-2 rounded border px-3 py-2"
-        >
-          <!--  header -->
-          <div class="flex items-end justify-between gap-4">
-            <Label class="text-muted-foreground wfu">Current Plan </Label>
-            <Badge variant="secondary" class="ml-auto capitalize">{{ capitalize(user.subscriptionPlan.code) }}</Badge>
-          </div>
+      <UNavigationMenu :collapsed="collapsed" :items="groupItems" orientation="vertical">
+        <template #groups-trailing>
+          <UButton
+            icon="i-lucide-plus"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            aria-label="Create new group"
+            @click.stop="handleCreateGroupClick()"
+          />
+        </template>
+      </UNavigationMenu>
 
-          <!--  progress bar -->
-          <Progressbar :percent="(entitlements.usedFileStorageBytes / entitlements.maxFileStorageBytes) * 100" />
-          <div class="flex justify-between">
-            <span class="text-muted-foreground text-xs">
-              {{ formatBytes(entitlements.usedFileStorageBytes) }} used
-            </span>
-            <span v-if="entitlements.maxFileStorageBytes !== -1" class="text-muted-foreground text-xs">
-              {{ formatBytes(entitlements.maxFileStorageBytes) }} limit
-            </span>
-            <span v-else class="text-muted-foreground text-xs"> unlimited </span>
-          </div>
-        </div>
+      <UNavigationMenu :collapsed="collapsed" :items="utilityItems" orientation="vertical" class="mt-auto" />
+    </template>
 
-        <Separator v-if="!isMobile" />
-        <NavUser />
-      </SidebarFooter>
-    </SidebarContent>
-  </Sidebar>
+    <template #footer>
+      <NavUser />
+    </template>
+  </UDashboardSidebar>
+
+  <!--        &lt;!&ndash;  progress bar &ndash;&gt;-->
+  <!--        <UProgress :modelValue="(entitlements.usedFileStorageBytes / entitlements.maxFileStorageBytes) * 100" />-->
+  <!--        <div class="flex justify-between">-->
+  <!--          <span class="text-muted-foreground text-xs"> {{ formatBytes(entitlements.usedFileStorageBytes) }} used </span>-->
+  <!--          <span v-if="entitlements.maxFileStorageBytes !== -1" class="text-muted-foreground text-xs">-->
+  <!--            {{ formatBytes(entitlements.maxFileStorageBytes) }} limit-->
+  <!--          </span>-->
+  <!--          <span v-else class="text-muted-foreground text-xs"> unlimited </span>-->
+  <!--        </div>-->
 </template>

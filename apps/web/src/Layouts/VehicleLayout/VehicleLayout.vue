@@ -3,129 +3,87 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { RouterView } from "vue-router";
 import { computed, useTemplateRef } from "vue";
 import VehicleHero from "./components/VehicleHero.vue";
-import type { IconProps } from "@/components/icons/Icon.vue";
-import Icon from "@/components/icons/Icon.vue";
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
-import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
-import { useElementBounding } from "@vueuse/core";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
-import ScrollableNav from "@/components/ui/ScrollableNav.vue";
-import { Button } from "@/components/ui/button";
+import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
-interface VehicleTab {
-  to: string;
-  label: string;
-  id: string;
-  icon?: IconProps["name"];
-  isLoading?: boolean;
-}
+import type { NavigationMenuItem } from "@nuxt/ui";
+import { useScrollShadow } from "@nuxt/ui/composables";
 
 const { currentVehicleId, currentVehicle } = useCurrentVehicle();
 
-const VEHICLE_TABS = computed<VehicleTab[]>(() => [
-  { to: `/vehicles/${currentVehicleId.value}`, icon: "overview", label: "Overview", id: "overview" },
+const VEHICLE_TABS = computed<NavigationMenuItem[]>(() => [
+  {
+    to: `/vehicles/${currentVehicleId.value}`,
+    icon: "i-lucide-layout-dashboard",
+    label: "Overview",
+    id: "overview",
+    exact: true,
+  },
   {
     to: `/vehicles/${currentVehicleId.value}/todos`,
-    icon: "todo",
+    icon: "i-lucide-list-check",
     label: "To-dos",
     id: "todos",
   },
   {
     to: `/vehicles/${currentVehicleId.value}/notes`,
-    icon: "notes",
+    icon: "i-lucide-sticky-note",
     label: "Notes",
     id: "notes",
   },
   {
     to: `/vehicles/${currentVehicleId.value}/shopping-list`,
-    icon: "shoppingCart",
+    icon: "i-lucide-shopping-basket",
     label: "Shopping list",
     id: "shopping-list",
   },
 ]);
 
-const HEADER_HEIGHT = 48; // match your --app-header-height in px
-const FADE_WINDOW = 60;
-
-const vehicleHeroEl = useTemplateRef("vehicleHeroEl");
-const vehicleNameEl = computed(() => vehicleHeroEl.value?.vehicleHeroNameEl ?? null);
-
-const { top: heroNameDistanceToTop } = useElementBounding(vehicleNameEl);
-
-const backgroundOpacity = computed(() => {
-  const distanceFromHeader = heroNameDistanceToTop.value - HEADER_HEIGHT;
-
-  if (distanceFromHeader >= FADE_WINDOW) return 0;
-  if (distanceFromHeader <= 0) return 1;
-
-  return (FADE_WINDOW - distanceFromHeader) / FADE_WINDOW;
-});
-
-const titleOpacity = computed(() => Math.min(1, Math.max((backgroundOpacity.value - 0.5) * 2)));
+const toolbarRef = useTemplateRef<{ $el: HTMLElement }>("toolbarRef");
+const scrollEl = computed(() => toolbarRef.value?.$el);
+const { style } = useScrollShadow(scrollEl, { orientation: "horizontal" });
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-1 flex-col">
-    <!-- Vehicle layout Hero -->
-    <MobilePageHeader
-      class="justify-between"
-      :header-style="{
-        color: `color-mix(in srgb, var(--color-foreground) ${backgroundOpacity * 100}%, white)`,
-        backgroundColor: `color-mix(in srgb, var(--color-background) ${backgroundOpacity * 100}%, transparent)`,
-      }"
-    >
-      <h1 class="truncate transition-opacity duration-150" :style="{ opacity: titleOpacity }">
-        {{ currentVehicle?.vehicleData.name }}
-      </h1>
+  <MobileHeader :title="currentVehicle?.vehicleData.name" show-back back-to="/dashboard">
+    <template #actions>
       <VehicleControls />
-    </MobilePageHeader>
+    </template>
+  </MobileHeader>
 
-    <VehicleHero ref="vehicleHeroEl" class="-mt-(--app-header-height)" />
+  <div class="flex min-w-0 flex-1 flex-col">
+    <VehicleHero />
 
-    <!-- Vehicle navigation tabs -->
-    <div class="flex flex-1 flex-col">
-      <nav
-        class="sticky top-(--app-header-height) z-10 mb-0 flex h-(--vehicle-navbar-height) place-content-end md:static"
-      >
+    <UContainer>
+      <!-- Vehicle navigation tabs -->
+      <nav class="bg-background sticky top-0 z-10 md:static">
         <!-- Mobile nav -->
-        <MainContentWrapper class="bg-background items-center">
-          <div class="w-full">
-            <ScrollableNav class="flex w-full gap-2">
-              <RouterLink
-                v-for="tab in VEHICLE_TABS"
-                :key="tab.id"
-                :to="tab.to"
-                v-slot="{ isExactActive, navigate }"
-                draggable="false"
-                custom
-              >
-                <Button
-                  :variant="isExactActive ? 'default' : 'outline'"
-                  :value="tab.id"
-                  @click="navigate"
-                  class="cursor-pointer transition-colors duration-300 ease-in-out"
-                >
-                  <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
-                  <span class="">{{ tab.label }}</span>
-                </Button>
-              </RouterLink>
-            </ScrollableNav>
-          </div>
-        </MainContentWrapper>
-      </nav>
+        <!--      <div class="w-full">-->
+        <!--        <ScrollableNav class="flex w-full gap-2">-->
+        <!--          <UButton-->
+        <!--            :to="tab.to"-->
+        <!--            v-for="tab in VEHICLE_TABS"-->
+        <!--            :key="tab.id"-->
+        <!--            draggable="false"-->
+        <!--            variant="outline"-->
+        <!--            color="neutral"-->
+        <!--            :icon="tab.icon"-->
+        <!--            :label="tab.label"-->
+        <!--            exact-->
+        <!--            active-color="primary"-->
+        <!--            active-variant="solid"-->
+        <!--          />-->
+        <!--        </ScrollableNav>-->
+        <!--      </div>-->
 
+        <UDashboardToolbar ref="toolbarRef" :style="style" class="scrollbar-none -mx-4 overflow-x-auto sm:-mx-6">
+          <UNavigationMenu :items="VEHICLE_TABS" highlight orientation="horizontal" class="-mx-2" />
+        </UDashboardToolbar>
+      </nav>
       <!-- Vehicle pages -->
       <main class="mt-8 flex flex-1 flex-col pb-4">
-        <MainContentWrapper>
-          <RouterView />
-        </MainContentWrapper>
+        <RouterView />
       </main>
-    </div>
+    </UContainer>
   </div>
 </template>
-
-<style>
-:root {
-  --vehicle-navbar-height: 2.5rem;
-}
-</style>

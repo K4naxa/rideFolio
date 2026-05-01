@@ -43,23 +43,24 @@ export function useTodoUpdate() {
       return response.data;
     },
     onSuccess: (updatedTodo) => {
-      // update vehicle todos cache
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byId(updatedTodo.id) });
 
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(updatedTodo.vehicleId), (old) => {
-        if (!old) return old;
-        return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
-      });
-      // update all todos cache
+      // All todos - replace with new item
       queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.all, (old) => {
         if (!old) return old;
         return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
       });
-      // update upcoming activity cache if the updated todo has a due info
+      // Vehicle todos - replace with new item
+      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(updatedTodo.vehicleId), (old) => {
+        if (!old) return old;
+        return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
+      });
+      // Incoming activity - replace with new item
       if (updatedTodo.dueDate || updatedTodo.dueOdometer) {
         queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
       } else {
-        // if the updated todo no longer has due info, remove it from upcoming activity
+        // if the updated no longer has due info, remove it from upcoming activity
         queryClient.setQueryData<ActivityItem[]>(queryKeys.user.upcomingActivity, (old) => {
           if (!old) return old;
           return old.filter((activity) => {
@@ -82,21 +83,32 @@ export function useTodoToggle() {
       const response = await api.patch<BaseTodo>(`/todos/${todoId}/toggle`, { complete });
       return response.data;
     },
-    onSuccess: (data) => {
-      // update vehicle todos cache
+    onSuccess: (updatedTodo) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byId(updatedTodo.id) });
 
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(data.vehicleId), (old) => {
-        if (!old) return old;
-        return old.map((todo) => (todo.id === data.id ? data : todo));
-      });
-      // update all todos cache
+      // All todos - replace with new item
       queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.all, (old) => {
         if (!old) return old;
-        return old.map((todo) => (todo.id === data.id ? data : todo));
+        return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
       });
-
-      queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
-      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
+      // Vehicle todos - replace with new item
+      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(updatedTodo.vehicleId), (old) => {
+        if (!old) return old;
+        return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
+      });
+      // Incoming activity - replace with new item
+      if (updatedTodo.dueDate || updatedTodo.dueOdometer) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
+      } else {
+        // if the updated no longer has due info, remove it from upcoming activity
+        queryClient.setQueryData<ActivityItem[]>(queryKeys.user.upcomingActivity, (old) => {
+          if (!old) return old;
+          return old.filter((activity) => {
+            return !(activity.type === "todo" && activity.data.id === updatedTodo.id);
+          });
+        });
+      }
     },
     onError: (error) => {
       console.error("Todo API: Toggle Error  ", error);
@@ -113,15 +125,11 @@ export function useTodoDelete() {
       return response.data;
     },
     onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byId(variables.todoId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.todos.byVehicle(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.byVehicle(variables.vehicleId), (old) => {
-        if (!old) return old;
-        return old.filter((todo) => todo.id !== variables.todoId);
-      });
-      queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.all, (old) => {
-        if (!old) return old;
-        return old.filter((todo) => todo.id !== variables.todoId);
-      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
 
       toast.success("Todo deleted successfully");
     },

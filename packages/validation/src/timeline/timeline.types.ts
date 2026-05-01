@@ -2,11 +2,7 @@ import type { TRefillForClient } from "../refill";
 import type { ClientMaintenance } from "../maintenance";
 import type { BaseTodo } from "../todo";
 
-export const TimelineEventTypes = [
-  "refill",
-  "maintenance",
-  "todo-completed",
-] as const;
+export const TimelineEventTypes = ["refill", "maintenance", "todo"] as const;
 export type TimelineEventType = (typeof TimelineEventTypes)[number];
 
 // Discriminated union types for each event
@@ -23,7 +19,7 @@ export interface TimelineMaintenanceItem {
 }
 
 export interface TimelineTodoCompletedItem {
-  type: "todo-completed";
+  type: "todo";
   timestamp: Date;
   data: BaseTodo;
 }

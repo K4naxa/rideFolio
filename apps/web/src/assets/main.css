@@ -3,6 +3,8 @@
 @import "@fontsource/roboto/700.css";
 
 @import "tailwindcss";
+@import "@nuxt/ui";
+
 @import "tw-animate-css";
 
 html {
@@ -15,7 +17,6 @@ html {
 /* !IMPORTANT: Fixes pixelation from downscaled images with object-cover */
 img {
   overflow-clip-margin: unset;
-  overflow: visible;
   transform: translate3d(0, 0, 1px);
 }
 
@@ -57,38 +58,6 @@ img {
 
 
 
-/* Vertical Slide animation for content ( hidden extra settings )*/
-.verticalSlide-enter-active {
-  transition:
-    grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.verticalSlide-leave-active {
-  transition:
-    grid-template-rows 0.1s cubic-bezier(0.4, 0, 0.6, 1),
-    opacity 0.1s cubic-bezier(0.4, 0, 0.6, 1);
-}
-.verticalSlide-enter-from {
-  opacity: 0;
-  display: grid;
-  grid-template-rows: 0fr;
-}
-.verticalSlide-enter-to {
-  opacity: 1;
-  display: grid;
-  grid-template-rows: 1fr;
-}
-.verticalSlide-leave-from {
-  opacity: 1;
-  display: grid;
-  grid-template-rows: 1fr;
-}
-.verticalSlide-leave-to {
-  opacity: 0;
-  display: grid;
-  grid-template-rows: 0fr;
-}
-
 
 /* ── Part list transitions (TransitionGroup name="part-list") ── */
 
@@ -115,6 +84,106 @@ img {
   transition: transform 0.2s ease-out;
 }
 
+
+/* ── Expand/collapse for due options (TodoModal) ── */
+/* Uses the grid-template-rows 0fr→1fr trick + margin-top to absorb parent gap-4 */
+
+.due-options-enter-active {
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    margin-top 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.due-options-leave-active {
+  transition:
+    grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.due-options-enter-from,
+.due-options-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .due-options-enter-active,
+  .due-options-leave-active {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Theme colors */
+@theme static {
+
+
+
+  /*--color-sand-50: hsl(0, 0%, 98%);*/
+  /*--color-sand-100: hsl(30, 0%, 96%);*/
+  /*--color-sand-200: hsl(30, 6%, 90%);*/
+  /*--color-sand-300: hsl(30, 6%, 83%);*/
+  /*--color-sand-400: hsl(30, 5%, 64%);*/
+  /*--color-sand-500: hsl(30, 5%, 45%);*/
+  /*--color-sand-600: hsl(30, 5%, 32%);*/
+  /*--color-sand-700: hsl(30, 10%, 24%);*/
+  /*--color-sand-800: hsl(30, 13%, 13%);*/
+  /*--color-sand-900: hsl(30, 24%, 7%);*/
+  /*--color-sand-950: hsl(30, 10%, 4%);*/
+
+
+  --color-sand-50: hsl(30 33.3% 98.8%);
+  --color-sand-100: hsl(32.3 30.2% 96.6%);
+  --color-sand-200: hsl(36.3 35.2% 90.8%);
+  --color-sand-300: hsl(36.4 19.8% 83.3%);
+  --color-sand-400: hsl(36.4 12.5% 64.1%);
+  --color-sand-500: hsl(36.5 9.8% 46.1%);
+  --color-sand-600: hsl(34.7 10.4% 35.9%);
+  --color-sand-700: hsl(38.6 10.6% 25.9%);
+  --color-sand-800: hsl(38.2 12.4% 17.5%);
+  --color-sand-900: hsl(34.3 15.6% 8.8%);
+  --color-sand-950: hsl(40 23.1% 2.5%);
+
+
+
+  --color-new-50: oklch(98.5% .001 50);
+  --color-new-100: oklch(97% .001 50);
+  --color-new-200: oklch(92.2% .003 24);
+  --color-new-300: oklch(87% .005 28);
+  --color-new-400: oklch(70.8% .01 28);
+  --color-new-500: oklch(55.6% .007 36);
+  --color-new-600: oklch(43.9% .005 35);
+  --color-new-700: oklch(37.1% .005 33);
+  --color-new-800: oklch(26.9% 0.003 17);
+  --color-new-900: oklch(20.5% 0.003 28);
+  --color-new-950: oklch(14.5% 0.004 25);
+
+
+  --color-stone-50: oklch(98.5% 0.001 106.423);
+  --color-stone-100: oklch(97% 0.001 106.424);
+  --color-stone-200: oklch(92.3% 0.003 48.717);
+  --color-stone-300: oklch(86.9% 0.005 56.366);
+  --color-stone-400: oklch(70.9% 0.01 56.259);
+  --color-stone-500: oklch(55.3% 0.013 58.071);
+  --color-stone-600: oklch(44.4% 0.011 73.639);
+  --color-stone-700: oklch(37.4% 0.01 67.558);
+  --color-stone-800: oklch(26.8% 0.007 34.298);
+  --color-stone-900: oklch(21.6% 0.006 56.043);
+  --color-stone-950: oklch(14.7% 0.004 49.25);
+
+
+  --color-primary: hsl(38, 72%, 50%);
+  --color-primary-foreground: hsl(40, 8%, 98%);
+
+}
+
+
+:root{
+  --ui-header-height: 3.5rem;
+
+}
 /* Custom colors */
 @theme {
   /* Sizing & Spacing */
@@ -125,24 +194,9 @@ img {
   /* Fonts (Recommended: Add Inter from Google Fonts) */
   --font-roboto: "Roboto", sans-serif;
 
-  --app-header-height: 3.5rem;
 
 
-  --color-sand-850: hsl(40 10% 12%);
 
-  --color-sand-50: hsl(40, 20%, 99%);
-  --color-sand-100: hsl(40, 18%, 97%);
-  --color-sand-150: hsl(40, 20%, 95%);
-  --color-sand-200: hsl(40, 22%, 89%);
-  --color-sand-300: hsl(40, 18%, 78%);
-  --color-sand-400: hsl(41.5 16.9% 69.8%);
-  --color-sand-500: hsl(40.9 10% 56.9%);
-  --color-sand-600: hsl(42.4 7.6% 44.1%);
-  --color-sand-700: hsl(41.5 8% 32%);
-  --color-sand-800: hsl(46.7 8.6% 20.6%);
-  --color-sand-900: hsl(36 9.4% 10.4%);
-  --color-sand-930: hsl(40 15% 5%);
-  --color-sand-950: hsl(40 14.3% 4.1%);
 
 
 }
@@ -153,14 +207,12 @@ img {
 @theme {
   --animate-spinner-dash: spinner-dash 2s ease-in-out infinite;
 
-  --surface-0: var(--color-sand-50); /* page background — warm gray, 95% */
-  --surface-1: var(--color-sand-100); /* cards, panels — bright warm white, 99% */
-  --surface-2: var(--color-sand-150); /* muted, inputs, table headers — 92% */
-  --surface-3: var(--color-sand-200); /* borders, tooltips — 87% */
+  --surface-0: var(--ui-bg); /* page background — warm gray, 95% */
+  --surface-1: var(--ui-bg); /* cards, panels — bright warm white, 99% */
+
+  --surface-2: color-mix(in oklab, var(--ui-bg-elevated) 50%, transparent);
+  --surface-3: var(--ui-bg-elevated); /* borders, tooltips — 87% */
   /* Foreground always reads off its surface number */
-  --on-surface-strong: hsl(40, 10%, 14%);
-  --on-surface-medium: hsl(40, 12%, 36%);
-  --on-surface-subtle: hsl(40, 12%, 70%);
 
 
   /* Backgrounds */
@@ -168,7 +220,7 @@ img {
   --color-background-light: var(--color-sand-50);
 
   --color-card: var(--surface-1);
-  --color-muted: var(--surface-2);
+  --color-muted: var(--ui-bg-muted);
   --color-popover: var(--surface-1);
 
   /* Hover */
@@ -177,15 +229,14 @@ img {
 
 
   /* Texts */
-  --color-foreground: var(--on-surface-strong);
-  --color-card-foreground: var(--on-surface-strong);
-  --color-popover-foreground: var(--color-card-foreground);
-  --color-muted-foreground: var(--on-surface-medium);
+  --color-foreground: var(--ui-text);
+  --color-card-foreground: var(--ui-text);
+  --color-popover-foreground: var(--ui-text);
+  --color-muted-foreground: var(--ui-text-muted);
 
 
   /* App Colors */
-  --color-primary: hsl(38, 72%, 50%);
-  --color-primary-foreground: hsl(40, 8%, 98%);
+
   --color-accent: hsl(30, 65%, 42%) ;
   --color-accent-foreground: hsl(39, 10%, 98%);
 
@@ -194,15 +245,15 @@ img {
   --color-secondary-hover: hsl(45, 8%, 80%);
 
   /* Lines */
-  --color-border: var(--surface-3);
+  --color-border: var(--ui-border);
   --color-input: var(--surface-2);
   --color-ring: var(--color-primary);
   --color-sidebar-accent: var(--surface-2);
-  --color-sidebar-accent-foreground: var(--on-surface-strong);
+  --color-sidebar-accent-foreground: var(--ui-text);
 
   /* Tables */
   --color-table-header-background: var(--surface-2);
-  --color-table-header-foreground: var(--on-surface-strong);
+  --color-table-header-foreground: var(--ui-text);
   --color-table-row-hover: var(--surface-2);
 
 
@@ -247,35 +298,23 @@ img {
 
 @layer base {
   h1 {
-    @apply text-foreground text-xl lg:text-2xl  font-medium;
+    @apply text-xl lg:text-2xl  font-semibold;
   }
 
   h2 {
-    @apply text-foreground text-base font-medium md:text-lg;
+    @apply text-base font-medium md:text-lg;
   }
 
   h3 {
-    @apply text-foreground text-base font-medium;
+    @apply  text-base font-medium;
   }
 
   h4 {
-    @apply text-foreground text-sm leading-tight font-medium;
+    @apply  text-sm leading-tight font-medium;
   }
 
   .dark {
 
-    --surface-0: var(--color-sand-950); /* page background */
-    --surface-1: var(--color-sand-900); /* cards, panels */
-    --surface-2: var(--color-sand-800); /* popovers, dropdowns (float above cards) */
-    --surface-3: var(--color-sand-700); /* tooltips, modals */
-
-    /* Foreground always reads off its surface number */
-    --on-surface-strong: hsl(40, 8%, 93%);
-    --on-surface-medium: hsl(40, 9%, 62%);
-    --on-surface-subtle: hsl(40, 7%, 35%);
-
-    --color-border: var(--surface-2);
-    --color-background-light: var(--color-sand-930);
 
 
     /* ── Status ──────────────────────────────── */
@@ -320,7 +359,11 @@ img {
 }
 
 @utility bottom-safe-area {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
+
+  @media (min-width: 640px) {
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem);
+  }
 }
 
 @utility sidebar-active-item {
@@ -399,7 +442,7 @@ img {
 
 @utility scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+  scrollbar-color: var(--color-scrollbar-thumb) var(--ui-bg);
   &::-webkit-scrollbar {
     width: 7px;
     height: 7px;
@@ -605,4 +648,3 @@ html.theme-transitioning [class*="border-"] {
   fill 250ms cubic-bezier(0.4, 0, 0.2, 1),
   stroke 250ms cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
-

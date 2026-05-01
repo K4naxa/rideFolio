@@ -24,11 +24,7 @@ const imageClass = computed(() =>
     <Image v-if="props.image || props.src" :image="props.image" :src="props.src" :class="imageClass" />
 
     <div v-else class="grid h-full place-items-center rounded">
-      <VehicleTypeIcon
-        v-if="props.type"
-        :type="props.type"
-        class="text-muted-foreground stroke-muted-foreground size-1/2"
-      />
+      <VehicleTypeIcon v-if="props.type" :type="props.type" class="text-toned size-1/2" />
     </div>
     <div v-if="props.imgShadow" class="iconBackground absolute inset-x-0 bottom-0 h-1/4" />
   </div>

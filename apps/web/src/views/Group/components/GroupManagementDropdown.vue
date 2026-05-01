@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 import { useGroupDelete, useGroupLeave } from "@/lib/queries/groups/group-mutations";
-import AlertModal from "@/modals/alertModal.vue";
+import AlertDialog from "@/components/AlertDialog.vue";
 import { useModalStore } from "@/stores/modal";
 import type { GroupDetails } from "@repo/validation";
 import { computed, type HTMLAttributes, ref } from "vue";
@@ -96,35 +96,31 @@ function handleEditGroup() {
     </template>
   </ResponsiveDropdown>
 
-  <AlertModal
-    v-on:action="handleDeleteGroup"
+  <AlertDialog
+    :onConfirm="handleDeleteGroup"
     v-model:open="isDeleteModalOpen"
     title="Group Deletion"
-    action-label="Delete"
-    action-class="destructive"
+    confirmText="Delete"
+    confirmColor="error"
   >
-    <template #description>
-      <p>
-        Are you sure you want to delete the following group: <strong>{{ props.details?.name }}</strong>
-      </p>
+    <p>
+      Are you sure you want to delete the following group: <strong>{{ props.details?.name }}</strong>
+    </p>
 
-      <p class="">This action cannot be undone.</p>
-    </template>
-  </AlertModal>
+    <p class="">This action cannot be undone.</p>
+  </AlertDialog>
 
-  <AlertModal
-    v-on:action="handleLeaveGroup"
+  <AlertDialog
     v-model:open="isLeaveModalOpen"
+    :onConfirm="handleLeaveGroup"
     title="Leave Group"
-    action-label="Leave"
-    action-class="destructive"
+    confirmText="Leave"
+    confirmColor="error"
   >
-    <template #description>
-      <p>
-        Are you sure you want to leave the following group: <strong>{{ props.details?.name }}</strong>
-      </p>
+    <p>
+      Are you sure you want to leave the following group: <strong>{{ props.details?.name }}</strong>
+    </p>
 
-      <p class="">You will lose access to shared resources in this group.</p>
-    </template>
-  </AlertModal>
+    <p class="">You will lose access to shared resources in this group.</p>
+  </AlertDialog>
 </template>

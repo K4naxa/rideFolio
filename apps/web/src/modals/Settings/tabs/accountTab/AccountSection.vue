@@ -1,35 +1,30 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import Button from "../../../../components/ui/button/Button.vue";
 import Label from "../../../../components/ui/label/Label.vue";
-import Spinner from "../../../../components/ui/spinner/Spinner.vue";
 import { authClient } from "@/lib/authClient.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
-import { nameSchema } from "@repo/validation";
+import { nameSchema, type NameSchemaInput } from "@repo/validation";
 import { useQueryClient } from "@tanstack/vue-query";
-import { useForm } from "vee-validate";
-import { ref } from "vue";
+import { reactive, ref, useTemplateRef } from "vue";
 import { toast } from "vue-sonner";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
-import FormInput from "@/components/forms/FormInput.vue";
 import AccountTabChangeAvatar from "@/modals/Settings/tabs/accountTab/components/accountTabChangeAvatar.vue";
+import type { FormSubmitEvent } from "@nuxt/ui";
 
 const { user } = useCurrentUser();
 const queryClient = useQueryClient();
 const showUsernameChangeDialog = ref(false);
 
-const { handleSubmit: handleUsernameSubmit, isSubmitting: isSubmittingUsername } = useForm({
-  validationSchema: nameSchema,
-  initialValues: {
-    name: "",
-  },
+const usernameFormRef = useTemplateRef("usernameForm");
+const usernameState = reactive<NameSchemaInput>({
+  name: "",
 });
 
-const onUsernameSubmit = handleUsernameSubmit(async (values) => {
+async function onUsernameSubmit(event: FormSubmitEvent<NameSchemaInput>) {
   authClient.updateUser(
     {
-      ...values,
+      ...event.data,
     },
     {
       onError: (error) => {
@@ -40,10 +35,11 @@ const onUsernameSubmit = handleUsernameSubmit(async (values) => {
         toast.success("Username updated successfully.");
         queryClient.invalidateQueries({ queryKey: queryKeys.user.basicProfile });
         showUsernameChangeDialog.value = false;
+        Object.assign(usernameState, { name: "" });
       },
     },
   );
-});
+}
 </script>
 
 <template>
@@ -57,26 +53,30 @@ const onUsernameSubmit = handleUsernameSubmit(async (values) => {
         <Label>Username</Label>
         <span class="text-muted-foreground text-sm">{{ user?.name }}</span>
       </div>
-      <Button variant="outline" @click="showUsernameChangeDialog = true" type="button" size="sm"> Change </Button>
+      <UButton color="neutral" variant="outline" @click="showUsernameChangeDialog = true" label="Change" />
     </div>
 
     <!-- Username dialog -->
     <ResponsiveFormDialog
       :open="showUsernameChangeDialog"
-      @update:open="(val) => (showUsernameChangeDialog = val)"
+      @update:open="(val) => (val ? (showUsernameChangeDialog = val) : (showUsernameChangeDialog = false))"
       title="Change Username"
       description="Update your account username."
     >
-      <form @submit="onUsernameSubmit" class="flex flex-col gap-4">
-        <FormInput type="text" name="name" :placeholder="user?.name || 'Username'" />
-      </form>
+      <UForm
+        ref="usernameForm"
+        :schema="nameSchema"
+        :state="usernameState"
+        @submit="onUsernameSubmit"
+        class="flex flex-col gap-4"
+      >
+        <UFormField name="name" label="Username" required>
+          <UInput v-model="usernameState.name" type="text" :placeholder="user?.name" class="w-full" />
+        </UFormField>
+      </UForm>
 
       <template #footer>
-        <Button variant="outline" type="button" @click="showUsernameChangeDialog = false"> Cancel </Button>
-        <Button type="button" @click="onUsernameSubmit" :disabled="isSubmittingUsername">
-          <span v-if="isSubmittingUsername" class="flex items-center gap-2"> <Spinner /> Updating </span>
-          <span v-else>Update</span>
-        </Button>
+        <UButton label="Update Username" loading-auto @click="usernameFormRef?.submit()" />
       </template>
     </ResponsiveFormDialog>
   </div>

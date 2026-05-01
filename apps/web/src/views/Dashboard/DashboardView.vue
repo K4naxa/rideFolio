@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import VehicleScrollArea from "@/components/VehicleScrollArea.vue";
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
-import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
+import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 import DashboardTodos from "./components/DashboardTodos.vue";
 import DashboardNotes from "./components/DashboardNotes.vue";
@@ -11,11 +10,9 @@ import QuickLinkSection from "./components/QuickLinkSection.vue";
 </script>
 
 <template>
-  <MainContentWrapper class="flex min-w-0 flex-1 flex-col space-y-8 p-4 lg:pt-20">
-    <template #mobile-header>
-      <MobilePageHeader> <h1>Dashboard</h1> </MobilePageHeader>
-    </template>
+  <MobileHeader title="Dashboard" show-notifications />
 
+  <UContainer class="gaps-lg flex flex-col py-4 sm:py-6">
     <VehicleScrollArea size="lg" />
 
     <!-- Main 2-col grid -->
@@ -33,5 +30,5 @@ import QuickLinkSection from "./components/QuickLinkSection.vue";
         <DashboardShopping />
       </div>
     </div>
-  </MainContentWrapper>
+  </UContainer>
 </template>

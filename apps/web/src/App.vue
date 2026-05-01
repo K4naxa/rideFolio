@@ -14,7 +14,7 @@ import ShoppingItemModal from "@/modals/ShoppingItemModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/modals/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
-import TodoDetailsDialog from "@/modals/TodoDetailsDialog.vue";
+import TodoDetailsDialog from "@/components/todos/TodoDetailsDialog.vue";
 import FeedbackModal from "@/modals/FeedbackModal.vue";
 import MyPlanModal from "@/modals/my-plan/MyPlanModal.vue";
 import { watch } from "vue";
@@ -40,34 +40,38 @@ watch(needRefresh, (value) => {
 </script>
 
 <template>
-  <RouterView />
-  <Toaster
-    class="pointer-events-auto"
-    :theme="themeStore.resolvedTheme"
-    position="top-center"
-    :toastOptions="{
-      classes: {
-        error: 'border-destructive text-destructive [&>svg]:text-destructive',
-        success: 'border-green-500 text-green-500 [&>svg]:text-green-500',
-        warning: 'border-yellow-500 text-yellow-500 [&>svg]:text-yellow-500',
-      },
-    }"
-  />
+  <!--  Nuxt Wrapper -->
+  <UApp>
+    <RouterView />
 
-  <!-- Modals -->
-  <VehicleFormModal />
-  <RefillModal />
-  <TodoModal />
-  <NoteModal />
-  <CreateMaintenanceModal />
-  <GroupModal />
-  <QuickLinkModal />
-  <SettingsModal />
-  <ShoppingItemModal />
-  <VehicleDetailsDialog />
-  <RefillDetailsDialog />
-  <MaintenanceDetailsDialog />
-  <TodoDetailsDialog />
-  <FeedbackModal />
-  <MyPlanModal />
+    <Toaster
+      class="pointer-events-auto"
+      :theme="themeStore.resolvedTheme"
+      position="top-center"
+      :toastOptions="{
+        classes: {
+          error: 'border-destructive text-destructive [&>svg]:text-destructive',
+          success: 'border-green-500 text-green-500 [&>svg]:text-green-500',
+          warning: 'border-yellow-500 text-yellow-500 [&>svg]:text-yellow-500',
+        },
+      }"
+    />
+
+    <!-- Modals -->
+    <VehicleFormModal />
+    <RefillModal />
+    <TodoModal />
+    <NoteModal />
+    <CreateMaintenanceModal />
+    <GroupModal />
+    <QuickLinkModal />
+    <SettingsModal />
+    <ShoppingItemModal />
+    <VehicleDetailsDialog />
+    <RefillDetailsDialog />
+    <MaintenanceDetailsDialog />
+    <TodoDetailsDialog />
+    <FeedbackModal />
+    <MyPlanModal />
+  </UApp>
 </template>

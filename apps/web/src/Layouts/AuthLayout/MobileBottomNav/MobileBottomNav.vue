@@ -12,18 +12,18 @@ const isMobile = useIsMobile();
 
 <template>
   <section v-if="isMobile">
-    <div
-      class="bg-background/85 bottom-safe-area! fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 items-center border-t px-1 py-1 backdrop-blur-md"
-    >
+    <div class="bottom-safe-area grid grid-cols-5 items-center border-t px-1 pt-1">
       <!-- Dashboard -->
-      <RouterLink
+      <UButton
+        variant="link"
+        color="neutral"
+        activeColor="primary"
         to="/dashboard"
-        active-class="text-accent! fill-primary"
-        class="text-muted-foreground flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
+        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
       >
         <Icon name="home" class="size-6" />
         <span>Dashboard</span>
-      </RouterLink>
+      </UButton>
 
       <!-- Vehicles Drawer -->
       <MobileVehiclesDrawer />
@@ -32,14 +32,16 @@ const isMobile = useIsMobile();
       <MobileCreateLogDrawer />
 
       <!-- Timeline -->
-      <RouterLink
+      <UButton
+        variant="link"
+        color="neutral"
+        activeColor="primary"
         to="/timeline"
-        class="text-muted-foreground flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
-        active-class="text-accent!"
+        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
       >
         <RouteIcon class="size-6" />
         <span>Timeline</span>
-      </RouterLink>
+      </UButton>
 
       <!-- Profile Drawer -->
       <MobileProfileMenuDrawer />

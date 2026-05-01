@@ -7,12 +7,10 @@ import DropdownMenuItem from "../../ui/dropdown-menu/DropdownMenuItem.vue";
 import DropdownMenuLabel from "../../ui/dropdown-menu/DropdownMenuLabel.vue";
 import DropdownMenuSeparator from "../../ui/dropdown-menu/DropdownMenuSeparator.vue";
 import DropdownMenuTrigger from "../../ui/dropdown-menu/DropdownMenuTrigger.vue";
-import SidebarMenuButton from "../../ui/sidebar/SidebarMenuButton.vue";
 import { useAuth } from "@/lib/authClient.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useModalStore } from "@/stores/modal.ts";
-import { EllipsisVerticalIcon } from "@lucide/vue";
 import { ref } from "vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
@@ -29,7 +27,7 @@ const isOpen = ref(false);
 <template>
   <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
     <DropdownMenuTrigger asChild>
-      <SidebarMenuButton class="h-fit py-2">
+      <UButton class="h-fit w-full py-2" color="neutral" variant="ghost" trailing-icon="lucide:ellipsis-vertical">
         <UserAvatar :name="user?.name" :image="user?.image" />
 
         <div class="grid flex-1 text-left text-sm leading-tight">
@@ -38,8 +36,7 @@ const isOpen = ref(false);
             {{ user?.subscriptionPlan.name }}
           </span>
         </div>
-        <EllipsisVerticalIcon class="ml-auto" />
-      </SidebarMenuButton>
+      </UButton>
     </DropdownMenuTrigger>
     <DropdownMenuContent class="min-w-64" side="right" align="end">
       <DropdownMenuLabel class="p-0 font-normal">

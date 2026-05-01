@@ -52,7 +52,7 @@ export class TimelineService {
     const shouldInclude = {
       refills: !eventTypes || eventTypes.includes('refill'),
       maintenances: !eventTypes || eventTypes.includes('maintenance'),
-      todosCompleted: !eventTypes || eventTypes.includes('todo-completed'),
+      todosCompleted: !eventTypes || eventTypes.includes('todo'),
     };
 
     // Fetch refills
@@ -124,7 +124,7 @@ export class TimelineService {
 
       items.push(
         ...completedTodos.map((todo) => ({
-          type: 'todo-completed' as const,
+          type: 'todo' as const,
           timestamp: todo.completedAt_date!,
           data: this.todoTransformer.toBaseTodo(todo),
         })),

@@ -1,25 +1,17 @@
 <script setup lang="ts">
-import FormVehicleSelect from "@/components/forms/FormVehicleSelect.vue";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import Button from "@/components/ui/button/Button.vue";
-import Checkbox from "@/components/ui/checkbox/Checkbox.vue";
+import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 
-import Spinner from "@/components/ui/spinner/Spinner.vue";
-import Textarea from "@/components/ui/textarea/Textarea.vue";
-import Label from "@/components/ui/label/Label.vue";
-import { useSelectedVehicle } from "@/lib/composables/useSelectedVehicle";
 import { useTodoCreate, useTodoUpdate } from "@/lib/queries/todos/todo-mutations";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useModalStore } from "@/stores/modal";
-import { TodoSchema } from "@repo/validation";
-import { useForm } from "vee-validate";
-import { computed, ref, watch } from "vue";
+import { todoSchema, type TodoSchemaType } from "@repo/validation";
+import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { toast } from "vue-sonner";
 import { useTodoById } from "@/lib/queries/todos/todo-queries";
-import FormDateInput from "@/components/forms/FormDateInput.vue";
-import FormInput from "@/components/forms/FormInput.vue";
-
+import type { FormSubmitEvent } from "@nuxt/ui";
+import DateInputNuxt from "@/components/forms/DateInputNuxt.vue";
 const { currentVehicle } = useCurrentVehicle();
+import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
 
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createTodo");
@@ -34,73 +26,78 @@ const { mutateAsync: updateTodo } = useTodoUpdate();
 
 const showDueOptions = ref(false);
 
-const { handleSubmit, resetForm, isSubmitting, values } = useForm({
-  validationSchema: TodoSchema,
-  initialValues: {
-    title: "",
-    vehicleId: currentVehicle.value?.vehicleData.id,
-  },
+const initialState = (): TodoSchemaType => ({
+  vehicleId: currentVehicle.value?.vehicleData.id || "",
+  title: "",
+  description: "",
+  dueDate: undefined,
+  dueOdometer: undefined,
 });
 
-const { selectedVehicleOdometerUnit } = useSelectedVehicle(computed(() => values.vehicleId));
+const formState = reactive<TodoSchemaType>(initialState());
+const formRef = useTemplateRef("form");
+
+const { odometerUnit, odometer } = useVehicleInfoById(computed(() => formState.vehicleId));
 
 watch([isModalOpen, editableTodo], ([open, todo]) => {
   if (!open) return;
-
   if (todo) {
-    resetForm({
-      values: {
-        vehicleId: todo.vehicleId,
-        title: todo.title,
-        description: todo.description,
-        dueDate: todo.dueDate?.date,
-        dueOdometer: todo.dueOdometer?.value,
-      },
+    Object.assign(formState, {
+      vehicleId: todo.vehicleId,
+      title: todo.title,
+      description: todo.description,
+      dueDate: todo.dueDate?.date ?? null,
+      dueOdometer: todo.dueOdometer?.value,
     });
     showDueOptions.value = !!(todo.dueDate || todo.dueOdometer);
   } else {
+    Object.assign(formState, initialState());
     showDueOptions.value = false;
-    resetForm({
-      values: {
-        vehicleId: currentVehicle.value?.vehicleData.id || "",
-        title: "",
-        description: "",
-        dueDate: null,
-        dueOdometer: null,
-      },
-    });
   }
+  formRef.value?.clear();
 });
 
-const onSubmit = handleSubmit(async (values) => {
-  if (creatingNew.value) {
-    await createTodo(values, {
+async function onSubmit(event: FormSubmitEvent<TodoSchemaType>) {
+  switch (creatingNew.value) {
+    case true:
+      await createNewTodo(event.data);
+      break;
+    case false:
+      await updateTodoData(event.data);
+      break;
+  }
+}
+
+async function createNewTodo(data: TodoSchemaType) {
+  await createTodo(data, {
+    onSuccess: () => {
+      toast.success("Todo created successfully");
+      handleClose();
+    },
+    onError: (error) => {
+      toast.error("Error creating todo");
+      console.error("❌ Creating Todo API Error: ", error);
+    },
+  });
+}
+
+async function updateTodoData(data: TodoSchemaType) {
+  if (!editableTodo.value?.id) return;
+
+  await updateTodo(
+    { todoId: editableTodo.value?.id, data },
+    {
       onSuccess: () => {
-        toast.success("Todo created successfully");
+        toast.success("Todo updated successfully");
         handleClose();
       },
       onError: (error) => {
-        toast.error("Error creating todo");
-        console.error("❌ Creating Todo API Error: ", error);
+        toast.error("Error updating todo");
+        console.error("❌ Updating Todo API Error: ", error);
       },
-    });
-  } else {
-    if (!editableTodo.value?.id) return toast.error("Error updating todo: Missing todo ID");
-    await updateTodo(
-      { todoId: editableTodo.value?.id, data: values },
-      {
-        onSuccess: () => {
-          toast.success("Todo updated successfully");
-          handleClose();
-        },
-        onError: (error) => {
-          toast.error("Error updating todo");
-          console.error("❌ Updating Todo API Error: ", error);
-        },
-      },
-    );
-  }
-});
+    },
+  );
+}
 </script>
 
 <template>
@@ -108,76 +105,55 @@ const onSubmit = handleSubmit(async (values) => {
     :open="isModalOpen"
     @close="handleClose"
     :title="creatingNew ? 'Create To-do' : 'Edit To-do'"
-    description="Set a title, priority and optional due information."
-    icon="todo"
     iconType="todo"
-    content-class="max-w-2xl"
-    key="TodoModal"
   >
-    <form data-cy="create-todo-form" class="contents">
-      <FormVehicleSelect v-if="!currentVehicle" name="vehicleId" placeholder="Select a vehicle" label="Vehicle" />
+    <UForm ref="form" :schema="todoSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
+      <UFormField label="Vehicle" required name="vehicleId">
+        <VehicleSelect
+          :value="formState.vehicleId"
+          @valueChange="(value) => (formState.vehicleId = value)"
+          placeholder="Select a vehicle"
+        />
+      </UFormField>
+      <UFormField label="Title" required name="title">
+        <UInput v-model="formState.title" placeholder="What needs to be done?" class="w-full" />
+      </UFormField>
+      <UFormField label="Description" name="description">
+        <UTextarea v-model="formState.description" placeholder="Add more details" autoresize class="w-full" />
+      </UFormField>
 
-      <FormInput
-        name="title"
-        label="Title"
-        placeholder="What needs to be done?"
-        type="text"
-        data-cy="todo-title-input"
-        :maxlength="100"
-      />
-      <Textarea
-        name="description"
-        label="Description"
-        placeholder="Add more details (optional)"
-        data-cy="todo-description-input"
-        :maxlength="500"
-      />
-
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Label class="flex items-center gap-3 text-base select-none" data-cy="due-checkbox-label">
-          <Checkbox
-            :model-value="showDueOptions"
-            @update:model-value="showDueOptions = !showDueOptions"
-            class="size-6"
-            data-cy="due-checkbox"
-          />
-          Set due information
-        </Label>
-      </div>
-
-      <Transition name="verticalSlide">
-        <div v-show="showDueOptions" class="slide-panel" data-cy="due-options-panel">
-          <div class="slide-content grid grid-cols-1 gap-4 md:grid-cols-2">
-            <FormDateInput name="dueDate" label="Due date" placeholder="Select due date" data-cy="due-date-input" />
-            <FormInput
-              name="dueOdometer"
-              type="number"
-              label="Due odometer"
-              :suffix="selectedVehicleOdometerUnit"
-              placeholder="Odometer reading"
-              data-cy="due-odometer-input"
-            />
+      <UCheckbox v-model="showDueOptions" label="Set due information" size="lg" />
+      <Transition name="due-options">
+        <div v-if="showDueOptions" class="grid grid-rows-[1fr]">
+          <div class="min-h-0 overflow-hidden">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <UFormField label="Due date" name="dueDate">
+                <DateInputNuxt v-model="formState.dueDate" />
+              </UFormField>
+              <UFormField label="Due odometer" name="dueOdometer">
+                <UInput
+                  v-model="formState.dueOdometer"
+                  type="number"
+                  class="w-full"
+                  :placeholder="odometer?.toLocaleString()"
+                >
+                  <template #trailing> {{ odometerUnit }} </template>
+                </UInput>
+              </UFormField>
+            </div>
           </div>
         </div>
       </Transition>
-    </form>
+    </UForm>
 
     <template #footer>
-      <Button type="button" @click="onSubmit" :disabled="isSubmitting" data-cy="submit-todo-btn">
-        <Spinner v-if="isSubmitting" class="mr-1" />
-        <span v-if="creatingNew">{{ isSubmitting ? "Creating…" : "Create" }}</span>
-        <span v-else>{{ isSubmitting ? "Saving…" : "Save changes" }}</span>
-      </Button>
+      <UButton
+        @click="formRef?.submit()"
+        loading-auto
+        data-cy="submit-btn"
+        :label="creatingNew ? 'Create' : 'Save changes'"
+        class="ml-auto w-full justify-center sm:w-auto"
+      />
     </template>
   </ResponsiveFormDialog>
 </template>
-
-<style scoped>
-.slide-panel {
-  will-change: grid-template-rows, opacity;
-  backface-visibility: hidden;
-}
-.slide-content {
-  overflow: hidden;
-}
-</style>

@@ -6,7 +6,6 @@ import { useShoppingAll } from "@/lib/queries/shopping/shopping-queries";
 import { useShoppingToggle } from "@/lib/queries/shopping/shopping-mutations";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { computed, ref } from "vue";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
 const { currencySymbol } = useCurrentUser();
@@ -34,20 +33,19 @@ const MAX_ITEMS = 8;
       </h2>
     </header>
 
-    <div class="scrollbar-macos max-h-72 overflow-y-auto">
+    <div class="scrollbar-macos max-h-72 overflow-y-auto p-0.5">
       <div v-if="isLoading" class="grid h-32 place-items-center">
         <Spinner class="text-muted-foreground size-8" />
       </div>
       <FetchError v-else-if="isError" title="Failed to load shopping list" :refetch :isFetching />
 
-      <Empty v-else-if="!displayedItems || displayedItems.length === 0" class="card">
-        <EmptyHeader>
-          <EmptyTitle>Shopping list is empty</EmptyTitle>
-          <EmptyDescription> Add items you need for your vehicles.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <UEmpty
+        v-else-if="!displayedItems || displayedItems.length === 0"
+        title="Shopping list is empty"
+        description="Add items you need for your vehicles."
+      />
 
-      <ul v-else class="card divide-y overflow-x-hidden">
+      <ul v-else class="divide-y overflow-x-hidden rounded border">
         <li
           v-for="item in displayedItems.slice(0, MAX_ITEMS)"
           :key="item.id"
@@ -56,14 +54,14 @@ const MAX_ITEMS = 8;
           <Checkbox
             :model-value="item.isPurchased"
             @update:model-value="toggleItem({ itemId: item.id, purchased: !item.isPurchased })"
-            class="group-hover:bg-accent/10 group-hover:border-foreground/50 size-5 bg-transparent"
+            class="group-hover:border-foreground/50 size-5 bg-transparent"
             variant="secondary"
           />
           <div class="flex w-full items-center justify-between gap-4">
-            <span class="shopping-strike text-sm" :class="item.isPurchased && 'text-muted-foreground purchased'">
+            <span class="shopping-strike" :class="item.isPurchased && 'text-muted-foreground purchased'">
               {{ item.name }}
             </span>
-            <span class="text-muted-foreground shrink-0 text-xs" v-if="item.price">
+            <span class="text-muted-foreground shrink-0 text-sm" v-if="item.price">
               {{ item.price }} {{ currencySymbol }}
             </span>
           </div>

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 </script>
 
@@ -13,15 +11,11 @@ import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
       </h2>
     </header>
 
-    <Empty class="card">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Icon name="calendar" />
-        </EmptyMedia>
-
-        <EmptyTitle>Coming soon</EmptyTitle>
-        <EmptyDescription> Service reminders and scheduled maintenance will show up here.</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <UEmpty
+      variant="outline"
+      icon="lucide:calendar"
+      title="Coming soon"
+      description="Service reminders and scheduled maintenance will show up here."
+    />
   </section>
 </template>

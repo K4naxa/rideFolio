@@ -1,65 +1,68 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import Button from "../../../../components/ui/button/Button.vue";
-import Checkbox from "../../../../components/ui/checkbox/Checkbox.vue";
 import Label from "../../../../components/ui/label/Label.vue";
-import Spinner from "../../../../components/ui/spinner/Spinner.vue";
 import { authClient } from "@/lib/authClient.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { passwordUpdateSchema, type PasswordUpdateValues } from "@repo/validation";
-import { Field, Form } from "vee-validate";
-import { ref } from "vue";
+import { reactive, ref, unref, useTemplateRef } from "vue";
 import { toast } from "vue-sonner";
 import z from "zod";
-import FormInput from "@/components/forms/FormInput.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
+import type { FormSubmitEvent } from "@nuxt/ui";
 
 const { user } = useCurrentUser();
 const redirectUrl = import.meta.env.VITE_FRONTEND_URL + "/dashboard";
 
 const showPasswordChangeDialog = ref(false);
+const passwordFormRef = useTemplateRef("passwordForm");
+
 const showEmailChangeDialog = ref(false);
+const emailFormRef = useTemplateRef("emailForm");
+const emailFormState = reactive<EmailUpdateValues>({ newEmail: "" });
+const emailSchema = z.object({ newEmail: z.email("Invalid email address") }).refine(
+  (data) => {
+    const currentEmail = unref(user)?.email?.trim().toLowerCase();
+    if (!currentEmail) return true;
+    return data.newEmail.trim().toLowerCase() !== currentEmail;
+  },
+  {
+    path: ["newEmail"],
+    message: "New email must be different from your current email",
+  },
+);
 
-const isPasswordChanging = ref(false);
-const passwordFormRef = ref<InstanceType<typeof Form> | null>(null);
+type EmailUpdateValues = z.infer<typeof emailSchema>;
 
-const isEmailChanging = ref(false);
-const emailFormRef = ref<InstanceType<typeof Form> | null>(null);
-
-async function onPasswordChangeSubmit(values: PasswordUpdateValues) {
-  isPasswordChanging.value = true;
-
-  try {
-    await authClient.changePassword(
-      { ...values },
-      {
-        onError: (error) => {
-          if (error && error.error?.code === "INVALID_PASSWORD") {
-            passwordFormRef.value?.setFieldError("currentPassword", "Incorrect password");
-          } else {
-            console.error("Error changing password:", error);
-            toast.error("Failed to change password. Please try again.");
-          }
-        },
-        onSuccess: () => {
-          toast.success("Password updated successfully.");
-          showPasswordChangeDialog.value = false;
-          passwordFormRef.value?.resetForm();
-        },
-      },
-    );
-  } finally {
-    isPasswordChanging.value = false;
-  }
-}
-
-const emailSchema = z.object({
-  newEmail: z.email("Invalid email address"),
+const passwordState = reactive<PasswordUpdateValues>({
+  currentPassword: "",
+  newPassword: "",
+  newPasswordConfirmation: "",
+  revokeOtherSessions: true,
 });
 
-async function onEmailChangeSubmit(values: z.infer<typeof emailSchema>) {
+async function onPasswordSubmit(event: FormSubmitEvent<PasswordUpdateValues>) {
+  await authClient.changePassword(
+    { ...event.data },
+    {
+      onError: (error) => {
+        if (error && error.error?.code === "INVALID_PASSWORD") {
+          // passwordFormRef.value?.setErrors({ name: "currentPassword", message: "Incorrect password" });
+        } else {
+          console.error("Error changing password:", error);
+          toast.error("Failed to change password. Please try again.");
+        }
+      },
+      onSuccess: () => {
+        toast.success("Password updated successfully.");
+        showPasswordChangeDialog.value = false;
+      },
+    },
+  );
+}
+async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
+  console.log("onEmailSubmit", event.data);
   await authClient.changeEmail(
-    { ...values, callbackURL: redirectUrl },
+    { newEmail: event.data.newEmail, callbackURL: redirectUrl },
 
     {
       onError: (error) => {
@@ -88,7 +91,7 @@ async function onEmailChangeSubmit(values: z.infer<typeof emailSchema>) {
           {{ user?.email }}
         </span>
       </div>
-      <Button variant="outline" @click="showEmailChangeDialog = true" type="button" size="sm">Change</Button>
+      <UButton color="neutral" variant="outline" @click="showEmailChangeDialog = true" label="Change" />
     </div>
 
     <div class="flex items-center justify-between gap-4">
@@ -96,86 +99,71 @@ async function onEmailChangeSubmit(values: z.infer<typeof emailSchema>) {
         <Label>Password</Label>
         <span class="text-muted-foreground text-sm"> Change your password to login to your account </span>
       </div>
-      <Button variant="outline" @click="showPasswordChangeDialog = true" type="button" size="sm">Change</Button>
+      <UButton color="neutral" variant="outline" @click="showPasswordChangeDialog = true" label="Change" />
     </div>
 
     <!-- Email dialog -->
     <ResponsiveFormDialog
       :open="showEmailChangeDialog"
-      @update:open="(val) => (showEmailChangeDialog = val)"
+      @update:open="(val) => (val ? (showEmailChangeDialog = val) : (showEmailChangeDialog = false))"
       title="Change Email"
       description="We'll send a confirmation email to the email address you provide to confirm that it's really you"
     >
-      <template #default>
-        <Form
-          name="emailChange"
-          ref="emailFormRef"
-          :validation-schema="emailSchema"
-          :initial-values="{ newEmail: '' }"
-          @submit="(values) => onEmailChangeSubmit(values as z.infer<typeof emailSchema>)"
-          class="flex flex-col gap-4"
-        >
-          <FormInput name="newEmail" type="email" placeholder="New email address" />
-        </Form>
-      </template>
+      <UForm
+        :schema="emailSchema"
+        ref="emailForm"
+        :state="emailFormState"
+        @submit="onEmailSubmit"
+        class="flex flex-col gap-4"
+      >
+        <UFormField name="newEmail" label="New Email Address" required>
+          <UInput v-model="emailFormState.newEmail" type="email" placeholder="email@example.com" class="w-full" />
+        </UFormField>
+      </UForm>
 
       <template #footer>
-        <Button variant="outline" type="button" @click="showEmailChangeDialog = false"> Cancel </Button>
-        <Button @click="emailFormRef?.$el.requestSubmit()" type="button" :disabled="isEmailChanging">
-          Update Email
-        </Button>
+        <UButton label="Update Email" loading-auto @click="emailFormRef?.submit()" />
       </template>
     </ResponsiveFormDialog>
 
     <!-- Password dialog -->
     <ResponsiveFormDialog
       :open="showPasswordChangeDialog"
-      @update:open="(val) => (showPasswordChangeDialog = val)"
+      @update:open="(val) => (val ? (showPasswordChangeDialog = val) : (showPasswordChangeDialog = false))"
       title="Change Password"
       description="Update your account password. Make sure it's strong and secure."
     >
-      <template #default>
-        <Form
-          name="PasswordChange"
-          ref="passwordFormRef"
-          :validation-schema="passwordUpdateSchema"
-          :initial-values="{
-            currentPassword: '',
-            newPassword: '',
-            newPasswordConfirmation: '',
-            revokeOtherSessions: true,
-          }"
-          @submit="(values) => onPasswordChangeSubmit(values as PasswordUpdateValues)"
-          class="flex flex-col gap-4"
-        >
-          <FormInput
+      <UForm
+        :schema="passwordUpdateSchema"
+        :state="passwordState"
+        ref="passwordForm"
+        @submit="onPasswordSubmit"
+        class="flex flex-col gap-4"
+      >
+        <UFormField name="currentPassword" label="Current Password" required>
+          <UInput
+            v-model="passwordState.currentPassword"
             type="password"
-            name="currentPassword"
             placeholder="Current password"
-            autocomplete="current-password"
+            class="w-full"
           />
-
-          <FormInput type="password" name="newPassword" placeholder="New password" autocomplete="new-password" />
-          <FormInput
+        </UFormField>
+        <UFormField name="newPassword" label="New Password" required>
+          <UInput v-model="passwordState.newPassword" type="password" placeholder="New password" class="w-full" />
+        </UFormField>
+        <UFormField name="newPasswordConfirmation" label="Confirm New Password" required>
+          <UInput
+            v-model="passwordState.newPasswordConfirmation"
             type="password"
-            name="newPasswordConfirmation"
             placeholder="Confirm new password"
-            autocomplete="new-password"
+            class="w-full"
           />
-          <Field v-slot="{ value, handleChange }" name="revokeOtherSessions">
-            <Label class="flex items-center gap-2">
-              <Checkbox class="size-5" :model-value="value" @update:model-value="handleChange" />
-              <p class="font-semibold">Log out other sessions</p>
-            </Label>
-          </Field>
-        </Form>
-      </template>
+        </UFormField>
+        <UCheckbox v-model="passwordState.revokeOtherSessions" label="Revoke other sessions" size="lg" />
+      </UForm>
+
       <template #footer>
-        <Button variant="outline" type="button" @click="showPasswordChangeDialog = false"> Cancel </Button>
-        <Button type="button" @click="passwordFormRef?.$el.requestSubmit()" :disabled="isPasswordChanging">
-          <span v-if="isPasswordChanging" class="flex items-center gap-2"> <Spinner /> Updating </span>
-          <span v-else>Update Password</span>
-        </Button>
+        <UButton label="Update Password" loading-auto @click="passwordFormRef?.submit()" />
       </template>
     </ResponsiveFormDialog>
   </div>

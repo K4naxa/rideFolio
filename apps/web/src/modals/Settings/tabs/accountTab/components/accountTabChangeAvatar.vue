@@ -4,9 +4,7 @@ import { computed, ref } from "vue";
 import { useUserImageDelete, useUserImageUpdate } from "@/lib/queries/user/user-mutations.ts";
 import { toast } from "vue-sonner";
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
-import UserAvatar from "@/components/ui/UserAvatar.vue";
 import Label from "../../../../../components/ui/label/Label.vue";
-import Button from "../../../../../components/ui/button/Button.vue";
 import { safeParse, treeifyError } from "zod";
 import { profileImageSchema } from "@repo/validation";
 
@@ -66,7 +64,6 @@ const avatarDropdownItems = computed(() => [
 <template>
   <div class="flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
-      <UserAvatar :name="user?.name" :image="user?.image" />
       <div class="flex flex-col">
         <Label>Avatar</Label>
         <span class="text-muted-foreground text-sm">Your avatar is visible to other users</span>
@@ -74,9 +71,12 @@ const avatarDropdownItems = computed(() => [
     </div>
     <ResponsiveDropdown :items="avatarDropdownItems" title="Avatar" align="end">
       <template #trigger>
-        <Button variant="outline" type="button" size="sm">
-          {{ hasAvatar ? "Update avatar" : "Upload avatar" }}
-        </Button>
+        <UButton
+          color="neutral"
+          :label="hasAvatar ? 'Update avatar' : 'Upload avatar'"
+          variant="outline"
+          type="button"
+        />
       </template>
     </ResponsiveDropdown>
 

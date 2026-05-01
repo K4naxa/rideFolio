@@ -9,19 +9,17 @@ import App from "./App.vue";
 import router from "./router";
 import { VueQueryPlugin } from "@tanstack/vue-query";
 import { useThemeStore } from "@/stores/theme";
-
-import { autoAnimatePlugin } from "@formkit/auto-animate/vue";
+import ui from "@nuxt/ui/vue-plugin";
 
 const app = createApp(App);
 const pinia = createPinia();
 pinia.use(piniaPluginPersistedstate);
-
+app.use(ui);
 app.use(pinia);
 app.use(router);
 app.use(VueQueryPlugin, {
   enableDevtoolsV6Plugin: true,
 });
-app.use(autoAnimatePlugin);
 
 const themeStore = useThemeStore();
 themeStore.initialize();

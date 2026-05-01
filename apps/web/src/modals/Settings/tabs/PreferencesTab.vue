@@ -22,13 +22,13 @@ const { user } = useCurrentUser();
 
 const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 
-const volumeUnitsArray = computed<ResponsiveSelectOption<string>[]>(() =>
+const volumeUnitsArray = computed<ResponsiveSelectOption[]>(() =>
   Object.values(VOLUME_UNITS).map((unit) => ({
     value: unit.code,
     label: getVolumeUnitNamekey(unit.code),
   })),
 );
-const currencyOptionsArray = computed<ResponsiveSelectOption<string>[]>(() =>
+const currencyOptionsArray = computed<ResponsiveSelectOption[]>(() =>
   Object.values(CURRENCIES).map((currency) => ({
     value: currency.code,
     label: getCurrencyName(currency.code),

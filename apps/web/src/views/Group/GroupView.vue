@@ -25,7 +25,6 @@ import CardDescription from "@/components/ui/card/CardDescription.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
-import AlertModal from "@/modals/alertModal.vue";
 import {
   useGroupInviteCancel,
   useGroupMemberRemove,
@@ -34,7 +33,6 @@ import {
 } from "@/lib/queries/groups/group-mutations";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import { PlusIcon } from "@lucide/vue";
 
 import GroupAddVehicleForm from "./components/GroupAddVehicleForm.vue";
@@ -43,7 +41,6 @@ import Label from "@/components/ui/label/Label.vue";
 import { useTimeAgoIntl } from "@vueuse/core";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
-import MobilePageHeader from "@/Layouts/AuthLayout/components/MobilePageHeader.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import {
   Drawer,
@@ -54,6 +51,9 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
+import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
+
+import AlertDialog from "@/components/AlertDialog.vue";
 
 const isMobile = useIsMobile();
 
@@ -145,14 +145,13 @@ async function handleRemoveMember() {
 </script>
 
 <template lang="html">
-  <MainContentWrapper class="lg:pt-20">
-    <template #mobile-header>
-      <MobilePageHeader class="justify-between">
-        <span class="text-lg font-medium"> {{ data?.name }} </span>
-        <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
-      </MobilePageHeader>
+  <MobileHeader :title="data?.name">
+    <template #actions>
+      <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
     </template>
+  </MobileHeader>
 
+  <UContainer class="pt-4 sm:pt-6">
     <!-- Loading State -->
     <div v-if="isLoading" class="flex flex-col items-center py-20">
       <Spinner class="text-muted-foreground size-8" />
@@ -380,7 +379,9 @@ async function handleRemoveMember() {
                         .map((role) => ({ label: role.label, value: role.code }))
                     "
                     :modelValue="member.role"
-                    @select="(value) => handleUpdateRoleClick(member.user.id, value as GroupMemberRoleCode)"
+                    @select="
+                      (value: string | undefined) => handleUpdateRoleClick(member.user.id, value as GroupMemberRoleCode)
+                    "
                     placeholder="Role"
                   />
                   <span v-else class="text-muted-foreground text-sm">
@@ -527,14 +528,12 @@ async function handleRemoveMember() {
         </section>
       </div>
     </div>
-  </MainContentWrapper>
+  </UContainer>
 
-  <AlertModal
-    title="Transfer group ownership"
-    action-label="Transfer Ownership"
-    action-variant="secondary"
+  <AlertDialog
     v-model:open="showRoleUpdateAlert"
-    v-on:action="
+    title="Transfer group ownership"
+    :onConfirm="
       () => {
         if (pendingRoleUpdate) {
           handleRoleUpdate(pendingRoleUpdate.userId, pendingRoleUpdate.role);
@@ -542,61 +541,67 @@ async function handleRemoveMember() {
         pendingRoleUpdate = null;
       }
     "
-    description="Are you sure you want to transfer ownership of this group? You will lose your admin privileges and the new owner will have full control over the group"
-  />
-
-  <AlertModal
-    title="Remove Member"
-    action-label="Remove Member"
-    action-variant="destructive"
-    v-model:open="showRemoveMemberAlert"
-    v-on:action="handleRemoveMember"
+    confirmText="Transfer Ownership"
+    confirmColor="primary"
   >
-    <template #description>
-      <div class="gaps-md flex flex-col">
-        <div class="space-y-2">
-          <p>You are about to remove the following member:</p>
-          <div class="flex items-center gap-2 rounded border px-1 py-1.5 text-left text-sm">
-            <UserAvatar
-              :name="pendingMemberRemoval?.member.user.name"
-              :image="pendingMemberRemoval?.member.user.image"
-            />
+    <p>
+      You are about to transfer ownership of this group
+      <br />
+      You will lose your admin privileges and the new owner will have full control over the group.
+    </p>
+  </AlertDialog>
 
-            <div class="grid flex-1 text-left text-sm leading-tight">
-              <span class="truncate font-medium">{{ pendingMemberRemoval?.member.user.name }}</span>
-              <span class="text-muted-foreground truncate text-xs">
-                {{ pendingMemberRemoval?.member.user.email }}
-              </span>
-            </div>
+  <AlertDialog
+    title="Remove Member"
+    confirmText="Remove Member"
+    confirmColor="error"
+    :onConfirm="handleRemoveMember"
+    v-model:open="showRemoveMemberAlert"
+  >
+    <div class="gaps-md flex flex-col">
+      <div class="space-y-2">
+        <p>You are about to remove the following member:</p>
+        <div class="flex items-center gap-2 rounded border px-1 py-1.5 text-left text-sm">
+          <UserAvatar :name="pendingMemberRemoval?.member.user.name" :image="pendingMemberRemoval?.member.user.image" />
+
+          <div class="grid flex-1 text-left text-sm leading-tight">
+            <span class="truncate font-medium">{{ pendingMemberRemoval?.member.user.name }}</span>
+            <span class="text-muted-foreground truncate text-xs">
+              {{ pendingMemberRemoval?.member.user.email }}
+            </span>
           </div>
         </div>
-
-        <div
-          v-if="data?.vehicles.some((vehicle) => vehicle.owner.id === pendingMemberRemoval?.member.user.id)"
-          class="space-y-2"
-        >
-          <p>Removing the member will also remove their vehicles:</p>
-          <ul class="max-h-48 space-y-2 overflow-y-auto rounded border">
-            <li
-              v-for="vehicle in data?.vehicles.filter((v) => v.owner.id === pendingMemberRemoval?.member.user.id)"
-              :key="vehicle.data.id"
-            >
-              <VehicleItem :vehicle="vehicle.data" variant="small" />
-            </li>
-          </ul>
-        </div>
       </div>
-    </template>
-  </AlertModal>
 
-  <AlertModal
+      <div
+        v-if="data?.vehicles.some((vehicle) => vehicle.owner.id === pendingMemberRemoval?.member.user.id)"
+        class="space-y-2"
+      >
+        <p>Removing the member will also remove their vehicles:</p>
+        <ul class="max-h-48 space-y-2 overflow-y-auto rounded border">
+          <li
+            v-for="vehicle in data?.vehicles.filter((v) => v.owner.id === pendingMemberRemoval?.member.user.id)"
+            :key="vehicle.data.id"
+          >
+            <VehicleItem :vehicle="vehicle.data" variant="small" />
+          </li>
+        </ul>
+      </div>
+    </div>
+  </AlertDialog>
+
+  <AlertDialog
     title="Remove Vehicle"
-    action-label="Remove Vehicle"
-    action-variant="destructive"
+    confirmText="Remove Vehicle"
+    confirmColor="error"
+    :onConfirm="handleRemoveVehicle"
     v-model:open="showRemoveVehicleAlert"
-    v-on:action="handleRemoveVehicle"
-    description="Are you sure you want to remove this vehicle from the group?"
-  />
+  >
+    <p>
+      Are you sure you want to remove this vehicle from the group? <br />
+      This will also remove all the data associated with
+    </p>
+  </AlertDialog>
 
   <!-- Invite Modal -->
   <GroupSendInviteModal v-if="data" v-model:open="showInviteModal" :group="data" />

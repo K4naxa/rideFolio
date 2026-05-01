@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useVehicleTodos } from "@/lib/queries/todos/todo-queries";
 import { useModalStore } from "@/stores/modal";
 import { computed, ref } from "vue";
-import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 
-import TodoInteractive from "@/components/todos/TodoInteractive.vue";
-import { Button } from "@/components/ui/button";
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import FetchError from "@/components/ui/FetchError.vue";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
@@ -37,8 +31,6 @@ const displayedTodos = computed(
         (todo?.completedData?.date && new Date(todo.completedData.date).getTime() > initialRenderTime.value),
     ) || [],
 );
-
-const isMobile = useIsMobile();
 </script>
 <template>
   <div class="flex h-full max-h-96 min-h-0 min-w-0 flex-col">
@@ -48,9 +40,14 @@ const isMobile = useIsMobile();
         To-dos
       </h2>
 
-      <Button @click="modalStore.onOpen('createTodo')" variant="ghost" size="icon-sm" class="shrink-0 cursor-pointer">
-        <Icon name="plus" />
-      </Button>
+      <UButton
+        @click="modalStore.onOpen('createTodo')"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        class="shrink-0"
+        icon="lucide:plus"
+      />
     </div>
 
     <div v-if="isTodosLoading" class="grid flex-1 place-items-center">
@@ -59,30 +56,17 @@ const isMobile = useIsMobile();
 
     <FetchError v-else-if="isTodosError" title="Failed to load to-dos" :refetch :isFetching />
 
-    <Empty v-else-if="displayedTodos.length === 0" class="card">
-      <EmptyHeader>
-        <EmptyTitle>No pending to-dos</EmptyTitle>
-        <EmptyDescription>Create one to start tracking tasks.</EmptyDescription>
-      </EmptyHeader>
-    </Empty>
-
-    <ScrollableNav v-else-if="isMobile">
-      <div class="scrollbar-macos flex overflow-y-auto py-2 lg:h-full">
-        <ul
-          class="gaps-sm grid w-full grid-flow-col flex-col overflow-auto pb-2 md:flex"
-          :style="{ gridTemplateRows: `repeat(${Math.min(displayedTodos.length, 3)}, minmax(0, 1fr))` }"
-        >
-          <TodoInteractive v-for="todo in displayedTodos" :key="todo.id" :todo="todo" />
-        </ul>
-      </div>
-    </ScrollableNav>
+    <UEmpty
+      v-else-if="displayedTodos.length === 0"
+      title="No Pending to-dos"
+      description="Create one to start tracking tasks."
+    />
 
     <div v-else class="scrollbar-macos flex overflow-y-auto py-2 lg:h-full">
-      <ul
-        class="grid w-full grid-flow-col flex-col gap-2 pb-2 md:flex"
-        :style="{ gridTemplateRows: `repeat(${Math.min(displayedTodos.length, 3)}, minmax(0, 1fr))` }"
-      >
-        <TodoInteractive v-for="todo in displayedTodos" :key="todo.id" :todo="todo" />
+      <ul class="w-full space-y-2">
+        <TransitionGroup name="list">
+          <TodoItem v-for="todo in displayedTodos" :key="todo.id" :todo="todo" />
+        </TransitionGroup>
       </ul>
     </div>
   </div>

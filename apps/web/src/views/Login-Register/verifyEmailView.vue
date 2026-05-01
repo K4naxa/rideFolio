@@ -1,9 +1,4 @@
 <script setup lang="ts">
-import Button from "@/components/ui/button/Button.vue";
-import Card from "@/components/ui/card/Card.vue";
-import CardContent from "@/components/ui/card/CardContent.vue";
-import CardHeader from "@/components/ui/card/CardHeader.vue";
-import Icon from "@/components/icons/Icon.vue";
 import { authClient } from "@/lib/authClient";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -107,57 +102,44 @@ async function resendEmail() {
 </script>
 
 <template>
-  <main class="grid min-h-screen place-items-center p-2">
-    <div class="w-full max-w-sm">
-      <Card class="bg-card">
-        <CardHeader class="flex flex-col items-center text-center">
-          <div class="bg-primary/10 mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full">
-            <svg class="text-primary h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-              />
-            </svg>
-          </div>
-          <h1 class="text-xl font-semibold">Check your email</h1>
-          <p class="text-muted-foreground text-sm text-balance">We sent a verification link to</p>
-          <p
-            class="text-foreground bg-muted mt-2 w-full truncate rounded-md px-3 py-2 text-center text-sm font-medium"
-            :title="email"
-            data-cy="verify-email-address"
-          >
-            {{ email }}
-          </p>
-          <p class="text-muted-foreground text-xs">The link expires in 24 hours.</p>
-        </CardHeader>
+  <main class="flex min-h-dvh flex-col p-2">
+    <div class="mb-4 flex items-center justify-between">
+      <UButton variant="link" to="/login" color="neutral" icon="i-lucide-chevron-left" class="">
+        Back to login
+      </UButton>
 
-        <CardContent class="flex flex-col gap-5">
-          <div class="flex flex-col gap-2">
-            <p class="text-muted-foreground text-xs">Didn't receive it?</p>
-            <Button
-              type="button"
-              variant="outline"
-              class="w-full"
-              :disabled="!canResend"
-              @click="resendEmail"
-              data-cy="resend-email"
-            >
-              <span v-if="isResending">Sending…</span>
-              <span v-else-if="resendCooldown > 0">Resend available in {{ resendCooldown }}s</span>
-              <span v-else>Resend verification email</span>
-            </Button>
-            <p class="text-muted-foreground text-center text-xs">Also check your spam folder — it happens.</p>
-          </div>
-
-          <p class="text-muted-foreground text-center text-sm">
-            <Button variant="link" as-child class="flex h-auto items-center gap-2 p-0 text-sm">
-              <router-link to="/register"><Icon name="arrowLeft" /> Use a different email</router-link>
-            </Button>
-          </p>
-        </CardContent>
-      </Card>
+      <UColorModeButton />
     </div>
+    <UContainer class="flex w-full flex-col items-center gap-4 md:max-w-lg">
+      <UIcon name="i-lucide-mail" class="text-primary bg-primary/10 size-14 rounded p-3" />
+      <h1>Verify your email</h1>
+      <div class="w-full space-y-2 text-center">
+        <p class="text-muted">We have sent you an email with a link to verify your email address.</p>
+
+        <p class="text-default" :title="email" data-cy="verify-email-address">
+          {{ email }}
+        </p>
+      </div>
+
+      <USeparator />
+
+      <div class="flex flex-col items-center">
+        <p class="text-muted-foreground text-sm">Didn't receive the link?</p>
+        <UButton
+          variant="ghost"
+          class="w-full"
+          :disabled="!canResend"
+          @click="resendEmail"
+          loadingAuto
+          data-cy="resend-email"
+          icon="i-lucide-rotate-ccw"
+          :label="resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : 'Resend verification email'"
+        >
+          <span v-if="isResending">Sending…</span>
+          <span v-else-if="resendCooldown > 0">Resend available in {{ resendCooldown }}s</span>
+          <span v-else>Resend verification email</span>
+        </UButton>
+      </div>
+    </UContainer>
   </main>
 </template>

@@ -45,12 +45,17 @@ const submit = handleSubmit(async (values) => {
     },
   });
 });
+
+function handleClose(value: boolean | undefined) {
+  if (!value) emit("update:open", false);
+  else emit("update:open", value);
+}
 </script>
 
 <template>
   <ResponsiveFormDialog
     :open="props.open"
-    @update:open="emit('update:open', $event)"
+    @update:open="(value) => handleClose(value)"
     title="Add Vehicles"
     description="Add vehicles to your group"
   >

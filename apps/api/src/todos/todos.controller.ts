@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put } from '@nestjs/common';
-import { TodoSchema, TodoSchemaType } from '@repo/validation';
+import { todoSchema, TodoSchemaType } from '@repo/validation';
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 
@@ -13,7 +13,7 @@ export class TodosController {
   @Post()
   async createTodo(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(TodoSchema as ZodType)) todoDto: TodoSchemaType,
+    @Body(new ZodValidationPipe(todoSchema as ZodType)) todoDto: TodoSchemaType,
   ) {
     return await this.todoservice.createTodo(userSession, todoDto);
   }
@@ -59,7 +59,7 @@ export class TodosController {
   async updateTodo(
     @Session() userSession: UserSession,
     @Param('todoId', new ZodValidationPipe(z.cuid())) todoId: string,
-    @Body(new ZodValidationPipe(TodoSchema as ZodType)) todoDto: TodoSchemaType,
+    @Body(new ZodValidationPipe(todoSchema as ZodType)) todoDto: TodoSchemaType,
   ) {
     return await this.todoservice.updateTodo(userSession, todoId, todoDto);
   }

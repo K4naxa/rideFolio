@@ -29,12 +29,12 @@ export const RegisterSchema = z
 
 export type RegisterSchemaType = z.infer<typeof RegisterSchema>;
 
-export const LoginSchema = z.object({
+export const loginSchema = z.object({
   email: z.email({ message: "Invalid email" }),
   password: z.string("required").min(1, "Password is required"),
   rememberMe: z.boolean().optional(),
 });
-export type LoginSchemaType = z.infer<typeof LoginSchema>;
+export type LoginSchemaValues = z.infer<typeof loginSchema>;
 
 export const passwordUpdateSchema = z
   .object({

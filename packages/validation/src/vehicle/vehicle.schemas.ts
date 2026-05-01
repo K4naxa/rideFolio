@@ -13,24 +13,22 @@ export const CreateVehicleBodySchema = z.object({
   make: z
     .string()
     .max(50, "Manufacturer name can be at most 50 characters long")
-    .nullable()
     .optional(),
 
   // Optional Model
   model: z
     .string()
     .max(50, "Model name can be at most 50 characters long")
-    .nullable()
     .optional(),
 
   // Mandatory Vehicle Type
   type: z.string().min(1, "Vehicle type is required").trim(),
 
   // Optional Year
-  year: z.coerce.number().nullable().optional(),
+  year: z.coerce.number().optional(),
 
   // Optional odometer count
-  odometer: z.coerce.number().nullable().optional(),
+  odometer: z.coerce.number().optional(),
 
   // Mandatory odometer type
   odometerType: z.enum(odometerTypeCodes, {
@@ -42,7 +40,6 @@ export const CreateVehicleBodySchema = z.object({
     .string()
     .trim()
     .length(17, "VIN must be exactly 17 characters long")
-    .nullable()
     .optional()
     .or(z.literal("")),
 
@@ -51,7 +48,6 @@ export const CreateVehicleBodySchema = z.object({
     .string()
     .trim()
     .max(10, "License plate must be at most 10 characters long")
-    .nullable()
     .optional()
     .or(z.literal("")),
 

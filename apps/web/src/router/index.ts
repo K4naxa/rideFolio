@@ -6,13 +6,13 @@ const router = createRouter({
   routes: [
     {
       path: "/login",
-      name: "Login",
+      name: "login",
       component: () => import("@/views/Login-Register/LoginView.vue"),
       meta: { guestOnly: true },
     },
     {
       path: "/register",
-      name: "Register",
+      name: "register",
       component: () => import("@/views/Login-Register/RegisterView.vue"),
       meta: { guestOnly: true },
     },
@@ -44,20 +44,7 @@ const router = createRouter({
       path: "/onboarding",
       name: "Onboarding",
       component: () => import("@/views/Onboarding/OnboardingView.vue"),
-      redirect: { name: "onboarding-preferences" },
       meta: { requiresAuth: true },
-      children: [
-        {
-          path: "preferences",
-          name: "onboarding-preferences",
-          component: () => import("@/views/Onboarding/OnboardingPreferencesView.vue"),
-        },
-        {
-          path: "add-vehicle",
-          name: "onboarding-add-vehicle",
-          component: () => import("@/views/Onboarding/OnboardingAddVehicleView.vue"),
-        },
-      ],
     },
     {
       path: "/",
@@ -91,7 +78,7 @@ const router = createRouter({
         },
         {
           path: "/vehicles/:vehicleId",
-          name: "Vehicle Layout",
+          name: "vehicle-layout",
           meta: { requiresAuth: true },
           component: () => import("@/Layouts/VehicleLayout/VehicleLayout.vue"),
           children: [
@@ -168,8 +155,8 @@ router.beforeEach(async (to) => {
     const isAdmin = sessionResult.data?.user?.role === "admin";
 
     if (isAuthenticated && !sessionResult.data?.user.onboardingCompleted) {
-      if (to.name !== "onboarding-preferences" && !to.path.startsWith("/onboarding")) {
-        return { name: "onboarding-preferences" };
+      if (to.name !== "Onboarding" && !to.path.startsWith("/onboarding")) {
+        return { name: "Onboarding" };
       }
     }
 
@@ -178,7 +165,7 @@ router.beforeEach(async (to) => {
     }
 
     if (to.meta.requiresAuth) {
-      if (!isAuthenticated) return { name: "Login" };
+      if (!isAuthenticated) return { name: "login" };
     }
 
     if (to.meta.adminOnly) {
@@ -188,7 +175,7 @@ router.beforeEach(async (to) => {
     return true;
   } catch (e) {
     console.error("Error checking authentication status:", e);
-    return { name: "Login" };
+    return { name: "login" };
   }
 });
 

@@ -1,5 +1,7 @@
 import { useNotificationsQuery } from "@/lib/queries/notifications/notification-queries.ts";
-import { computed } from "vue";
+import { computed, ref } from "vue";
+
+const isOpen = ref(false);
 
 export function useNotifications() {
   const { data: notifications, isLoading: isLoadingNotifications } = useNotificationsQuery();
@@ -7,6 +9,7 @@ export function useNotifications() {
   const hasUnreadNotifications = computed(() => notifications.value?.some((notification) => !notification.isRead));
 
   return {
+    isOpen,
     notifications,
     isLoadingNotifications,
     hasUnreadNotifications,

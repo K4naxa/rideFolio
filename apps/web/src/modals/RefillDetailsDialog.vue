@@ -1,50 +1,24 @@
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Icon from "@/components/icons/Icon.vue";
-import Badge from "@/components/ui/badge/Badge.vue";
 import Button from "@/components/ui/button/Button.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
-import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useModalStore } from "@/stores/modal.ts";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useRefillByIdQuery } from "@/lib/queries/refills/refill-queries.ts";
 import { computed } from "vue";
-import DetailRow from "@/components/ui/DetailRow.vue";
 
 const modalStore = useModalStore();
 
 const isOpen = computed(() => modalStore.isOpen && modalStore.type === "refillDetails");
 const refillId = computed(() => (isOpen.value ? modalStore.itemId : undefined));
 
-function handleOpenChange(value: boolean) {
+function handleOpenChange(value: boolean | undefined) {
   if (!value && modalStore.type === "refillDetails") modalStore.onClose();
 }
 
 const { data: refill, isLoading } = useRefillByIdQuery(refillId);
 
-// Vehicle data from cache
-const { data: vehicles } = useVehiclesAll();
-const vehicle = computed(() => vehicles.value?.find((v) => v.vehicleData.id === refill.value?.vehicleId)?.vehicleData);
-
 const { currencySymbol } = useCurrentUser();
 
-const formattedDate = computed(() => {
-  if (!refill.value?.date) return "";
-  return new Date(refill.value.date).toLocaleDateString(undefined, {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-});
-
-const pricePerUnitFormatted = computed(() => {
-  if (!refill.value?.pricePerUnit) return null;
-  return refill.value.pricePerUnit.toFixed(3);
-});
-
-// Edit — refill modal doesn't support edit yet, but the pattern is ready
 function handleEdit() {
   if (!refill.value) return;
   modalStore.onOpen("createRefill", refill.value.id);
@@ -52,124 +26,113 @@ function handleEdit() {
 </script>
 
 <template>
-  <ResponsiveFormDialog
+  <ResponsiveModal
     :open="isOpen"
     @update:open="handleOpenChange"
-    title="Refill Details"
+    title="Fuel refill"
     icon="refill"
+    icon-type="refill"
     content-class="max-w-xl"
+    :vehicleId="refill?.vehicleId"
+    :date="refill?.date"
   >
-    <template #headerActions>
+    <template #actions>
       <Button variant="ghost" size="icon-sm" @click="handleEdit">
         <Icon name="edit" />
       </Button>
     </template>
 
-    <!-- Loading state -->
-    <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
-      <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-      <span class="text-muted-foreground text-sm">Loading details...</span>
-    </div>
+    <!-- Loading -->
+    <template #body>
+      <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
+        <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
+        <span class="text-muted-foreground text-sm">Loading details...</span>
+      </div>
 
-    <template v-else-if="refill">
-      <!-- Vehicle identity -->
-      <div class="flex items-start gap-4">
-        <VehicleAvatar :image="vehicle?.image" :type="vehicle?.type.code" class="h-16 w-22 shrink-0 rounded-lg" />
-        <div class="flex min-w-0 flex-col gap-1">
-          <h3 class="truncate text-lg leading-tight font-medium">{{ vehicle?.name }}</h3>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <Badge v-if="vehicle?.make" class="bg-muted text-foreground rounded-md text-xs font-normal">
-              {{ vehicle.make }}
-            </Badge>
-            <Badge v-if="vehicle?.model" class="bg-muted text-foreground rounded-md text-xs font-normal">
-              {{ vehicle.model }}
-            </Badge>
+      <template v-else-if="refill">
+        <!-- Hero figures -->
+        <div class="bg-elevated/50 divide-border grid grid-cols-2 gap-3 divide-x rounded-lg p-4">
+          <div class="flex flex-col gap-1">
+            <span class="text-muted-foreground text-xs font-medium tracking-wider uppercase">Volume</span>
+            <span
+              class="text-foreground inline-flex items-baseline gap-1.5 text-xl leading-none font-medium tracking-tight"
+            >
+              {{ refill.fuelVolume.value }}
+              <span class="text-muted-foreground text-xs font-medium">{{ refill.fuelVolume.unit }}</span>
+            </span>
           </div>
-          <span class="text-muted-foreground text-xs">{{ formattedDate }}</span>
+          <div v-if="refill.costTotal != null" class="border-border flex flex-col gap-1 pl-4">
+            <span class="text-muted-foreground text-xs font-medium tracking-wider uppercase">Total cost</span>
+            <span class="text-foreground text-xl leading-none font-semibold tracking-tight">
+              {{ refill.costTotal.toFixed(2) }} {{ currencySymbol }}
+            </span>
+          </div>
         </div>
-      </div>
 
-      <Separator />
+        <!-- Metric tiles -->
+        <div class="flex flex-wrap gap-2">
+          <div class="border-border flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5">
+            <span
+              class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
+            >
+              <Icon name="odoDistance" size="sm" />
+              Odometer
+            </span>
+            <span class="text-foreground inline-flex items-baseline gap-1 text-base font-semibold tracking-tight">
+              {{ refill.odometer.value.toLocaleString() }}
+              <span class="text-muted-foreground text-xs font-medium">{{ refill.odometer.unit }}</span>
+            </span>
+          </div>
 
-      <!-- Refill status badges -->
-      <div class="flex flex-wrap items-center gap-2">
-        <Badge class="bg-refill/10 text-refill gap-1 font-medium">
-          <Icon name="refill" size="sm" />
-          Fuel Refill
-        </Badge>
-        <Badge v-if="refill.fullRefill" class="bg-success/10 text-success gap-1 font-medium">
-          <Icon name="fullRefill" size="sm" />
-          Full tank
-        </Badge>
-        <Badge v-if="!refill.fullRefill" class="bg-muted text-muted-foreground gap-1 font-medium"> Partial fill </Badge>
-        <Badge v-if="refill.skippedRefill" class="bg-warning/15 text-warning gap-1 font-medium">
-          <Icon name="skipped" size="sm" />
-          Missed fill-up
-        </Badge>
-      </div>
+          <div
+            v-if="refill.pricePerUnit != null"
+            class="border-border flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5"
+          >
+            <span
+              class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
+            >
+              <Icon name="billing" size="sm" />
+              Price / unit
+            </span>
+            <span class="text-foreground inline-flex items-baseline gap-1 text-base font-semibold tracking-tight">
+              {{ refill.pricePerUnit.toFixed(3) }} {{ currencySymbol }}
+              <span class="text-muted-foreground text-xs font-medium">/ {{ refill.fuelVolume.unit }}</span>
+            </span>
+          </div>
 
-      <Separator />
-
-      <!-- Main data grid -->
-      <section class="flex flex-col gap-3">
-        <h4 class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Details</h4>
-        <div class="grid grid-cols-2 gap-x-6 gap-y-3">
-          <DetailRow label="Fuel amount" :value="`${refill.fuelVolume.value} ${refill.fuelVolume.unit}`" />
-          <DetailRow label="Odometer" :value="`${refill.odometer.value.toLocaleString()} ${refill.odometer.unit}`" />
-          <DetailRow
-            v-if="refill.costTotal"
-            label="Total cost"
-            :value="`${currencySymbol}${refill.costTotal.toFixed(2)}`"
-          />
-          <DetailRow
-            v-if="pricePerUnitFormatted"
-            label="Price per unit"
-            :value="`${currencySymbol}${pricePerUnitFormatted} / ${refill.fuelVolume.unit}`"
-          />
-          <DetailRow
+          <div
             v-if="refill.consumption"
-            label="Consumption"
-            :value="`${refill.consumption.value} ${refill.consumption.unit}`"
-          />
+            class="border-refill/30 bg-refill/5 flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5"
+          >
+            <span class="text-refill/80 inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase">
+              <Icon name="consumption" size="sm" />
+              Consumption
+            </span>
+            <span class="text-refill inline-flex items-baseline gap-1 text-base font-semibold tracking-tight">
+              {{ refill.consumption.value }}
+              <span class="text-refill/70 text-xs font-medium">{{ refill.consumption.unit }}</span>
+            </span>
+          </div>
         </div>
-      </section>
 
-      <!-- Notes -->
-      <template v-if="refill.notes">
-        <Separator />
-        <section class="flex flex-col gap-2">
-          <h4 class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Notes</h4>
-          <p class="text-foreground text-sm leading-relaxed whitespace-pre-line">{{ refill.notes }}</p>
+        <!-- Notes -->
+        <section v-if="refill.notes" class="flex flex-col gap-2">
+          <h4 class="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">Notes</h4>
+          <p class="bg-muted text-foreground/85 rounded-md px-3 py-2.5 text-sm leading-relaxed whitespace-pre-line">
+            {{ refill.notes }}
+          </p>
         </section>
-      </template>
 
-      <!-- Creator -->
-      <template v-if="refill.creator">
-        <Separator />
-        <section class="flex flex-col gap-2">
-          <h4 class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Logged by</h4>
-          <div class="flex items-center gap-2">
-            <div class="bg-muted flex size-7 items-center justify-center rounded-full">
-              <Icon name="user" size="sm" class="text-muted-foreground" />
-            </div>
-            <span class="text-foreground text-sm font-medium">{{ refill.creator.name }}</span>
-          </div>
-        </section>
-      </template>
-
-      <!-- Attachments (future) -->
-      <template v-if="false">
-        <Separator />
-        <section class="flex flex-col gap-3">
-          <h4 class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Attachments</h4>
-          <div class="border-border flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-6">
-            <div class="bg-muted rounded-full p-2">
-              <Icon name="files" class="text-muted-foreground" />
-            </div>
-            <p class="text-muted-foreground text-sm">Photos, receipts, and documents</p>
-          </div>
-        </section>
+        <!-- Logged by -->
+        <div v-if="refill.creator" class="text-muted-foreground inline-flex items-center gap-2 text-xs">
+          <span class="bg-muted text-muted-foreground inline-flex size-5 items-center justify-center rounded-full">
+            <Icon name="user" size="sm" class="size-3" />
+          </span>
+          <span
+            >Logged by <strong class="text-foreground/80 font-medium">{{ refill.creator.name }}</strong></span
+          >
+        </div>
       </template>
     </template>
-  </ResponsiveFormDialog>
+  </ResponsiveModal>
 </template>

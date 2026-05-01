@@ -2,11 +2,11 @@
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useModalStore } from "@/stores/modal.ts";
-import AlertModal from "@/modals/alertModal.vue";
 import { computed, ref } from "vue";
 import { useVehicleDelete } from "@/lib/queries/vehicles/vehicle-mutations.ts";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useRouter } from "vue-router";
+import AlertDialog from "@/components/AlertDialog.vue";
 
 const modalStore = useModalStore();
 const router = useRouter();
@@ -60,15 +60,15 @@ const deleteModalDescription = computed(() =>
     </template>
   </ResponsiveDropdown>
 
-  <AlertModal
+  <AlertDialog
     v-model:open="isDeleteModalOpen"
+    :onConfirm="handleConfirmDelete"
     title="Delete Vehicle"
-    :description="deleteModalDescription"
-    actionLabel="Delete"
-    cancelLabel="Cancel"
-    actionClass="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-    @action="handleConfirmDelete"
-  />
+    confirmText="Delete"
+    confirmColor="error"
+  >
+    {{ deleteModalDescription }}
+  </AlertDialog>
 </template>
 
 <style scoped></style>

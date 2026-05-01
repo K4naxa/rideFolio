@@ -1,20 +1,17 @@
 <script setup lang="ts">
-import Badge from "@/components/ui/badge/Badge.vue";
-
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 
-import { useTemplateRef } from "vue";
-
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
+import { computed } from "vue";
 
 const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
 
-const vehicleHeroNameEl = useTemplateRef("vehicleHeroNameEl");
-defineExpose({
-  vehicleHeroNameEl,
+const shouldRenderDetails = computed(() => {
+  if (!currentVehicle.value) return;
+  const { vehicleData } = currentVehicle.value;
+  return vehicleData.make || vehicleData.model || vehicleData.year || vehicleData.licensePlate || vehicleData.vin;
 });
 </script>
 
@@ -26,11 +23,11 @@ defineExpose({
         :type="currentVehicle?.vehicleData.type.code"
         class="absolute inset-0 h-60 w-full rounded-none"
       />
-      <div class="absolute inset-0 bg-transparent md:bg-black/30" />
+      <div class="absolute inset-0 lg:bg-black/30" />
     </div>
 
     <div class="relative z-10 -mt-14">
-      <MainContentWrapper class="flex w-full justify-between">
+      <UContainer>
         <div class="flex w-full gap-8">
           <VehicleAvatar
             :image="currentVehicle?.vehicleData.image"
@@ -38,10 +35,10 @@ defineExpose({
             class="hidden aspect-video h-28 w-fit shrink-0 shadow-md shadow-black/30 lg:block"
           />
 
-          <div class="grid min-h-24 w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
+          <div class="grid w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
             <!-- Name -->
             <div class="flex w-full place-items-end justify-between gap-4 text-white text-shadow-md">
-              <h1 id="vehicle-hero-name" ref="vehicleHeroNameEl" class="truncate text-3xl leading-tight text-inherit">
+              <h1 id="vehicle-hero-name" class="truncate text-3xl leading-tight text-inherit">
                 {{ currentVehicle?.vehicleData.name || "Unnamed Vehicle" }}
               </h1>
 
@@ -51,16 +48,19 @@ defineExpose({
             </div>
 
             <!-- Details -->
-            <ScrollableNav class="mt-2 flex shrink-0 gap-x-4 gap-y-1 overflow-hidden lg:gap-x-8">
+            <ScrollableNav
+              v-if="shouldRenderDetails"
+              class="mt-2 flex shrink-0 gap-x-4 gap-y-1 overflow-hidden lg:gap-x-6"
+            >
               <!-- Make -->
               <span
                 v-if="currentVehicle?.vehicleData.make"
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 Make:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.make }}
-                </Badge>
+                </UBadge>
               </span>
 
               <span
@@ -68,9 +68,9 @@ defineExpose({
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 Model:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.model }}
-                </Badge>
+                </UBadge>
               </span>
 
               <span
@@ -78,9 +78,9 @@ defineExpose({
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 Year:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.year }}
-                </Badge>
+                </UBadge>
               </span>
 
               <span
@@ -88,9 +88,9 @@ defineExpose({
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 License:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.licensePlate }}
-                </Badge>
+                </UBadge>
               </span>
 
               <span
@@ -98,14 +98,14 @@ defineExpose({
                 class="text-muted-foreground hidden items-center gap-2 text-base lg:flex"
               >
                 VIN:
-                <Badge class="bg-muted text-foreground h-fit rounded-md text-base font-normal">
+                <UBadge variant="soft" size="lg" color="neutral">
                   {{ currentVehicle?.vehicleData.vin }}
-                </Badge>
+                </UBadge>
               </span>
             </ScrollableNav>
           </div>
         </div>
-      </MainContentWrapper>
+      </UContainer>
     </div>
   </div>
 </template>
