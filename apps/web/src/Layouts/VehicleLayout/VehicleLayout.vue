@@ -7,6 +7,7 @@ import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 import type { NavigationMenuItem } from "@nuxt/ui";
+import { useScrollShadow } from "@nuxt/ui/composables";
 
 const { currentVehicleId, currentVehicle } = useCurrentVehicle();
 

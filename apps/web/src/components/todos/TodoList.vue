@@ -7,6 +7,7 @@ import { useTimeAgo } from "@vueuse/core";
 import { cn } from "@/lib/utils.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { useGetVehicleInfo } from "@/lib/composables/useVehicles.ts";
+import { useScrollShadow } from "@nuxt/ui/composables";
 
 const props = withDefaults(
   defineProps<{

@@ -5,6 +5,7 @@ import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import Label from "@/components/ui/label/Label.vue";
 import { cn } from "@/lib/utils.ts";
 import { useTemplateRef } from "vue";
+import { useScrollShadow } from "@nuxt/ui/composables";
 
 const { data: vehicles } = useVehiclesAll();
 const modalStore = useModalStore();
