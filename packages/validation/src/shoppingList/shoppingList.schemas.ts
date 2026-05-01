@@ -9,7 +9,7 @@ export const ShoppingListItemSchema = z.object({
     .trim()
     .max(100, "100 Character limit passed"),
   // Optional price
-  price: z.coerce.number().optional().nullable(),
+  price: z.coerce.number().optional(),
   isPurchased: z
     .preprocess(
       (val) => (typeof val === "string" ? val !== "false" : val),
