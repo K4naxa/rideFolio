@@ -125,7 +125,9 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
         class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pb-2"
       >
         <UButton
-          variant="link"
+          variant="ghost"
+          activeColor="primary"
+          color="neutral"
           activeVariant="subtle"
           v-for="vehicle in vehicles"
           :key="vehicle.vehicleData.id"
