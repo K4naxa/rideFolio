@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { authClient } from "@/lib/authClient";
 import { RegisterSchema } from "@repo/validation";
-import { useForm } from "vee-validate";
 import { computed, reactive, ref, useTemplateRef } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { toast } from "vue-sonner";
@@ -37,15 +36,6 @@ const authError = ref<string | null>(null);
 
 type RegisterFormValues = z.infer<typeof refinedSchema>;
 const formRef = useTemplateRef("form");
-const form = useForm<RegisterFormValues>({
-  validationSchema: refinedSchema,
-  initialValues: {
-    username: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  },
-});
 
 function clearAuthError() {
   authError.value = null;
