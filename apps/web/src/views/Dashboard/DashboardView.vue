@@ -12,7 +12,7 @@ import QuickLinkSection from "./components/QuickLinkSection.vue";
 <template>
   <MobileHeader title="Dashboard" show-notifications />
 
-  <UContainer class="gaps-lg flex flex-col py-4 sm:py-6">
+  <UContainer class="gaps-lg flex flex-col">
     <VehicleScrollArea size="lg" />
 
     <!-- Main 2-col grid -->
