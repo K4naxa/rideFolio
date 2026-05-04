@@ -16,7 +16,7 @@ const shouldRenderDetails = computed(() => {
 </script>
 
 <template>
-  <div class="mb-2 w-full md:mb-3 lg:mb-6" data-cy="vehicle-hero">
+  <div class="w-full" data-cy="vehicle-hero">
     <div class="relative h-60 overflow-hidden">
       <VehicleAvatar
         :image="currentVehicle?.vehicleData.image"
@@ -27,7 +27,7 @@ const shouldRenderDetails = computed(() => {
     </div>
 
     <div class="relative z-10 -mt-14">
-      <UContainer>
+      <UContainer class="py-0!">
         <div class="flex w-full gap-8">
           <VehicleAvatar
             :image="currentVehicle?.vehicleData.image"
