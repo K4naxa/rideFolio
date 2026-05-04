@@ -125,11 +125,7 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
 </script>
 
 <template>
-  <UDashboardSidebar
-    v-if="!isMobile"
-    resizable
-    :ui="{ root: 'min-w-72 max-w-[85dwv] ', footer: 'border-t border-default' }"
-  >
+  <USidebar v-if="!isMobile" resizable :ui="{ root: '' }">
     <template #header>
       <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -140,12 +136,12 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
       </div>
     </template>
 
-    <template #default="{ collapsed }">
+    <template #default>
       <SidebarCreateLogPopover v-if="!isMobile" />
 
-      <UNavigationMenu :collapsed="collapsed" :items="items[0]" orientation="vertical" />
+      <UNavigationMenu :items="items[0]" orientation="vertical" />
 
-      <UNavigationMenu :collapsed="collapsed" :items="vehicleItems" orientation="vertical">
+      <UNavigationMenu :items="vehicleItems" orientation="vertical">
         <template #vehicles-trailing>
           <UButton
             icon="i-lucide-plus"
@@ -158,7 +154,7 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
         </template>
       </UNavigationMenu>
 
-      <UNavigationMenu :collapsed="collapsed" :items="groupItems" orientation="vertical">
+      <UNavigationMenu :items="groupItems" orientation="vertical">
         <template #groups-trailing>
           <UButton
             icon="i-lucide-plus"
@@ -171,13 +167,13 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
         </template>
       </UNavigationMenu>
 
-      <UNavigationMenu :collapsed="collapsed" :items="utilityItems" orientation="vertical" class="mt-auto" />
+      <UNavigationMenu :items="utilityItems" orientation="vertical" class="mt-auto" />
     </template>
 
     <template #footer>
       <NavUser />
     </template>
-  </UDashboardSidebar>
+  </USidebar>
 
   <!--        &lt;!&ndash;  progress bar &ndash;&gt;-->
   <!--        <UProgress :modelValue="(entitlements.usedFileStorageBytes / entitlements.maxFileStorageBytes) * 100" />-->
