@@ -13,6 +13,7 @@ export function useVehicleCreate() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.entitlements });
     },
     onError: (error) => {
       toast.error("Error creating the Vehicle");
@@ -49,6 +50,7 @@ export function useVehicleDelete() {
     onSuccess: () => {
       toast.success("Vehicle deleted successfully");
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.entitlements });
     },
     onError: (error) => {
       toast.error("Failed to delete vehicle");
