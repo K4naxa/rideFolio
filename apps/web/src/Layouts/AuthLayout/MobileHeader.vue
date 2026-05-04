@@ -3,6 +3,7 @@ import NotificationTrigger from "@/components/notifications/NotificationTrigger.
 import Button from "@/components/ui/button/Button.vue";
 import Icon from "@/components/icons/Icon.vue";
 import { useRouter } from "vue-router";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
 interface Props {
   title?: string;
@@ -26,14 +27,17 @@ function handleBack() {
     router.push("/dashboard");
   }
 }
+
+const isMobile = useIsMobile();
 </script>
 
 <template>
   <Teleport to="#page-header-mobile" defer>
     <UDashboardNavbar
+      v-if="isMobile"
       :toggle="false"
       :ui="{
-        root: 'lg:hidden h-(--ui-header-height) ',
+        root: 'h-fit header-padding ',
         left: 'min-w-0 flex items-center gap-1',
         center: 'min-w-0 flex-1',
         right: 'flex items-center gap-1',
