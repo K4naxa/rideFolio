@@ -18,6 +18,7 @@ html {
 
 body {
   background-color: var(--ui-bg);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* !IMPORTANT: Fixes pixelation from downscaled images with object-cover */
@@ -364,10 +365,9 @@ img {
   }
 }
 
-@utility header-padding {
+@utility safe-top {
 
 padding-top: max(env(safe-area-inset-top, 0px), 0.75rem);
-  padding-bottom: 0.75rem;
 
 }
 
