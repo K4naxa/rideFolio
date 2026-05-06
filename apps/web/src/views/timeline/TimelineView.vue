@@ -194,8 +194,16 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
         </template>
 
         <template #footer="{ close }">
-          <UButton variant="outline" color="neutral" label="Clear filters" @click="clearAdvancedFilters(close)" />
-          <UButton label="Apply" @click="applyFilters(close)" />
+          <UButton
+            variant="outline"
+            size="lg"
+            color="neutral"
+            label="Clear filters"
+            class="justify-center"
+            @click="clearAdvancedFilters(close)"
+            v-if="advancedFilterCount > 0"
+          />
+          <UButton label="Apply" size="lg" class="justify-center" @click="applyFilters(close)" />
         </template>
       </ResponsivePopover>
     </template>
