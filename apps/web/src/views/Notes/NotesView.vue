@@ -96,7 +96,7 @@ const filteredNotes = computed(() => {
     </template>
   </MobileHeader>
 
-  <UContainer class="flex flex-1 flex-col pt-4 sm:pt-6">
+  <UContainer class="flex flex-1 flex-col">
     <header class="mb-4 hidden justify-between gap-4 md:flex">
       <h1>Your Notes</h1>
 
