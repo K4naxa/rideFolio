@@ -26,12 +26,12 @@ const { mutateAsync: sendGroupInvite } = useGroupInviteUser();
 //  Custom validation that extends the base Group invite schema,
 //  Validate that the user is not already a member of the group or an invitation has already been sent to this email,
 const validationSchema = GroupInviteSchema.refine(
-  (data) => !props.group.members.some((member) => member.user.email === data.email),
+  (data) => !props.group?.members.some((member) => member.user.email === data.email),
   {
     message: "This user is already a member of this group.",
     path: ["email"],
   },
-).refine((data) => !(props.group.invites ?? []).some((invite) => invite.email === data.email), {
+).refine((data) => !(props.group?.invites ?? []).some((invite) => invite.email === data.email), {
   message: "An invite has already been sent to this email.",
   path: ["email"],
 });
@@ -39,7 +39,7 @@ const validationSchema = GroupInviteSchema.refine(
 // Form variables
 const formEl = useTemplateRef("form");
 const initialValues = (): GroupInviteValues => ({
-  groupId: props.group.id,
+  groupId: props.group?.id ?? "",
   email: "",
   roleToGrant: "MEMBER",
 });
@@ -74,7 +74,7 @@ watch(open, (isOpen) => {
         :state="formState"
         @submit="onSubmit"
         class="space-y-4"
-        :validate-on="['submit']"
+        :validate-on="[]"
       >
         <UFormField name="email" label="Email">
           <UInput type="email" v-model="formState.email" placeholder="user@example.com" class="w-full" />
