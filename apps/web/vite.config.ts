@@ -22,18 +22,18 @@ export default defineConfig({
         },
         modal: {
           slots: {
-            overlay: "bg-black/50! backdrop-blur-sm",
+            overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
           },
         },
         slideover: {
           slots: {
-            header: "pt-[env(safe-area-inset-top)]",
+            content: "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
           },
         },
         drawer: {
           slots: {
-            content: "bg-background dark:bg-background/50 backdrop-blur-sm",
-            overlay: "bg-black/50! dark:bg-black/50! backdrop-blur-sm",
+            content: "bg-background dark:bg-background/70 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] ",
+            overlay: "bg-black/50! dark:bg-black/50! backdrop-blur-sm fixed top-0 bottom-0 right-0 left-0",
           },
         },
 
