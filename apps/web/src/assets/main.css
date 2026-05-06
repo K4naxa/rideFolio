@@ -626,3 +626,6 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.75rem);
   }
 }
 
+@utility drawer-max-h {
+  max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
+}

@@ -32,7 +32,7 @@ export default defineConfig({
         },
         drawer: {
           slots: {
-            content: "bg-background dark:bg-background/70 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] ",
+            content: "bg-background dark:bg-background/70 backdrop-blur-sm bottom-safe-area drawer-max-h! ",
             overlay: "bg-black/50! dark:bg-black/50! backdrop-blur-sm fixed top-0 bottom-0 right-0 left-0",
           },
         },
