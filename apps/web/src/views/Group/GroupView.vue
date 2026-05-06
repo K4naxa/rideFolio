@@ -604,7 +604,7 @@ async function handleRemoveMember() {
   </AlertDialog>
 
   <!-- Invite Modal -->
-  <GroupSendInviteModal v-if="data" v-model:open="showInviteModal" :group="data" />
+  <GroupSendInviteModal v-if="data" v-model="showInviteModal" :group="data" />
 
   <!-- Add vehicles form -->
   <GroupAddVehicleForm v-if="data" v-model:open="showAddVehicleModal" :group="data" />
