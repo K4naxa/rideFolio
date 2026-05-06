@@ -2,7 +2,6 @@
 import { Separator } from "@/components/ui/separator";
 import Icon from "@/components/icons/Icon.vue";
 
-import DrawerFooter from "../../../../components/ui/drawer/DrawerFooter.vue";
 import { ref } from "vue";
 import { type ModalType, useModalStore } from "@/stores/modal.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
@@ -32,49 +31,43 @@ function handleClose() {
 </script>
 
 <template>
-  <Drawer title="Me" v-model:open="isOpen" Description="">
-    <DrawerTrigger asChild>
-      <UButton
-        size="xl"
-        variant="link"
-        color="neutral"
-        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide"
-      >
-        <Icon name="user" class="size-6" />
-        <span>Me</span>
-      </UButton>
-    </DrawerTrigger>
+  <UDrawer v-model:open="isOpen" handleOnly>
+    <UButton
+      size="xl"
+      variant="link"
+      color="neutral"
+      class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide"
+    >
+      <Icon name="user" class="size-6" />
+      <span>Me</span>
+    </UButton>
 
-    <DrawerContent>
-      <DrawerHeader>
-        <div class="flex items-center justify-between gap-4">
-          <DrawerTitle>Me</DrawerTitle>
+    <template #header>
+      <div class="flex items-center justify-between gap-4">
+        <h2>Me</h2>
 
-          <UButton color="neutral" variant="ghost" icon="i-lucide-x" @click="isOpen = false" />
-        </div>
-      </DrawerHeader>
-      <div class="px-2.5">
-        <!-- User identity card -->
-        <div class="bg-elevated/50 flex items-center gap-4 rounded px-2 py-2">
-          <UAvatar class="size-12 rounded-lg" :alt="user?.name" :src="user?.image?.thumbnail.url" />
+        <UButton color="neutral" variant="ghost" icon="i-lucide-x" @click="isOpen = false" />
+      </div>
+    </template>
+    <template #body>
+      <!-- User identity card -->
+      <div class="bg-elevated/50 flex items-center gap-4 rounded px-2 py-2">
+        <UAvatar class="size-12 rounded-lg" :alt="user?.name" :src="user?.image?.thumbnail.url" />
 
-          <div class="w-full">
-            <div class="flex w-full items-center justify-between gap-4">
-              <p class="text-foreground truncate text-lg leading-tight font-semibold">
-                {{ user?.name }}
-              </p>
-              <UBadge variant="soft">{{ user?.subscriptionPlan.name }}</UBadge>
-            </div>
-            <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ user?.email }}</p>
+        <div class="w-full">
+          <div class="flex w-full items-center justify-between gap-4">
+            <p class="text-foreground truncate text-lg leading-tight font-semibold">
+              {{ user?.name }}
+            </p>
+            <UBadge variant="soft">{{ user?.subscriptionPlan.name }}</UBadge>
           </div>
+          <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ user?.email }}</p>
         </div>
       </div>
 
       <!-- Workspace -->
       <nav class="mt-4 flex flex-col py-1">
-        <p class="text-muted-foreground px-4 pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">
-          Workspace
-        </p>
+        <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Workspace</p>
         <UButton variant="link" size="xl" active-color="primary" color="neutral" to="/notes" @click="isOpen = false">
           <Icon name="notes" />
           <span>Notes</span>
@@ -88,9 +81,7 @@ function handleClose() {
 
       <!-- Account -->
       <nav class="flex flex-col py-1">
-        <p class="text-muted-foreground px-4 pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">
-          Account
-        </p>
+        <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Account</p>
         <UButton variant="link" size="xl" color="neutral" @click="handleModalOpen('my-plan')">
           <Icon name="billing" />
           <span>My Plan</span>
@@ -108,7 +99,7 @@ function handleClose() {
       <Separator />
 
       <!-- Appearance -->
-      <div class="text-foreground/80 flex items-center justify-between gap-3 px-4 py-2.5 font-medium">
+      <div class="text-foreground/80 flex items-center justify-between gap-3 py-2.5 font-medium">
         <span class="flex items-center gap-3">
           <Icon name="lightMode" />
           Display Theme
@@ -118,11 +109,9 @@ function handleClose() {
 
       <Separator />
 
-      <DrawerFooter class="p-0">
-        <UButton variant="link" size="xl" color="error" icon="i-lucide-log-out" label="Log out" @click="handleLogout" />
-      </DrawerFooter>
-    </DrawerContent>
-  </Drawer>
+      <UButton variant="ghost" size="xl" color="error" icon="i-lucide-log-out" label="Log out" @click="handleLogout" />
+    </template>
+  </UDrawer>
 </template>
 
 <style scoped></style>

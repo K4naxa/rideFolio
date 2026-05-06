@@ -116,7 +116,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
 </script>
 
 <template>
-  <UContainer class="flex min-h-dvh max-w-xl flex-col pt-4 sm:pt-6">
+  <UContainer class="flex h-full min-h-svh max-w-xl flex-col">
     <!-- Top bar: [back]  step label  [skip] + progress bar below -->
     <header class="pb-8">
       <div class="flex h-9 items-center gap-2">

@@ -8,8 +8,6 @@
     <link rel="manifest" href="/site.webmanifest"/>
     <meta name="color-scheme" content="light dark">
 
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#B98D46"/>
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0C0B09FF"/>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 
@@ -20,12 +18,12 @@
     <style>
         /* Apply dark background immediately if dark theme */
         html.dark {
-            background-color: #0a0a0a; /* Your dark background color */
+            background-color: var(--ui-bg); /* Your dark background color */
             color-scheme: dark;
         }
 
         html.light {
-            background-color: #ffffff; /* Your light background color */
+            background-color: var(--ui-bg); /* Your light background color */
             color-scheme: light;
         }
 

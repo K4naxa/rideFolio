@@ -18,16 +18,22 @@ export default defineConfig({
           neutral: "new" as "neutral",
         },
         container: {
-          base: "max-w-370",
+          base: "max-w-370 p-4 sm:p-6 lg:p-8",
         },
         modal: {
           slots: {
-            overlay: "bg-black/50! backdrop-blur-sm",
+            overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
+          },
+        },
+        slideover: {
+          slots: {
+            content: "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
           },
         },
         drawer: {
           slots: {
-            overlay: "bg-black/50! backdrop-blur-sm",
+            content: "bg-background dark:bg-background/70 backdrop-blur-sm bottom-safe-area drawer-max-h! ",
+            overlay: "bg-black/50! dark:bg-black/50! backdrop-blur-sm fixed top-0 bottom-0 right-0 left-0",
           },
         },
 

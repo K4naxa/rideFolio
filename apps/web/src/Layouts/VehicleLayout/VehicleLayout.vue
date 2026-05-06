@@ -54,36 +54,17 @@ const { style } = useScrollShadow(scrollEl, { orientation: "horizontal" });
   <div class="flex min-w-0 flex-1 flex-col">
     <VehicleHero />
 
-    <UContainer>
+    <UContainer class="pb-0!">
       <!-- Vehicle navigation tabs -->
-      <nav class="bg-background sticky top-0 z-10 md:static">
-        <!-- Mobile nav -->
-        <!--      <div class="w-full">-->
-        <!--        <ScrollableNav class="flex w-full gap-2">-->
-        <!--          <UButton-->
-        <!--            :to="tab.to"-->
-        <!--            v-for="tab in VEHICLE_TABS"-->
-        <!--            :key="tab.id"-->
-        <!--            draggable="false"-->
-        <!--            variant="outline"-->
-        <!--            color="neutral"-->
-        <!--            :icon="tab.icon"-->
-        <!--            :label="tab.label"-->
-        <!--            exact-->
-        <!--            active-color="primary"-->
-        <!--            active-variant="solid"-->
-        <!--          />-->
-        <!--        </ScrollableNav>-->
-        <!--      </div>-->
-
+      <nav class="bg-background/50 sticky top-[var(--header-height)] z-10 backdrop-blur-sm">
         <UDashboardToolbar ref="toolbarRef" :style="style" class="scrollbar-none -mx-4 overflow-x-auto sm:-mx-6">
           <UNavigationMenu :items="VEHICLE_TABS" highlight orientation="horizontal" class="-mx-2" />
         </UDashboardToolbar>
       </nav>
-      <!-- Vehicle pages -->
-      <main class="mt-8 flex flex-1 flex-col pb-4">
-        <RouterView />
-      </main>
+    </UContainer>
+    <!-- Vehicle pages -->
+    <UContainer class="flex flex-1 flex-col">
+      <RouterView />
     </UContainer>
   </div>
 </template>

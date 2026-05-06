@@ -144,14 +144,14 @@ async function handleRemoveMember() {
 }
 </script>
 
-<template lang="html">
+<template>
   <MobileHeader :title="data?.name">
     <template #actions>
       <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
     </template>
   </MobileHeader>
 
-  <UContainer class="pt-4 sm:pt-6">
+  <UContainer>
     <!-- Loading State -->
     <div v-if="isLoading" class="flex flex-col items-center py-20">
       <Spinner class="text-muted-foreground size-8" />
@@ -604,7 +604,7 @@ async function handleRemoveMember() {
   </AlertDialog>
 
   <!-- Invite Modal -->
-  <GroupSendInviteModal v-if="data" v-model:open="showInviteModal" :group="data" />
+  <GroupSendInviteModal v-if="data" v-model="showInviteModal" :group="data" />
 
   <!-- Add vehicles form -->
   <GroupAddVehicleForm v-if="data" v-model:open="showAddVehicleModal" :group="data" />

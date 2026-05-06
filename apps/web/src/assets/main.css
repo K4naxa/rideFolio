@@ -11,7 +11,14 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   /*  hide scroll bar on mobile */
+  background-color: var(--ui-bg);
+
   @apply scrollbar-none md:scrollbar-thin;
+}
+
+body {
+  background-color: var(--ui-bg);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* !IMPORTANT: Fixes pixelation from downscaled images with object-cover */
@@ -358,6 +365,12 @@ img {
   }
 }
 
+@utility safe-top {
+
+padding-top: max(env(safe-area-inset-top, 0px), 0.75rem);
+
+}
+
 @utility bottom-safe-area {
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
 
@@ -613,38 +626,6 @@ img {
   }
 }
 
-
-/* Smooth theme transitions using CSS custom properties */
-
-html.theme-transitioning {
-  /* Transition all CSS custom properties for smooth theme changes */
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1),
-  border-color 250ms cubic-bezier(0.4, 0, 0.2, 1),
-  color 250ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Apply smooth transitions to specific high-impact elements only */
-
-.transition-colors-safe {
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-  background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-  border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* When theme is transitioning, disable element-level transitions */
-html.theme-transitioning .transition-colors-safe {
-  transition: none !important;
-}
-
-html.theme-transitioning,
-html.theme-transitioning a,
-html.theme-transitioning [class*="bg-"],
-html.theme-transitioning [class*="text-"],
-html.theme-transitioning [class*="divide-"],
-html.theme-transitioning [class*="border-"] {
-  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1),
-  border-color 250ms cubic-bezier(0.4, 0, 0.2, 1),
-  color 250ms cubic-bezier(0.4, 0, 0.2, 1),
-  fill 250ms cubic-bezier(0.4, 0, 0.2, 1),
-  stroke 250ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+@utility drawer-max-h {
+  max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
 }

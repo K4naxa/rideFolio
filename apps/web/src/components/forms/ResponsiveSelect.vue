@@ -73,64 +73,65 @@ function handleSelect(selectedValue: string) {
 
 <template>
   <!-- Desktop -->
-  <Label v-if="label" class="group-aria-invalid:text-destructive mb-1 ml-1 font-medium">{{ label }}</Label>
+  <div class="group relative flex flex-col gap-1" :class="props.contentClass">
+    <Label v-if="label" class="group-aria-invalid:text-destructive mb-1 ml-1 font-medium">{{ label }}</Label>
 
-  <USelect
-    v-model:open="isOpen"
-    v-if="!isMobile"
-    :items="props.options"
-    :variant="variant"
-    :color="color"
-    v-model="modelValue"
-    :class="props.triggerClass"
-    :placeholder="placeholder"
-    size="xl"
-  >
-    <template #item="{ item }">
-      <Icon :name="item?.icon" v-if="item && item.icon" class="h-4 w-4" />
-      <span v-else-if="item?.symbol" class="text-muted-foreground">{{ item?.symbol }}</span>
-      {{ item?.label }}
-    </template>
-  </USelect>
-
-  <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" class="w-full" handleOnly>
-    <UButton
+    <USelect
+      v-model:open="isOpen"
+      v-if="!isMobile"
+      :items="props.options"
       :variant="variant"
-      :color="color"
+      v-model="modelValue"
+      :class="props.triggerClass"
+      :placeholder="placeholder"
       size="xl"
-      class="justify-start"
-      :class="cn('w-fit justify-start', props.triggerClass)"
     >
-      <span v-if="selectedOption">{{ selectedOption.label }}</span>
-      <span class="text-dimmed text- font-normal" v-else>{{ placeholder }}</span>
-
-      <template #trailing>
-        <Icon name="chevronDown" class="ml-auto h-4 w-4 shrink-0 opacity-50" />
+      <template #item="{ item }">
+        <Icon :name="item?.icon" v-if="item && item.icon" class="h-4 w-4" />
+        <span v-else-if="item?.symbol" class="text-muted-foreground">{{ item?.symbol }}</span>
+        {{ item?.label }}
       </template>
-    </UButton>
+    </USelect>
 
-    <template #body>
-      <div class="flex flex-col gap-1 overflow-y-auto overscroll-contain pb-2">
-        <UButton
-          v-for="option in props.options"
-          :key="option.value"
-          :label="option.label"
-          :value="option.value"
-          :active="option.value === modelValue"
-          @click="handleSelect(option.value)"
-          variant="link"
-          size="xl"
-          class="text-lg"
-          color="neutral"
-          active-color="primary"
-          activeVariant="subtle"
-        >
-          <template #leading>
-            <Icon :name="option.icon" v-if="option.icon" class="h-4 w-4" />
-            <span v-if="option.symbol" class="text-muted-foreground">{{ option.symbol }}</span>
-          </template>
-        </UButton>
-      </div>
-    </template>
-  </UDrawer>
+    <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" handleOnly>
+      <UButton
+        :variant="variant"
+        :color="color"
+        size="xl"
+        class="justify-start"
+        :class="cn('w-fit justify-start', props.triggerClass)"
+      >
+        <span v-if="selectedOption">{{ selectedOption.label }}</span>
+        <span class="text-dimmed text- font-normal" v-else>{{ placeholder }}</span>
+
+        <template #trailing>
+          <Icon name="chevronDown" class="ml-auto h-4 w-4 shrink-0 opacity-50" />
+        </template>
+      </UButton>
+
+      <template #body>
+        <div class="flex flex-col gap-1 overflow-y-auto pb-2">
+          <UButton
+            v-for="option in props.options"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+            :active="option.value === modelValue"
+            @click="handleSelect(option.value)"
+            variant="link"
+            size="xl"
+            class="text-lg"
+            color="neutral"
+            active-color="primary"
+            activeVariant="subtle"
+          >
+            <template #leading>
+              <Icon :name="option.icon" v-if="option.icon" class="h-4 w-4" />
+              <span v-if="option.symbol" class="text-muted-foreground">{{ option.symbol }}</span>
+            </template>
+          </UButton>
+        </div>
+      </template>
+    </UDrawer>
+  </div>
 </template>

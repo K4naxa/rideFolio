@@ -12,7 +12,7 @@ const isMobile = useIsMobile();
 
 <template>
   <section v-if="isMobile">
-    <div class="bottom-safe-area grid grid-cols-5 items-center border-t px-1 pt-1">
+    <div class="grid grid-cols-5 items-center border-t px-1 pt-1">
       <!-- Dashboard -->
       <UButton
         variant="link"
