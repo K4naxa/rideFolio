@@ -4,6 +4,7 @@ import Button from "@/components/ui/button/Button.vue";
 import Icon from "@/components/icons/Icon.vue";
 import { useRouter } from "vue-router";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { useSlots } from "vue";
 
 interface Props {
   title?: string;
@@ -29,42 +30,32 @@ function handleBack() {
 }
 
 const isMobile = useIsMobile();
+const slots = useSlots();
 </script>
 
 <template>
-  <Teleport to="#page-header-mobile" defer>
-    <UDashboardNavbar
-      v-if="isMobile"
-      :toggle="false"
-      :ui="{
-        root: 'h-fit header-padding ',
-        left: 'min-w-0 flex items-center gap-1',
-        center: 'min-w-0 flex-1',
-        right: 'flex items-center gap-1',
-      }"
-    >
-      <template #leading>
+  <Teleport v-if="isMobile" to="#page-header-mobile" defer>
+    <div class="flex h-fit items-center gap-2 px-3 sm:px-4">
+      <div v-if="slots.leading || showBack || showNotifications" class="flex items-center gap-1">
         <slot name="leading">
           <Button v-if="showBack" variant="ghost" size="icon" aria-label="Go back" class="-ml-1" @click="handleBack">
             <Icon name="chevronLeft" class="size-5" />
           </Button>
           <NotificationTrigger v-else-if="showNotifications" />
         </slot>
-      </template>
+      </div>
 
-      <template #title>
+      <div v-if="props.title || slots.title" class="flex items-center gap-2">
         <slot name="title">
           <h1 v-if="title" class="truncate text-lg leading-tight font-medium">
             {{ title }}
           </h1>
         </slot>
-      </template>
+      </div>
 
-      <template #right>
-        <div class="flex items-center gap-2">
-          <slot name="actions" />
-        </div>
-      </template>
-    </UDashboardNavbar>
+      <div v-if="slots.actions" class="ml-auto flex w-fit items-center gap-2">
+        <slot name="actions" />
+      </div>
+    </div>
   </Teleport>
 </template>
