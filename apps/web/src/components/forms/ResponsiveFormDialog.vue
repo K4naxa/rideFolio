@@ -41,7 +41,7 @@ const dismissGuard = useExtensionSafeDismiss();
     :description="description"
     handle-only
     :ui="{
-      content: 'bottom-safe-area',
+      content: 'bottom-safe-area max-h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)]',
       container: 'gap-0 p-0',
       header: 'border-b border-default px-4 pb-3',
       body: 'flex-1 overflow-y-auto overscroll-contain px-4 py-4',
