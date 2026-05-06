@@ -110,7 +110,7 @@ function handleSelect(selectedValue: string) {
       </UButton>
 
       <template #body>
-        <div class="flex flex-col gap-1 overflow-y-auto overscroll-contain pb-2">
+        <div class="flex flex-col gap-1 overflow-y-auto pb-2">
           <UButton
             v-for="option in props.options"
             :key="option.value"
