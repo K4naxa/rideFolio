@@ -66,10 +66,10 @@ const dismissGuard = useExtensionSafeDismiss();
     <!--      Content -->
     <template #body>
       <slot />
-    </template>
 
-    <template v-if="$slots.footer" #footer>
-      <slot name="footer" />
+      <div v-if="$slots.footer" class="mt-6 grid gap-2 [&_button]:justify-center">
+        <slot name="footer" />
+      </div>
     </template>
   </UDrawer>
 
