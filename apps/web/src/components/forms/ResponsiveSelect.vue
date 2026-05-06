@@ -73,7 +73,7 @@ function handleSelect(selectedValue: string) {
 
 <template>
   <!-- Desktop -->
-  <div class="group relative flex w-full flex-col gap-1" :class="props.contentClass">
+  <div class="group relative flex flex-col gap-1" :class="props.contentClass">
     <Label v-if="label" class="group-aria-invalid:text-destructive mb-1 ml-1 font-medium">{{ label }}</Label>
 
     <USelect
@@ -93,14 +93,7 @@ function handleSelect(selectedValue: string) {
       </template>
     </USelect>
 
-    <UDrawer
-      v-else
-      v-model:open="isOpen"
-      :title="props.title"
-      :description="props.description"
-      class="w-full"
-      handleOnly
-    >
+    <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" handleOnly>
       <UButton
         :variant="variant"
         :color="color"
