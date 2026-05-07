@@ -2,7 +2,7 @@
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useModalStore } from "@/stores/modal.ts";
-import { computed, ref } from "vue";
+import { ref } from "vue";
 import { useVehicleDelete } from "@/lib/queries/vehicles/vehicle-mutations.ts";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useRouter } from "vue-router";
@@ -25,12 +25,6 @@ async function handleConfirmDelete() {
   await deleteVehicle(currentVehicleId.value);
   await router.push("/dashboard");
 }
-
-const deleteModalDescription = computed(() =>
-  currentVehicle.value?.vehicleData.name
-    ? `Are you sure you want to delete <b>${currentVehicle.value.vehicleData.name}</b>? <br/> This action cannot be undone.`
-    : "Are you sure you want to delete this vehicle? This action cannot be undone.",
-);
 </script>
 
 <template>
@@ -67,7 +61,11 @@ const deleteModalDescription = computed(() =>
     confirmText="Delete"
     confirmColor="error"
   >
-    {{ deleteModalDescription }}
+    <p v-if="currentVehicle?.vehicleData.name">
+      Are you sure you want to delete <strong> {{ currentVehicle.vehicleData.name }} </strong>? <br />
+      This action cannot be undone.
+    </p>
+    <p v-else>Are you sure you want to delete this vehicle? This action cannot be undone.</p>
   </AlertDialog>
 </template>
 
