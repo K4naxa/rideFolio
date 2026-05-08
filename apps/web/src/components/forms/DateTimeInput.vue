@@ -25,7 +25,7 @@ import {
 } from "@internationalized/date";
 
 const isMobile = useIsMobile();
-const model = defineModel<Date | null>({ required: true });
+const model = defineModel<Date | undefined>({ required: true });
 const open = ref(false);
 
 const props = withDefaults(
