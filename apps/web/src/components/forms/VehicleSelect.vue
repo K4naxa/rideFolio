@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes, ref } from "vue";
-import Button from "../ui/button/Button.vue";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import DropdownMenuTrigger from "@/components/ui/dropdown-menu/DropdownMenuTrigger.vue";
@@ -9,15 +8,9 @@ import DropdownMenu from "@/components/ui/dropdown-menu/DropdownMenu.vue";
 import DropdownMenuContent from "@/components/ui/dropdown-menu/DropdownMenuContent.vue";
 import Empty from "@/components/ui/empty/Empty.vue";
 import EmptyDescription from "@/components/ui/empty/EmptyDescription.vue";
-import Drawer from "@/components/ui/drawer/Drawer.vue";
-import DrawerTrigger from "@/components/ui/drawer/DrawerTrigger.vue";
-import DrawerContent from "@/components/ui/drawer/DrawerContent.vue";
-import DrawerHeader from "@/components/ui/drawer/DrawerHeader.vue";
-import DrawerTitle from "@/components/ui/drawer/DrawerTitle.vue";
-import DrawerDescription from "@/components/ui/drawer/DrawerDescription.vue";
+
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import DrawerFooter from "@/components/ui/drawer/DrawerFooter.vue";
-import DrawerClose from "@/components/ui/drawer/DrawerClose.vue";
+
 import { cn } from "@/lib/utils.ts";
 
 interface VehicleSelectProps {
@@ -113,58 +106,49 @@ function handleSelect(value: string) {
   </template>
 
   <!-- Mobile Drawer -->
-  <template v-else>
-    <Drawer v-model:open="isOpen">
-      <DrawerTrigger as-child>
-        <button
-          type="button"
-          :class="
-            selectedVehicle
-              ? cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)
-              : cn('inputField justify-between', props.triggerClass)
-          "
+  <UDrawer v-else v-model:open="isOpen" title="Select a vehicle" :description="props.description" nested>
+    <button
+      type="button"
+      :class="
+        selectedVehicle
+          ? cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!', props.triggerClass)
+          : cn('inputField justify-between', props.triggerClass)
+      "
+    >
+      <template v-if="selectedVehicle">
+        <VehicleItem :vehicle="selectedVehicle.vehicleData" variant="small" />
+      </template>
+      <template v-else>
+        <span class="text-muted-foreground py-2">{{ placeholder }}</span>
+      </template>
+      <Icon name="chevronDown" :class="['text-muted-foreground', selectedVehicle && 'mr-2']" />
+    </button>
+    <template #body>
+      <ul v-if="filteredVehicles.length > 0" class="px-3 pb-4">
+        <li
+          v-for="vehicle in filteredVehicles"
+          :key="vehicle.vehicleData.id"
+          @click="handleSelect(vehicle.vehicleData.id)"
+          class="bg-card flex cursor-pointer items-center justify-between gap-2 rounded"
         >
-          <template v-if="selectedVehicle">
-            <VehicleItem :vehicle="selectedVehicle.vehicleData" variant="small" />
-          </template>
-          <template v-else>
-            <span class="text-muted-foreground py-2">{{ placeholder }}</span>
-          </template>
-          <Icon name="chevronDown" :class="['text-muted-foreground', selectedVehicle && 'mr-2']" />
-        </button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader class="text-left">
-          <DrawerTitle>Select a Vehicle</DrawerTitle>
-          <DrawerDescription v-if="description"> {{ description }} </DrawerDescription>
-        </DrawerHeader>
-        <ul v-if="filteredVehicles.length > 0" class="px-3 pb-4">
-          <li
-            v-for="vehicle in filteredVehicles"
+          <VehicleItem
+            variant="small"
+            :is-active="vehicle.vehicleData.id === props.value"
             :key="vehicle.vehicleData.id"
-            @click="handleSelect(vehicle.vehicleData.id)"
-            class="bg-card flex cursor-pointer items-center justify-between gap-2 rounded"
-          >
-            <VehicleItem
-              variant="small"
-              :is-active="vehicle.vehicleData.id === props.value"
-              :key="vehicle.vehicleData.id"
-              :vehicle="vehicle.vehicleData"
-              class=""
-            />
-            <Icon
-              name="check"
-              v-if="selectedVehicle?.vehicleData.id === vehicle.vehicleData.id"
-              class="text-muted-foreground mr-2"
-            />
-          </li>
-        </ul>
-        <DrawerFooter>
-          <DrawerClose as-child>
-            <Button variant="outline">Cancel</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  </template>
+            :vehicle="vehicle.vehicleData"
+            class=""
+          />
+          <Icon
+            name="check"
+            v-if="selectedVehicle?.vehicleData.id === vehicle.vehicleData.id"
+            class="text-muted-foreground mr-2"
+          />
+        </li>
+      </ul>
+      <UEmpty v-else class="p-12!" title="No vehicles" description="Create your first vehicle to see it here" />
+    </template>
+    <template #footer>
+      <UButton color="neutral" class="w-full justify-center" size="lg" variant="outline">Cancel</UButton>
+    </template>
+  </UDrawer>
 </template>
