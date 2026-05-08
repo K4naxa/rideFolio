@@ -14,10 +14,14 @@ const props = defineProps<{
   initialValue?: Date;
   validateOnChange?: boolean;
 }>();
-const { value, errorMessage, handleChange, handleBlur } = useField(() => props.name, props.validator, {
-  initialValue: props.initialValue ?? null,
-  validateOnValueUpdate: props.validateOnChange ?? false,
-});
+const { value, errorMessage, handleChange, handleBlur } = useField<Date | undefined>(
+  () => props.name,
+  props.validator,
+  {
+    initialValue: props.initialValue ?? undefined,
+    validateOnValueUpdate: props.validateOnChange ?? false,
+  },
+);
 </script>
 
 <template>

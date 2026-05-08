@@ -46,8 +46,8 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: "update:modelValue", value: Date | null): void;
-  (e: "change", value: Date | null): void;
+  (e: "update:modelValue", value: Date | undefined): void;
+  (e: "change", value: Date | undefined): void;
 }>();
 
 const df = computed(
@@ -65,7 +65,7 @@ const formattedDate = computed(() => {
 function handleDateSelect(val: DateValue | undefined) {
   selectedDate.value = val;
 
-  const newDate = val ? val.toDate(getLocalTimeZone()) : null;
+  const newDate = val ? val.toDate(getLocalTimeZone()) : undefined;
 
   if (newDate) {
     const current = model.value || new Date();
