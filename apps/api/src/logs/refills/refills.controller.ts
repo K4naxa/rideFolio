@@ -23,8 +23,7 @@ export class RefillsController {
     @Body(new ZodValidationPipe(RefillSchema as ZodType))
     refillDto: RefillSchemaOutput,
   ) {
-    await this.refillService.createRefill(SessionUser, refillDto);
-    return { status: 'success' };
+    return await this.refillService.createRefill(SessionUser, refillDto);
   }
 
   @Put(':refillId')

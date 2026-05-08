@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import type { RefillSchemaInput, TAccessibleVehicle } from "@repo/validation";
+import type { RefillSchemaOutput, TAccessibleVehicle, TRefillForClient } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { toast } from "vue-sonner";
 
@@ -8,8 +8,8 @@ export function useRefillCreate() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["create-refill"],
-    mutationFn: async (data: RefillSchemaInput) => {
-      const response = await api.post("/refills", data);
+    mutationFn: async (data: RefillSchemaOutput): Promise<TRefillForClient> => {
+      const response = await api.post<TRefillForClient>("/refills", data);
       return response.data;
     },
     onSuccess(_, variables) {

@@ -1,232 +1,439 @@
 <script setup lang="ts">
-import FormVehicleSelect from "@/components/forms/FormVehicleSelect.vue";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import FormError from "@/components/forms/FormError.vue";
+import Icon from "@/components/icons/Icon.vue";
+
 import { useModalStore } from "@/stores/modal";
-import { RefillSchema } from "@repo/validation";
-import { Field, useForm } from "vee-validate";
-import { computed, ref, watch } from "vue";
-import { toast } from "vue-sonner";
-import Switch from "@/components/ui/switch/Switch.vue";
-import Textarea from "@/components/ui/textarea/Textarea.vue";
+import { RefillSchema, type RefillSchemaInput, type RefillSchemaOutput, type TRefillForClient } from "@repo/validation";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import Button from "@/components/ui/button/Button.vue";
-import Spinner from "@/components/ui/spinner/Spinner.vue";
-import { useRefillCreate } from "@/lib/queries/refills/refill-mutations";
-import { AxiosError } from "axios";
 import { useSelectedVehicle } from "@/lib/composables/useSelectedVehicle";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
-import Icon from "@/components/icons/Icon.vue";
-import FormInput from "@/components/forms/FormInput.vue";
-import FormError from "@/components/forms/FormError.vue";
-import FormDateTimeInput from "@/components/forms/FormDateTimeInput.vue";
+import { useRefillCreate } from "@/lib/queries/refills/refill-mutations";
+import { formatDateTime } from "@/lib/utils";
+
+import { computed, reactive, ref, useTemplateRef, watch } from "vue";
+import { AxiosError } from "axios";
+import type { FormSubmitEvent } from "@nuxt/ui";
+import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { currencySymbol, preferredVolumeUnit } = useCurrentUser();
-
 const { mutateAsync: createRefill } = useRefillCreate();
+
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createRefill");
 const handleClose = () => modalStore.onClose();
 
+const formError = ref<string | null>(null);
+const successData = ref<TRefillForClient | null>(null);
+
+const initialValues = (): RefillSchemaInput => ({
+  fullRefill: true,
+  skippedRefill: false,
+  fuelAmount: NaN,
+  pricePerUnit: undefined,
+  costTotal: undefined,
+  notes: undefined,
+  date: new Date(),
+  vehicleId: currentVehicleId.value ?? "",
+  odometer: NaN,
+});
+
+const formEl = useTemplateRef("form");
+const formState = reactive<RefillSchemaInput>(initialValues());
+
 const { selectedVehicleLastRefillOdometer, selectedVehicleOdometerUnit } = useSelectedVehicle(
-  computed(() => values.vehicleId),
+  computed(() => formState.vehicleId),
 );
 
-const formError = ref<string | null>(null);
-
-const { handleSubmit, resetForm, isSubmitting, values, setFieldValue, setFieldError } = useForm({
-  validationSchema: RefillSchema,
-  name: "Refill Form",
-
-  initialValues: {
-    fullRefill: true,
-    skippedRefill: false,
-    date: new Date(),
-    vehicleId: currentVehicleId.value,
-  },
-});
-
-const onSubmit = handleSubmit(async (values) => {
+async function onSubmit(event: FormSubmitEvent<RefillSchemaOutput>) {
   formError.value = null;
-  await createRefill(values, {
-    onSuccess: () => {
-      toast.success("Refill created successfully");
-      handleClose();
-    },
-    onError: (error) => {
-      const data = (error as AxiosError<{ message?: string; field?: string }>).response?.data;
-      if (data?.field === "odometer") {
-        setFieldError("odometer", data.message);
-      }
-      formError.value = data?.message || "Something went wrong. Please try again.";
-    },
-  });
-});
+  try {
+    successData.value = await createRefill(event.data);
+  } catch (error) {
+    const data = (error as AxiosError<{ message?: string; field?: string }>).response?.data;
+    if (data?.field === "odometer") {
+      formEl.value?.setErrors([{ name: "odometer", message: data.message ?? "Invalid odometer value" }]);
+    }
+    formError.value = data?.message || "Something went wrong. Please try again.";
+  }
+}
 
-// FUNCTIONS FOR CALCULATION HANDLING
-const handleFuelAmountChange = (value: string | number) => {
-  const fuelAmount = typeof value === "string" ? parseFloat(value) : value;
-  setFieldValue("fuelAmount", isNaN(fuelAmount) ? null : fuelAmount, true);
-  const pricePerUnit = Number(values.pricePerUnit);
+const handleFuelAmountChange = (value: number) => {
+  const fuelAmount = value;
+  formState.fuelAmount = fuelAmount;
+  const pricePerUnit = Number(formState.pricePerUnit);
   if (!isNaN(fuelAmount) && pricePerUnit) {
-    setFieldValue("costTotal", parseFloat((fuelAmount * pricePerUnit).toFixed(2)), true);
+    formState.costTotal = parseFloat((fuelAmount * pricePerUnit).toFixed(2));
   }
 };
 
-const handlePricePerUnitChange = (value: string | number) => {
-  const pricePerUnit = typeof value === "string" ? parseFloat(value) : value;
-  setFieldValue("pricePerUnit", isNaN(pricePerUnit) ? null : pricePerUnit, true);
-  const fuelAmount = Number(values.fuelAmount);
+const handlePricePerUnitChange = (value: number) => {
+  const pricePerUnit = value;
+  formState.pricePerUnit = isNaN(pricePerUnit) ? undefined : pricePerUnit;
+  const fuelAmount = Number(formState.fuelAmount);
   if (!isNaN(pricePerUnit) && fuelAmount) {
-    setFieldValue("costTotal", parseFloat((fuelAmount * pricePerUnit).toFixed(2)), true);
+    formState.costTotal = parseFloat((fuelAmount * pricePerUnit).toFixed(2));
   }
 };
 
-const handleCostTotalChange = (value: string | number) => {
-  const totalCost = typeof value === "string" ? parseFloat(value) : value;
-  setFieldValue("costTotal", isNaN(totalCost) ? null : totalCost, true);
-  const fuelAmount = Number(values.fuelAmount);
+const handleCostTotalChange = (value: number) => {
+  const totalCost = value;
+  formState.costTotal = isNaN(totalCost) ? undefined : totalCost;
+  const fuelAmount = Number(formState.fuelAmount);
   if (!isNaN(totalCost) && fuelAmount && fuelAmount > 0) {
-    setFieldValue("pricePerUnit", parseFloat((totalCost / fuelAmount).toFixed(3)), true);
+    formState.pricePerUnit = parseFloat((totalCost / fuelAmount).toFixed(3));
   }
 };
 
 watch(isModalOpen, (open) => {
-  if (open) {
-    formError.value = null;
-    if (currentVehicleId.value)
-      resetForm({
-        values: {
-          ...values,
-          vehicleId: currentVehicleId.value,
-          date: new Date(),
-          fullRefill: true,
-          skippedRefill: false,
-        },
-      });
-    else
-      resetForm({
-        values: {
-          ...values,
-          vehicleId: "",
-          date: new Date(),
-          fullRefill: true,
-          skippedRefill: false,
-        },
-      });
-  }
+  if (!open) return;
+  formError.value = null;
+  successData.value = null;
+  Object.assign(formState, initialValues());
+  formEl.value?.clear();
 });
 
 const odometerPlaceholder = computed(() => {
   if (!selectedVehicleLastRefillOdometer.value) return "0";
   return String(selectedVehicleLastRefillOdometer.value);
 });
+
+const dialogTitle = computed(() => (successData.value ? "Refill logged" : "New Refill"));
+const dialogDescription = computed(() =>
+  successData.value ? `Recorded ${formatDateTime(successData.value.date)}` : "Log a fuel refill for your vehicle.",
+);
+
+const hasConsumption = computed(() => !!successData.value?.consumption && successData.value.consumption.value > 0);
+
+const consumptionContextMessage = computed(() => {
+  if (!successData.value) return "";
+  if (successData.value.skippedRefill)
+    return "Marked as missed previous refill — consumption resumes after your next full fill.";
+  if (!successData.value.fullRefill)
+    return "Partial fill recorded. Consumption is calculated only between full refills.";
+  return "First full refill on record — consumption will start tracking from your next full fill.";
+});
+
+const isMobile = useIsMobile();
 </script>
 
 <template>
   <ResponsiveFormDialog
     :open="isModalOpen"
     @close="handleClose"
-    title="New Refill"
-    description="Log a fuel refill for your vehicle."
+    :title="dialogTitle"
+    :description="dialogDescription"
     icon="refill"
     iconType="refill"
     content-class="max-w-xl"
     key="CreateRefillModal"
   >
-    <form data-cy="create-refill-form" class="gaps-md flex flex-col">
-      <FormError :message="formError" />
-
-      <!-- Vehicle -->
-      <FormVehicleSelect name="vehicleId" placeholder="Select a vehicle" label="Vehicle" />
-
-      <!-- Date & Odometer -->
-      <div class="gaps-md grid sm:grid-cols-2">
-        <FormDateTimeInput
-          name="date"
-          label="Date"
-          :initialValue="new Date()"
-          :disableFuture="true"
-          preventDeselect
-          data-cy="date-input"
-        />
-        <FormInput
-          name="odometer"
-          type="number"
-          label="Odometer"
-          :placeholder="odometerPlaceholder"
-          :suffix="selectedVehicleOdometerUnit"
-          data-cy="odometer-input"
-        />
-      </div>
-
-      <!-- Fill Type -->
-      <div class="gaps-md grid grid-cols-2">
-        <Field v-slot="{ value, handleChange }" name="fullRefill">
-          <label class="bg-input flex h-10 items-center rounded border p-3 select-none" data-cy="full-refill-switch">
-            <span class="flex items-center gap-2.5"> <Icon name="fullRefill" class="h-5" /> Full refill</span>
-            <Switch class="ml-auto" :model-value="value" @update:model-value="handleChange" />
-          </label>
-        </Field>
-        <Field v-slot="{ value, handleChange }" name="skippedRefill">
-          <label
-            for="skippedRefill"
-            data-cy="skipped-refill-switch"
-            class="bg-input flex h-10 items-center rounded border p-3 select-none"
-          >
-            <span class="flex items-center gap-2.5 text-sm">
-              <Icon name="skipped" class="h-5 rotate-y-180" tooltip="Previous refill was not logged" /> Missed prev.
+    <AnimatedSize>
+      <Transition name="fade">
+        <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
+        <section v-if="successData" class="refill-success gaps-md flex flex-col" data-cy="refill-success-view">
+          <!-- Confirmation marker -->
+          <div class="refill-success__row flex items-center gap-2.5">
+            <span
+              class="bg-refill/10 text-refill ring-refill/12 inline-flex size-7 items-center justify-center rounded-full ring-1"
+            >
+              <Icon name="check" class="size-4" />
             </span>
-            <Switch id="skippedRefill" class="ml-auto" :model-value="value" @update:model-value="handleChange" />
-          </label>
-        </Field>
-      </div>
+            <span class="text-toned text-sm font-medium tracking-tight">Logged successfully</span>
+          </div>
 
-      <!-- Cost breakdown -->
-      <div class="gaps-sm flex flex-col">
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
-          <FormInput
-            name="fuelAmount"
-            type="number"
-            step="0.01"
-            label="Amount"
-            :suffix="preferredVolumeUnit"
-            placeholder="0.00"
-            :onValueChange="handleFuelAmountChange"
-            data-cy="fuel-amount-input"
-            class="col-span-2 md:col-span-1"
-          />
-          <FormInput
-            name="pricePerUnit"
-            type="number"
-            step="0.001"
-            label="Unit price"
-            placeholder="0.000"
-            :suffix="currencySymbol"
-            :onValueChange="handlePricePerUnitChange"
-            data-cy="price-per-unit-input"
-          />
-          <FormInput
-            name="costTotal"
-            type="number"
-            step="0.01"
-            label="Total cost"
-            placeholder="0.00"
-            :suffix="currencySymbol"
-            :onValueChange="handleCostTotalChange"
-            data-cy="total-cost-input"
-          />
-        </div>
-      </div>
+          <!-- Hero: Consumption (when present) -->
+          <div
+            v-if="hasConsumption"
+            class="refill-success__row border-refill/25 bg-refill/6 relative overflow-hidden rounded-lg border px-4 py-4"
+          >
+            <span
+              class="text-refill/80 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase"
+            >
+              <Icon name="droplets" class="size-3.5" />
+              Average consumption
+            </span>
+            <div class="text-refill mt-1.5 flex items-baseline gap-1.5 leading-none tracking-tight">
+              <span class="text-3xl font-semibold tabular-nums sm:text-4xl">
+                {{ successData.consumption?.value }}
+              </span>
+              <span class="text-refill/70 text-sm font-medium">{{ successData.consumption?.unit }}</span>
+            </div>
+            <span
+              aria-hidden="true"
+              class="bg-refill/8 pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-2xl"
+            />
+          </div>
 
-      <Textarea name="notes" label="Notes" placeholder="Optional notes about this refill…" data-cy="notes-input" />
-    </form>
+          <!-- Contextual line when no consumption -->
+          <div
+            v-else
+            class="refill-success__row bg-elevated/60 border-border text-muted-foreground rounded-md border px-3 py-2.5 text-xs leading-relaxed"
+          >
+            {{ consumptionContextMessage }}
+          </div>
+
+          <!-- Stats grid -->
+          <div class="refill-success__row bg-elevated/50 divide-border grid grid-cols-2 gap-3 divide-x rounded-lg p-4">
+            <div class="flex flex-col gap-1">
+              <span class="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">Volume</span>
+              <span
+                class="text-foreground inline-flex items-baseline gap-1.5 text-lg leading-none font-medium tracking-tight"
+              >
+                {{ successData.fuelVolume.value }}
+                <span class="text-muted-foreground text-xs font-medium">{{ successData.fuelVolume.unit }}</span>
+              </span>
+            </div>
+            <div v-if="successData.costTotal != null" class="border-border flex flex-col gap-1 pl-4">
+              <span class="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">Total cost</span>
+              <span class="text-foreground text-lg leading-none font-semibold tracking-tight">
+                {{ successData.costTotal.toFixed(2) }} {{ currencySymbol }}
+              </span>
+            </div>
+            <div v-else class="border-border flex flex-col gap-1 pl-4">
+              <span class="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">Odometer</span>
+              <span
+                class="text-foreground inline-flex items-baseline gap-1.5 text-lg leading-none font-medium tracking-tight"
+              >
+                {{ successData.odometer.value.toLocaleString() }}
+                <span class="text-muted-foreground text-xs font-medium">{{ successData.odometer.unit }}</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Secondary tiles -->
+          <div v-if="successData.costTotal != null" class="refill-success__row flex flex-wrap gap-2">
+            <div class="border-border flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5">
+              <span
+                class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
+              >
+                <Icon name="odoDistance" class="size-3.5" />
+                Odometer
+              </span>
+              <span class="text-foreground inline-flex items-baseline gap-1 text-sm font-semibold tracking-tight">
+                {{ successData.odometer.value.toLocaleString() }}
+                <span class="text-muted-foreground text-xs font-medium">{{ successData.odometer.unit }}</span>
+              </span>
+            </div>
+            <div
+              v-if="successData.pricePerUnit != null"
+              class="border-border flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5"
+            >
+              <span
+                class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
+              >
+                <Icon name="billing" class="size-3.5" />
+                Unit price
+              </span>
+              <span class="text-foreground inline-flex items-baseline gap-1 text-sm font-semibold tracking-tight">
+                {{ successData.pricePerUnit.toFixed(3) }} {{ currencySymbol }}
+                <span class="text-muted-foreground text-xs font-medium">/ {{ successData.fuelVolume.unit }}</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============== FORM VIEW ============== -->
+        <UForm
+          v-else
+          ref="form"
+          :schema="RefillSchema"
+          :state="formState"
+          @submit="onSubmit"
+          data-cy="refill-form"
+          class="gaps-md flex flex-col"
+        >
+          <FormError :message="formError" />
+
+          <!-- Vehicle -->
+          <UFormField name="vehicleId" label="Vehicle" required>
+            <VehicleSelect
+              :value="formState.vehicleId"
+              @valueChange="(value) => (formState.vehicleId = value)"
+              placeholder="Select a vehicle"
+            />
+          </UFormField>
+
+          <!-- Date & Odometer -->
+
+          <div class="gaps-md grid sm:grid-cols-2">
+            <UFormField name="date" label="Date" required>
+              <AppDateTimeInput
+                v-model="formState.date"
+                class="w-full"
+                preventDeselect
+                disableFuture
+                data-cy="date-input"
+              />
+            </UFormField>
+            <UFormField name="odometer" label="Odometer" required>
+              <UInput v-model="formState.odometer" type="number" :placeholder="odometerPlaceholder" class="w-full">
+                <template #trailing>
+                  {{ selectedVehicleOdometerUnit }}
+                </template>
+              </UInput>
+            </UFormField>
+          </div>
+
+          <!-- Fill Type -->
+          <div class="gaps-sm sm:gaps-md grid grid-cols-1 sm:grid-cols-2">
+            <UFormField name="fullRefill">
+              <USwitch
+                v-model="formState.fullRefill"
+                data-cy="full-refill-switch"
+                label="Full refill"
+                class="border-accented w-full rounded border p-2.5"
+              />
+            </UFormField>
+
+            <UFormField name="skippedRefill">
+              <USwitch
+                v-model="formState.skippedRefill"
+                data-cy="skipped-refill-switch"
+                label="Missed previous refill"
+                class="border-accented w-full rounded border p-2.5"
+              >
+                <template v-if="isMobile" #description>
+                  Consumption calculations will resume after your next full refill.
+                </template>
+                <template #label>
+                  <span class="flex items-center gap-2">
+                    Missed previous refill
+                    <UTooltip v-if="!isMobile" text="Consumption calculations will resume after your next full refill.">
+                      <Icon name="help" class="text-muted size-4" />
+                    </UTooltip>
+                  </span>
+                </template>
+              </USwitch>
+            </UFormField>
+          </div>
+
+          <!-- Cost breakdown -->
+          <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <UFormField name="fuelAmount" label="Amount" required class="col-span-2 md:col-span-1">
+              <UInput
+                :model-value="formState.fuelAmount"
+                @update:model-value="handleFuelAmountChange"
+                type="number"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full"
+                data-cy="fuel-amount-input"
+              >
+                <template #trailing>
+                  {{ preferredVolumeUnit }}
+                </template>
+              </UInput>
+            </UFormField>
+
+            <UFormField name="pricePerUnit" label="Unit price">
+              <UInput
+                :model-value="formState.pricePerUnit"
+                @update:model-value="handlePricePerUnitChange"
+                type="number"
+                step="0.001"
+                placeholder="0.000"
+                class="w-full"
+                data-cy="price-per-unit-input"
+              >
+                <template #trailing>
+                  {{ currencySymbol }}
+                </template>
+              </UInput>
+            </UFormField>
+
+            <UFormField name="costTotal" label="Total cost">
+              <UInput
+                :model-value="formState.costTotal"
+                @update:model-value="handleCostTotalChange"
+                type="number"
+                step="0.01"
+                placeholder="0.00"
+                class="w-full"
+                data-cy="total-cost-input"
+              >
+                <template #trailing>
+                  {{ currencySymbol }}
+                </template>
+              </UInput>
+            </UFormField>
+          </div>
+
+          <UFormField name="notes" label="Notes">
+            <UTextarea
+              :tabindex="-1"
+              v-model="formState.notes"
+              placeholder="Optional notes about this refill…"
+              autoresize
+              class="w-full"
+              data-cy="notes-input"
+            />
+          </UFormField>
+
+          <button type="submit" class="hidden" />
+        </UForm>
+      </Transition>
+    </AnimatedSize>
 
     <template #footer>
-      <Button type="button" @click="onSubmit" :disabled="isSubmitting" data-cy="submit-refill-btn">
-        <Spinner v-if="isSubmitting" class="mr-1" />
-        {{ isSubmitting ? "Creating…" : "Create refill" }}
-      </Button>
+      <UButton
+        color="neutral"
+        size="lg"
+        v-if="successData"
+        type="button"
+        variant="outline"
+        @click="handleClose"
+        data-cy="close-refill-success-btn"
+      >
+        Close
+      </UButton>
+      <UButton
+        v-else
+        type="button"
+        @click="formEl?.submit()"
+        loadingAuto
+        data-cy="submit-refill-btn"
+        label="Create refill"
+      />
     </template>
   </ResponsiveFormDialog>
 </template>
+
+<style scoped>
+.refill-success__row {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: refill-success-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.refill-success__row:nth-child(1) {
+  animation-delay: 40ms;
+}
+.refill-success__row:nth-child(2) {
+  animation-delay: 110ms;
+}
+.refill-success__row:nth-child(3) {
+  animation-delay: 180ms;
+}
+.refill-success__row:nth-child(4) {
+  animation-delay: 240ms;
+}
+
+@keyframes refill-success-rise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refill-success__row {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>

@@ -24,7 +24,7 @@ export class RefillsService {
     private refillTransformer: RefillsTransformerService,
   ) {}
 
-  async createRefill(userSession: UserSession, refillData: RefillSchemaOutput): Promise<void> {
+  async createRefill(userSession: UserSession, refillData: RefillSchemaOutput): Promise<TRefillForClient> {
     // 1. Check if the user has permission to create logs for the vehicle
     const vehicle = await this.authValidation.canCreateRecord(userSession.user.id, refillData.vehicleId, 'Refill');
 
@@ -34,6 +34,8 @@ export class RefillsService {
         where: { id: userSession.user.id },
         select: {
           volumeUnit: true,
+          consumptionUnitCode_distance: true,
+          consumptionUnitCode_hour: true,
         },
       }),
 
@@ -59,7 +61,7 @@ export class RefillsService {
     // validate odometer compared to adjacent refills for date (use normalized value to compare against stored normalized values)
     this.validateOdometerValue(normalizedOdometer, previousRefill, nextRefill, isOdometerHourly);
 
-    await this.prisma.$transaction(async (tx) => {
+    const createdRefill = await this.prisma.$transaction(async (tx) => {
       const oldNextFullRefill = await this.getNextFullRefillSnaphot({
         tx: tx,
         vehicleId: refillData.vehicleId,
@@ -72,7 +74,7 @@ export class RefillsService {
         : null;
 
       // Create a new refill
-      await tx.refill.create({
+      const newRefill = await tx.refill.create({
         data: {
           vehicleId: refillData.vehicleId,
           userId: userSession.user.id,
@@ -88,6 +90,7 @@ export class RefillsService {
           consumption_L_per_100km: isOdometerHourly ? null : currentConsumptionResult?.consumption,
           consumption_L_per_hour: isOdometerHourly ? currentConsumptionResult?.consumption : null,
         },
+        select: this.refillTransformer.DB_refill_select(),
       });
 
       let updatedNextRefillConsumption: ConsumptionResult = null;
@@ -160,7 +163,11 @@ export class RefillsService {
         totalFuelConsumed: fuelLiters,
         totalFuelCost: refillData.costTotal ?? 0,
       });
+
+      return newRefill;
     });
+
+    return this.refillTransformer.toClientRefill(createdRefill, user);
   }
 
   async deleteRefill(userSession: UserSession, refillId: string): Promise<void> {
