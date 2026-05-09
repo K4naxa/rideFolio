@@ -5,9 +5,8 @@ import FormError from "@/components/forms/FormError.vue";
 import Icon from "@/components/icons/Icon.vue";
 
 import { useModalStore } from "@/stores/modal";
-import { RefillSchema, type RefillSchemaInput, type RefillSchemaOutput, type TRefillForClient } from "@repo/validation";
+import { type RefillFormValues, RefillSchema, type RefillSchemaOutput, type TRefillForClient } from "@repo/validation";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { useSelectedVehicle } from "@/lib/composables/useSelectedVehicle";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useRefillCreate } from "@/lib/queries/refills/refill-mutations";
 import { formatDateTime } from "@/lib/utils";
@@ -17,6 +16,7 @@ import { AxiosError } from "axios";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { currencySymbol, preferredVolumeUnit } = useCurrentUser();
@@ -26,27 +26,27 @@ const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createRefill");
 const handleClose = () => modalStore.onClose();
 
-const formError = ref<string | null>(null);
 const successData = ref<TRefillForClient | null>(null);
+const activeTab = ref<"odometer" | "trip">("odometer");
+const tripValue = ref<number | undefined>(undefined);
 
-const initialValues = (): RefillSchemaInput => ({
+const initialValues = (): RefillFormValues => ({
   fullRefill: true,
   skippedRefill: false,
-  fuelAmount: NaN,
+  fuelAmount: undefined,
   pricePerUnit: undefined,
   costTotal: undefined,
   notes: undefined,
   date: new Date(),
   vehicleId: currentVehicleId.value ?? "",
-  odometer: NaN,
+  odometer: undefined,
 });
 
 const formEl = useTemplateRef("form");
-const formState = reactive<RefillSchemaInput>(initialValues());
+const formState = reactive<RefillFormValues>(initialValues());
+const formError = ref<string | null>(null);
 
-const { selectedVehicleLastRefillOdometer, selectedVehicleOdometerUnit } = useSelectedVehicle(
-  computed(() => formState.vehicleId),
-);
+const { lastRefillOdometer, odometerUnit } = useVehicleInfoById(computed(() => formState.vehicleId));
 
 async function onSubmit(event: FormSubmitEvent<RefillSchemaOutput>) {
   formError.value = null;
@@ -88,17 +88,9 @@ const handleCostTotalChange = (value: number) => {
   }
 };
 
-watch(isModalOpen, (open) => {
-  if (!open) return;
-  formError.value = null;
-  successData.value = null;
-  Object.assign(formState, initialValues());
-  formEl.value?.clear();
-});
-
 const odometerPlaceholder = computed(() => {
-  if (!selectedVehicleLastRefillOdometer.value) return "0";
-  return String(selectedVehicleLastRefillOdometer.value);
+  if (!lastRefillOdometer.value) return "0";
+  return String(lastRefillOdometer.value);
 });
 
 const dialogTitle = computed(() => (successData.value ? "Refill logged" : "New Refill"));
@@ -118,6 +110,37 @@ const consumptionContextMessage = computed(() => {
 });
 
 const isMobile = useIsMobile();
+
+//  Trip hint message to show the actual odometer value underneath.
+const tripHintMessage = computed(() => {
+  if (activeTab.value === "odometer") return undefined;
+  else {
+    const odometer = formState.odometer;
+    if (odometer === undefined) return undefined;
+    return `${odometer.toLocaleString()} ${odometerUnit.value ?? ""}`;
+  }
+});
+
+// Derive odometer from trip value + the selected vehicle's last refill odometer.
+// Re-runs whenever trip changes, vehicle changes (lastRefillOdometer updates),
+// or the user switches to trip mode. Odometer-mode edits are left untouched.
+watch([tripValue, lastRefillOdometer, activeTab], ([trip, baseline, tab]) => {
+  if (tab !== "trip") return;
+  if (trip === undefined || isNaN(trip)) {
+    formState.odometer = undefined;
+    return;
+  }
+  formState.odometer = Number(baseline ?? 0) + trip;
+});
+
+watch(isModalOpen, (open) => {
+  if (!open) return;
+  formError.value = null;
+  successData.value = null;
+  Object.assign(formState, initialValues());
+  tripValue.value = undefined;
+  formEl.value?.clear();
+});
 </script>
 
 <template>
@@ -269,12 +292,42 @@ const isMobile = useIsMobile();
                 data-cy="date-input"
               />
             </UFormField>
-            <UFormField name="odometer" label="Odometer" required>
-              <UInput v-model="formState.odometer" type="number" :placeholder="odometerPlaceholder" class="w-full">
-                <template #trailing>
-                  {{ selectedVehicleOdometerUnit }}
-                </template>
-              </UInput>
+            <UFormField
+              name="odometer"
+              :label="activeTab === 'odometer' ? 'Odometer' : 'Trip odometer'"
+              :hint="tripHintMessage"
+              required
+            >
+              <UFieldGroup class="w-full" size="xl">
+                <UInputNumber
+                  v-if="activeTab === 'odometer'"
+                  v-model="formState.odometer"
+                  :placeholder="odometerPlaceholder"
+                  :min="0"
+                  :increment="false"
+                  :decrement="false"
+                  class="flex-1"
+                />
+
+                <UInput
+                  v-else
+                  v-model="tripValue"
+                  type="number"
+                  step="1"
+                  :min="0"
+                  placeholder="Trip value"
+                  class="flex-1"
+                />
+
+                <UDropdownMenu
+                  :items="[
+                    { label: 'Odometer', active: activeTab === 'odometer', onSelect: () => (activeTab = 'odometer') },
+                    { label: 'trip', active: activeTab === 'trip', onSelect: () => (activeTab = 'trip') },
+                  ]"
+                >
+                  <UButton color="neutral" variant="outline" icon="i-lucide-chevron-down" square />
+                </UDropdownMenu>
+              </UFieldGroup>
             </UFormField>
           </div>
 
@@ -302,7 +355,11 @@ const isMobile = useIsMobile();
                 <template #label>
                   <span class="flex items-center gap-2">
                     Missed previous refill
-                    <UTooltip v-if="!isMobile" text="Consumption calculations will resume after your next full refill.">
+                    <UTooltip
+                      :tabindex="-1"
+                      v-if="!isMobile"
+                      text="Consumption calculations will resume after your next full refill."
+                    >
                       <Icon name="help" class="text-muted size-4" />
                     </UTooltip>
                   </span>
