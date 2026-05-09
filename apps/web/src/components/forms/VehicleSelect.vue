@@ -106,7 +106,7 @@ function handleSelect(value: string) {
   </template>
 
   <!-- Mobile Drawer -->
-  <UDrawer v-else v-model:open="isOpen" title="Select a vehicle" :description="props.description" nested>
+  <UDrawer v-else v-model:open="isOpen" title="Select a vehicle" :description="props.description">
     <button
       type="button"
       :class="
