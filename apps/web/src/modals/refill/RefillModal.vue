@@ -18,6 +18,8 @@ import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
 import { type RefillMode, useRefillPreferencesStore } from "@/stores/refillPreferences.ts";
+import { useRefillCostCalculations } from "@/modals/refill/composables/useRefillCostCalculations.ts";
+import RefillModalSuccess from "@/modals/refill/components/RefillModalSuccess.vue";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { currencySymbol, preferredVolumeUnit } = useCurrentUser();
@@ -31,6 +33,7 @@ const successData = ref<TRefillForClient | null>(null);
 const preferenceStore = useRefillPreferencesStore();
 const tripValue = ref<number | undefined>(undefined);
 
+//  Form values
 const initialValues = (): RefillFormValues => ({
   fullRefill: true,
   skippedRefill: false,
@@ -42,12 +45,16 @@ const initialValues = (): RefillFormValues => ({
   vehicleId: currentVehicleId.value ?? "",
   odometer: undefined,
 });
-
 const formEl = useTemplateRef("form");
 const formState = reactive<RefillFormValues>(initialValues());
 const formError = ref<string | null>(null);
 
+// Selected Vehicle info
 const { lastRefillOdometer, odometerUnit } = useVehicleInfoById(computed(() => formState.vehicleId));
+
+// Cost calculations
+const { handleFuelAmountChange, handleCostTotalChange, handlePricePerUnitChange } =
+  useRefillCostCalculations(formState);
 
 async function onSubmit(event: FormSubmitEvent<RefillSchemaOutput>) {
   formError.value = null;
@@ -62,33 +69,6 @@ async function onSubmit(event: FormSubmitEvent<RefillSchemaOutput>) {
   }
 }
 
-const handleFuelAmountChange = (value: number) => {
-  const fuelAmount = value;
-  formState.fuelAmount = fuelAmount;
-  const pricePerUnit = Number(formState.pricePerUnit);
-  if (!isNaN(fuelAmount) && pricePerUnit) {
-    formState.costTotal = parseFloat((fuelAmount * pricePerUnit).toFixed(2));
-  }
-};
-
-const handlePricePerUnitChange = (value: number) => {
-  const pricePerUnit = value;
-  formState.pricePerUnit = isNaN(pricePerUnit) ? undefined : pricePerUnit;
-  const fuelAmount = Number(formState.fuelAmount);
-  if (!isNaN(pricePerUnit) && fuelAmount) {
-    formState.costTotal = parseFloat((fuelAmount * pricePerUnit).toFixed(2));
-  }
-};
-
-const handleCostTotalChange = (value: number) => {
-  const totalCost = value;
-  formState.costTotal = isNaN(totalCost) ? undefined : totalCost;
-  const fuelAmount = Number(formState.fuelAmount);
-  if (!isNaN(totalCost) && fuelAmount && fuelAmount > 0) {
-    formState.pricePerUnit = parseFloat((totalCost / fuelAmount).toFixed(3));
-  }
-};
-
 const odometerPlaceholder = computed(() => {
   if (!lastRefillOdometer.value) return "0";
   return String(lastRefillOdometer.value);
@@ -98,17 +78,6 @@ const dialogTitle = computed(() => (successData.value ? "Refill logged" : "New R
 const dialogDescription = computed(() =>
   successData.value ? `Recorded ${formatDateTime(successData.value.date)}` : "Log a fuel refill for your vehicle.",
 );
-
-const hasConsumption = computed(() => !!successData.value?.consumption && successData.value.consumption.value > 0);
-
-const consumptionContextMessage = computed(() => {
-  if (!successData.value) return "";
-  if (successData.value.skippedRefill)
-    return "Marked as missed previous refill — consumption resumes after your next full fill.";
-  if (!successData.value.fullRefill)
-    return "Partial fill recorded. Consumption is calculated only between full refills.";
-  return "First full refill on record — consumption will start tracking from your next full fill.";
-});
 
 const isMobile = useIsMobile();
 
@@ -164,107 +133,7 @@ watch(isModalOpen, (open) => {
     <AnimatedSize>
       <Transition name="fade">
         <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
-        <section v-if="successData" class="refill-success gaps-md flex flex-col" data-cy="refill-success-view">
-          <!-- Confirmation marker -->
-          <div class="refill-success__row flex items-center gap-2.5">
-            <span
-              class="bg-refill/10 text-refill ring-refill/12 inline-flex size-7 items-center justify-center rounded-full ring-1"
-            >
-              <Icon name="check" class="size-4" />
-            </span>
-            <span class="text-toned text-sm font-medium tracking-tight">Logged successfully</span>
-          </div>
-
-          <!-- Hero: Consumption (when present) -->
-          <div
-            v-if="hasConsumption"
-            class="refill-success__row border-refill/25 bg-refill/6 relative overflow-hidden rounded-lg border px-4 py-4"
-          >
-            <span
-              class="text-refill/80 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase"
-            >
-              <Icon name="droplets" class="size-3.5" />
-              Average consumption
-            </span>
-            <div class="text-refill mt-1.5 flex items-baseline gap-1.5 leading-none tracking-tight">
-              <span class="text-3xl font-semibold tabular-nums sm:text-4xl">
-                {{ successData.consumption?.value }}
-              </span>
-              <span class="text-refill/70 text-sm font-medium">{{ successData.consumption?.unit }}</span>
-            </div>
-            <span
-              aria-hidden="true"
-              class="bg-refill/8 pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-2xl"
-            />
-          </div>
-
-          <!-- Contextual line when no consumption -->
-          <div
-            v-else
-            class="refill-success__row bg-elevated/60 border-border text-muted-foreground rounded-md border px-3 py-2.5 text-xs leading-relaxed"
-          >
-            {{ consumptionContextMessage }}
-          </div>
-
-          <!-- Stats grid -->
-          <div class="refill-success__row bg-elevated/50 divide-border grid grid-cols-2 gap-3 divide-x rounded-lg p-4">
-            <div class="flex flex-col gap-1">
-              <span class="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">Volume</span>
-              <span
-                class="text-foreground inline-flex items-baseline gap-1.5 text-lg leading-none font-medium tracking-tight"
-              >
-                {{ successData.fuelVolume.value }}
-                <span class="text-muted-foreground text-xs font-medium">{{ successData.fuelVolume.unit }}</span>
-              </span>
-            </div>
-            <div v-if="successData.costTotal != null" class="border-border flex flex-col gap-1 pl-4">
-              <span class="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">Total cost</span>
-              <span class="text-foreground text-lg leading-none font-semibold tracking-tight">
-                {{ successData.costTotal.toFixed(2) }} {{ currencySymbol }}
-              </span>
-            </div>
-            <div v-else class="border-border flex flex-col gap-1 pl-4">
-              <span class="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">Odometer</span>
-              <span
-                class="text-foreground inline-flex items-baseline gap-1.5 text-lg leading-none font-medium tracking-tight"
-              >
-                {{ successData.odometer.value.toLocaleString() }}
-                <span class="text-muted-foreground text-xs font-medium">{{ successData.odometer.unit }}</span>
-              </span>
-            </div>
-          </div>
-
-          <!-- Secondary tiles -->
-          <div v-if="successData.costTotal != null" class="refill-success__row flex flex-wrap gap-2">
-            <div class="border-border flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5">
-              <span
-                class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
-              >
-                <Icon name="odoDistance" class="size-3.5" />
-                Odometer
-              </span>
-              <span class="text-foreground inline-flex items-baseline gap-1 text-sm font-semibold tracking-tight">
-                {{ successData.odometer.value.toLocaleString() }}
-                <span class="text-muted-foreground text-xs font-medium">{{ successData.odometer.unit }}</span>
-              </span>
-            </div>
-            <div
-              v-if="successData.pricePerUnit != null"
-              class="border-border flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5"
-            >
-              <span
-                class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
-              >
-                <Icon name="billing" class="size-3.5" />
-                Unit price
-              </span>
-              <span class="text-foreground inline-flex items-baseline gap-1 text-sm font-semibold tracking-tight">
-                {{ successData.pricePerUnit.toFixed(3) }} {{ currencySymbol }}
-                <span class="text-muted-foreground text-xs font-medium">/ {{ successData.fuelVolume.unit }}</span>
-              </span>
-            </div>
-          </div>
-        </section>
+        <RefillModalSuccess :refill="successData" v-if="successData" />
 
         <!-- ============== FORM VIEW ============== -->
         <UForm
@@ -473,39 +342,3 @@ watch(isModalOpen, (open) => {
     </template>
   </ResponsiveFormDialog>
 </template>
-
-<style scoped>
-.refill-success__row {
-  opacity: 0;
-  transform: translateY(6px);
-  animation: refill-success-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.refill-success__row:nth-child(1) {
-  animation-delay: 40ms;
-}
-.refill-success__row:nth-child(2) {
-  animation-delay: 110ms;
-}
-.refill-success__row:nth-child(3) {
-  animation-delay: 180ms;
-}
-.refill-success__row:nth-child(4) {
-  animation-delay: 240ms;
-}
-
-@keyframes refill-success-rise {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .refill-success__row {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-}
-</style>

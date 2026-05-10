@@ -3,7 +3,7 @@ import { RouterView } from "vue-router";
 import { Toaster } from "@/components/ui/sonner";
 import VehicleFormModal from "./modals/VehicleFormModal.vue";
 import { useThemeStore } from "./stores/theme";
-import RefillModal from "./modals/RefillModal.vue";
+import RefillModal from "./modals/refill/RefillModal.vue";
 import NoteModal from "./modals/NoteModal.vue";
 import TodoModal from "./modals/TodoModal.vue";
 import GroupModal from "./modals/GroupModal.vue";
