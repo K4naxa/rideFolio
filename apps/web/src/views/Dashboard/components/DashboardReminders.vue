@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 </script>
 
 <template>
@@ -13,9 +14,10 @@ import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
     <UEmpty
       variant="outline"
-      icon="lucide:calendar"
+      :icon="AppIcons.calendar"
       title="Coming soon"
       description="Service reminders and scheduled maintenance will show up here."
+      class="[&_svg]:size-5"
     />
   </section>
 </template>

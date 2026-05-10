@@ -6,6 +6,7 @@ import { computed, ref } from "vue";
 
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 import TodoList from "@/components/todos/TodoList.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const initialRenderTime = ref(Date.now());
 
@@ -42,7 +43,7 @@ const activeCount = computed(() => displayedTodos.value.filter((t) => !t.isCompl
           {{ activeCount }}
         </span>
       </div>
-      <UButton to="/todos" color="neutral" trailing-icon="lucide:chevron-right" size="xs" variant="link">
+      <UButton to="/todos" color="neutral" :trailing-icon="AppIcons.chevronRight" size="xs" variant="link">
         View all
       </UButton>
     </header>

@@ -15,6 +15,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useRoute } from "vue-router";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: vehicles, isLoading, isError } = useVehiclesAll();
 const { canCreateVehicle, entitlements } = useCurrentUser();
@@ -64,9 +65,8 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
             {{ entitlements?.usedVehicles }} / {{ entitlements?.maxVehicles }}
           </span>
           <UButton
-            size="lg"
             variant="subtle"
-            icon="i-lucide-plus"
+            :icon="AppIcons.plus"
             :class="cn(!canCreateVehicle && 'opacity-50')"
             @click="handleCreateVehicleClick"
           />

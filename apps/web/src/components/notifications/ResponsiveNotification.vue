@@ -4,6 +4,7 @@ import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import NotificationsList from "@/components/notifications/NotificationsList.vue";
 import { useNotifications } from "@/lib/composables/useNotifications.ts";
 import { useQueryClient } from "@tanstack/vue-query";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const queryClient = useQueryClient();
 const { isOpen } = useNotifications();
@@ -21,7 +22,14 @@ function close() {
     <template #header>
       <div class="flex w-full items-center justify-between">
         <h2 class="text-lg font-semibold">Notifications</h2>
-        <UButton color="neutral" variant="ghost" @click="close" class="ml-auto" aria-label="Close" icon="i-lucide-x" />
+        <UButton
+          color="neutral"
+          variant="ghost"
+          @click="close"
+          class="ml-auto"
+          aria-label="Close"
+          :icon="AppIcons.close"
+        />
       </div>
     </template>
     <template #body>

@@ -163,7 +163,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
           description="JPG, PNG, Gif, WEBP (max. 10MB)"
           v-model="formState.image"
           accept="image/*"
-          class="[&_svg]:h-5 [&_svg]:w-5"
+          class="[&_svg]:size-5"
         />
       </UFormField>
 

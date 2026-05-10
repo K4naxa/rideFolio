@@ -5,6 +5,7 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useMaintenanceByIdQuery } from "@/lib/queries/maintenances/maintenance-queries.ts";
 import { computed } from "vue";
 import { getInitials } from "@/lib/utils.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const modalStore = useModalStore();
 
@@ -37,7 +38,7 @@ function handleEdit() {
     :vehicleId="maintenance?.vehicleId"
   >
     <template #actions>
-      <UButton variant="ghost" color="neutral" @click="handleEdit" icon="i-lucide-edit" class="text-muted" />
+      <UButton variant="ghost" color="neutral" @click="handleEdit" :icon="AppIcons.edit" class="text-muted" />
     </template>
 
     <template #body>
@@ -122,7 +123,7 @@ function handleEdit() {
 
         <!-- Logged by -->
         <div v-if="maintenance" class="text-muted inline-flex items-center gap-2 text-sm">
-          <UAvatar icon="i-lucide-user" :src="maintenance.creator?.image?.thumbnail.url" size="sm" />
+          <UAvatar :icon="AppIcons.user" :src="maintenance.creator?.image?.thumbnail.url" size="sm" />
           <span>
             Logged by <strong class="text-toned font-medium">{{ maintenance.creator?.name }}</strong>
           </span>

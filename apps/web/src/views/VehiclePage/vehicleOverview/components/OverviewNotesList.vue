@@ -10,6 +10,7 @@ import { useModalStore } from "@/stores/modal";
 import type { Note } from "@repo/validation";
 import { RouterLink } from "vue-router";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 
@@ -41,7 +42,7 @@ const modalStore = useModalStore();
         variant="ghost"
         size="sm"
         class="shrink-0"
-        icon="lucide:plus"
+        :icon="AppIcons.plus"
       />
     </div>
 

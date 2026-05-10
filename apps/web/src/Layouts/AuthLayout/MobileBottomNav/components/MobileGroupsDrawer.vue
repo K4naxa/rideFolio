@@ -6,6 +6,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { useGroupsAll } from "@/lib/queries/groups/group-queries";
 import { useModalStore } from "@/stores/modal";
 import { ref } from "vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: groups, isLoading, isError } = useGroupsAll();
 const modalStore = useModalStore();
@@ -25,7 +26,7 @@ defineEmits<{
 <template>
   <Drawer v-model:open="isOpen" title="Your Groups" description="Collaborate with other people">
     <DrawerTrigger asChild>
-      <UButton variant="link" color="neutral" label="Groups" leading-icon="i-lucide-users" size="xl" class="w-full" />
+      <UButton variant="link" color="neutral" label="Groups" :leading-icon="AppIcons.users" size="xl" class="w-full" />
     </DrawerTrigger>
     <DrawerContent>
       <DrawerHeader>
@@ -34,14 +35,14 @@ defineEmits<{
             <h2 class="text-foreground text-lg font-semibold">Your Groups</h2>
             <p class="text-muted-foreground text-sm">Collaborate with other people</p>
           </div>
-          <Button
-            size="icon"
+          <UButton
+            variant="subtle"
+            size="lg"
             class="bg-primary/10 text-primary grid shrink-0 place-items-center"
             aria-label="Create new group"
             @click="handleCreateGroupClick"
-          >
-            <Icon name="plus" />
-          </Button>
+            :icon="AppIcons.plus"
+          />
         </div>
       </DrawerHeader>
 
@@ -90,7 +91,6 @@ defineEmits<{
         class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-2"
       >
         <UButton
-          leading-icon="i-lucide-users"
           color="neutral"
           v-for="group in groups"
           :key="group.id"
@@ -103,7 +103,8 @@ defineEmits<{
             isOpen = false;
             $emit('navigation');
           "
-          trailing-icon="i-lucide-chevron-right"
+          :trailing-icon="AppIcons.chevronRight"
+          class="[&_svg]:size-5"
         >
           <div class="min-w-0 flex-1">
             <p class="truncate font-medium">{{ group.name }}</p>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useNotifications } from "@/lib/composables/useNotifications.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
+
 const { isOpen, hasUnreadNotifications } = useNotifications();
 </script>
 
@@ -12,7 +14,7 @@ const { isOpen, hasUnreadNotifications } = useNotifications();
       size="sm"
       @click="isOpen = !isOpen"
       aria-label="Notifications"
-      icon="i-lucide-bell"
+      :icon="AppIcons.bell"
     >
     </UButton>
   </UChip>

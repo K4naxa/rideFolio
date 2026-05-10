@@ -5,6 +5,7 @@ import { useTodoById } from "@/lib/queries/todos/todo-queries.ts";
 import { computed } from "vue";
 import { useTodoToggle } from "@/lib/queries/todos/todo-mutations.ts";
 import ResponsiveModal from "@/components/ResponsiveModal.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const modalStore = useModalStore();
 
@@ -66,7 +67,7 @@ function handleCompletedToggle(bool: boolean) {
     :vehicleId="todo?.vehicleId"
   >
     <template #actions>
-      <UButton variant="ghost" color="neutral" icon="i-lucide-edit" class="text-muted" square @click="handleEdit" />
+      <UButton variant="ghost" color="neutral" :icon="AppIcons.edit" class="text-muted" square @click="handleEdit" />
     </template>
 
     <template #body>
@@ -136,7 +137,7 @@ function handleCompletedToggle(bool: boolean) {
     <template #footer>
       <UButton
         v-if="todo && !todo.isCompleted"
-        icon="i-lucide-check"
+        :icon="AppIcons.check"
         label="Mark as completed"
         size="lg"
         loading-auto
@@ -144,7 +145,7 @@ function handleCompletedToggle(bool: boolean) {
       />
       <UButton
         v-else
-        icon="i-lucide-x"
+        :icon="AppIcons.close"
         variant="outline"
         color="error"
         label="Undo completion"

@@ -107,7 +107,7 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
   //   to: "https://github.com/nuxt/ui",
   //   target: "_blank",
   // },
-  ...(isAdmin.value ? [{ label: "Admin Controls", icon: "i-lucide-shield", to: "/admin" }] : []),
+  ...(isAdmin.value ? [{ label: "Admin Controls", icon: AppIcons.shield, to: "/admin" }] : []),
 ]);
 </script>
 

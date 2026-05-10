@@ -8,6 +8,7 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useAuth } from "@/lib/authClient.ts";
 import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
 import MobileGroupsDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileGroupsDrawer.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const isOpen = ref(false);
 
@@ -46,7 +47,7 @@ function handleClose() {
       <div class="flex items-center justify-between gap-4">
         <h2>Me</h2>
 
-        <UButton color="neutral" variant="ghost" icon="i-lucide-x" @click="isOpen = false" />
+        <UButton color="neutral" variant="ghost" :icon="AppIcons.close" @click="isOpen = false" />
       </div>
     </template>
     <template #body>
@@ -109,7 +110,7 @@ function handleClose() {
 
       <Separator />
 
-      <UButton variant="ghost" size="xl" color="error" icon="i-lucide-log-out" label="Log out" @click="handleLogout" />
+      <UButton variant="ghost" size="xl" color="error" :icon="AppIcons.logout" label="Log out" @click="handleLogout" />
     </template>
   </UDrawer>
 </template>

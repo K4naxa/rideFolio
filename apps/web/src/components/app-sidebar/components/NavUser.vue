@@ -14,6 +14,7 @@ import { useModalStore } from "@/stores/modal.ts";
 import { ref } from "vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const isMobile = useIsMobile();
 const { user } = useCurrentUser();
@@ -27,7 +28,7 @@ const isOpen = ref(false);
 <template>
   <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
     <DropdownMenuTrigger asChild>
-      <UButton class="h-fit w-full py-2" color="neutral" variant="ghost" trailing-icon="lucide:ellipsis-vertical">
+      <UButton class="h-fit w-full py-2" color="neutral" variant="ghost" :trailing-icon="AppIcons.dotsVertical">
         <UserAvatar :name="user?.name" :image="user?.image" />
 
         <div class="grid flex-1 text-left text-sm leading-tight">

@@ -13,6 +13,7 @@ import AccountTab from "@/modals/Settings/tabs/accountTab/AccountTab.vue";
 import SessionsTab from "@/modals/Settings/tabs/SessionsTab.vue";
 import PreferencesTab from "@/modals/Settings/tabs/PreferencesTab.vue";
 import ConnectionsTab from "@/modals/Settings/tabs/ConnectionsTab.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 interface SettingTab {
   id: string;
@@ -193,7 +194,7 @@ watch(
           <UButton
             color="neutral"
             variant="ghost"
-            icon="i-lucide-x"
+            :icon="AppIcons.close"
             aria-label="Close settings"
             class="absolute top-3 right-3 z-10"
             @click="isOpen = false"

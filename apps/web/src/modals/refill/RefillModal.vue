@@ -19,6 +19,7 @@ import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
 import { type RefillMode, useRefillPreferencesStore } from "@/stores/refillPreferences.ts";
 import { useRefillCostCalculations } from "@/modals/refill/composables/useRefillCostCalculations.ts";
 import RefillModalSuccess from "@/modals/refill/components/RefillModalSuccess.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { currencySymbol, preferredVolumeUnit } = useCurrentUser();
@@ -204,7 +205,7 @@ watch(isModalOpen, (open) => {
                     },
                   ]"
                 >
-                  <UButton color="neutral" variant="outline" icon="i-lucide-chevron-down" square />
+                  <UButton color="neutral" variant="outline" :icon="AppIcons.chevronDown" square />
                 </UDropdownMenu>
               </UFieldGroup>
             </UFormField>
