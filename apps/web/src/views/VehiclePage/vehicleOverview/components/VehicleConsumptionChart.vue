@@ -13,6 +13,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
 import { type ConsumptionChartFilterValues } from "@repo/validation";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 
@@ -60,7 +61,7 @@ const avgConsumptionDisplay = computed(() => (chartData.value?.length ? averageC
           </UBadge>
         </div>
 
-        <UButton variant="outline" color="neutral" trailing-icon="lucide:chevron-down" disabled>
+        <UButton variant="outline" color="neutral" :trailing-icon="AppIcons.chevronDown" disabled>
           Last 30 refills
         </UButton>
       </CardHeader>

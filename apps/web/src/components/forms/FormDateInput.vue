@@ -22,11 +22,11 @@ const props = defineProps<{
   validateOnChange?: boolean;
 }>();
 
-const { value, errorMessage, handleChange, handleBlur } = useField<Date | null>(
+const { value, errorMessage, handleChange, handleBlur } = useField<Date | undefined>(
   () => props.name, // Reactive getter so dynamic field names work correctly
   props.validator,
   {
-    initialValue: props.initialValue ?? null,
+    initialValue: props.initialValue ?? undefined,
     validateOnValueUpdate: props.validateOnChange ?? false,
   },
 );

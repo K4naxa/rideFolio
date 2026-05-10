@@ -16,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { formatDateTime } from "@/lib/utils.ts";
 import { useGetVehicleInfo } from "@/lib/composables/useVehicles.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 // ─── Filters state ──────────────────────────────────────────────────────────
 
@@ -156,7 +157,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
     <template #actions>
       <UButton
         v-if="activeFilterCount > 0"
-        leading-icon="i-lucide-x"
+        :leading-icon="AppIcons.close"
         variant="link"
         color="neutral"
         label="Clear"
@@ -172,7 +173,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
               square
               active-color="primary"
               :active="advancedFilterCount > 0"
-              leading-icon="i-lucide-filter"
+              :leading-icon="AppIcons.filter"
             >
               <span class="hidden sm:inline">Filters</span>
             </UButton>
@@ -248,7 +249,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
           variant="ghost"
           color="neutral"
           size="sm"
-          leading-icon="i-lucide-x"
+          :leading-icon="AppIcons.close"
           label="Clear"
           @click="clearAllFilters"
         />
@@ -259,7 +260,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
               <UButton
                 variant="outline"
                 color="neutral"
-                leading-icon="i-lucide-filter"
+                :leading-icon="AppIcons.filter"
                 active-color="primary"
                 :active="advancedFilterCount > 0"
               >
@@ -469,7 +470,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
                   variant="soft"
                   color="neutral"
                   size="sm"
-                  icon="i-lucide-plus"
+                  :icon="AppIcons.plus"
                   :label="item.raw.data.parts.length - 4"
                   v-if="item.raw.data.parts.length > 4"
                 />

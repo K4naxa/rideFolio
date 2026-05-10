@@ -3,6 +3,7 @@ import { authClient } from "@/lib/authClient";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { toast } from "vue-sonner";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const router = useRouter();
 const route = useRoute();
@@ -104,14 +105,14 @@ async function resendEmail() {
 <template>
   <main class="flex min-h-dvh flex-col p-2">
     <div class="mb-4 flex items-center justify-between">
-      <UButton variant="link" to="/login" color="neutral" icon="i-lucide-chevron-left" class="">
+      <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
         Back to login
       </UButton>
 
       <UColorModeButton />
     </div>
     <UContainer class="flex w-full flex-col items-center gap-4 md:max-w-lg">
-      <UIcon name="i-lucide-mail" class="text-primary bg-primary/10 size-14 rounded p-3" />
+      <UIcon :name="AppIcons.mail" class="text-primary bg-primary/10 size-14 rounded p-3" />
       <h1>Verify your email</h1>
       <div class="w-full space-y-2 text-center">
         <p class="text-muted">We have sent you an email with a link to verify your email address.</p>
@@ -132,7 +133,7 @@ async function resendEmail() {
           @click="resendEmail"
           loadingAuto
           data-cy="resend-email"
-          icon="i-lucide-rotate-ccw"
+          :icon="AppIcons.retry"
           :label="resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : 'Resend verification email'"
         >
           <span v-if="isResending">Sending…</span>

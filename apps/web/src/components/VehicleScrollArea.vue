@@ -6,6 +6,7 @@ import Label from "@/components/ui/label/Label.vue";
 import { cn } from "@/lib/utils.ts";
 import { useTemplateRef } from "vue";
 import { useScrollShadow } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: vehicles } = useVehiclesAll();
 const modalStore = useModalStore();
@@ -69,8 +70,8 @@ const { style } = useScrollShadow(wrapperEL, {
           </span>
         </div>
         <div class="flex items-start gap-1">
-          <UBadge v-if="vehicle.isOwnerUser" variant="soft" color="neutral" icon="lucide:user"> Private</UBadge>
-          <UBadge v-else variant="subtle" icon="lucide:users"> {{ vehicle.group?.name }}</UBadge>
+          <UBadge v-if="vehicle.isOwnerUser" variant="soft" color="neutral" :icon="AppIcons.user"> Private</UBadge>
+          <UBadge v-else variant="subtle" :icon="AppIcons.users"> {{ vehicle.group?.name }}</UBadge>
         </div>
       </div>
     </RouterLink>

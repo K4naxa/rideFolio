@@ -12,6 +12,7 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useFilters } from "@/lib/composables/useFilters.ts";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { Spinner } from "@/components/ui/spinner";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: notes, isLoading } = useAllNotes();
 
@@ -67,7 +68,7 @@ const filteredNotes = computed(() => {
       <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
         <template #trigger>
           <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
-            <UButton color="neutral" leading-icon="i-lucide-filter" square variant="outline" />
+            <UButton color="neutral" :leading-icon="AppIcons.filter" square variant="outline" />
           </UChip>
         </template>
 
@@ -92,7 +93,7 @@ const filteredNotes = computed(() => {
         </template>
       </ResponsivePopover>
 
-      <UButton variant="outline" leading-icon="i-lucide-plus" square @click="modalStore.onOpen('createNote')" />
+      <UButton variant="outline" :leading-icon="AppIcons.plus" square @click="modalStore.onOpen('createNote')" />
     </template>
   </MobileHeader>
 
@@ -100,7 +101,7 @@ const filteredNotes = computed(() => {
     <header class="mb-4 hidden justify-between gap-4 md:flex">
       <h1>Your Notes</h1>
 
-      <UButton icon="i-lucide-plus" label="Create Note" @click="modalStore.onOpen('createNote')" />
+      <UButton :icon="AppIcons.plus" label="Create Note" @click="modalStore.onOpen('createNote')" />
     </header>
 
     <!-- controls -->
@@ -134,7 +135,7 @@ const filteredNotes = computed(() => {
       </div>
       <div class="order-first flex items-center gap-2 md:order-last">
         <UInput
-          leading-icon="i-lucide-search"
+          :leading-icon="AppIcons.search"
           size="lg"
           v-model="searchQuery"
           type="text"
@@ -151,7 +152,7 @@ const filteredNotes = computed(() => {
                 :active="!!vehicleIdFilter"
                 size="lg"
                 class="relative hidden md:flex"
-                leading-icon="i-lucide-filter"
+                :leading-icon="AppIcons.filter"
                 label="Filters"
               />
             </UChip>

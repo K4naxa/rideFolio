@@ -10,6 +10,7 @@ import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 import { Spinner } from "@/components/ui/spinner";
 import { useFilters } from "@/lib/composables/useFilters.ts";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const modalStore = useModalStore();
 
@@ -68,7 +69,7 @@ const filteredTodos = computed(() => {
               size="lg"
               variant="outline"
               square
-              icon="i-lucide-filter"
+              :icon="AppIcons.filter"
             />
           </UChip>
         </template>
@@ -98,7 +99,7 @@ const filteredTodos = computed(() => {
 
       <UButton
         variant="outline"
-        leading-icon="i-lucide-plus"
+        :leading-icon="AppIcons.plus"
         size="lg"
         square
         @click="modalStore.onOpen('createTodo')"
@@ -111,7 +112,7 @@ const filteredTodos = computed(() => {
     <header class="mb-4 hidden justify-between gap-4 md:flex">
       <h1>Your Todos</h1>
 
-      <UButton icon="i-lucide-plus" label="Create To-do" @click="modalStore.onOpen('createTodo')" />
+      <UButton :icon="AppIcons.plus" label="Create To-do" @click="modalStore.onOpen('createTodo')" />
     </header>
 
     <!-- controls -->
@@ -146,7 +147,7 @@ const filteredTodos = computed(() => {
 
       <div class="order-first flex items-center gap-2 md:order-last">
         <UInput
-          leading-icon="i-lucide-search"
+          :leading-icon="AppIcons.search"
           size="lg"
           v-model="searchQuery"
           type="text"
@@ -163,7 +164,7 @@ const filteredTodos = computed(() => {
                 :active="!!vehicleIdFilter"
                 size="lg"
                 class="relative hidden md:flex"
-                leading-icon="i-lucide-filter"
+                :leading-icon="AppIcons.filter"
                 label="Filters"
               />
             </UChip>

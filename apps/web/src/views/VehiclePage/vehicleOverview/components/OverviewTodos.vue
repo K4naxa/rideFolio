@@ -7,6 +7,7 @@ import { computed, ref } from "vue";
 
 import FetchError from "@/components/ui/FetchError.vue";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 const modalStore = useModalStore();
@@ -46,7 +47,7 @@ const displayedTodos = computed(
         variant="ghost"
         size="sm"
         class="shrink-0"
-        icon="lucide:plus"
+        :icon="AppIcons.plus"
       />
     </div>
 

@@ -14,6 +14,7 @@ import { useVehicleCreate } from "@/lib/queries/vehicles/vehicle-mutations";
 
 import { CreateVehicleSchema, type CreateVehicleSchemaType } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const TOTAL_STEPS = 3;
 const STEP_LABELS: Record<number, string> = {
@@ -121,7 +122,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
     <header class="pb-8">
       <div class="flex h-9 items-center gap-2">
         <UButton
-          icon="lucide:chevron-left"
+          :icon="AppIcons.chevronLeft"
           v-if="step > 1"
           color="neutral"
           variant="ghost"
@@ -186,7 +187,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
           class="flex-1 md:flex-none"
           :size="isMobile ? 'lg' : 'md'"
           @click="goBack"
-          icon="i-lucide-chevron-left"
+          :icon="AppIcons.chevronLeft"
           label="Back"
         />
 
@@ -194,7 +195,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
           v-if="step < TOTAL_STEPS"
           class="group flex-1 justify-center md:flex-none"
           :disabled="step === 2 && !canAdvanceFromBasics"
-          trailing-icon="lucide:chevron-right"
+          :trailing-icon="AppIcons.chevronRight"
           @click="goNext"
           :size="isMobile ? 'lg' : 'md'"
           label="Next"
@@ -205,7 +206,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
           class="flex-1 md:flex-none"
           loading-auto
           :size="isMobile ? 'lg' : 'md'"
-          icon="lucide:check"
+          :icon="AppIcons.check"
           data-cy="submit"
           @click="form?.submit()"
           label="Finish"

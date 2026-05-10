@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, useTemplateRef, watch } from "vue";
 import { type CalendarDate, fromDate, getLocalTimeZone, toCalendarDate } from "@internationalized/date";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const value = defineModel<Date | null | undefined>({ required: true });
 const inputDate = useTemplateRef("inputDate");
@@ -32,10 +33,10 @@ watch(modelValue, (cd) => {
           color="neutral"
           variant="link"
           size="sm"
-          icon="i-lucide-calendar"
+          :icon="AppIcons.calendar"
           aria-label="Select a date"
           :portal="false"
-          class="px-0"
+          class="px-0 [&_svg]:size-5"
         />
 
         <template #content>

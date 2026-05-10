@@ -8,32 +8,33 @@ import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 import type { NavigationMenuItem } from "@nuxt/ui";
 import { useScrollShadow } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { currentVehicleId, currentVehicle } = useCurrentVehicle();
 
 const VEHICLE_TABS = computed<NavigationMenuItem[]>(() => [
   {
     to: `/vehicles/${currentVehicleId.value}`,
-    icon: "i-lucide-layout-dashboard",
+    icon: AppIcons.overview,
     label: "Overview",
     id: "overview",
     exact: true,
   },
   {
     to: `/vehicles/${currentVehicleId.value}/todos`,
-    icon: "i-lucide-list-check",
+    icon: AppIcons.todo,
     label: "To-dos",
     id: "todos",
   },
   {
     to: `/vehicles/${currentVehicleId.value}/notes`,
-    icon: "i-lucide-sticky-note",
+    icon: AppIcons.notes,
     label: "Notes",
     id: "notes",
   },
   {
     to: `/vehicles/${currentVehicleId.value}/shopping-list`,
-    icon: "i-lucide-shopping-basket",
+    icon: AppIcons.shopping,
     label: "Shopping list",
     id: "shopping-list",
   },

@@ -2,9 +2,10 @@
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import LogTypeIcon, { type LogIconType } from "@/components/icons/LogTypeIcon.vue";
 import type { IconProps } from "@/components/icons/Icon.vue";
-import { useSlots, type HTMLAttributes } from "vue";
+import { type HTMLAttributes, useSlots } from "vue";
 import { cn, formatDateTime } from "@/lib/utils.ts";
 import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const open = defineModel<boolean>("open");
 
@@ -50,7 +51,7 @@ const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVeh
 
     <template #actions>
       <slot name="actions" />
-      <UButton color="neutral" variant="ghost" icon="i-lucide-x" @click="open = false" />
+      <UButton color="neutral" variant="ghost" :icon="AppIcons.close" @click="open = false" />
     </template>
 
     <template #title>
@@ -116,7 +117,7 @@ const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVeh
           <h1 class="truncate text-lg">{{ props.title }}</h1>
         </div>
         <div class="ml-auto flex gap-2">
-          <UButton color="neutral" variant="ghost" icon="i-lucide-x" @click="open = false" />
+          <UButton color="neutral" variant="ghost" :icon="AppIcons.close" @click="open = false" />
         </div>
       </div>
     </template>

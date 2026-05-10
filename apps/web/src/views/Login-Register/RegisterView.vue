@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useSocialAccounts } from "@/lib/composables/useSocialAccounts.ts";
 import FormError from "@/components/forms/FormError.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const refinedSchema = RegisterSchema.safeExtend({
   password: z.string("required").min(8, "Password must be at least 8 characters long"),
@@ -84,7 +85,7 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 <template>
   <main class="flex min-h-dvh flex-col p-2">
     <div class="mb-4 flex items-center justify-between">
-      <UButton variant="link" to="/login" color="neutral" icon="i-lucide-chevron-left" class="">
+      <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
         Back to login
       </UButton>
 

@@ -6,6 +6,7 @@ import { useExtensionSafeDismiss } from "@/lib/composables/useExtensionSafeDismi
 import type { HTMLAttributes } from "vue";
 import LogTypeIcon, { type LogIconType } from "@/components/icons/LogTypeIcon.vue";
 import { cn } from "@/lib/utils.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const open = defineModel<boolean>("open");
 
@@ -56,7 +57,7 @@ const dismissGuard = useExtensionSafeDismiss();
           variant="ghost"
           color="neutral"
           class="absolute top-4 right-2 ml-auto"
-          icon="i-lucide-x"
+          :icon="AppIcons.close"
           @click="open = false"
         />
       </div>
@@ -98,7 +99,9 @@ const dismissGuard = useExtensionSafeDismiss();
     </template>
 
     <template v-if="$slots.footer" #footer>
-      <slot name="footer" />
+      <div class="ml-auto flex gap-2">
+        <slot name="footer" />
+      </div>
     </template>
   </UModal>
 </template>

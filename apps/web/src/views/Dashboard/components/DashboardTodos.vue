@@ -6,6 +6,7 @@ import { computed, ref } from "vue";
 
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 import TodoList from "@/components/todos/TodoList.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const initialRenderTime = ref(Date.now());
 
@@ -42,7 +43,7 @@ const activeCount = computed(() => displayedTodos.value.filter((t) => !t.isCompl
           {{ activeCount }}
         </span>
       </div>
-      <UButton to="/todos" color="neutral" trailing-icon="lucide:chevron-right" size="xs" variant="link">
+      <UButton to="/todos" color="neutral" :trailing-icon="AppIcons.chevronRight" size="xs" variant="link">
         View all
       </UButton>
     </header>
@@ -51,9 +52,11 @@ const activeCount = computed(() => displayedTodos.value.filter((t) => !t.isCompl
       <Spinner class="text-muted-foreground size-8" />
     </div>
     <FetchError v-else-if="isError" title="Failed to load to-dos" :refetch :isFetching />
-    <div v-else-if="displayedTodos.length === 0" class="px-3 py-6">
-      <UEmpty title="No pending to-dos" description="Create one to start tracking tasks." />
-    </div>
+    <UEmpty
+      v-else-if="displayedTodos.length === 0"
+      title="No pending to-dos"
+      description="Create one to start tracking tasks."
+    />
 
     <TodoList v-else :todos="displayedTodos" class="border-border max-h-80 rounded border" />
   </section>

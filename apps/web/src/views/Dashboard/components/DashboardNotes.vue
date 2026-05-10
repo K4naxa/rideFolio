@@ -6,6 +6,7 @@ import { useAllNotes } from "@/lib/queries/notes/note-queries";
 import { useModalStore } from "@/stores/modal";
 import type { Note } from "@repo/validation";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const modalStore = useModalStore();
 const { data: notes, isLoading, isError, isFetching, refetch } = useAllNotes();
@@ -25,7 +26,7 @@ const MAX_ITEMS = 4;
         Notes
       </h2>
       <div class="flex items-center gap-1">
-        <UButton to="/notes" color="neutral" trailing-icon="lucide:chevron-right" size="sm" variant="link">
+        <UButton to="/notes" color="neutral" :trailing-icon="AppIcons.chevronRight" size="sm" variant="link">
           View all
         </UButton>
       </div>

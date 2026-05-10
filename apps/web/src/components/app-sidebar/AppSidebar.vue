@@ -3,6 +3,7 @@ import { useModalStore } from "@/stores/modal.ts";
 import AppLogo from "../icons/AppLogo.vue";
 import { useGroupsAll } from "@/lib/queries/groups/group-queries.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 import { toast } from "vue-sonner";
 // import { capitalize, formatBytes } from "@/lib/utils.ts";
@@ -46,7 +47,7 @@ const handleCreateGroupClick = () => {
 const vehicleItems = computed<NavigationMenuItem[]>(() => [
   {
     label: "Vehicles",
-    icon: "i-lucide-car-front",
+    icon: AppIcons.carFront,
     defaultOpen: true,
     slot: "vehicles" as const,
     children: (vehicles.value ?? []).map((vehicle) => ({
@@ -59,7 +60,7 @@ const vehicleItems = computed<NavigationMenuItem[]>(() => [
 const groupItems = computed<NavigationMenuItem[]>(() => [
   {
     label: "Groups",
-    icon: "i-lucide-users",
+    icon: AppIcons.users,
     defaultOpen: true,
     slot: "groups" as const,
     children: (groups.value ?? []).map((groups) => ({
@@ -73,37 +74,23 @@ const items: NavigationMenuItem[][] = [
   [
     {
       label: "Dashboard",
-      icon: "i-lucide-house",
+      icon: AppIcons.home,
       to: "/dashboard",
     },
     {
       label: "Notes",
-      icon: "i-lucide-sticky-note",
+      icon: AppIcons.notes,
       to: "/notes",
     },
     {
       label: "To-dos",
-      icon: "i-lucide-list-check",
+      icon: AppIcons.todo,
       to: "/todos",
     },
     {
       label: "Timeline",
-      icon: "i-lucide-users",
+      icon: AppIcons.timeline,
       to: "/timeline",
-    },
-  ],
-  [
-    {
-      label: "Feedback",
-      icon: "i-lucide-message-circle",
-      to: "https://github.com/nuxt-ui-templates/dashboard",
-      target: "_blank",
-    },
-    {
-      label: "Help & Support",
-      icon: "i-lucide-info",
-      to: "https://github.com/nuxt/ui",
-      target: "_blank",
     },
   ],
 ];
@@ -111,7 +98,7 @@ const items: NavigationMenuItem[][] = [
 const utilityItems = computed<NavigationMenuItem[]>(() => [
   {
     label: "Send Feedback",
-    icon: "i-lucide-message-circle",
+    icon: AppIcons.feedback,
     onSelect: () => modalStore.onOpen("feedback"),
   },
   // {
@@ -120,7 +107,7 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
   //   to: "https://github.com/nuxt/ui",
   //   target: "_blank",
   // },
-  ...(isAdmin.value ? [{ label: "Admin Controls", icon: "i-lucide-shield", to: "/admin" }] : []),
+  ...(isAdmin.value ? [{ label: "Admin Controls", icon: AppIcons.shield, to: "/admin" }] : []),
 ]);
 </script>
 
@@ -144,7 +131,7 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
       <UNavigationMenu :items="vehicleItems" orientation="vertical">
         <template #vehicles-trailing>
           <UButton
-            icon="i-lucide-plus"
+            :icon="AppIcons.plus"
             color="neutral"
             variant="ghost"
             size="xs"
@@ -157,7 +144,7 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
       <UNavigationMenu :items="groupItems" orientation="vertical">
         <template #groups-trailing>
           <UButton
-            icon="i-lucide-plus"
+            :icon="AppIcons.plus"
             color="neutral"
             variant="ghost"
             size="xs"

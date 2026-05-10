@@ -2,6 +2,7 @@
 import Icon from "@/components/icons/Icon.vue";
 import { useActionOptions } from "@/lib/composables/useActionOptions.ts";
 import { ref } from "vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { actionOptions } = useActionOptions();
 
@@ -10,7 +11,7 @@ const isOpen = ref(false);
 
 <template>
   <UPopover v-model:open="isOpen" :content="{ side: 'right', align: 'start' }">
-    <UButton icon="i-lucide-plus" label="Add activity" color="primary" variant="solid" block />
+    <UButton :icon="AppIcons.plus" label="Add activity" color="primary" variant="solid" block />
 
     <template #content>
       <div class="flex w-56 flex-col p-2">

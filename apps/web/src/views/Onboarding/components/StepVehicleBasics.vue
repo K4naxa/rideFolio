@@ -7,6 +7,7 @@ import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/form
 import { type IconProps } from "@/components/icons/Icon.vue";
 
 import { useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 import type { CreateVehicleSchemaType } from "@repo/validation";
 
@@ -55,7 +56,7 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
       <div class="space-y-5">
         <UFormField name="image" label="Vehicle image">
           <UFileUpload
-            icon="i-lucide-camera"
+            :icon="AppIcons.camera"
             label="Drop the vehicles image here"
             description="JPG, PNG, Gif, WEBP (max. 10MB)"
             v-model="formState.image"
