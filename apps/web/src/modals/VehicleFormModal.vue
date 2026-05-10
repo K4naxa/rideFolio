@@ -22,6 +22,7 @@ import type { ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
+import { AppIcons } from "../assets/AppIcons.ts";
 
 const router = useRouter();
 
@@ -157,12 +158,12 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
       <!-- Image Upload -->
       <UFormField name="image" label="Vehicle image">
         <UFileUpload
-          icon="i-lucide-camera"
+          :icon="AppIcons.camera"
           label="Drop the vehicles image here"
           description="JPG, PNG, Gif, WEBP (max. 10MB)"
           v-model="formState.image"
           accept="image/*"
-          class=""
+          class="[&_svg]:h-5 [&_svg]:w-5"
         />
       </UFormField>
 
