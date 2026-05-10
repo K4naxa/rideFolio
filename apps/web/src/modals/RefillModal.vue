@@ -17,6 +17,7 @@ import type { FormSubmitEvent } from "@nuxt/ui";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import { type RefillMode, useRefillPreferencesStore } from "@/stores/refillPreferences.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { currencySymbol, preferredVolumeUnit } = useCurrentUser();
@@ -27,7 +28,7 @@ const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "cre
 const handleClose = () => modalStore.onClose();
 
 const successData = ref<TRefillForClient | null>(null);
-const activeTab = ref<"odometer" | "trip">("odometer");
+const preferenceStore = useRefillPreferencesStore();
 const tripValue = ref<number | undefined>(undefined);
 
 const initialValues = (): RefillFormValues => ({
@@ -111,9 +112,15 @@ const consumptionContextMessage = computed(() => {
 
 const isMobile = useIsMobile();
 
+function switchInputMode(mode: RefillMode) {
+  preferenceStore.setOdometerInputMode(mode);
+  tripValue.value = undefined;
+  formState.odometer = undefined;
+}
+
 //  Trip hint message to show the actual odometer value underneath.
 const tripHintMessage = computed(() => {
-  if (activeTab.value === "odometer") return undefined;
+  if (preferenceStore.odometerInputMode === "odometer") return undefined;
   else {
     const odometer = formState.odometer;
     if (odometer === undefined) return undefined;
@@ -124,13 +131,13 @@ const tripHintMessage = computed(() => {
 // Derive odometer from trip value + the selected vehicle's last refill odometer.
 // Re-runs whenever trip changes, vehicle changes (lastRefillOdometer updates),
 // or the user switches to trip mode. Odometer-mode edits are left untouched.
-watch([tripValue, lastRefillOdometer, activeTab], ([trip, baseline, tab]) => {
-  if (tab !== "trip") return;
+watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], ([trip, baseline, inputMode]) => {
+  if (inputMode !== "trip") return;
   if (trip === undefined || isNaN(trip)) {
     formState.odometer = undefined;
     return;
   }
-  formState.odometer = Number(baseline ?? 0) + trip;
+  formState.odometer = Number(baseline ?? 0) + Number(trip);
 });
 
 watch(isModalOpen, (open) => {
@@ -294,13 +301,13 @@ watch(isModalOpen, (open) => {
             </UFormField>
             <UFormField
               name="odometer"
-              :label="activeTab === 'odometer' ? 'Odometer' : 'Trip odometer'"
+              :label="preferenceStore.odometerInputMode === 'odometer' ? 'Odometer' : 'Trip odometer'"
               :hint="tripHintMessage"
               required
             >
               <UFieldGroup class="w-full" size="xl">
                 <UInputNumber
-                  v-if="activeTab === 'odometer'"
+                  v-if="preferenceStore.odometerInputMode === 'odometer'"
                   v-model="formState.odometer"
                   :placeholder="odometerPlaceholder"
                   :min="0"
@@ -321,8 +328,16 @@ watch(isModalOpen, (open) => {
 
                 <UDropdownMenu
                   :items="[
-                    { label: 'Odometer', active: activeTab === 'odometer', onSelect: () => (activeTab = 'odometer') },
-                    { label: 'trip', active: activeTab === 'trip', onSelect: () => (activeTab = 'trip') },
+                    {
+                      label: 'Odometer',
+                      active: preferenceStore.odometerInputMode === 'odometer',
+                      onSelect: () => switchInputMode('odometer'),
+                    },
+                    {
+                      label: 'trip',
+                      active: preferenceStore.odometerInputMode === 'trip',
+                      onSelect: () => switchInputMode('trip'),
+                    },
                   ]"
                 >
                   <UButton color="neutral" variant="outline" icon="i-lucide-chevron-down" square />
