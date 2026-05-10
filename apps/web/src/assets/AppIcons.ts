@@ -103,6 +103,7 @@ export const AppIcons = {
   otherInfo: NotebookPen,
   filter: FilterIcon,
   odoHours: Clock,
+  clock: Clock,
   odoDistance: Gauge,
   pin: Pin,
   pinOff: PinOff,
