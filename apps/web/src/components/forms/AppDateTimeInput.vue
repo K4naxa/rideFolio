@@ -13,6 +13,7 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { toDate } from "reka-ui/date";
 import type { TimeValue } from "reka-ui";
 import { useSwipe } from "@vueuse/core";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const isMobile = useIsMobile();
 const modelValue = defineModel<Date | undefined>();
@@ -128,14 +129,14 @@ useSwipe(swipeAreaEl, {
     <UButton
       variant="outline"
       color="neutral"
-      leading-icon="i-lucide-calendar"
-      trailing-icon="i-lucide-chevron-down"
+      :leading-icon="AppIcons.calendar"
+      :trailing-icon="AppIcons.chevronDown"
       :label="formattedDate ?? props.placeholder"
       :size="props.size"
-      class="font-normal"
+      class="font-normal [&_svg]:size-5"
     >
       <template #trailing>
-        <UIcon name="i-lucide-chevron-down" class="text-muted ml-auto size-6" />
+        <UIcon :name="AppIcons.chevronDown" class="text-muted ml-auto size-5" />
       </template>
     </UButton>
     <template #content>
@@ -147,7 +148,7 @@ useSwipe(swipeAreaEl, {
         :prevent-deselect="props.preventDeselect"
         :max-value="maxValue"
       />
-      <UInputTime v-model="selectedTime" :hourCycle="24" icon="i-lucide-clock" class="w-full" size="lg" />
+      <UInputTime v-model="selectedTime" :hourCycle="24" :icon="AppIcons.clock" class="w-full" size="lg" />
     </template>
   </UPopover>
 
@@ -155,14 +156,14 @@ useSwipe(swipeAreaEl, {
     <UButton
       variant="outline"
       color="neutral"
-      leading-icon="i-lucide-calendar"
-      trailing-icon="i-lucide-chevron-down"
+      :leading-icon="AppIcons.calendar"
+      :trailing-icon="AppIcons.chevronDown"
       :label="formattedDate ?? props.placeholder"
       :size="props.size"
-      class="font-normal"
+      class="font-normal [&_svg]:size-5"
     >
       <template #trailing>
-        <UIcon name="i-lucide-chevron-down" class="text-muted ml-auto size-6" />
+        <UIcon :name="AppIcons.chevronDown" class="text-muted ml-auto size-6" />
       </template>
     </UButton>
 
@@ -178,7 +179,7 @@ useSwipe(swipeAreaEl, {
           size="lg"
         />
       </div>
-      <UInputTime v-model="selectedTime" :hour-cycle="24" icon="i-lucide-clock" class="w-full" size="xl" />
+      <UInputTime v-model="selectedTime" :hour-cycle="24" :icon="AppIcons.clock" class="w-full" size="xl" />
     </template>
   </UDrawer>
 </template>
