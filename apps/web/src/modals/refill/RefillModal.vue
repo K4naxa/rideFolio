@@ -9,7 +9,6 @@ import { type RefillFormValues, RefillSchema, type RefillSchemaOutput, type TRef
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
 import { useRefillCreate } from "@/lib/queries/refills/refill-mutations";
-import { formatDateTime } from "@/lib/utils";
 
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { AxiosError } from "axios";
@@ -75,9 +74,6 @@ const odometerPlaceholder = computed(() => {
 });
 
 const dialogTitle = computed(() => (successData.value ? "Refill logged" : "New Refill"));
-const dialogDescription = computed(() =>
-  successData.value ? `Recorded ${formatDateTime(successData.value.date)}` : "Log a fuel refill for your vehicle.",
-);
 
 const isMobile = useIsMobile();
 
@@ -124,7 +120,6 @@ watch(isModalOpen, (open) => {
     :open="isModalOpen"
     @close="handleClose"
     :title="dialogTitle"
-    :description="dialogDescription"
     icon="refill"
     iconType="refill"
     content-class="max-w-xl"
