@@ -98,7 +98,9 @@ const dismissGuard = useExtensionSafeDismiss();
     </template>
 
     <template v-if="$slots.footer" #footer>
-      <slot name="footer" />
+      <div class="ml-auto flex gap-2">
+        <slot name="footer" />
+      </div>
     </template>
   </UModal>
 </template>
