@@ -52,9 +52,11 @@ const activeCount = computed(() => displayedTodos.value.filter((t) => !t.isCompl
       <Spinner class="text-muted-foreground size-8" />
     </div>
     <FetchError v-else-if="isError" title="Failed to load to-dos" :refetch :isFetching />
-    <div v-else-if="displayedTodos.length === 0" class="px-3 py-6">
-      <UEmpty title="No pending to-dos" description="Create one to start tracking tasks." />
-    </div>
+    <UEmpty
+      v-else-if="displayedTodos.length === 0"
+      title="No pending to-dos"
+      description="Create one to start tracking tasks."
+    />
 
     <TodoList v-else :todos="displayedTodos" class="border-border max-h-80 rounded border" />
   </section>
