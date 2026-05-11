@@ -19,7 +19,6 @@ import SelectValue from "@/components/ui/select/SelectValue.vue";
 import { capitalize } from "@/lib/utils";
 import Badge from "@/components/ui/badge/Badge.vue";
 
-import { toast } from "vue-sonner";
 import GroupErrorState from "./components/GroupErrorState.vue";
 import CardDescription from "@/components/ui/card/CardDescription.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
@@ -31,7 +30,6 @@ import {
   useGroupRemoveVehicle,
   useGroupUpdateUserRole,
 } from "@/lib/queries/groups/group-mutations";
-import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 
 import { PlusIcon } from "@lucide/vue";
 
@@ -54,8 +52,10 @@ import UserAvatar from "@/components/ui/UserAvatar.vue";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 import AlertDialog from "@/components/AlertDialog.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const isMobile = useIsMobile();
+const toast = useToast();
 
 const { currentGroupId } = useCurrentGroup();
 const { mutateAsync: cancelGroupInvite } = useGroupInviteCancel();
@@ -82,6 +82,7 @@ const showRemoveMemberAlert = ref(false);
 const pendingMemberRemoval = ref<{ member: GroupMember; groupId: string } | null>(null);
 
 function handleUpdateRoleClick(userId: string, role: GroupMemberRoleCode) {
+  console.log("handleUpdateRoleClick", userId, role);
   if (role === "OWNER") {
     pendingRoleUpdate.value = { userId, role };
     showRoleUpdateAlert.value = true;
@@ -100,10 +101,19 @@ async function handleRoleUpdate(userId: string, role: GroupMemberRoleCode) {
     },
     {
       onSuccess: () => {
-        toast.success("user role updated successfully.");
+        toast.add({
+          title: "Role updated",
+          color: "success",
+          description: "User role updated successfully.",
+        });
       },
       onError: () => {
-        toast.error("Failed to update user role.");
+        toast.add({
+          title: "Failed to update role",
+          icon: AppIcons.alert,
+          color: "destructive",
+          description: "Try again later.",
+        });
       },
     },
   );
@@ -115,10 +125,19 @@ async function handleRemoveVehicle() {
       { groupId: pendingVehicleRemoval.value.groupId, vehicleId: pendingVehicleRemoval.value.vehicleId },
       {
         onSuccess: () => {
-          toast.success("Vehicle removed from the group.");
+          toast.add({
+            title: "Vehicle removed",
+            color: "success",
+            description: "Vehicle removed from the group.",
+          });
         },
         onError: () => {
-          toast.error("Failed to remove vehicle from the group. Please try again.");
+          toast.add({
+            title: "Failed to remove vehicle",
+            icon: AppIcons.alert,
+            color: "destructive",
+            description: "Try again later.",
+          });
         },
       },
     );
@@ -132,10 +151,19 @@ async function handleRemoveMember() {
       { groupId: pendingMemberRemoval.value.groupId, userId: pendingMemberRemoval.value.member.user.id },
       {
         onSuccess: () => {
-          toast.success("Member removed from the group.");
+          toast.add({
+            title: "Member removed",
+            color: "success",
+            description: "Member removed from the group.",
+          });
         },
         onError: () => {
-          toast.error("Failed to remove member from the group. Please try again.");
+          toast.add({
+            title: "Failed to remove member",
+            icon: AppIcons.alert,
+            color: "destructive",
+            description: "Try again later.",
+          });
         },
       },
     );
@@ -328,7 +356,7 @@ async function handleRemoveMember() {
 
           <!-- ── Desktop: table layout ── -->
           <ScrollableNav v-else>
-            <ul class="card flex w-full min-w-fit flex-col divide-y overflow-hidden">
+            <ul class="flex w-full min-w-fit flex-col divide-y overflow-hidden rounded border">
               <li
                 :class="[
                   canManageGroup
@@ -367,23 +395,39 @@ async function handleRemoveMember() {
                 </span>
 
                 <div class="w-36">
-                  <ResponsiveSelect
+                  <UDropdownMenu
                     v-if="canManageGroup"
                     title="Member role"
                     description="User role in the group, determines permissions"
-                    trigger-class="text-sm w-full"
+                    trigger-class="text-sm"
                     :disabled="member.role === 'OWNER'"
-                    :options="
+                    value-key="value"
+                    size="lg"
+                    :items="
                       Object.values(GROUP_MEMBER_ROLES)
                         .filter((role) => role.code !== 'OWNER' || data?.userRole === 'OWNER')
-                        .map((role) => ({ label: role.label, value: role.code }))
+                        .map((role) => ({
+                          label: role.label,
+                          description: role.description,
+                          value: role.code,
+                          disabled: member.role === 'OWNER',
+                          variant: role.code === member.role ? 'subtle' : 'outline',
+                          color: role.code === member.role ? 'primary' : undefined,
+                          class: 'w-full',
+                          onSelect: () => handleUpdateRoleClick(member.user.id, role.code as GroupMemberRoleCode),
+                        }))
                     "
                     :modelValue="member.role"
-                    @select="
-                      (value: string | undefined) => handleUpdateRoleClick(member.user.id, value as GroupMemberRoleCode)
-                    "
                     placeholder="Role"
-                  />
+                  >
+                    <UButton
+                      variant="subtle"
+                      color="neutral"
+                      :label="capitalize(member.role)"
+                      class="w-full justify-between"
+                      :trailingIcon="AppIcons.chevronDown"
+                    />
+                  </UDropdownMenu>
                   <span v-else class="text-muted-foreground text-sm">
                     {{ getGroupMemberRoleNameKey(member.role) }}
                   </span>
