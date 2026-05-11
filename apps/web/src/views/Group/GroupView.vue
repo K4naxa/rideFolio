@@ -111,7 +111,7 @@ async function handleRoleUpdate(userId: string, role: GroupMemberRoleCode) {
         toast.add({
           title: "Failed to update role",
           icon: AppIcons.alert,
-          color: "destructive",
+          color: "error",
           description: "Try again later.",
         });
       },
@@ -135,7 +135,7 @@ async function handleRemoveVehicle() {
           toast.add({
             title: "Failed to remove vehicle",
             icon: AppIcons.alert,
-            color: "destructive",
+            color: "error",
             description: "Try again later.",
           });
         },
@@ -161,7 +161,7 @@ async function handleRemoveMember() {
           toast.add({
             title: "Failed to remove member",
             icon: AppIcons.alert,
-            color: "destructive",
+            color: "error",
             description: "Try again later.",
           });
         },
