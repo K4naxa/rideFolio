@@ -6,7 +6,9 @@ const isOpen = ref(false);
 export function useNotifications() {
   const { data: notifications, isLoading: isLoadingNotifications } = useNotificationsQuery();
 
-  const hasUnreadNotifications = computed(() => notifications.value?.some((notification) => !notification.isRead));
+  const hasUnreadNotifications = computed(
+    () => notifications.value?.some((notification) => !notification.isRead) ?? false,
+  );
 
   return {
     isOpen,
