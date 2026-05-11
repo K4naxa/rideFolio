@@ -61,6 +61,7 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
             description="JPG, PNG, Gif, WEBP (max. 10MB)"
             v-model="formState.image"
             accept="image/*"
+            class="[&_svg]:size-5"
           />
         </UFormField>
 
@@ -77,12 +78,12 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
 
         <UFormField name="type" required label="Vehicle type">
           <ResponsiveSelect
-            :options="vehicleTypeOptions"
-            :modelValue="formState.type"
+            v-model="formState.type"
+            :items="vehicleTypeOptions"
+            value-key="value"
             placeholder="What type of vehicle is this?"
             title="Select the vehicles type"
             triggerClass="w-full"
-            @update:model-value="formState.type = $event"
           />
         </UFormField>
 

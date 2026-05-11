@@ -9,10 +9,8 @@ import {
   CreateVehicleSchema,
   type CreateVehicleSchemaType,
   FUEL_TYPES,
-  type FuelTypeCode,
   getOdometerUnit,
   ODOMETER_TYPES,
-  type OdometerTypeCode,
 } from "@repo/validation";
 import { computed, reactive, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -108,18 +106,10 @@ async function onSubmit(values: FormSubmitEvent<CreateVehicleSchemaType>) {
 
 const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
   (vehicleTypes?.value ?? []).map((type) => ({
-    value: type.code,
+    code: type.code,
     label: type.code,
     icon: (type.icon as IconProps["name"]) ?? "otherVehicle",
   })),
-);
-
-const odometerTypeOptions = computed<ResponsiveSelectOption[]>(() =>
-  Object.values(ODOMETER_TYPES).map((type) => ({ value: type.code, label: type.label })),
-);
-
-const fuelTypeOptions = computed<ResponsiveSelectOption[]>(() =>
-  Object.values(FUEL_TYPES).map((type) => ({ value: type.code, label: type.label })),
 );
 
 watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
@@ -185,7 +175,8 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
 
           <UFormField name="type" required label="Vehicle type">
             <ResponsiveSelect
-              :options="vehicleTypeOptions"
+              :items="Object.values(vehicleTypeOptions)"
+              value-key="code"
               v-model="formState.type"
               placeholder="What type of vehicle is this?"
               title="Select the vehicles type"
@@ -242,12 +233,11 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <UFormField label="Odometer type" name="odometerType">
             <ResponsiveSelect
-              :options="odometerTypeOptions"
+              :items="Object.values(ODOMETER_TYPES)"
+              value-key="code"
               v-model="formState.odometerType"
               placeholder="Select the odometer type"
               title="Select the vehicles odometer type"
-              triggerClass="w-full"
-              @update:model-value="formState.odometerType = $event as OdometerTypeCode"
             />
           </UFormField>
 
@@ -269,12 +259,12 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
           </UFormField>
           <UFormField label="Fuel type" name="fuelType">
             <ResponsiveSelect
-              :options="fuelTypeOptions"
+              :items="Object.values(FUEL_TYPES)"
+              value-key="code"
               v-model="formState.fuelType"
               placeholder="Select the fuel type"
               title="Select the vehicles fuel type"
               triggerClass="w-full"
-              @update:model-value="formState.fuelType = $event as FuelTypeCode"
             />
           </UFormField>
         </div>

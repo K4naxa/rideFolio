@@ -1,25 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
-
-import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
-
-import { FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
+import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import type { CreateVehicleSchemaType } from "@repo/validation";
+import { FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
 
 const props = defineProps<{ odometerType?: string }>();
 const formState = defineModel<Partial<CreateVehicleSchemaType>>("formState", {
   required: true,
 });
-
-type OdometerType = NonNullable<CreateVehicleSchemaType["odometerType"]>;
-type FuelType = NonNullable<CreateVehicleSchemaType["fuelType"]>;
-
-const odometerTypeOptions = computed<ResponsiveSelectOption[]>(() =>
-  Object.values(ODOMETER_TYPES).map((type) => ({ value: type.code as OdometerType, label: type.label })),
-);
-const fuelTypeOptions = computed<ResponsiveSelectOption[]>(() =>
-  Object.values(FUEL_TYPES).map((type) => ({ value: type.code as FuelType, label: type.label })),
-);
 </script>
 
 <template>
@@ -33,23 +20,23 @@ const fuelTypeOptions = computed<ResponsiveSelectOption[]>(() =>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <UFormField label="Odometer type" name="odometerType">
           <ResponsiveSelect
-            :options="odometerTypeOptions"
-            :modelValue="formState.odometerType"
+            :items="Object.values(ODOMETER_TYPES)"
+            v-model="formState.odometerType"
+            value-key="code"
             placeholder="Select the odometer type"
             title="Select the vehicles odometer type"
             triggerClass="w-full"
-            @update:model-value="formState.odometerType = $event as OdometerType"
           />
         </UFormField>
 
         <UFormField label="Fuel type" name="fuelType">
           <ResponsiveSelect
-            :options="fuelTypeOptions"
-            :modelValue="formState.fuelType"
+            :items="Object.values(FUEL_TYPES)"
+            v-model="formState.fuelType"
+            value-key="code"
             triggerClass="w-full"
             placeholder="Select the fuel type"
             title="Select the vehicles fuel type"
-            @update:model-value="formState.fuelType = $event as FuelType"
           />
         </UFormField>
       </div>

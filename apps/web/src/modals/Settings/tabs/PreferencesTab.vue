@@ -63,8 +63,9 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             <span class="text-muted-foreground text-sm"> Used in fuel logs and statistics </span>
           </div>
           <ResponsiveSelect
-            :options="volumeUnitsArray"
+            :items="volumeUnitsArray"
             :modelValue="user?.preferences.volumeUnit"
+            value-key="value"
             placeholder="Select Volume unit"
             title="Volume Unit"
             description="Choose your preferred unit for volume measurements"
@@ -79,8 +80,9 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             <span class="text-muted-foreground text-sm">Consumption unit for distance-based vehicles</span>
           </div>
           <ResponsiveSelect
-            :options="consumptionUnitsDistance"
+            :items="consumptionUnitsDistance"
             :modelValue="user?.preferences.consumptionUnitCode_distance"
+            value-key="value"
             @select="(value) => updatePreference({ key: 'consumptionUnitCode_distance', value })"
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
@@ -93,8 +95,9 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             <span class="text-muted-foreground text-sm">Consumption unit for hour-based vehicles</span>
           </div>
           <ResponsiveSelect
-            :options="consumptionUnitsHour"
+            :items="consumptionUnitsHour"
             :modelValue="user?.preferences.consumptionUnitCode_hour"
+            value-key="value"
             @select="(value) => updatePreference({ key: 'consumptionUnitCode_hour', value })"
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
@@ -112,8 +115,9 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             <span class="text-muted-foreground text-sm">Used for visual representation only</span>
           </div>
           <ResponsiveSelect
-            :options="currencyOptionsArray"
+            :items="currencyOptionsArray"
             :modelValue="user?.preferences.currency"
+            value-key="value"
             placeholder="Select Currency"
             title="Currency"
             description="Choose your preferred currency (visual only)"
