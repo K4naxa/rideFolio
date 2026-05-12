@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { type IconProps } from "@/components/icons/Icon.vue";
-
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
 import { useVehicleByIdQuery, useVehiclesAll, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
@@ -16,7 +14,6 @@ import { computed, reactive, watch } from "vue";
 import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 import z from "zod";
-import type { ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
@@ -104,14 +101,6 @@ async function onSubmit(values: FormSubmitEvent<CreateVehicleSchemaType>) {
   }
 }
 
-const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
-  (vehicleTypes?.value ?? []).map((type) => ({
-    code: type.code,
-    label: type.code,
-    icon: (type.icon as IconProps["name"]) ?? "otherVehicle",
-  })),
-);
-
 watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
   if (open && vehicle) {
     Object.assign(formState, {
@@ -175,8 +164,9 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
 
           <UFormField name="type" required label="Vehicle type">
             <ResponsiveSelect
-              :items="Object.values(vehicleTypeOptions)"
+              :items="vehicleTypes || []"
               value-key="code"
+              label-key="code"
               v-model="formState.type"
               placeholder="What type of vehicle is this?"
               title="Select the vehicles type"
