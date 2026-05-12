@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { Lock } from "@lucide/vue";
 
 import Button from "@/components/ui/button/Button.vue";
-import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
+import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import { type IconProps } from "@/components/icons/Icon.vue";
 
 import { useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
@@ -25,7 +25,7 @@ defineEmits<{ (e: "skip"): void }>();
 
 const { data: vehicleTypes } = useVehicleTypes();
 
-const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
+const vehicleTypeOptions = computed(() =>
   (vehicleTypes?.value ?? []).map((type) => ({
     value: type.code,
     label: type.code,

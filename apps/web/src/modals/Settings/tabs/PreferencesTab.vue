@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
+import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import Label from "@/components/ui/label/Label.vue";
 
 import { useCurrentUser } from "@/lib/composables/useCurrentUser";
@@ -22,13 +22,13 @@ const { user } = useCurrentUser();
 
 const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 
-const volumeUnitsArray = computed<ResponsiveSelectOption[]>(() =>
+const volumeUnitsArray = computed(() =>
   Object.values(VOLUME_UNITS).map((unit) => ({
     value: unit.code,
     label: getVolumeUnitNamekey(unit.code),
   })),
 );
-const currencyOptionsArray = computed<ResponsiveSelectOption[]>(() =>
+const currencyOptionsArray = computed(() =>
   Object.values(CURRENCIES).map((currency) => ({
     value: currency.code,
     label: getCurrencyName(currency.code),
@@ -70,7 +70,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             title="Volume Unit"
             description="Choose your preferred unit for volume measurements"
             triggerClass="w-40 md:w-50"
-            @select="(value) => updatePreference({ key: 'volumeUnit', value })"
+            @select="(value) => value && updatePreference({ key: 'volumeUnit', value })"
           />
         </div>
 
@@ -83,7 +83,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             :items="consumptionUnitsDistance"
             :modelValue="user?.preferences.consumptionUnitCode_distance"
             value-key="value"
-            @select="(value) => updatePreference({ key: 'consumptionUnitCode_distance', value })"
+            @select="(value) => value && updatePreference({ key: 'consumptionUnitCode_distance', value })"
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
             triggerClass="w-40 md:w-50"
@@ -98,7 +98,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             :items="consumptionUnitsHour"
             :modelValue="user?.preferences.consumptionUnitCode_hour"
             value-key="value"
-            @select="(value) => updatePreference({ key: 'consumptionUnitCode_hour', value })"
+            @select="(value) => value && updatePreference({ key: 'consumptionUnitCode_hour', value })"
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
             triggerClass="w-40 md:w-50"
@@ -122,7 +122,7 @@ const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
             title="Currency"
             description="Choose your preferred currency (visual only)"
             triggerClass="w-40 md:w-50"
-            @select="(value) => updatePreference({ key: 'currency', value })"
+            @select="(value) => value && updatePreference({ key: 'currency', value })"
           />
         </div>
       </div>

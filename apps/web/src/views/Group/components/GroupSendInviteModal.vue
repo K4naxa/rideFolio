@@ -3,16 +3,22 @@ import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 
 import { useGroupInviteUser } from "@/lib/queries/groups/group-mutations";
-import { GROUP_MEMBER_ROLES, type GroupDetails, GroupInviteSchema, type GroupInviteValues } from "@repo/validation";
+import {
+  GROUP_MEMBER_ROLES,
+  type GroupDetails,
+  GroupInviteSchema,
+  type GroupInviteValues,
+  type GroupMemberRoleCode,
+} from "@repo/validation";
 import { isAxiosError } from "axios";
 import { toast } from "vue-sonner";
 import { reactive, useTemplateRef, watch } from "vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
-const GROUP_MEMBER_ROLE_OPTIONS = Object.values(GROUP_MEMBER_ROLES)
+const GROUP_MEMBER_ROLE_OPTIONS: { label: string; value: GroupMemberRoleCode }[] = Object.values(GROUP_MEMBER_ROLES)
   .map((role) => ({
     label: role.label,
-    value: role.code,
+    value: role.code as GroupMemberRoleCode,
   }))
   .filter((option) => option.value !== "OWNER");
 
@@ -81,7 +87,8 @@ watch(open, (isOpen) => {
         </UFormField>
         <UFormField name="roleToGrant" label="Role">
           <ResponsiveSelect
-            :options="GROUP_MEMBER_ROLE_OPTIONS"
+            :items="GROUP_MEMBER_ROLE_OPTIONS"
+            value-key="value"
             v-model="formState.roleToGrant"
             triggerClass="w-full"
           />
