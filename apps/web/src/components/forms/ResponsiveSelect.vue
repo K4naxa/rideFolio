@@ -1,19 +1,19 @@
-<script setup lang="ts" generic="T extends Record<string, any>">
+<script setup lang="ts" generic="T extends Record<string, any>, VK extends keyof T | undefined = undefined">
 import Icon from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { computed, type HTMLAttributes, ref } from "vue";
 import Label from "../ui/label/Label.vue";
 import { cn } from "@/lib/utils.ts";
 
-type ModelValue<T> = T | T[keyof T] | undefined;
-const modelValue = defineModel<ModelValue<T>>();
+type ModelValue = (VK extends keyof T ? T[VK] : T) | undefined;
+const modelValue = defineModel<ModelValue>();
 
 interface Props {
   items: T[];
   labelKey?: keyof T;
-  valueKey?: keyof T;
-  iconKey?: keyof T; // optional — preserves current icon support without baking it into the type
-  symbolKey?: keyof T; // optional — same for symbol
+  valueKey?: VK;
+  iconKey?: keyof T;
+  symbolKey?: keyof T;
 
   placeholder?: string;
   title?: string;
@@ -36,13 +36,12 @@ const props = withDefaults(defineProps<Props>(), {
   title: "Select Option",
   description: "",
   disabled: false,
-  inputStyle: false,
   variant: "outline",
   color: "neutral",
 });
 
 const emit = defineEmits<{
-  select: [ModelValue<T>];
+  select: [ModelValue];
 }>();
 
 const isMobile = useIsMobile();
@@ -52,28 +51,30 @@ const valueKeyStr = computed(() => props.valueKey as string | undefined);
 const labelKeyStr = computed(() => props.labelKey as string | undefined);
 
 function handleSelect(selectedItem: T) {
-  if (props.valueKey) {
-    modelValue.value = getValue(selectedItem);
-    emit("select", getValue(selectedItem));
-  } else {
-    modelValue.value = selectedItem;
-    emit("select", selectedItem);
-  }
+  const next = getValue(selectedItem);
+  modelValue.value = next;
+  emit("select", next);
   isOpen.value = false;
 }
 
-// HELPERS
-const selectedOption = computed(() =>
-  props.valueKey
-    ? props.items.find((opt) => getValue(opt) === modelValue.value)
-    : props.items.find((opt) => opt === modelValue.value),
-);
+function handleUSelectUpdate(value: unknown) {
+  modelValue.value = value as ModelValue;
+  emit("select", value as ModelValue);
+}
 
-const getLabel = (item: T) => String(item[props.labelKey]);
-const getValue = (item: T) => String(item[props.valueKey]);
-const getSymbol = (item: T) => String(item[props.symbolKey]);
+// HELPERS
+const selectedOption = computed(() => {
+  if (props.valueKey) {
+    return props.items.find((opt) => opt[props.valueKey as keyof T] === modelValue.value);
+  }
+  return props.items.find((opt) => opt === (modelValue.value as unknown as T));
+});
+
+const getLabel = (item: T) => item[props.labelKey];
+const getValue = (item: T): ModelValue => (props.valueKey ? item[props.valueKey] : item) as ModelValue;
+const getSymbol = (item: T) => item[props.symbolKey];
 const isSelected = (item: T) =>
-  props.valueKey ? item[props.valueKey] === modelValue.value : item === modelValue.value;
+  props.valueKey ? item[props.valueKey] === modelValue.value : item === (modelValue.value as unknown as T);
 </script>
 
 <template>
@@ -87,8 +88,8 @@ const isSelected = (item: T) =>
       :items="props.items"
       :disabled="props.disabled"
       :variant="variant"
-      v-model="modelValue"
-      @update:model-value="(v: ModelValue<T>) => emit('select', v)"
+      :model-value="modelValue as never"
+      @update:model-value="handleUSelectUpdate"
       :value-key="valueKeyStr"
       :label-key="labelKeyStr"
       :class="cn('w-full', props.triggerClass)"
@@ -121,8 +122,8 @@ const isSelected = (item: T) =>
       <template #body>
         <div class="flex flex-col gap-1 overflow-y-auto pb-2">
           <UButton
-            v-for="item in props.items"
-            :key="getValue(item)"
+            v-for="(item, index) in props.items"
+            :key="(props.valueKey ? item[props.valueKey] : index) as PropertyKey"
             :label="getLabel(item)"
             :active="isSelected(item)"
             @click="handleSelect(item)"
