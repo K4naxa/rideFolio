@@ -22,7 +22,7 @@ export const createAuth = (emailService: EmailService) => {
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,
-      requireEmailVerification: process.env.NODE_ENV !== 'development',
+      requireEmailVerification: true,
       minPasswordLength: 8,
       revokeSessionsOnPasswordReset: true,
     },
@@ -60,7 +60,13 @@ export const createAuth = (emailService: EmailService) => {
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) => {
-        await emailService.sendEmailVerification({ userEmail: user.email, url });
+        // Better Auth's /verify-email handler 302s to whatever ?callbackURL= is in the link.
+        // The browser resolves it against the backend origin, so relative paths land on :3001.
+        // Force an absolute frontend URL so the user ends up on the SPA's /onboarding.
+        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+        const verifyUrl = new URL(url);
+        verifyUrl.searchParams.set('callbackURL', `${frontendUrl}`);
+        await emailService.sendEmailVerification({ userEmail: user.email, url: verifyUrl.toString() });
       },
     },
     databaseHooks: {
