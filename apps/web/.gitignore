@@ -39,9 +39,8 @@ __screenshots__/
 auto-imports.d.ts
 components.d.ts
 
-# Playwright
-/test-results/
-/playwright-report/
+# Playwright — all generated artifacts (test-results, playwright-report, .auth/user.json)
+# are colocated under tests/.output/ via playwright.config.ts (outputDir, reporter outputFolder)
+# and tests/auth.setup.ts (STORAGE_STATE).
+/tests/.output/
 /blob-report/
-/playwright/.cache/
-/playwright/.auth/
