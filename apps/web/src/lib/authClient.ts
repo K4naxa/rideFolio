@@ -29,10 +29,10 @@ export function useAuth() {
   function signOut() {
     authClient.signOut({
       fetchOptions: {
-        onSuccess: () => {
-          router.push({ name: "login" });
+        onSuccess: async () => {
+          await router.push({ name: "login" });
           queryClient.clear();
-          clearSwCaches();
+          await clearSwCaches();
         },
       },
     });
