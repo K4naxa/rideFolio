@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { waitForVerificationLink } from "./helpers/mailpit";
-import { buildTestUser } from "./helpers/users";
+import { buildTestUser, deleteTestUser } from "./helpers/users";
 
 // Opt out of the shared authenticated storageState — registration starts
 // unauthenticated by definition.
 test.use({ storageState: { cookies: [], origins: [] } });
+test.afterEach(async ({ page }) => {
+  await deleteTestUser(page);
+});
 
 test.describe("Registration", () => {
   test("registers, verifies email, and lands on onboarding", async ({ page }) => {
@@ -14,7 +17,7 @@ test.describe("Registration", () => {
     await page.getByTestId("email-input").fill(user.email);
     await page.getByTestId("password-input").fill(user.password);
     await page.getByTestId("confirm-password-input").fill(user.password);
-    await page.getByTestId("username-input").fill(user.username);
+    await page.getByTestId("username-input").fill(user.name);
     await page.getByTestId("submit").click();
 
     await expect(page).toHaveURL(/\/verify-email/);
