@@ -13,7 +13,7 @@ import { defineConfig, devices } from "@playwright/test";
  * tests/auth.setup.ts. Playwright resolves relative paths from this config
  * file, so this lands at apps/web/playwright/.auth/user.json.
  */
-const STORAGE_STATE = "tests/.output/playwright/.auth/user.json";
+const STORAGE_STATE = "tests/.output/.auth/user.json";
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -22,8 +22,9 @@ export default defineConfig({
   testDir: "./tests",
   outputDir: "./tests/.output/test-results",
   reporter: [["html", { outputFolder: "./tests/.output/playwright-report" }]],
+
   /* Run tests in files in parallel */
-  fullyParallel: true,
+  fullyParallel: false,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */

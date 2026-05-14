@@ -1,44 +1,49 @@
 import type { Page } from "@playwright/test";
 import { waitForVerificationLink } from "./mailpit";
 
-export const TEST_PASSWORD = "TestPassword123!";
+export const TEST_PASSWORD = "password";
 
-export interface TestUser {
+export interface TestUserOptions {
   email: string;
   password: string;
-  username: string;
+  name: string;
 }
 
-export function buildTestUser(): TestUser {
+export const SHARED_TEST_USER: TestUserOptions = {
+  email: "shared-test-user@ridefolio.test",
+  password: TEST_PASSWORD,
+  name: "Shared test user",
+};
+
+//  Used in auth.setup.ts to create a shared test user for non-write tests
+export function createSharedTestUser(page: Page) {
+  return registerAndVerify(page, SHARED_TEST_USER);
+}
+
+// Build a user object with a unique email and password
+export function buildTestUser(userOptions?: Partial<TestUserOptions>): TestUserOptions {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
   return {
-    email: `test+${id}@ridefolio.test`,
-    password: TEST_PASSWORD,
-    username: `u_${id}`.slice(0, 24),
+    email: userOptions?.email ?? `test+${id}@ridefolio.test`,
+    password: userOptions?.password ?? TEST_PASSWORD,
+    name: userOptions?.name ?? `u_${id}`,
   };
 }
 
-/**
- * Registers a fresh user through the UI, clicks the verification link from Mailpit,
- * and leaves the browser context with an ACTIVE session (cookies intact).
- *
- * After this returns, the page is on /onboarding because the router guard forces
- * any user without `onboardingCompleted=true` there (apps/web/src/router/index.ts).
- *
- * Use this when you want to keep the session alive — e.g. inside `auth.setup.ts`
- * before saving `storageState`, or before driving onboarding.
- */
-export async function registerAndVerify(page: Page): Promise<TestUser> {
-  const user = buildTestUser();
+// API request to register a user and verify their email
+export async function registerAndVerify(page: Page, userOptions?: Partial<TestUserOptions>): Promise<TestUserOptions> {
+  const user = buildTestUser(userOptions);
 
-  await page.goto("/register");
-  await page.getByTestId("email-input").fill(user.email);
-  await page.getByTestId("password-input").fill(user.password);
-  await page.getByTestId("confirm-password-input").fill(user.password);
-  await page.getByTestId("username-input").fill(user.username);
-  await page.getByTestId("submit").click();
+  const response = await page.context().request.post("/api/auth/sign-up/email", {
+    headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+    data: user,
+  });
 
-  await page.waitForURL(/\/verify-email/);
+  if (!response.ok()) {
+    console.error(`Sign up failed: ${response.status()} ${await response.text()}`);
+    throw new Error(`Sign up failed: ${response.status()} ${await response.text()}`);
+  }
 
   const verificationUrl = await waitForVerificationLink(user.email);
   await page.goto(verificationUrl);
@@ -47,13 +52,20 @@ export async function registerAndVerify(page: Page): Promise<TestUser> {
   return user;
 }
 
-/**
- * Same as registerAndVerify, but clears cookies at the end so the next action
- * starts unauthenticated. Use in tests where the SUT is the login flow itself
- * (i.e. you need a verified account that has *not* yet started a session).
- */
-export async function createVerifiedUser(page: Page): Promise<TestUser> {
-  const user = await registerAndVerify(page);
-  await page.context().clearCookies();
-  return user;
+export async function deleteTestUser(page: Page) {
+  try {
+    console.log("❌ Deleting test user...");
+    // Delete the test user via the API.
+    const response = await page.context().request.post("/api/auth/delete-user", {
+      headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      data: {},
+    });
+    if (!response.ok()) {
+      console.error(`Delete user failed: ${response.status()} ${await response.text()}`);
+    } else {
+      console.log("Test user deleted successfully: ", response.status(), await response.text());
+    }
+  } catch (error) {
+    console.error("Error deleting test user:", error);
+  }
 }
