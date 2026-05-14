@@ -135,7 +135,7 @@ const utilityItems = computed<NavigationMenuItem[]>(() => [
             color="neutral"
             variant="ghost"
             size="xs"
-            :aria-label="`Add vehicle (${entitlements?.usedVehicles ?? 0} / ${entitlements?.maxVehicles ?? '∞'})`"
+            aria-label="Create vehicle"
             @click.stop="handleCreateVehicleClick"
           />
         </template>
