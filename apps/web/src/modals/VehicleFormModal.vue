@@ -165,6 +165,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
           <UFormField name="type" required label="Vehicle type">
             <ResponsiveSelect
               :items="vehicleTypes || []"
+              data-testid="vehicle-type-select"
               value-key="code"
               label-key="code"
               v-model="formState.type"
@@ -225,6 +226,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
             <ResponsiveSelect
               :items="Object.values(ODOMETER_TYPES)"
               value-key="code"
+              data-testid="odometer-type-select"
               v-model="formState.odometerType"
               placeholder="Select the odometer type"
               title="Select the vehicles odometer type"
@@ -251,6 +253,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
             <ResponsiveSelect
               :items="Object.values(FUEL_TYPES)"
               value-key="code"
+              data-testid="fuel-type-select"
               v-model="formState.fuelType"
               placeholder="Select the fuel type"
               title="Select the vehicles fuel type"
@@ -297,7 +300,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
         <UButton
           :label="isCreatingNew ? 'Create vehicle' : 'Update vehicle'"
           type="submit"
-          data-cy="submit"
+          data-testid="submit"
           loading-auto
           class="ml-auto w-full justify-center sm:w-fit"
         />
