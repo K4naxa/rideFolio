@@ -17,6 +17,7 @@ import { timestamp } from "@vueuse/core";
 import MaintenancePartFormItem from "@/modals/Maintenance/components/MaintenancePartFormItem.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useMaintenanceParts } from "@/modals/Maintenance/composables/useMaintenanceParts.ts";
+import { useToast } from "@nuxt/ui/composables";
 
 const toast = useToast();
 const formParts = defineModel<MaintenancePartInput[]>("parts", {

@@ -13,6 +13,7 @@ import SidebarCreateLogPopover from "@/components/app-sidebar/components/Sidebar
 import type { NavigationMenuItem } from "@nuxt/ui";
 import { computed } from "vue";
 import NotificationTrigger from "@/components/notifications/NotificationTrigger.vue";
+import { useToast } from "@nuxt/ui/composables";
 
 const { isAdmin } = useAuth();
 const toast = useToast();

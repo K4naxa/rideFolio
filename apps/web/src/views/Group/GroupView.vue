@@ -53,6 +53,7 @@ import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 import AlertDialog from "@/components/AlertDialog.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { useToast } from "@nuxt/ui/composables";
 
 const isMobile = useIsMobile();
 const toast = useToast();
