@@ -324,8 +324,20 @@ export class FilesService {
         }),
       ]);
     } catch (error) {
-      // Transaction rolled back — clean up orphaned S3 objects
+      // Transaction rolled back — always clean up the orphaned S3 objects we just uploaded.
       await this.deleteS3Files(uploadedVariants);
+
+      // The asset (or its parent) may have been deleted between the processor's
+      // initial existence check and the moment this transaction committed. When
+      // that happens, Postgres rejects the MediaFile inserts with a foreign-key
+      // violation (Prisma error code "P2003").
+
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === 'P2003') {
+          this.logger.warn(`parent media asset no longer exists, skipping  ${uploadedVariants.length} variant(s))`);
+          return;
+        }
+      }
       throw error;
     }
 
