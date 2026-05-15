@@ -170,6 +170,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               label-key="code"
               v-model="formState.type"
               placeholder="What type of vehicle is this?"
+              :disabled="!isCreatingNew"
               title="Select the vehicles type"
               triggerClass="w-full"
             />
@@ -227,6 +228,7 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               :items="Object.values(ODOMETER_TYPES)"
               value-key="code"
               data-testid="odometer-type-select"
+              :disabled="!isCreatingNew"
               v-model="formState.odometerType"
               placeholder="Select the odometer type"
               title="Select the vehicles odometer type"
