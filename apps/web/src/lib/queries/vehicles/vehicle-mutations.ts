@@ -8,7 +8,7 @@ export function useVehicleCreate() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: CreateVehicleSchemaType) => {
-      const response = await api.postForm("/vehicles", data);
+      const response = await api.postForm<{ newVehicleId: string }>("/vehicles", data);
       return response.data;
     },
     onSuccess: () => {
