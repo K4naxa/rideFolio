@@ -24,7 +24,7 @@ export default defineConfig({
   reporter: [["html", { outputFolder: "./tests/.output/playwright-report" }]],
 
   /* Run tests in files in parallel */
-  fullyParallel: false,
+  fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
@@ -84,7 +84,7 @@ export default defineConfig({
       url: "http://localhost:3001/api/auth/ok",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
-      stdout: "ignore",
+      stdout: "pipe",
       stderr: "pipe",
     },
     {
@@ -93,7 +93,7 @@ export default defineConfig({
       url: "http://localhost:5173",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
-      stdout: "ignore",
+      stdout: "pipe",
       stderr: "pipe",
     },
   ],
