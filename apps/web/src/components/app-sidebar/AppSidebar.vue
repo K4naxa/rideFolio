@@ -5,8 +5,6 @@ import { useGroupsAll } from "@/lib/queries/groups/group-queries.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-import { toast } from "vue-sonner";
-// import { capitalize, formatBytes } from "@/lib/utils.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import NavUser from "@/components/app-sidebar/components/NavUser.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
@@ -17,21 +15,24 @@ import { computed } from "vue";
 import NotificationTrigger from "@/components/notifications/NotificationTrigger.vue";
 
 const { isAdmin } = useAuth();
+const toast = useToast();
 
 const { data: vehicles } = useVehiclesAll();
 
 const { data: groups } = useGroupsAll();
 
-const { canCreateVehicle, entitlements } = useCurrentUser();
+const { canCreateVehicle } = useCurrentUser();
 
 const isMobile = useIsMobile();
 
 const modalStore = useModalStore();
 const handleCreateVehicleClick = () => {
   if (!canCreateVehicle.value) {
-    toast.warning("Vehicle Limit Reached", {
+    toast.add({
+      title: "Vehicle Limit Reached",
       description: "Please upgrade your plan to add more vehicles.",
-      // action: { label: "Upgrade", onClick: () => {} },
+      color: "warning",
+      icon: AppIcons.alert,
     });
 
     return;
