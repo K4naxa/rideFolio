@@ -31,6 +31,7 @@ interface Props {
   triggerClass?: HTMLAttributes["class"];
   contentClass?: HTMLAttributes["class"];
   align?: "start" | "center" | "end";
+  testId?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -51,13 +52,24 @@ defineSlots<{
   <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
     <DropdownMenuTrigger as-child>
       <slot name="trigger">
-        <Button variant="ghost" size="icon" :class="props.triggerClass">
+        <UButton
+          color="neutral"
+          variant="ghost"
+          square
+          class="text-white"
+          :class="props.triggerClass"
+          :data-testid="props.testId"
+        >
           <Icon name="dotsHorizontal" class="h-4 w-4" />
           <span class="sr-only">Open menu</span>
-        </Button>
+        </UButton>
       </slot>
     </DropdownMenuTrigger>
-    <DropdownMenuContent :align="props.align" :class="props.contentClass">
+    <DropdownMenuContent
+      :align="props.align"
+      :class="props.contentClass"
+      :data-testid="props.testId ? `${props.testId}-content` : undefined"
+    >
       <DropdownMenuLabel v-if="props.title">{{ props.title }}</DropdownMenuLabel>
       <DropdownMenuItem
         v-for="item in props.items"
@@ -73,16 +85,16 @@ defineSlots<{
   </DropdownMenu>
 
   <!-- Mobile Drawer -->
-  <Drawer v-else v-model:open="isOpen">
+  <Drawer v-else v-model:open="isOpen" :data-testid="props.testId">
     <DrawerTrigger as-child>
       <slot name="trigger">
-        <Button variant="ghost" size="icon-sm" :class="props.triggerClass">
+        <UButton square color="neutral" variant="ghost" :class="props.triggerClass" :data-testid="props.testId">
           <Icon name="dotsVertical" class="h-4 w-4" />
           <span class="sr-only">Open menu</span>
-        </Button>
+        </UButton>
       </slot>
     </DrawerTrigger>
-    <DrawerContent>
+    <DrawerContent :data-testid="props.testId ? `${props.testId}-content` : undefined">
       <DrawerHeader>
         <template v-if="$slots.header">
           <DrawerTitle class="sr-only">{{ props.title || "Options" }}</DrawerTitle>
