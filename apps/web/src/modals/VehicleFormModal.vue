@@ -54,7 +54,7 @@ const clientSchema = CreateVehicleSchema.extend({
     ),
 });
 
-const initialState: CreateVehicleSchemaType = {
+const initialState = (): CreateVehicleSchemaType => ({
   image: undefined,
   name: "",
   type: "",
@@ -66,9 +66,9 @@ const initialState: CreateVehicleSchemaType = {
   odometer: undefined,
   licensePlate: undefined,
   fuelType: "GASOLINE",
-};
+});
 
-const formState = reactive<CreateVehicleSchemaType>(initialState);
+const formState = reactive<CreateVehicleSchemaType>(initialState());
 
 async function onSubmit(values: FormSubmitEvent<CreateVehicleSchemaType>) {
   if (isCreatingNew.value) {
@@ -115,8 +115,8 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
       licensePlate: vehicle.licensePlate || "",
       fuelType: vehicle.fuelType || undefined,
     });
-  } else {
-    Object.assign(formState, initialState);
+  } else if (open) {
+    Object.assign(formState, initialState());
   }
 });
 </script>
