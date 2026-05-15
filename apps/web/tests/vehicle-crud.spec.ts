@@ -70,3 +70,46 @@ test.describe("Create vehicle", () => {
     await expect(hero.getByRole("img", { name: "vehicle-image.jpg" }).nth(1)).toBeVisible();
   });
 });
+
+test.describe("Edit vehicle", () => {
+  test("should edit vehicle", async ({ page, vehicles }) => {
+    const vehicle = await vehicles.create({
+      name: "Not Edited",
+      licensePlate: "XXX-666",
+      make: "test make",
+      model: "test model",
+      year: 2022,
+    });
+    await page.goto(`/vehicles/${vehicle.id}`);
+
+    // Validate that the vehicle name is correct
+    const vehicleHero = page.getByTestId("vehicle-hero");
+    await expect(vehicleHero.getByText(vehicle.name)).toBeVisible();
+    await expect(vehicleHero.getByText(vehicle.licensePlate!)).toBeVisible();
+    await expect(vehicleHero.getByText(vehicle.make!)).toBeVisible();
+    await expect(vehicleHero.getByText(vehicle.model!)).toBeVisible();
+    await expect(vehicleHero.getByText(vehicle.year!.toString())).toBeVisible();
+
+    // Open the vehicle edit modal
+    await page.getByTestId("vehicle-controls").click();
+    const vehicleControlsContent = await page.getByTestId("vehicle-controls-content");
+    await vehicleControlsContent.getByText("Edit").click();
+
+    // Validate that the modal is open and contains the correct data
+    await expect(page.getByRole("textbox", { name: "Vehicle name*" })).toHaveValue(vehicle.name);
+    await expect(page.getByRole("textbox", { name: "License plate" })).toHaveValue(vehicle.licensePlate!);
+    await page.getByRole("textbox", { name: "Vehicle name*" }).fill("Edit Completed");
+    await page.getByRole("textbox", { name: "Make" }).fill("make edit");
+    await page.getByRole("textbox", { name: "Model" }).fill("model edit");
+    await page.getByRole("spinbutton", { name: "Year" }).fill("1999");
+    await page.getByRole("textbox", { name: "License plate" }).fill("ZZ-99");
+    await page.getByTestId("submit").click();
+
+    await expect(page.getByText("Vehicle updated")).toBeVisible();
+    await expect(page.getByTestId("vehicle-name")).toContainText("Edit Completed");
+    await expect(page.getByTestId("vehicle-hero")).toContainText("make edit");
+    await expect(page.getByTestId("vehicle-hero")).toContainText("model edit");
+    await expect(page.getByTestId("vehicle-hero")).toContainText("ZZ-99");
+    await expect(page.getByTestId("vehicle-hero")).toContainText("1999");
+  });
+});
