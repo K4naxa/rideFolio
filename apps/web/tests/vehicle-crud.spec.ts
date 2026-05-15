@@ -92,7 +92,7 @@ test.describe("Edit vehicle", () => {
 
     // Open the vehicle edit modal
     await page.getByTestId("vehicle-controls").click();
-    const vehicleControlsContent = await page.getByTestId("vehicle-controls-content");
+    const vehicleControlsContent = page.getByTestId("vehicle-controls-content");
     await vehicleControlsContent.getByText("Edit").click();
 
     // Validate that the modal is open and contains the correct data
@@ -111,5 +111,35 @@ test.describe("Edit vehicle", () => {
     await expect(page.getByTestId("vehicle-hero")).toContainText("model edit");
     await expect(page.getByTestId("vehicle-hero")).toContainText("ZZ-99");
     await expect(page.getByTestId("vehicle-hero")).toContainText("1999");
+  });
+});
+
+test.describe("Delete vehicle", () => {
+  test("should delete vehicle", async ({ page, vehicles }) => {
+    const vehicle = await vehicles.create({ name: "Doomed Vehicle" });
+    await page.goto(`/vehicles/${vehicle.id}`);
+
+    // Open the dropdown and click Delete
+    await page.getByTestId("vehicle-controls").click();
+    const vehicleControlsContent = page.getByTestId("vehicle-controls-content");
+    await vehicleControlsContent.getByText("Delete").click();
+
+    // confirmation dialog should be visible
+    const deleteDialog = page.getByRole("dialog", { name: "Delete Vehicle" });
+    await expect(deleteDialog).toBeVisible();
+
+    // Validate that the dialog contains the correct vehicle name
+    await expect(deleteDialog.getByText(vehicle.name)).toBeVisible();
+    // delete the vehicle
+    await deleteDialog.getByRole("button", { name: "Delete" }).click();
+
+    // Confirmation dialog should be closed and user should be redirected to the dashboard
+    await expect(deleteDialog).not.toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Vehicle deleted" })).toBeVisible();
+
+    await page.waitForURL("/dashboard");
+
+    // user should not see the deleted vehicle in the list
+    await expect(page.getByText(vehicle.name)).toHaveCount(0);
   });
 });
