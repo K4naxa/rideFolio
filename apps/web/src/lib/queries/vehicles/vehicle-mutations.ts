@@ -2,10 +2,12 @@ import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { type CreateVehicleSchemaType } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 export function useVehicleCreate() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationFn: async (data: CreateVehicleSchemaType) => {
       const response = await api.postForm<{ newVehicleId: string }>("/vehicles", data);
@@ -16,7 +18,12 @@ export function useVehicleCreate() {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.entitlements });
     },
     onError: (error) => {
-      toast.error("Error creating the Vehicle");
+      toast.add({
+        icon: AppIcons.error,
+        title: "Error creating vehicle",
+        description: "Something went wrong while creating the vehicle. Please try again later.",
+        color: "error",
+      });
       console.error("Create vehicle error:", error);
     },
   });
@@ -24,6 +31,7 @@ export function useVehicleCreate() {
 
 export function useVehicleUpdate() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationKey: ["updateVehicle"],
     mutationFn: async ({ vehicleId, data }: { vehicleId: string; data: CreateVehicleSchemaType }) => {
@@ -31,7 +39,12 @@ export function useVehicleUpdate() {
       return response.data;
     },
     onError: (error) => {
-      toast.error("Error updating the Vehicle");
+      toast.add({
+        icon: AppIcons.error,
+        title: "Error updating vehicle",
+        description: "Something went wrong while updating the vehicle. Please try again later.",
+        color: "error",
+      });
       console.error("Update vehicle error:", error);
     },
     onSuccess: () => {
@@ -42,18 +55,28 @@ export function useVehicleUpdate() {
 
 export function useVehicleDelete() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationFn: async (vehicleId: string) => {
       const response = await api.delete(`/vehicles/${vehicleId}`);
       return response.data;
     },
     onSuccess: () => {
-      toast.success("Vehicle deleted successfully");
+      toast.add({
+        title: "Vehicle deleted",
+        description: "Your vehicle has been successfully deleted.",
+        color: "success",
+      });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.user.entitlements });
     },
     onError: (error) => {
-      toast.error("Failed to delete vehicle");
+      toast.add({
+        icon: AppIcons.error,
+        title: "Error deleting vehicle",
+        description: "Something went wrong while deleting the vehicle. Please try again later.",
+        color: "error",
+      });
       console.error("Delete vehicle error:", error);
     },
   });
