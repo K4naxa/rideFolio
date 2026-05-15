@@ -95,35 +95,43 @@ export class VehiclesService {
     image?: Express.Multer.File,
   ) {
     try {
-      await this.validateVehicleType(vehicleData.type);
-
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { odometer, odometerType, ...updateData } = vehicleData;
-      const oldImageAsset = await this.prisma.vehicle
-        .findUnique({
-          where: { id: vehicleId },
-          select: { imageAsset: { include: { files: true } } },
-        })
-        .then((vehicle) => vehicle?.imageAsset);
+      const { odometer, odometerType, type, ...updateData } = vehicleData;
 
-      await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
-        const assetId = await linkAsset({ parentType: 'VEHICLE', parentId: vehicleId, accessScope: 'GROUP_SHARED' });
+      if (image) {
+        const oldImageAsset = await this.prisma.vehicle
+          .findUnique({
+            where: { id: vehicleId },
+            select: { imageAsset: { include: { files: true } } },
+          })
+          .then((vehicle) => vehicle?.imageAsset);
 
-        await tx.vehicle.update({
-          where: { id: vehicleId, ownerId: userSession.user.id },
-          data: {
-            ...updateData,
-            imageAssetId: assetId,
-          },
+        await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
+          const assetId = await linkAsset({ parentType: 'VEHICLE', parentId: vehicleId, accessScope: 'GROUP_SHARED' });
+
+          await tx.vehicle.update({
+            where: { id: vehicleId, ownerId: userSession.user.id },
+            data: {
+              ...updateData,
+              imageAssetId: assetId,
+            },
+          });
+
+          if (oldImageAsset) {
+            await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
+          }
         });
 
         if (oldImageAsset) {
-          await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
+          await this.filesService.deleteS3Files(oldImageAsset.files);
         }
-      });
-
-      if (oldImageAsset) {
-        await this.filesService.deleteS3Files(oldImageAsset.files);
+      } else {
+        await this.prisma.vehicle.update({
+          where: { id: vehicleId, ownerId: userSession.user.id },
+          data: {
+            ...updateData,
+          },
+        });
       }
     } catch (error) {
       this.logger.error('Error updating vehicle:', error);
@@ -132,8 +140,6 @@ export class VehiclesService {
   }
 
   async delete(userSession: UserSession, vehicleId: string) {
-    // TODO: Delete images from storage and update storage usage accordingly
-
     const vehicle = await this.prisma.vehicle.findUnique({
       where: { id: vehicleId, ownerId: userSession.user.id },
       include: { imageAsset: { include: { files: true } } },
