@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { Lock } from "@lucide/vue";
 
 import Button from "@/components/ui/button/Button.vue";
-import ResponsiveSelect, { type ResponsiveSelectOption } from "@/components/forms/ResponsiveSelect.vue";
+import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import { type IconProps } from "@/components/icons/Icon.vue";
 
 import { useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
@@ -25,7 +25,7 @@ defineEmits<{ (e: "skip"): void }>();
 
 const { data: vehicleTypes } = useVehicleTypes();
 
-const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
+const vehicleTypeOptions = computed(() =>
   (vehicleTypes?.value ?? []).map((type) => ({
     value: type.code,
     label: type.code,
@@ -61,6 +61,7 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
             description="JPG, PNG, Gif, WEBP (max. 10MB)"
             v-model="formState.image"
             accept="image/*"
+            class="[&_svg]:size-5"
           />
         </UFormField>
 
@@ -77,12 +78,12 @@ const vehicleTypeOptions = computed<ResponsiveSelectOption[]>(() =>
 
         <UFormField name="type" required label="Vehicle type">
           <ResponsiveSelect
-            :options="vehicleTypeOptions"
-            :modelValue="formState.type"
+            v-model="formState.type"
+            :items="vehicleTypeOptions"
+            value-key="value"
             placeholder="What type of vehicle is this?"
             title="Select the vehicles type"
             triggerClass="w-full"
-            @update:model-value="formState.type = $event"
           />
         </UFormField>
 

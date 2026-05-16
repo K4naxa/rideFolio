@@ -14,7 +14,7 @@ export function useMaintenanceByIdQuery(maintenanceId: MaybeRef<string | undefin
   });
 }
 
-export function useMaintenancePartCategories(typeCode: MaybeRef<string | undefined>) {
+export function useMaintenancePartCategoriesQuery(typeCode: MaybeRef<string | undefined>) {
   return useQuery({
     queryKey: computed(() => queryKeys.maintenances.partCategories(handleEmpty(typeCode))),
     queryFn: async () => {

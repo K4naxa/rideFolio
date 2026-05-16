@@ -1,24 +1,20 @@
-<script setup lang="ts">
-import Icon, { type IconProps } from "@/components/icons/Icon.vue";
-import type { SelectItem } from "@nuxt/ui";
-
+<script setup lang="ts" generic="T extends Record<string, any>, VK extends keyof T | undefined = undefined">
+import Icon from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { computed, type HTMLAttributes, ref } from "vue";
 import Label from "../ui/label/Label.vue";
 import { cn } from "@/lib/utils.ts";
 
-export type ResponsiveSelectOption = SelectItem & {
-  value: string;
-  label: string;
-  icon?: IconProps["name"] | null;
-  symbol?: string;
-  disabled?: boolean;
-};
-
-const modelValue = defineModel<string | undefined>();
+type ModelValue = (VK extends keyof T ? T[VK] : T) | undefined;
+const modelValue = defineModel<ModelValue>();
 
 interface Props {
-  options: ResponsiveSelectOption[];
+  items: T[];
+  labelKey?: keyof T;
+  valueKey?: VK;
+  iconKey?: keyof T;
+  symbolKey?: keyof T;
+
   placeholder?: string;
   title?: string;
   label?: string;
@@ -28,47 +24,57 @@ interface Props {
   contentClass?: HTMLAttributes["class"];
   variant?: "outline" | "ghost" | "soft" | "subtle" | undefined;
   color?: "primary" | "secondary" | "neutral" | "info" | "success" | "warning" | "error";
+  loading?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  labelKey: "label",
+  iconKey: "icon",
+  symbolKey: "symbol",
+
   placeholder: "Select an option",
   title: "Select Option",
   description: "",
   disabled: false,
-  inputStyle: false,
   variant: "outline",
   color: "neutral",
 });
 
 const emit = defineEmits<{
-  select: [value: string];
+  select: [ModelValue];
 }>();
 
 const isMobile = useIsMobile();
 const isOpen = ref(false);
 
-const selectedOption = computed(() => props.options.find((opt) => opt.value === modelValue.value));
+const valueKeyStr = computed(() => props.valueKey as string | undefined);
+const labelKeyStr = computed(() => props.labelKey as string | undefined);
 
-function handleSelect(selectedValue: string) {
-  modelValue.value = selectedValue;
-
-  if (selectedValue) emit("select", selectedValue);
-
+function handleSelect(selectedItem: T) {
+  const next = getValue(selectedItem);
+  modelValue.value = next;
+  emit("select", next);
   isOpen.value = false;
 }
 
-// function getItemIcon(value: string | undefined) {
-//   if (!value) return;
-//
-//   const item = props.options.find((opt) => opt.value === value);
-//   return item?.icon;
-// }
-//
-// function getItemSymbol(value: string | undefined) {
-//   if (!value) return;
-//   const item = props.options.find((opt) => opt.value === value);
-//   return item?.symbol;
-// }
+function handleUSelectUpdate(value: unknown) {
+  modelValue.value = value as ModelValue;
+  emit("select", value as ModelValue);
+}
+
+// HELPERS
+const selectedOption = computed(() => {
+  if (props.valueKey) {
+    return props.items.find((opt) => opt[props.valueKey as keyof T] === modelValue.value);
+  }
+  return props.items.find((opt) => opt === (modelValue.value as unknown as T));
+});
+
+const getLabel = (item: T) => item[props.labelKey];
+const getValue = (item: T): ModelValue => (props.valueKey ? item[props.valueKey] : item) as ModelValue;
+const getSymbol = (item: T) => item[props.symbolKey];
+const isSelected = (item: T) =>
+  props.valueKey ? item[props.valueKey] === modelValue.value : item === (modelValue.value as unknown as T);
 </script>
 
 <template>
@@ -79,17 +85,21 @@ function handleSelect(selectedValue: string) {
     <USelect
       v-model:open="isOpen"
       v-if="!isMobile"
-      :items="props.options"
+      :items="props.items"
+      :disabled="props.disabled"
       :variant="variant"
-      v-model="modelValue"
-      :class="props.triggerClass"
+      :model-value="modelValue as never"
+      @update:model-value="handleUSelectUpdate"
+      :value-key="valueKeyStr"
+      :label-key="labelKeyStr"
+      :class="cn('w-full', props.triggerClass)"
       :placeholder="placeholder"
       size="xl"
     >
       <template #item="{ item }">
         <Icon :name="item?.icon" v-if="item && item.icon" class="h-4 w-4" />
-        <span v-else-if="item?.symbol" class="text-muted-foreground">{{ item?.symbol }}</span>
-        {{ item?.label }}
+        <span v-else-if="item?.symbol" class="text-muted-foreground">{{ getSymbol(item) }}</span>
+        {{ getLabel(item) }}
       </template>
     </USelect>
 
@@ -99,9 +109,9 @@ function handleSelect(selectedValue: string) {
         :color="color"
         size="xl"
         class="justify-start"
-        :class="cn('w-fit justify-start', props.triggerClass)"
+        :class="cn('w-full justify-start', props.triggerClass)"
       >
-        <span v-if="selectedOption">{{ selectedOption.label }}</span>
+        <span v-if="selectedOption">{{ getLabel(selectedOption) }}</span>
         <span class="text-dimmed text- font-normal" v-else>{{ placeholder }}</span>
 
         <template #trailing>
@@ -112,13 +122,12 @@ function handleSelect(selectedValue: string) {
       <template #body>
         <div class="flex flex-col gap-1 overflow-y-auto pb-2">
           <UButton
-            v-for="option in props.options"
-            :key="option.value"
-            :label="option.label"
-            :value="option.value"
-            :active="option.value === modelValue"
-            @click="handleSelect(option.value)"
-            variant="link"
+            v-for="(item, index) in props.items"
+            :key="(props.valueKey ? item[props.valueKey] : index) as PropertyKey"
+            :label="getLabel(item)"
+            :active="isSelected(item)"
+            @click="handleSelect(item)"
+            variant="ghost"
             size="xl"
             class="text-lg"
             color="neutral"
@@ -126,8 +135,8 @@ function handleSelect(selectedValue: string) {
             activeVariant="subtle"
           >
             <template #leading>
-              <Icon :name="option.icon" v-if="option.icon" class="h-4 w-4" />
-              <span v-if="option.symbol" class="text-muted-foreground">{{ option.symbol }}</span>
+              <Icon :name="item.icon" v-if="item.icon" class="h-4 w-4" />
+              <span v-if="item.symbol" class="text-muted-foreground">{{ item.symbol }}</span>
             </template>
           </UButton>
         </div>

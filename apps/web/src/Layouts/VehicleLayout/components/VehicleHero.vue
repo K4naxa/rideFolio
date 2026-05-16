@@ -16,7 +16,7 @@ const shouldRenderDetails = computed(() => {
 </script>
 
 <template>
-  <div class="w-full" data-cy="vehicle-hero">
+  <div class="w-full" data-testid="vehicle-hero">
     <div class="relative h-60 overflow-hidden">
       <VehicleAvatar
         :image="currentVehicle?.vehicleData.image"
@@ -38,7 +38,7 @@ const shouldRenderDetails = computed(() => {
           <div class="grid w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
             <!-- Name -->
             <div class="flex w-full place-items-end justify-between gap-4 text-white text-shadow-md">
-              <h1 id="vehicle-hero-name" class="truncate text-3xl leading-tight text-inherit">
+              <h1 data-testid="vehicle-name" class="truncate text-3xl leading-tight text-inherit">
                 {{ currentVehicle?.vehicleData.name || "Unnamed Vehicle" }}
               </h1>
 
@@ -55,7 +55,7 @@ const shouldRenderDetails = computed(() => {
               <!-- Make -->
               <span
                 v-if="currentVehicle?.vehicleData.make"
-                class="text-muted-foreground flex items-center gap-2 text-base"
+                class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
               >
                 Make:
                 <UBadge variant="soft" size="lg" color="neutral">
@@ -65,7 +65,7 @@ const shouldRenderDetails = computed(() => {
 
               <span
                 v-if="currentVehicle?.vehicleData.model"
-                class="text-muted-foreground flex items-center gap-2 text-base"
+                class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
               >
                 Model:
                 <UBadge variant="soft" size="lg" color="neutral">
@@ -75,7 +75,7 @@ const shouldRenderDetails = computed(() => {
 
               <span
                 v-if="currentVehicle?.vehicleData.year"
-                class="text-muted-foreground flex items-center gap-2 text-base"
+                class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
               >
                 Year:
                 <UBadge variant="soft" size="lg" color="neutral">
@@ -85,7 +85,7 @@ const shouldRenderDetails = computed(() => {
 
               <span
                 v-if="currentVehicle?.vehicleData.licensePlate"
-                class="text-muted-foreground flex items-center gap-2 text-base"
+                class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
               >
                 License:
                 <UBadge variant="soft" size="lg" color="neutral">
@@ -95,7 +95,7 @@ const shouldRenderDetails = computed(() => {
 
               <span
                 v-if="currentVehicle?.vehicleData.vin"
-                class="text-muted-foreground hidden items-center gap-2 text-base lg:flex"
+                class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 VIN:
                 <UBadge variant="soft" size="lg" color="neutral">

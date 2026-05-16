@@ -124,7 +124,7 @@ function handleSelect(value: string) {
       <Icon name="chevronDown" :class="['text-muted-foreground', selectedVehicle && 'mr-2']" />
     </button>
     <template #body>
-      <ul v-if="filteredVehicles.length > 0" class="px-3 pb-4">
+      <ul v-if="filteredVehicles.length > 0" class="space-y-2">
         <li
           v-for="vehicle in filteredVehicles"
           :key="vehicle.vehicleData.id"

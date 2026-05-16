@@ -50,20 +50,6 @@ export function formatVehicleLimit(limit: number): string {
 }
 
 /**
- * Check if a plan has unlimited storage
- */
-export function hasUnlimitedStorage(value: number): boolean {
-  return value === -1;
-}
-
-/**
- * Check if a plan has unlimited vehicles
- */
-export function hasUnlimitedVehicles(maxVehicles: number): boolean {
-  return maxVehicles === -1;
-}
-
-/**
  * Format price in cents to display string
  */
 export function formatPrice(

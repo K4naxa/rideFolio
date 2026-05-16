@@ -1,78 +1,79 @@
 <script setup lang="ts">
-import FormVehicleSelect from "@/components/forms/FormVehicleSelect.vue";
-import Button from "@/components/ui/button/Button.vue";
-import Label from "@/components/ui/label/Label.vue";
-import Spinner from "@/components/ui/spinner/Spinner.vue";
-import Textarea from "@/components/ui/textarea/Textarea.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useModalStore } from "@/stores/modal";
-import { MaintenanceSchema } from "@repo/validation";
-import { ErrorMessage, useForm } from "vee-validate";
-import { computed, watch } from "vue";
+import {
+  type MaintenanceFormOutput,
+  type MaintenanceInput,
+  type MaintenancePartInput,
+  MaintenanceSchema,
+} from "@repo/validation";
+import { computed, reactive, useTemplateRef, watch } from "vue";
 import PartsFormField from "./components/partsFormField.vue";
-import Icon from "@/components/icons/Icon.vue";
 import { useMaintenanceCreate } from "@/lib/queries/maintenances/maintenance-mutations";
-import { useSelectedVehicle } from "@/lib/composables/useSelectedVehicle";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
-import FormDateInput from "@/components/forms/FormDateInput.vue";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import FormInput from "@/components/forms/FormInput.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import MobilePartsView from "@/modals/Maintenance/components/MobilePartsView.vue";
+import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
+import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
+import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import type { FormSubmitEvent } from "@nuxt/ui";
 
 // Modal store
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createMaintenance");
+
 // Vehicle info
 const { currentVehicleId } = useCurrentVehicle();
-const { currencySymbol } = useCurrentUser();
+// const { currencySymbol } = useCurrentUser();
+
 // Maintenance queries
 const { mutateAsync: createMaintenanceAsync } = useMaintenanceCreate();
 
-const { resetForm, handleSubmit, values, isSubmitting } = useForm({
-  name: "Create Maintenance Form",
-  validationSchema: MaintenanceSchema,
-  initialValues: {
-    date: new Date(),
-    parts: [],
-    totalCost: null,
-    serviceProvider: "",
-    notes: "",
-  },
+type CreateMaintenanceFormState = Partial<Omit<MaintenanceInput, "parts">> & {
+  parts: MaintenancePartInput[];
+};
+
+const initialValues = (): CreateMaintenanceFormState => ({
+  date: new Date(),
+  vehicleId: currentVehicleId.value ?? undefined,
+  odometer: undefined,
+  totalCost: undefined,
+  title: undefined,
+  serviceProvider: undefined,
+  notes: undefined,
+  parts: [],
 });
 
-const { selectedVehicleOdometerUnit, selectedVehicle } = useSelectedVehicle(computed(() => values.vehicleId));
+const formState = reactive<CreateMaintenanceFormState>(initialValues());
+const formEl = useTemplateRef("formEl");
+
+const { vehicle, odometer } = useVehicleInfoById(computed(() => formState.vehicleId));
 
 function handleClose() {
-  resetForm();
+  Object.assign(formState, initialValues());
   modalStore.onClose();
 }
 
-const onSubmit = handleSubmit(async (values) => {
+async function onSubmit(event: FormSubmitEvent<MaintenanceFormOutput>) {
   try {
-    await createMaintenanceAsync(values);
+    await createMaintenanceAsync(event.data);
   } catch (error) {
     console.error("Error creating maintenance:", error);
     return;
   }
   handleClose();
-});
+}
 
 const odometerPlaceholder = computed(() => {
-  if (!selectedVehicle.value?.vehicleData.odometerData.value) return "0";
-  return String(selectedVehicle.value?.vehicleData.odometerData.value);
+  if (!odometer.value) return "0";
+  return String(odometer.value);
 });
 
 watch(isModalOpen, (open) => {
-  if (open && currentVehicleId) {
-    resetForm({
-      values: {
-        ...values,
-        vehicleId: currentVehicleId.value,
-        date: new Date(),
-      },
-    });
-  }
+  if (!open) return;
+  // When opening the modal, clear the form and reset the odometer value
+  Object.assign(formState, initialValues());
 });
 
 const isMobile = useIsMobile();
@@ -83,65 +84,114 @@ const isMobile = useIsMobile();
     :open="isModalOpen"
     @close="handleClose"
     title="Create Maintenance"
-    description="Fill in the details below to create a new maintenance record."
     icon="maintenance"
     iconType="maintenance"
     content-class="max-w-7xl"
   >
-    <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-6">
+    <UForm
+      :schema="MaintenanceSchema"
+      :state="formState"
+      @submit="onSubmit"
+      ref="formEl"
+      data-cy="maintenance-form"
+      class="grid grid-cols-1 lg:grid-cols-2 lg:gap-6"
+    >
       <!-- Left column: form fields -->
       <div class="flex flex-col gap-4">
-        <FormVehicleSelect name="vehicleId" placeholder="Select a vehicle" label="Vehicle" />
-
-        <div class="grid grid-cols-2 gap-4">
-          <FormDateInput name="date" label="Date" :initial-value="new Date()" disableFuture />
-          <FormInput
-            name="odometer"
-            type="number"
-            label="Odometer"
-            :placeholder="odometerPlaceholder"
-            :suffix="selectedVehicleOdometerUnit"
+        <UFormField name="vehicleId" label="Vehicle" required>
+          <VehicleSelect
+            :value="formState.vehicleId"
+            @valueChange="(value) => (formState.vehicleId = value)"
+            placeholder="Select a vehicle"
           />
+        </UFormField>
+
+        <div class="gaps-md grid sm:grid-cols-2">
+          <UFormField name="date" label="Date" required>
+            <AppDateTimeInput
+              v-model="formState.date"
+              class="w-full"
+              preventDeselect
+              disableFuture
+              data-cy="date-input"
+            />
+          </UFormField>
+          <UFormField name="odometer" label="Odometer" required>
+            <UInputNumber
+              v-model="formState.odometer"
+              :placeholder="odometerPlaceholder"
+              :min="0"
+              :increment="false"
+              :decrement="false"
+              class="w-full"
+            />
+          </UFormField>
         </div>
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <FormInput name="title" type="text" label="Title" placeholder="Oil change" :maxlength="100" />
-          <FormInput name="totalCost" type="number" label="Total cost" :suffix="currencySymbol" placeholder="0.00" />
+          <UFormField name="title" label="Title" required>
+            <UInput v-model="formState.title" type="text" placeholder="Oil change" :maxlength="100" class="w-full" />
+          </UFormField>
+          <UFormField name="totalCost" label="Total cost">
+            <UInputNumber
+              v-model="formState.totalCost"
+              placeholder="0.00"
+              :min="0.0"
+              :increment="false"
+              :decrement="false"
+              class="w-full"
+            />
+          </UFormField>
+
+          <!--          <FormInput name="totalCost" type="number" label="Total cost" :suffix="currencySymbol" placeholder="0.00" />-->
         </div>
 
-        <FormInput
-          name="serviceProvider"
-          type="text"
-          icon="location"
-          label="Service provider"
-          placeholder="Service provider name"
-          :validate-on-blur="false"
-          :maxlength="255"
-        />
+        <UFormField name="seviceProvider" label="Service provider">
+          <UInput
+            v-model="formState.serviceProvider"
+            :leadingIcon="AppIcons.location"
+            type="text"
+            placeholder="Service provider name"
+            :maxlength="255"
+            class="w-full [&_svg]:size-5"
+          />
+        </UFormField>
 
         <div v-if="isMobile" class="w-full space-y-1">
-          <Label>Serviced parts </Label>
-          <MobilePartsView :selectedVehicle="selectedVehicle" />
+          <UFormField name="parts" label="Serviced Parts">
+            <MobilePartsView v-model:parts="formState.parts" :selectedVehicle="vehicle" />
+          </UFormField>
         </div>
 
-        <Textarea name="notes" class="w-full flex-1" label="Notes" placeholder="Maintenance notes" :maxlength="1000" />
+        <UFormField name="notes" label="Notes">
+          <UTextarea
+            v-model="formState.notes"
+            class="w-full"
+            placeholder="Write your notes about the maintenance here..."
+            :maxlength="1000"
+            autoresize
+          />
+        </UFormField>
       </div>
 
       <!-- Right column: parts list (desktop only) -->
-      <div v-if="!isMobile" class="flex min-h-0 flex-1 flex-col">
-        <Label> <Icon name="maintenance" /> Serviced parts </Label>
-        <div class="flex h-full min-h-0 lg:max-h-none">
-          <PartsFormField :selected-vehicle="selectedVehicle" class="min-h-0 flex-1" />
-          <ErrorMessage name="parts" class="text-destructive mt-1 ml-1 text-sm" />
-        </div>
-      </div>
-    </div>
+      <UFormField
+        v-if="!isMobile"
+        name="parts"
+        label="Serviced Parts"
+        class="flex h-full min-h-0 flex-1 flex-col lg:max-h-none"
+        :ui="{ container: 'flex-1   ' }"
+      >
+        <PartsFormField
+          v-model:parts="formState.parts"
+          :selected-vehicle="vehicle"
+          class="flex h-full min-h-0 flex-1"
+        />
+      </UFormField>
+    </UForm>
 
     <template #footer>
-      <Button type="button" @click="onSubmit" :disabled="isSubmitting">
-        <Spinner v-if="isSubmitting" class="mr-1" />
-        {{ isSubmitting ? "Creating…" : "Create" }}
-      </Button>
+      <UButton type="submit" @click="formEl?.submit()" loadingAuto label="Create Maintenance" size="lg" />
     </template>
   </ResponsiveFormDialog>
 </template>

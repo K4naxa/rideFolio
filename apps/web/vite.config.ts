@@ -130,6 +130,9 @@ export default defineConfig({
         secure: false,
       },
     },
+    watch: {
+      ignored: ["**/tests/.output/**", "**/tests/**/test-results/**"],
+    },
   },
   resolve: {
     alias: {

@@ -2,27 +2,14 @@
 import Icon from "@/components/icons/Icon.vue";
 import { Button } from "@/components/ui/button";
 import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import {
   type MaintenanceCategoryPart,
   type MaintenanceCategoryWithParts,
   type MaintenancePartInput,
   type PartLocation,
 } from "@repo/validation";
 import { timestamp } from "@vueuse/core";
-import { computed, ref } from "vue";
-import { cn } from "@/lib/utils.ts";
+import { ref } from "vue";
 import AnimatedSize from "@/components/ui/AnimatedSize.vue";
-import { Input } from "@/components/ui/input";
 
 const props = defineProps<{
   partCategories: MaintenanceCategoryWithParts[] | undefined;
@@ -33,8 +20,8 @@ const emit = defineEmits<{
   (e: "addPart", part: MaintenancePartInput): void;
 }>();
 
-const newPart = ref<MaintenancePartInput>({
-  groupId: "",
+const initialPartValues: MaintenancePartInput = {
+  groupId: timestamp().toString(),
   partId: "",
   partCode: "",
   partName: "",
@@ -42,45 +29,30 @@ const newPart = ref<MaintenancePartInput>({
   categoryName: "",
   customName: "",
   locations: [],
-});
+};
+const newPartState = ref<MaintenancePartInput>(initialPartValues);
 
 function resetNewPart() {
-  newPart.value = {
-    groupId: "",
-    partId: "",
-    partCode: "",
-    partName: "",
-    categoryCode: "",
-    categoryName: "",
-    customName: "",
-    label: "",
-    locations: [],
-  };
+  newPartState.value = initialPartValues;
 }
 
-const selectedCategory = ref<MaintenanceCategoryWithParts | null>(null);
-const selectedPart = ref<MaintenanceCategoryPart | null>(null);
+const selectedCategory = ref<MaintenanceCategoryWithParts | undefined>(undefined);
+const selectedPart = ref<MaintenanceCategoryPart | undefined>(undefined);
 const isDrawerOpen = ref(false);
 
-type Tab = "category" | "part" | "details";
-const activeTab = computed((): Tab => {
-  if (!selectedCategory.value) return "category";
-  if (!selectedPart.value) return "part";
-  return "details";
-});
-
-function selectCategory(category: MaintenanceCategoryWithParts | null) {
+function selectCategory(category: MaintenanceCategoryWithParts | undefined) {
   selectedCategory.value = category;
-  newPart.value = {
-    ...newPart.value,
+  selectedPart.value = undefined;
+  newPartState.value = {
+    ...newPartState.value,
     categoryCode: category ? category.code : "",
     categoryName: category ? category.name : "",
   };
 }
-function selectPart(part: MaintenanceCategoryPart | null) {
+function selectPart(part: MaintenanceCategoryPart | undefined) {
   selectedPart.value = part;
-  newPart.value = {
-    ...newPart.value,
+  newPartState.value = {
+    ...newPartState.value,
     groupId: timestamp().toString(),
     partId: part ? part.id : "",
     partCode: part ? part.code : "",
@@ -91,153 +63,110 @@ function selectPart(part: MaintenanceCategoryPart | null) {
   };
 }
 
-function openDrawer() {
-  isDrawerOpen.value = true;
-}
-
 function handleLocationToggle(location: PartLocation) {
-  if (!newPart.value) return;
+  if (!newPartState.value) return;
 
-  const exists = newPart.value.locations.find((loc) => loc.id === location.id);
+  const exists = newPartState.value.locations.find((loc) => loc.id === location.id);
   if (exists) {
-    newPart.value.locations = newPart.value.locations.filter((loc) => loc.id !== location.id);
+    newPartState.value.locations = newPartState.value.locations.filter((loc) => loc.id !== location.id);
   } else {
-    newPart.value.locations.push(location);
+    newPartState.value.locations.push(location);
   }
 }
 
 function addPart() {
-  if (!newPart.value.partId) return;
+  console.log("newPartState.value", newPartState.value);
 
-  emit("addPart", newPart.value);
+  emit("addPart", newPartState.value);
   isDrawerOpen.value = false;
 
   setTimeout(() => {
     resetNewPart();
-    selectedCategory.value = null;
-    selectedPart.value = null;
+    selectedCategory.value = undefined;
+    selectedPart.value = undefined;
   }, 200);
 }
+
+const locIsSelected = (loc: PartLocation) => newPartState.value.locations.some((l) => l.id === loc.id);
 </script>
 
 <template>
-  <Drawer v-model:open="isDrawerOpen">
-    <DrawerTrigger as-child>
-      <Button type="button" @click="openDrawer" class="w-full"> Add part </Button>
-    </DrawerTrigger>
+  <UDrawer
+    v-model:open="isDrawerOpen"
+    title="Add a new part"
+    description="Provide the part information"
+    class="w-full"
+    handleOnly
+  >
+    <UButton type="button" class="w-full justify-center" label="Add part" size="lg" />
 
-    <DrawerContent>
-      <DrawerHeader>
-        <DrawerTitle>
-          <span v-if="!selectedCategory"> Select Category </span>
-          <span v-else-if="!selectedPart"> Select Part </span>
-          <span v-else> Part Details </span>
-        </DrawerTitle>
-        <DrawerDescription>
-          <span v-if="!selectedCategory"> Choose a part category </span>
-          <span v-else-if="!selectedPart"> Select a part from {{ selectedCategory.code }} </span>
-          <span v-else> Set location and custom details </span>
-        </DrawerDescription>
-        <Separator class="mt-1" />
-      </DrawerHeader>
-
+    <template #body>
       <AnimatedSize>
-        <Transition name="fade">
-          <!-- Step 1: Select Category -->
-          <section key="categories" v-if="activeTab === 'category'" class="px-4">
-            <div class="mb-2">
-              <span class="text-muted-foreground text-sm"> Select a category to see available parts </span>
-            </div>
+        <div class="flex flex-col gap-4">
+          <UFormField label="Category">
+            <ResponsiveSelect
+              :items="props.partCategories || []"
+              v-model="selectedCategory"
+              title="Select a category"
+              description="What category does this part belong to?"
+              label-key="name"
+              placeholder="Select Category"
+              @select="selectCategory"
+            />
+          </UFormField>
 
-            <div class="mb-4 grid grid-cols-2 gap-2.5">
-              <Button
-                variant="outline"
-                type="button"
-                class="flex h-fit flex-col items-start gap-1 p-4"
-                v-for="category in props.partCategories"
-                :key="category.id"
-                @click="selectCategory(category)"
+          <UFormField label="Part">
+            <ResponsiveSelect
+              title="Select a part"
+              :items="selectedCategory?.parts ?? []"
+              v-model="selectedPart"
+              label-key="name"
+              placeholder="Select Part"
+              @select="selectPart"
+            />
+          </UFormField>
+
+          <UFormField v-if="selectedPart?.validLocations && selectedPart?.validLocations.length > 0" label="Locations">
+            <ul class="flex justify-around gap-2">
+              <UButton
+                color="neutral"
+                variant="subtle"
+                activeColor="primary"
+                :active="locIsSelected(location)"
+                size="xl"
+                v-for="location in selectedPart.validLocations"
+                :key="location.id"
+                class="flex-1 justify-center"
+                @click="handleLocationToggle(location)"
               >
-                <Label>{{ category.name }}</Label>
-                <span class="text-muted-foreground text-sm">{{ category.parts.length }} parts</span>
-              </Button>
-            </div>
-          </section>
+                <span class="text-xs">
+                  {{
+                    location.name
+                      .split(" ")
+                      .map((word: string) => word[0]?.toUpperCase() || "")
+                      .join("")
+                  }}
+                </span>
+              </UButton>
+            </ul>
+          </UFormField>
 
-          <!-- Step 2: Select Part -->
-          <section key="parts" class="px-4" v-else-if="activeTab === 'part'">
-            <div class="mb-4 flex items-center gap-4">
-              <Button variant="outline" type="button" @click="selectCategory(null)">
-                <Icon name="chevronLeft" /> Back</Button
-              >
-              <Label class="text-muted-foreground text-base"> {{ selectedCategory?.name }} </Label>
-            </div>
+          <!-- Custom Details -->
+          <UFormField label="Custom Details">
+            <UInput
+              class="w-full"
+              type="text"
+              placeholder="Add label or details here.."
+              v-model="newPartState.label"
+              @submit="addPart"
+            />
+          </UFormField>
 
-            <div class="space-y-3">
-              <Button
-                type="button"
-                variant="outline"
-                v-for="part in selectedCategory?.parts"
-                @click="selectPart(part)"
-                :key="part.id"
-                class="flex h-fit w-full items-center justify-between py-3"
-              >
-                <span>{{ part.name }}</span>
-                <Icon name="chevronRight" />
-              </Button>
-            </div>
-          </section>
-
-          <!-- Step 3: Part details -->
-          <section v-else-if="activeTab === 'details'" key="details" class="space-y-4 px-4">
-            <div class="mb-4 flex items-center gap-4">
-              <Button variant="outline" type="button" @click="selectPart(null)">
-                <Icon name="chevronLeft" /> Back</Button
-              >
-              <Label class="text-muted-foreground text-base"> {{ selectedPart?.name }} </Label>
-            </div>
-
-            <!-- Location details -->
-            <div v-if="selectedPart?.validLocations && selectedPart?.validLocations.length > 0" class="space-y-2">
-              <h4>Locations</h4>
-              <ul class="flex justify-around gap-2">
-                <Button
-                  v-for="location in selectedPart.validLocations"
-                  :key="location.id"
-                  type="button"
-                  variant="outline"
-                  class="transition-color flex-1 justify-center duration-200"
-                  :class="
-                    cn(newPart.locations.includes(location) && 'bg-primary/20 border-primary hover:bg-primary/10')
-                  "
-                  @click="handleLocationToggle(location)"
-                >
-                  <span class="text-xs">
-                    {{
-                      location.name
-                        .split(" ")
-                        .map((word: string) => word[0]?.toUpperCase() || "")
-                        .join("")
-                    }}
-                  </span>
-                </Button>
-              </ul>
-            </div>
-
-            <!-- Custom Details -->
-            <div>
-              <h3>Custom Details</h3>
-              <Input type="text" placeholder="eg, Part name" v-model="newPart.label" @submit="addPart" />
-            </div>
-          </section>
-        </Transition>
+          <Button type="button" @click="addPart" variant="default" class="mt-4 h-fit w-full">
+            <Icon name="check" /> Add {{ selectedPart?.code }}
+          </Button>
+        </div>
       </AnimatedSize>
-
-      <DrawerFooter class="">
-        <Button v-if="activeTab === 'details'" type="button" @click="addPart" variant="default" class="h-fit w-full">
-          <Icon name="check" /> Add {{ selectedPart?.code }}
-        </Button></DrawerFooter
-      >
-    </DrawerContent>
-  </Drawer>
+    </template>
+  </UDrawer>
 </template>

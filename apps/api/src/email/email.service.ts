@@ -1,20 +1,39 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EmailTemplateService } from 'src/email/emailTemplate.service';
-import { BrevoClient } from '@getbrevo/brevo';
+import { createTransport, Transporter } from 'nodemailer';
 
 @Injectable()
-export class EmailService {
+export class EmailService implements OnModuleDestroy {
   private readonly logger = new Logger(EmailService.name);
-  private readonly brevo: BrevoClient;
+  private readonly transporter: Transporter;
+  private readonly fromAddress: string;
 
   constructor(
     private readonly configService: ConfigService,
     private readonly emailTemplates: EmailTemplateService,
   ) {
-    this.brevo = new BrevoClient({
-      apiKey: this.configService.get<string>('BREVO_API_KEY')!,
+    const host = this.configService.getOrThrow<string>('SMTP_HOST');
+    const port = Number(this.configService.getOrThrow<string>('SMTP_PORT'));
+    const user = this.configService.get<string>('SMTP_USER');
+    const pass = this.configService.get<string>('SMTP_PASS');
+    const secure = this.configService.get<string>('SMTP_SECURE') === 'true';
+
+    this.transporter = createTransport({
+      host,
+      port,
+      secure,
+      auth: user && pass ? { user, pass } : undefined,
+      pool: true,
     });
+
+    const fromEmail = this.configService.getOrThrow<string>('MAIL_FROM_EMAIL');
+    const fromName = this.configService.get<string>('MAIL_FROM_NAME') ?? 'RideFolio';
+    this.fromAddress = `"${fromName}" <${fromEmail}>`;
+  }
+
+  onModuleDestroy() {
+    this.transporter.close();
   }
 
   async sendEmailVerification({ userEmail, url }: { userEmail: string; url: string }) {
@@ -31,6 +50,7 @@ export class EmailService {
       throw new Error('Failed to send email verification');
     }
   }
+
   async sendOtpVerificationEmail({ userEmail, otp }: { userEmail: string; otp: string }) {
     try {
       await this.sendEmail({
@@ -39,8 +59,7 @@ export class EmailService {
         html: this.emailTemplates.getOtpVerificationEmail(otp),
         text: `Your RideFolio verification code is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`,
       });
-
-      this.logger.log(`📧 Sent OTP verification email to ${userEmail}`);
+      this.logger.log(`Sent OTP verification email to ${userEmail}`);
     } catch (error) {
       this.logger.error(`Failed to send OTP verification email to ${userEmail}`, error);
       throw new Error('Failed to send OTP verification email');
@@ -48,15 +67,12 @@ export class EmailService {
   }
 
   private async sendEmail({ to, subject, html, text }: { to: string; subject: string; html: string; text: string }) {
-    await this.brevo.transactionalEmails.sendTransacEmail({
-      sender: {
-        email: this.configService.get<string>('BREVO_SENDER_EMAIL'),
-        name: this.configService.get<string>('BREVO_SENDER_NAME'),
-      },
-      to: [{ email: to }],
-      subject: subject,
-      htmlContent: html,
-      textContent: text,
+    await this.transporter.sendMail({
+      from: this.fromAddress,
+      to,
+      subject,
+      html,
+      text,
     });
   }
 }

@@ -76,17 +76,29 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
 
         <UForm :schema="loginSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
           <UFormField name="email" label="Email">
-            <UInput v-model="formState.email" placeholder="Enter your email" type="email" class="w-full" />
+            <UInput
+              v-model="formState.email"
+              placeholder="Enter your email"
+              type="email"
+              class="w-full"
+              data-testid="email-input"
+            />
           </UFormField>
 
           <UFormField name="password" label="Password">
             <template #hint>
               <ULink to="#" disabled tabindex="-1">Forgot password?</ULink>
             </template>
-            <UInput v-model="formState.password" placeholder="Enter your password" type="password" class="w-full" />
+            <UInput
+              v-model="formState.password"
+              placeholder="Enter your password"
+              type="password"
+              class="w-full"
+              data-testid="password-input"
+            />
           </UFormField>
 
-          <UButton type="submit" label="Continue" loading-auto class="w-full justify-center" />
+          <UButton type="submit" label="Continue" loading-auto class="w-full justify-center" data-testid="submit" />
         </UForm>
 
         <USeparator label="or" />
@@ -98,6 +110,7 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
           class="w-full justify-center gap-2.5"
           :disabled="activeProvider === 'google'"
           @click="onGoogleLogin"
+          data-testid="google-login"
         />
 
         <p class="text-muted-foreground text-center text-sm">

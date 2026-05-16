@@ -99,11 +99,23 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 
         <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
           <UFormField name="email" label="Email">
-            <UInput v-model="formState.email" type="email" placeholder="Enter your email" class="w-full" />
+            <UInput
+              v-model="formState.email"
+              type="email"
+              placeholder="Enter your email"
+              class="w-full"
+              data-testid="email-input"
+            />
           </UFormField>
 
           <UFormField name="password" label="Password" help="Must be at least 8 characters long">
-            <UInput v-model="formState.password" type="password" placeholder="Enter your password" class="w-full" />
+            <UInput
+              v-model="formState.password"
+              type="password"
+              placeholder="Enter your password"
+              class="w-full"
+              data-testid="password-input"
+            />
           </UFormField>
 
           <UFormField name="confirmPassword" label="Confirm Password">
@@ -112,14 +124,20 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
               type="password"
               placeholder="Confirm your password"
               class="w-full"
+              data-testid="confirm-password-input"
             />
           </UFormField>
 
           <UFormField name="username" label="Username" help="This will be your public display name">
-            <UInput v-model="formState.username" placeholder="Enter your username" class="w-full" />
+            <UInput
+              v-model="formState.username"
+              placeholder="Enter your username"
+              class="w-full"
+              data-testid="username-input"
+            />
           </UFormField>
 
-          <UButton type="submit" class="w-full justify-center" label="Register" loading-auto />
+          <UButton type="submit" class="w-full justify-center" label="Register" loading-auto data-testid="submit" />
         </UForm>
         <USeparator class="my-2" label="or continue with" />
         <UButton

@@ -62,7 +62,8 @@ function handleChange(key: string, value: string | undefined) {
           <span class="text-muted-foreground text-sm">What volume unit do you use when refueling? </span>
         </div>
         <ResponsiveSelect
-          :options="volumeUnits"
+          :items="volumeUnits"
+          value-key="value"
           :modelValue="user?.preferences.volumeUnit"
           placeholder="Select unit"
           title="Fuel volume unit"
@@ -78,7 +79,8 @@ function handleChange(key: string, value: string | undefined) {
           <span class="text-muted-foreground text-sm">Only used for visual representation * </span>
         </div>
         <ResponsiveSelect
-          :options="currencies"
+          :items="currencies"
+          value-key="value"
           :modelValue="user?.preferences.currency"
           placeholder="Select currency"
           title="Currency"
@@ -96,7 +98,8 @@ function handleChange(key: string, value: string | undefined) {
             <span class="text-muted-foreground text-sm"> Preferred units for distance consumption. </span>
           </div>
           <ResponsiveSelect
-            :options="distanceConsumptionUnits"
+            :items="distanceConsumptionUnits"
+            value-key="value"
             :modelValue="user?.preferences.consumptionUnitCode_distance"
             placeholder="Select unit"
             title="Distance consumption units"
@@ -112,7 +115,8 @@ function handleChange(key: string, value: string | undefined) {
             <span class="text-muted-foreground text-sm"> Preferred units for hourly consumption. </span>
           </div>
           <ResponsiveSelect
-            :options="hourlyConsumptionUnits"
+            :items="hourlyConsumptionUnits"
+            value-key="value"
             :modelValue="user?.preferences.consumptionUnitCode_hour"
             placeholder="Select unit"
             title="Hourly consumption units"

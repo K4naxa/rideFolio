@@ -29,6 +29,7 @@ async function handleConfirmDelete() {
 
 <template>
   <ResponsiveDropdown
+    testId="vehicle-controls"
     :items="[
       {
         label: 'Details',
