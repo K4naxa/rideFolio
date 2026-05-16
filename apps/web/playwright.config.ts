@@ -16,6 +16,17 @@ import { defineConfig, devices } from "@playwright/test";
 const STORAGE_STATE = "tests/.output/.auth/user.json";
 
 /**
+ * Mode toggle: locally we run against the dev servers (fast feedback, HMR),
+ * in CI we run against the actual production artifacts (`node dist/main` and
+ * `vite preview`) so the same code path that ships is what gets tested.
+ * Different web port keeps the two modes from colliding on a dev box.
+ */
+const isCI = !!process.env.CI;
+const WEB_PORT = isCI ? 4173 : 5173;
+const WEB_URL = `http://localhost:${WEB_PORT}`;
+const API_URL = "http://localhost:3001";
+
+/**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
@@ -35,7 +46,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: "http://localhost:5173",
+    baseURL: WEB_URL,
     trace: "on-first-retry",
   },
 
@@ -74,24 +85,31 @@ export default defineConfig({
 
   /**
    * Boots the API and web servers before tests run.
-   * Locally, reuses an already-running stack (faster); CI always starts fresh.
-   * The Postgres/Redis/Mailpit services are expected to be up via `docker compose up` (or CI service containers).
+   *
+   * - Local (`pnpm test:e2e`): dev servers on :3001 / :5173 with HMR. Reuses an
+   *   already-running stack if present, for fast iteration.
+   * - CI (`process.env.CI`): production artifacts. `node dist/main` for the API
+   *   (`start:prod`) and `vite preview` for the web on :4173. Build is expected
+   *   to have run earlier in the workflow — preview serves dist/ directly.
+   *
+   * Postgres/Redis/Mailpit are expected to be up via `docker compose up` locally,
+   * or as GitHub Actions service containers in CI.
    */
   webServer: [
     {
-      command: "pnpm --filter api dev",
+      command: isCI ? "pnpm --filter api start:prod" : "pnpm --filter api dev",
       cwd: "../..",
-      url: "http://localhost:3001/api/auth/ok",
-      reuseExistingServer: !process.env.CI,
+      url: `${API_URL}/api/auth/ok`,
+      reuseExistingServer: !isCI,
       timeout: 120_000,
       stdout: "pipe",
       stderr: "pipe",
     },
     {
-      command: "pnpm --filter web dev",
+      command: isCI ? `pnpm --filter web exec vite preview --port ${WEB_PORT} --strictPort` : "pnpm --filter web dev",
       cwd: "../..",
-      url: "http://localhost:5173",
-      reuseExistingServer: !process.env.CI,
+      url: WEB_URL,
+      reuseExistingServer: !isCI,
       timeout: 120_000,
       stdout: "pipe",
       stderr: "pipe",
