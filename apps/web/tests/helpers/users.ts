@@ -3,6 +3,11 @@ import { waitForVerificationLink } from "./mailpit";
 
 export const TEST_PASSWORD = "password";
 
+// Better Auth rejects requests whose Origin isn't in `trustedOrigins`. Playwright's
+// APIRequestContext doesn't auto-set Origin, so we have to send one — and it has
+// to match the frontend port the API was configured to trust (5173 dev, 4173 CI).
+const TEST_ORIGIN = process.env.FRONTEND_URL ?? "http://localhost:5173";
+
 export interface TestUserOptions {
   email: string;
   password: string;
@@ -23,7 +28,7 @@ export function createSharedTestUser(page: Page) {
 export async function loginSharedTestUser(page: Page) {
   try {
     const res = await page.request.post("/api/auth/sign-in/email", {
-      headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      headers: { origin: TEST_ORIGIN, "content-type": "application/json" },
       data: {
         email: SHARED_TEST_USER.email,
         password: SHARED_TEST_USER.password,
@@ -58,7 +63,7 @@ export async function registerAndVerify(page: Page, userOptions?: Partial<TestUs
   const user = buildTestUser(userOptions);
 
   const response = await page.context().request.post("/api/auth/sign-up/email", {
-    headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+    headers: { origin: TEST_ORIGIN, "content-type": "application/json" },
     data: user,
   });
 
@@ -78,7 +83,7 @@ export async function deleteTestUser(page: Page) {
   try {
     // Delete the test user via the API.
     const response = await page.context().request.post("/api/auth/delete-user", {
-      headers: { origin: "http://localhost:5173", "content-type": "application/json" },
+      headers: { origin: TEST_ORIGIN, "content-type": "application/json" },
       data: {},
     });
     if (!response.ok()) {
