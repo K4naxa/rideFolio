@@ -22,8 +22,9 @@ export const test = baseTest.extend<{ vehicles: VehicleFactory }, { workerStorag
   // Authenticate once per worker with a worker-scoped fixture.
   workerStorageState: [
     async ({ browser }, use) => {
-      // create new page instance
-      const page = await browser.newPage({ storageState: undefined, baseURL: "http://localhost:5173" });
+      // create new page instance — baseURL inherits from playwright.config so the
+      // page hits the right port in CI (vite preview :4173) vs local (vite dev :5173).
+      const page = await browser.newPage({ storageState: undefined });
 
       // get fresh user
       await registerAndVerify(page);
