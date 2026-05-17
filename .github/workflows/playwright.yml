@@ -148,7 +148,7 @@ jobs:
 
       - name: Run Playwright tests
         working-directory: apps/web
-        run: pnpm exec playwright test ${{ env.PROJECTS }}
+        run: pnpm exec playwright test
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
