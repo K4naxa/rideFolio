@@ -29,9 +29,21 @@ export const RegisterSchema = z
 
 export type RegisterSchemaType = z.infer<typeof RegisterSchema>;
 
-export const loginSchema = z.object({
+export const emailSchema = z.object({
   email: z.email({ message: "Invalid email" }),
-  password: z.string("required").min(1, "Password is required"),
+});
+export type EmailSchemaValues = z.infer<typeof emailSchema>;
+
+export const passwordSchema = z.object({
+  password: z
+    .string("required")
+    .min(8, { message: "Password must be atleast 8 characters" }),
+});
+export type PasswordSchemaValues = z.infer<typeof passwordSchema>;
+
+export const loginSchema = z.object({
+  ...emailSchema.shape,
+  ...passwordSchema.shape,
   rememberMe: z.boolean().optional(),
 });
 export type LoginSchemaValues = z.infer<typeof loginSchema>;
