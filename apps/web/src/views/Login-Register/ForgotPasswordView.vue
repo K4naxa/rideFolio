@@ -23,7 +23,6 @@ async function onSubmit(event: FormSubmitEvent<EmailSchemaValues>) {
   console.log(event.data);
 
   try {
-    await new Promise((resolve) => setTimeout(resolve, 5000));
     await authClient.requestPasswordReset({
       email: event.data.email,
       redirectTo: "/reset-password",
