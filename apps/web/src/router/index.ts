@@ -27,6 +27,11 @@ const router = createRouter({
       name: "Terms of Service",
       component: () => import("@/views/Legal/TermsOfServiceView.vue"),
     },
+    {
+      path: "/forgot-password",
+      name: "forgot-password",
+      component: () => import("@/views/Login-Register/ForgotPasswordView.vue"),
+    },
 
     {
       path: "/verify-email",

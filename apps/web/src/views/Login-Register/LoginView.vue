@@ -87,7 +87,7 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
 
           <UFormField name="password" label="Password">
             <template #hint>
-              <ULink to="#" disabled tabindex="-1">Forgot password?</ULink>
+              <ULink to="/forgot-password" tabindex="-1">Forgot password?</ULink>
             </template>
             <UInput
               v-model="formState.password"
