@@ -83,17 +83,20 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 </script>
 
 <template>
-  <main class="flex min-h-dvh flex-col p-2">
-    <div class="mb-4 flex items-center justify-between">
+  <main class="flex min-h-dvh flex-col">
+    <div class="mb-4 flex items-center justify-between p-2">
       <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
         Back to login
       </UButton>
 
       <UColorModeButton />
     </div>
-    <UContainer class="w-full md:max-w-md">
-      <div class="flex flex-col items-center gap-4">
-        <h1>Create your account</h1>
+    <UContainer class="flex flex-1 flex-col items-center justify-center">
+      <div class="w-full max-w-md space-y-6">
+        <header class="flex flex-col items-center gap-2 text-center">
+          <h1>Create your account</h1>
+          <p class="text-muted-foreground">Enter your details to create your account</p>
+        </header>
 
         <FormError :message="authError" v-if="authError" />
 
@@ -137,25 +140,36 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
             />
           </UFormField>
 
-          <UButton type="submit" class="w-full justify-center" label="Register" loading-auto data-testid="submit" />
+          <UButton
+            type="submit"
+            class="w-full justify-center"
+            size="lg"
+            label="Register"
+            loading-auto
+            data-testid="submit"
+          />
         </UForm>
-        <USeparator class="my-2" label="or continue with" />
+        <USeparator label="or continue with" />
         <UButton
           variant="subtle"
           color="neutral"
           label="Login with Google"
+          size="lg"
           icon="i-simple-icons:google"
           class="w-full justify-center gap-2.5"
           :disabled="activeProvider === 'google'"
           @click="onGoogleLogin"
         />
       </div>
+    </UContainer>
+
+    <div class="bottom-safe-area flex items-center justify-center p-2">
       <div
         class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
         <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
-    </UContainer>
+    </div>
   </main>
 </template>
