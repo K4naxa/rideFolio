@@ -3,6 +3,7 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import type { ShoppingItem, ShoppingItemValues } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 function sortItems(items: ShoppingItem[]): ShoppingItem[] {
   return [...items].sort((a, b) => {
@@ -35,6 +36,7 @@ export function useShoppingCreate() {
       toast.add({
         title: "Error creating Shopping List item",
         description: "Something went wrong. Please try again later.",
+        icon: AppIcons.error,
         color: "error",
       });
       console.error("Error creating shopping list item: ", error);
@@ -70,6 +72,7 @@ export function useShoppingToggle() {
         title: "Error toggling Shopping List item",
         description: "Something went wrong. Please try again later.",
         color: "error",
+        icon: AppIcons.error,
       });
       console.error("Error toggling shopping list item: ", error);
     },
@@ -100,6 +103,7 @@ export function useShoppingDelete() {
         title: "Error deleting Shopping List item",
         description: "Something went wrong. Please try again later.",
         color: "error",
+        icon: AppIcons.error,
       });
       console.error("SHOPPING LIST DELETION API ERROR: ", error);
     },
