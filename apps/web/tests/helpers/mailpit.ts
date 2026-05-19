@@ -63,16 +63,20 @@ export async function waitForMessageTo(recipient: string, timeoutMs = 15_000): P
 }
 
 /**
- * Pull the email verification link out of a message body.
- *
- * Better Auth sends a transactional email containing a single URL that points at
- *   {BACKEND_URL}/api/auth/verify-email?token=...&callbackURL=...
- * Both the HTML and Text bodies contain that URL. The Text body is plainer, so
- * extracting from there avoids HTML parsing entirely.
+ * URL patterns for the transactional emails Better Auth sends. The Text body of
+ * every Mailpit message is plainer than HTML, so we match against it first and
+ * fall back to HTML (decoding `&amp;` entities) only if needed.
  */
-export function extractVerificationUrl(message: MailpitMessage): string {
-  const pattern = /https?:\/\/[^\s"<]+\/api\/auth\/verify-email[^\s"<]*/;
+const VERIFICATION_URL_PATTERN = /https?:\/\/[^\s"<]+\/api\/auth\/verify-email[^\s"<]*/;
+const RESET_PASSWORD_URL_PATTERN = /https?:\/\/[^\s"<]+\/reset-password[^\s"<]*/;
 
+/**
+ * Pull the first URL matching `pattern` out of a Mailpit message body.
+ *
+ * Searches Text first (no HTML parsing required), then HTML as a fallback —
+ * decoding `&amp;` entities so the returned URL is directly navigable.
+ */
+export function extractUrlFromMailpitMessage(message: MailpitMessage, pattern: RegExp): string {
   const fromText = message.Text.match(pattern);
   if (fromText) return fromText[0];
 
@@ -80,7 +84,7 @@ export function extractVerificationUrl(message: MailpitMessage): string {
   if (fromHtml) return fromHtml[0].replace(/&amp;/g, "&");
 
   const snippet = (message.Text || message.HTML || "").slice(0, 200);
-  throw new Error(`No verification URL found in message. Body snippet: ${snippet}`);
+  throw new Error(`No URL matching ${pattern} found in message. Body snippet: ${snippet}`);
 }
 
 /**
@@ -88,5 +92,13 @@ export function extractVerificationUrl(message: MailpitMessage): string {
  */
 export async function waitForVerificationLink(recipient: string, timeoutMs?: number): Promise<string> {
   const message = await waitForMessageTo(recipient, timeoutMs);
-  return extractVerificationUrl(message);
+  return extractUrlFromMailpitMessage(message, VERIFICATION_URL_PATTERN);
+}
+
+/**
+ * Convenience: wait for the password-reset email and return the click-through URL.
+ */
+export async function waitForPasswordResetLink(recipient: string, timeoutMs?: number): Promise<string> {
+  const message = await waitForMessageTo(recipient, timeoutMs);
+  return extractUrlFromMailpitMessage(message, RESET_PASSWORD_URL_PATTERN);
 }

@@ -25,6 +25,12 @@ export const createAuth = (emailService: EmailService) => {
       requireEmailVerification: true,
       minPasswordLength: 8,
       revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, token }) => {
+        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+        const resetUrl = new URL('/reset-password', frontendUrl);
+        resetUrl.searchParams.set('token', token);
+        await emailService.sendPasswordResetEmail({ userEmail: user.email, url: resetUrl.toString() });
+      },
     },
     socialProviders: {
       google: {

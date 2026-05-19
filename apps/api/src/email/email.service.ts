@@ -51,6 +51,21 @@ export class EmailService implements OnModuleDestroy {
     }
   }
 
+  async sendPasswordResetEmail({ userEmail, url }: { userEmail: string; url: string }) {
+    try {
+      await this.sendEmail({
+        to: userEmail,
+        subject: 'Reset your password',
+        html: this.emailTemplates.getPasswordResetEmail(url),
+        text: `Please reset your password by clicking the link below:\n\n${url}\n\n`,
+      });
+      this.logger.log(`Sent password reset email to ${userEmail}`);
+    } catch (error) {
+      this.logger.error(`Failed to send password reset email to ${userEmail}`, error);
+      throw new Error('Failed to send password reset email to' + userEmail);
+    }
+  }
+
   async sendOtpVerificationEmail({ userEmail, otp }: { userEmail: string; otp: string }) {
     try {
       await this.sendEmail({

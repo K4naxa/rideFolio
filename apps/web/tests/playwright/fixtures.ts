@@ -2,8 +2,9 @@ import { type BrowserContext, test as baseTest } from "@playwright/test";
 import type { CreateVehicleSchemaType } from "@repo/validation";
 
 import { completeOnboarding } from "../helpers/onboarding";
-import { deleteTestUser, registerAndVerify } from "../helpers/users";
+import { deleteTestUser, registerAndVerify } from "../helpers/auth-api";
 import { createVehicle, deleteVehicle, getVehicles } from "../helpers/vehicle";
+import { FRONTEND_URL } from "../../playwright.config";
 
 type StorageState = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
@@ -23,7 +24,7 @@ export const test = baseTest.extend<{ vehicles: VehicleFactory }, { workerStorag
   workerStorageState: [
     async ({ browser }, use) => {
       // create new page instance
-      const page = await browser.newPage({ storageState: undefined, baseURL: "http://localhost:5173" });
+      const page = await browser.newPage({ storageState: undefined, baseURL: FRONTEND_URL });
 
       // get fresh user
       await registerAndVerify(page);
