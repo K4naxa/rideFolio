@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { authClient } from "@/lib/authClient";
-import { computed, onMounted, onUnmounted, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { onMounted, onUnmounted, ref } from "vue";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { useCountdown } from "@vueuse/core";
 
 const router = useRouter();
 const route = useRoute();
@@ -11,33 +12,12 @@ const route = useRoute();
 // Email passed via router state from RegisterView, or via query param as a fallback
 const email = ref<string>((history.state?.email as string) || (route.query.email as string) || "");
 
-const isResending = ref(false);
-
-// Resend cooldown (60 s) — prevents spamming the mail server
-const resendCooldown = ref(0);
-let cooldownTimer: ReturnType<typeof setInterval> | null = null;
-const canResend = computed(() => resendCooldown.value === 0 && !isResending.value);
-
-function clearCooldownTimer() {
-  if (cooldownTimer) {
-    clearInterval(cooldownTimer);
-    cooldownTimer = null;
-  }
-}
-
-function startCooldown() {
-  clearCooldownTimer();
-  resendCooldown.value = 60;
-  cooldownTimer = setInterval(() => {
-    resendCooldown.value--;
-    if (resendCooldown.value <= 0) clearCooldownTimer();
-  }, 1000);
-}
+const { start, isActive: cooldownIsActive, remaining } = useCountdown(60);
 
 async function checkSessionAndRedirect() {
   const { data } = await authClient.getSession();
   if (data?.user?.emailVerified) {
-    router.replace({ name: "Dashboard" });
+    await router.replace({ name: "Dashboard" });
     return true;
   }
   return false;
@@ -51,7 +31,7 @@ function onVisibilityChange() {
 
 onMounted(async () => {
   if (!email.value) {
-    router.replace({ name: "Register" });
+    await router.replace({ name: "Register" });
     return;
   }
 
@@ -63,18 +43,15 @@ onMounted(async () => {
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   // Start cooldown immediately — the signup flow already sent the first email
-  startCooldown();
+  start();
 });
 
 onUnmounted(() => {
-  clearCooldownTimer();
   document.removeEventListener("visibilitychange", onVisibilityChange);
 });
 
 async function resendEmail() {
-  if (!canResend.value) return;
-
-  isResending.value = true;
+  if (cooldownIsActive.value) return;
 
   try {
     await authClient.sendVerificationEmail(
@@ -87,7 +64,7 @@ async function resendEmail() {
           toast.success("Verification email sent", {
             description: "Check your inbox for a verification email.",
           });
-          startCooldown();
+          start();
         },
       },
     );
@@ -97,21 +74,19 @@ async function resendEmail() {
       description: "Please try again later.",
     });
   }
-
-  isResending.value = false;
 }
 </script>
 
 <template>
-  <main class="flex min-h-dvh flex-col p-2">
-    <div class="mb-4 flex items-center justify-between">
+  <main class="flex min-h-dvh flex-col">
+    <div class="mb-4 flex items-center justify-between p-2">
       <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
         Back to login
       </UButton>
 
       <UColorModeButton />
     </div>
-    <UContainer class="flex w-full flex-col items-center gap-4 md:max-w-lg">
+    <UContainer class="flex max-w-lg flex-1 flex-col items-center justify-center space-y-6">
       <UIcon :name="AppIcons.mail" class="text-primary bg-primary/10 size-14 rounded p-3" />
       <h1>Verify your email</h1>
       <div class="w-full space-y-2 text-center">
@@ -129,18 +104,22 @@ async function resendEmail() {
         <UButton
           variant="ghost"
           class="w-full"
-          :disabled="!canResend"
+          :disabled="cooldownIsActive"
           @click="resendEmail"
           loadingAuto
           data-cy="resend-email"
           :icon="AppIcons.retry"
-          :label="resendCooldown > 0 ? 'Resend in ' + resendCooldown + 's' : 'Resend verification email'"
-        >
-          <span v-if="isResending">Sending…</span>
-          <span v-else-if="resendCooldown > 0">Resend available in {{ resendCooldown }}s</span>
-          <span v-else>Resend verification email</span>
-        </UButton>
+          :label="cooldownIsActive ? 'Resend in ' + remaining + 's' : 'Resend verification email'"
+        />
       </div>
     </UContainer>
+    <div class="bottom-safe-area flex items-center justify-center p-2">
+      <div
+        class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+      >
+        By using this service, you agree to our
+        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+      </div>
+    </div>
   </main>
 </template>
