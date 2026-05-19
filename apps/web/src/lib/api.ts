@@ -15,7 +15,6 @@ export const ErrorCodes = {
 
 const baseAPI = import.meta.env.VITE_API_URL || "";
 
-const toast = useToast();
 export const api = axios.create({
   baseURL: `${baseAPI}/api`,
   withCredentials: true,
@@ -38,6 +37,7 @@ api.interceptors.response.use(
 );
 
 function handleApiError(error: AxiosError<ApiError>): boolean {
+  const toast = useToast();
   const apiError = error.response?.data;
   if (!apiError?.code) return false;
   switch (apiError.code) {
