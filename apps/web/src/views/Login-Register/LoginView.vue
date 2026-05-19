@@ -65,13 +65,16 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
 </script>
 
 <template>
-  <main class="flex min-h-dvh flex-col p-2">
-    <div class="mb-4 flex w-full items-center justify-end">
+  <main class="flex min-h-dvh flex-col">
+    <div class="mb-4 flex w-full items-center justify-end p-2">
       <UColorModeButton />
     </div>
-    <UContainer class="w-full md:max-w-md">
-      <div class="flex flex-col items-center gap-4">
-        <h1>Sign in to Ridefolio</h1>
+    <UContainer class="flex flex-1 flex-col items-center justify-center">
+      <div class="w-full max-w-md space-y-6">
+        <header class="flex flex-col items-center gap-2 text-center">
+          <h1 class="text-2xl"><AppLogo /> Sign in</h1>
+          <p class="text-muted-foreground">Enter your credentials to sign in</p>
+        </header>
         <FormError :message="authError" v-if="authError" />
 
         <UForm
@@ -104,13 +107,21 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
             />
           </UFormField>
 
-          <UButton type="submit" label="Continue" loading-auto class="w-full justify-center" data-testid="submit" />
+          <UButton
+            type="submit"
+            label="Continue"
+            loading-auto
+            class="w-full justify-center"
+            size="lg"
+            data-testid="submit"
+          />
         </UForm>
 
         <USeparator label="or" />
         <UButton
           variant="subtle"
           color="neutral"
+          size="lg"
           label="Login with Google"
           icon="i-simple-icons:google"
           class="w-full justify-center gap-2.5"
@@ -124,13 +135,15 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
           <UButton variant="link" to="/register" label="Create an account" />
         </p>
       </div>
+    </UContainer>
 
+    <div class="bottom-safe-area flex items-center justify-center p-2">
       <div
         class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
         <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
-    </UContainer>
+    </div>
   </main>
 </template>
