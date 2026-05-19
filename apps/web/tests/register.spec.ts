@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { waitForVerificationLink } from "./helpers/mailpit";
-import { buildTestUser, deleteTestUser } from "./helpers/users";
+import { deleteTestUser } from "./helpers/auth-api";
+import { buildTestUser } from "./helpers/users";
 
 // Opt out of the shared authenticated storageState — registration starts
 // unauthenticated by definition.
