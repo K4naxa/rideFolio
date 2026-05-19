@@ -74,7 +74,13 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
         <h1>Sign in to Ridefolio</h1>
         <FormError :message="authError" v-if="authError" />
 
-        <UForm :schema="loginSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
+        <UForm
+          :schema="loginSchema"
+          :state="formState"
+          @submit="onSubmitForm"
+          :validateOn="[]"
+          class="w-full space-y-5"
+        >
           <UFormField name="email" label="Email">
             <UInput
               v-model="formState.email"
