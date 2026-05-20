@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
+
 // import dotenv from 'dotenv';
 // import path from 'path';
 // dotenv.config({ path: path.resolve(__dirname, '.env') });
@@ -84,8 +85,13 @@ export default defineConfig({
     {
       command: isCI ? "pnpm --filter api start:prod" : "pnpm --filter api dev",
       cwd: "../..",
-      url: "http://localhost:3001/api/auth/ok",
-      reuseExistingServer: !isCI,
+      url: "http://localhost:3101/api/auth/ok",
+      reuseExistingServer: false,
+      env: {
+        NODE_ENV: "test",
+        DISABLE_THROTTLE: "true",
+        PORT: "3101",
+      },
       timeout: 120_000,
       stdout: "pipe",
       stderr: "pipe",
