@@ -11,9 +11,9 @@ import {
   type GroupMemberRoleCode,
 } from "@repo/validation";
 import { isAxiosError } from "axios";
-import { toast } from "vue-sonner";
 import { reactive, useTemplateRef, watch } from "vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
+import { useToast } from "@nuxt/ui/composables";
 
 const GROUP_MEMBER_ROLE_OPTIONS: { label: string; value: GroupMemberRoleCode }[] = Object.values(GROUP_MEMBER_ROLES)
   .map((role) => ({
@@ -52,9 +52,14 @@ const initialValues = (): GroupInviteValues => ({
 const formState = reactive<GroupInviteValues>(initialValues());
 
 async function onSubmit(values: FormSubmitEvent<GroupInviteValues>) {
+  const toast = useToast();
   try {
     await sendGroupInvite(values.data);
-    toast.success("Group invite sent successfully.");
+    toast.add({
+      title: "Group invite sent!",
+      description: "The user has been invited to the group.",
+      color: "success",
+    });
     open.value = false;
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 404) {
