@@ -7,7 +7,7 @@ import DrawerTitle from "../../../../components/ui/drawer/DrawerTitle.vue";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { useModalStore } from "@/stores/modal.ts";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { cn } from "@/lib/utils.ts";
 import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
@@ -22,13 +22,16 @@ const { canCreateVehicle, entitlements } = useCurrentUser();
 
 const route = useRoute();
 const modalStore = useModalStore();
+const toast = useToast();
 const isOpen = ref(false);
 
 function handleCreateVehicleClick() {
   if (!canCreateVehicle.value) {
-    toast.warning("Vehicle Limit Reached", {
+    toast.add({
+      title: "Vehicle Limit Reached",
       description: "Please upgrade your plan to add more vehicles.",
-      // action: { label: "Upgrade", onClick: () => {} },
+      color: "warning",
+      icon: AppIcons.alert,
     });
 
     return;
