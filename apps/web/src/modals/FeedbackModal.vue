@@ -9,7 +9,8 @@ import { useFeedbackCreate } from "@/lib/queries/feedback/feedback-mutations";
 import { CreateFeedbackSchema, MAX_FEEDBACK_FILE_SIZE } from "@repo/validation";
 import { useForm } from "vee-validate";
 import { computed, ref, watch } from "vue";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import FormFilesInput from "@/components/forms/FormFilesInput.vue";
 
 const modalStore = useModalStore();
@@ -17,6 +18,7 @@ const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "fee
 const handleClose = () => modalStore.onClose();
 
 const { mutateAsync: createFeedback } = useFeedbackCreate();
+const toast = useToast();
 
 const activeTab = ref<"form" | "sending" | "success">("form");
 
@@ -47,7 +49,12 @@ const onSubmit = handleSubmit(async (formValues) => {
   try {
     await createFeedback(formValues, {
       onError: (error) => {
-        toast.error(error.message);
+        toast.add({
+          title: "Error sending the feedback",
+          description: error.message,
+          color: "error",
+          icon: AppIcons.error,
+        });
       },
     });
     activeTab.value = "success";
