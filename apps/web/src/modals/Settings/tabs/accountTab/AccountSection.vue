@@ -7,13 +7,15 @@ import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { nameSchema, type NameSchemaInput } from "@repo/validation";
 import { useQueryClient } from "@tanstack/vue-query";
 import { reactive, ref, useTemplateRef } from "vue";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import AccountTabChangeAvatar from "@/modals/Settings/tabs/accountTab/components/accountTabChangeAvatar.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
 const { user } = useCurrentUser();
 const queryClient = useQueryClient();
+const toast = useToast();
 const showUsernameChangeDialog = ref(false);
 
 const usernameFormRef = useTemplateRef("usernameForm");
@@ -29,10 +31,18 @@ async function onUsernameSubmit(event: FormSubmitEvent<NameSchemaInput>) {
     {
       onError: (error) => {
         console.error("Error changing username:", error);
-        toast.error("Failed to change username. Please try again.");
+        toast.add({
+          title: "Failed to change username.",
+          description: "Something went wrong, please try again.",
+          color: "error",
+          icon: AppIcons.error,
+        });
       },
       onSuccess: () => {
-        toast.success("Username updated successfully.");
+        toast.add({
+          title: "Username updated successfully.",
+          color: "success",
+        });
         queryClient.invalidateQueries({ queryKey: queryKeys.user.basicProfile });
         showUsernameChangeDialog.value = false;
         Object.assign(usernameState, { name: "" });
