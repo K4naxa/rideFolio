@@ -24,9 +24,9 @@ import { GroupSchema } from "@repo/validation";
 import { ErrorMessage, Field, useForm } from "vee-validate";
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
-import { toast } from "vue-sonner";
 import FormInput from "@/components/forms/FormInput.vue";
 import { cn } from "@/lib/utils.ts";
+import { useToast } from "@nuxt/ui/composables";
 
 const router = useRouter();
 const { mutateAsync: createGroup } = useGroupCreate();
@@ -40,7 +40,7 @@ const { handleSubmit, isSubmitting, resetForm } = useForm({
     membersCanAddVehicles: false,
   },
 });
-
+const toast = useToast();
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "group");
 const { data: group } = useGroupDetails(computed(() => (isModalOpen.value ? modalStore.itemId : undefined)));
@@ -85,23 +85,34 @@ const onSubmit = handleSubmit(async (values) => {
             handleClose();
           },
           onError: () => {
-            toast.error("Something went wrong, please try again.");
+            toast.add({
+              title: "Failed to update group",
+              description: "please try again.",
+              color: "error",
+            });
           },
         },
       );
     } catch (error) {
       console.error("Error updating group:", error);
-      toast.error("Something went wrong, please try again.");
     }
   } else {
     await createGroup(values, {
       onSuccess: (data) => {
-        toast.success("Group created successfully!");
+        toast.add({
+          title: "Group created",
+          description: "Your group has been created successfully.",
+          color: "success",
+        });
         router.push("/groups/" + data.newGroupId);
         handleClose();
       },
       onError: () => {
-        toast.error("Failed to create group. Please try again.");
+        toast.add({
+          title: "Failed to create group",
+          description: "please try again.",
+          color: "error",
+        });
       },
     });
   }
