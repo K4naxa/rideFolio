@@ -21,7 +21,8 @@ import { useGroupAddVehicles, useGroupInviteAccept, useGroupInviteDeny } from "@
 import type { Notification } from "@repo/validation";
 import { useForm } from "vee-validate";
 import { array, cuid, object } from "zod";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 import { cn } from "@/lib/utils.ts";
 
@@ -116,13 +117,20 @@ function toggleVehicle(id: string) {
   }
 }
 
+const toast = useToast();
+
 const submit = handleSubmit(async (formValues) => {
   await addVehiclesToGroup(formValues, {
     onSuccess() {
       closeAndMarkRead();
     },
     onError() {
-      toast.error("Failed to add vehicles to the group. Please try again.");
+      toast.add({
+        title: "Failed to add vehicle",
+        description: "Something went wrong, please try again",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 });
