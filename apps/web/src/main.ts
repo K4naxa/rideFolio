@@ -1,5 +1,4 @@
 import "./assets/main.css";
-import "vue-sonner/style.css";
 
 import { createApp } from "vue";
 import { createPinia } from "pinia";
