@@ -4,13 +4,15 @@ import { authClient } from "@/lib/authClient";
 import SessionItem from "@/modals/Settings/components/SessionItem.vue";
 
 import { onMounted, ref } from "vue";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 type SessionsResponse = Awaited<ReturnType<typeof authClient.listSessions>>;
 const otherSessions = ref<SessionsResponse>([]);
 const currentSession = ref<SessionsResponse[0]>(null);
 
 const isRefreshing = ref(false);
+const toast = useToast();
 
 onMounted(async () => {
   try {
@@ -28,7 +30,12 @@ async function refreshSessions() {
     otherSessions.value = result.data?.filter((session) => session.token !== curSession.value?.data?.session.token);
     currentSession.value = curSession.value?.data?.session || null;
   } catch {
-    toast.error("Failed to refresh sessions. Please try again.");
+    toast.add({
+      title: "Failed to refresh sessions.",
+      description: "Please try again later.",
+      color: "error",
+      icon: AppIcons.error,
+    });
   } finally {
     isRefreshing.value = false;
   }
@@ -39,13 +46,21 @@ function handleSessionRevoke(sessionToken: string) {
     { token: sessionToken },
     {
       onSuccess: async () => {
-        toast.success("Session logged out successfully");
+        toast.add({
+          title: "Session logged out successfully",
+          color: "success",
+        });
 
         // Update the session list
         await refreshSessions();
       },
       onError: () => {
-        toast.error("Failed to log out session. Please try again.");
+        toast.add({
+          title: "Failed to log out session.",
+          description: "Please try again later.",
+          color: "error",
+          icon: AppIcons.error,
+        });
       },
     },
   );

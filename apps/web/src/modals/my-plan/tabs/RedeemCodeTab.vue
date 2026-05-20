@@ -4,7 +4,8 @@ import z from "zod";
 import FormInput from "@/components/forms/FormInput.vue";
 import { useForm } from "vee-validate";
 import { type ClientUserGrant, redeemCodeSchema } from "@repo/validation";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ref } from "vue";
@@ -13,6 +14,7 @@ import Icon from "@/components/icons/Icon.vue";
 import { formatBytes, formatDateTime } from "@/lib/utils.ts";
 
 const { mutateAsync: redeemCode, isPending } = useRedeemCodeMutation();
+const toast = useToast();
 type tab = "success" | "form";
 const activeWindow = ref<tab>("form");
 
@@ -37,7 +39,10 @@ const onSubmit = handleSubmit(async (values) => {
       redeemedGrant.value = data.data;
       setFieldValue("code", "");
       activeWindow.value = "success";
-      toast.success("Code redeemed successfully!");
+      toast.add({
+        title: "Code redeemed successfully!",
+        color: "success",
+      });
     },
     onError: (error) => {
       activeWindow.value = "form";
@@ -54,10 +59,20 @@ const onSubmit = handleSubmit(async (values) => {
             setFieldError("code", "Code already redeemed");
             return;
           default:
-            toast.error("Something went wrong. Please try again later.");
+            toast.add({
+              title: "Something went wrong.",
+              description: "Please try again later",
+              color: "error",
+              icon: AppIcons.error,
+            });
         }
       } else {
-        toast.error("Something went wrong. Please try again later.");
+        toast.add({
+          title: "Something went wrong. ",
+          description: "Please try again later",
+          color: "error",
+          icon: AppIcons.error,
+        });
       }
     },
   });

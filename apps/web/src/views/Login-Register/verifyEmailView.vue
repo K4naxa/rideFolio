@@ -2,12 +2,13 @@
 import { authClient } from "@/lib/authClient";
 import { onMounted, onUnmounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useCountdown } from "@vueuse/core";
 
 const router = useRouter();
 const route = useRoute();
+const toast = useToast();
 
 // Email passed via router state from RegisterView, or via query param as a fallback
 const email = ref<string>((history.state?.email as string) || (route.query.email as string) || "");
@@ -61,8 +62,11 @@ async function resendEmail() {
       },
       {
         onSuccess: () => {
-          toast.success("Verification email sent", {
+          toast.add({
+            title: "Verification email sent",
             description: "Check your inbox for a verification email.",
+            color: "success",
+            icon: AppIcons.check,
           });
           start();
         },
@@ -70,8 +74,11 @@ async function resendEmail() {
     );
   } catch (error) {
     console.error("Error sending verification email:", error);
-    toast.error("Failed to send verification email", {
+    toast.add({
+      title: "Failed to send verification email",
       description: "Please try again later.",
+      color: "error",
+      icon: AppIcons.error,
     });
   }
 }

@@ -1,6 +1,7 @@
 import { ref, type Ref, watch } from "vue";
 import { useDebounceFn } from "@vueuse/core";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import type { Note, NoteSchemaType } from "@repo/validation";
 import { isHtmlEmpty } from "@/lib/utils/html";
 
@@ -13,6 +14,7 @@ interface AutoSaveOptions {
 
 export function useNoteAutoSave(options: AutoSaveOptions) {
   const { formValues, serverState, isFormDirty, onSave } = options;
+  const toast = useToast();
 
   const pendingSaves = ref(new Map<string | undefined, NoteSchemaType>());
   const isSaving = ref(false);
@@ -49,12 +51,17 @@ export function useNoteAutoSave(options: AutoSaveOptions) {
         serverState.value = await onSave(noteId, data);
         pendingSaves.value.delete(noteId);
       } catch (error) {
-        toast.error("Failed to save note", {
+        toast.add({
+          title: "Failed to save note",
           description: (error as Error)?.message || "Unknown error",
-          action: {
-            label: "Retry",
-            onClick: () => executeSave(),
-          },
+          color: "error",
+          icon: AppIcons.error,
+          actions: [
+            {
+              label: "Retry",
+              onClick: () => executeSave(),
+            },
+          ],
         });
         console.error("Auto-save failed:", error);
       } finally {
