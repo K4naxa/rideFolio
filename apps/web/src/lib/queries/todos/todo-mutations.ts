@@ -2,10 +2,12 @@ import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { type ActivityItem, type BaseTodo, type TodoSchemaType } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 export function useTodoCreate() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationFn: async (data: TodoSchemaType) => {
       const response = await api.post<BaseTodo>("/todos", data);
@@ -30,13 +32,19 @@ export function useTodoCreate() {
     },
     onError: (error) => {
       console.error("Todo API: Creation Error  ", error);
-      toast.error("Error creating the Todo item");
+      toast.add({
+        title: "Error creating the Todo item",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 }
 
 export function useTodoUpdate() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationFn: async ({ todoId, data }: { todoId: string; data: TodoSchemaType }) => {
       const response = await api.put<BaseTodo>(`/todos/${todoId}`, data);
@@ -71,13 +79,19 @@ export function useTodoUpdate() {
     },
     onError: (error) => {
       console.error("Todo API: Update Error  ", error);
-      toast.error("Error updating the Todo item");
+      toast.add({
+        title: "Error updating the Todo item",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 }
 
 export function useTodoToggle() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationFn: async ({ todoId, complete }: { todoId: string; complete: boolean }) => {
       const response = await api.patch<BaseTodo>(`/todos/${todoId}/toggle`, { complete });
@@ -112,13 +126,19 @@ export function useTodoToggle() {
     },
     onError: (error) => {
       console.error("Todo API: Toggle Error  ", error);
-      toast.error("Error toggling the Todo item");
+      toast.add({
+        title: "Error toggling the Todo item",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 }
 
 export function useTodoDelete() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationFn: async (variables: { todoId: string; vehicleId: string }) => {
       const response = await api.delete(`/todos/${variables.todoId}`);
@@ -130,12 +150,15 @@ export function useTodoDelete() {
       queryClient.invalidateQueries({ queryKey: queryKeys.todos.byVehicle(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.user.upcomingActivity });
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
-
-      toast.success("Todo deleted successfully");
     },
     onError: (error) => {
       console.error("Todo API: Delete Error  ", error);
-      toast.error("Error deleting the Todo item");
+      toast.add({
+        title: "Error deleting the Todo item",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 }
