@@ -9,7 +9,7 @@ import {
 } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import axios, { AxiosError } from "axios";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
 
 export function useGroupCreate() {
   const queryClient = useQueryClient();
@@ -37,6 +37,7 @@ export function useGroupCreate() {
 
 export function useGroupUpdate() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationKey: ["group", "update"],
     mutationFn: async ({ groupId, values }: { groupId: string; values: GroupSchemaValues }) => {
@@ -54,7 +55,10 @@ export function useGroupUpdate() {
         const otherGroups = oldData.filter((group) => group.id !== data.id);
         return [...otherGroups, data];
       });
-      toast.success("Group details updated successfully!");
+      toast.add({
+        title: "Group details updated successfully!",
+        color: "success",
+      });
     },
   });
 }

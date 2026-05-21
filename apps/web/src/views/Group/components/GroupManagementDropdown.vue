@@ -6,7 +6,8 @@ import { useModalStore } from "@/stores/modal";
 import type { GroupDetails } from "@repo/validation";
 import { computed, type HTMLAttributes, ref } from "vue";
 import { useRouter } from "vue-router";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 interface GroupManagementDropdownProps {
   details: GroupDetails | undefined;
@@ -31,6 +32,7 @@ const canLeaveGroup = computed(() => {
 
 const { mutateAsync: deleteGroup } = useGroupDelete();
 const { mutateAsync: leaveGroup } = useGroupLeave();
+const toast = useToast();
 
 function handleDeleteGroup() {
   if (!props.details) return;
@@ -38,8 +40,20 @@ function handleDeleteGroup() {
 
   deleteGroup(groupId, {
     onSuccess: () => {
-      toast.success("Group deleted successfully.");
+      toast.add({
+        title: "Group deleted successfully.",
+        color: "success",
+      });
       router.push("/dashboard");
+    },
+    onError: (error) => {
+      toast.add({
+        title: "Failed to delete the group",
+        description: "Something went wrong, please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
+      console.error("Error deleting group: ", error);
     },
   });
 }
@@ -50,8 +64,20 @@ function handleLeaveGroup() {
 
   leaveGroup(groupId, {
     onSuccess: () => {
-      toast.success("You have left the group successfully.");
+      toast.add({
+        title: "You have left the group successfully.",
+        color: "success",
+      });
       router.push("/dashboard");
+    },
+    onError: (error) => {
+      toast.add({
+        title: "Failed to leave the group",
+        description: "Something went wrong, please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
+      console.error("Error leaving group: ", error);
     },
   });
 }

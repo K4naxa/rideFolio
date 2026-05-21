@@ -6,12 +6,14 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useModalStore } from "@/stores/modal";
 import { todoSchema, type TodoSchemaType } from "@repo/validation";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import { useTodoById } from "@/lib/queries/todos/todo-queries";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import DateInputNuxt from "@/components/forms/DateInputNuxt.vue";
-const { currentVehicle } = useCurrentVehicle();
 import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+
+const { currentVehicle } = useCurrentVehicle();
 
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createTodo");
@@ -23,6 +25,7 @@ const handleClose = () => modalStore.onClose();
 
 const { mutateAsync: createTodo } = useTodoCreate();
 const { mutateAsync: updateTodo } = useTodoUpdate();
+const toast = useToast();
 
 const showDueOptions = ref(false);
 
@@ -71,11 +74,18 @@ async function onSubmit(event: FormSubmitEvent<TodoSchemaType>) {
 async function createNewTodo(data: TodoSchemaType) {
   await createTodo(data, {
     onSuccess: () => {
-      toast.success("Todo created successfully");
+      toast.add({
+        title: "Todo created successfully",
+        color: "success",
+      });
       handleClose();
     },
     onError: (error) => {
-      toast.error("Error creating todo");
+      toast.add({
+        title: "Error creating todo",
+        color: "error",
+        icon: AppIcons.error,
+      });
       console.error("❌ Creating Todo API Error: ", error);
     },
   });
@@ -88,11 +98,19 @@ async function updateTodoData(data: TodoSchemaType) {
     { todoId: editableTodo.value?.id, data },
     {
       onSuccess: () => {
-        toast.success("Todo updated successfully");
+        toast.add({
+          title: "Todo updated successfully",
+          color: "success",
+        });
         handleClose();
       },
       onError: (error) => {
-        toast.error("Error updating todo");
+        toast.add({
+          title: "Error updating todo",
+          description: "Something went wrong, please try again later.",
+          color: "error",
+          icon: AppIcons.error,
+        });
         console.error("❌ Updating Todo API Error: ", error);
       },
     },

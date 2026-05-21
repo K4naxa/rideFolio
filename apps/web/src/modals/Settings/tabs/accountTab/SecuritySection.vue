@@ -5,12 +5,14 @@ import { authClient } from "@/lib/authClient.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { passwordUpdateSchema, type PasswordUpdateValues } from "@repo/validation";
 import { reactive, ref, unref, useTemplateRef } from "vue";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import z from "zod";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
 const { user } = useCurrentUser();
+const toast = useToast();
 const redirectUrl = import.meta.env.VITE_FRONTEND_URL + "/dashboard";
 
 const showPasswordChangeDialog = ref(false);
@@ -49,11 +51,19 @@ async function onPasswordSubmit(event: FormSubmitEvent<PasswordUpdateValues>) {
           // passwordFormRef.value?.setErrors({ name: "currentPassword", message: "Incorrect password" });
         } else {
           console.error("Error changing password:", error);
-          toast.error("Failed to change password. Please try again.");
+          toast.add({
+            title: "Failed to change password. ",
+            description: "Try again later",
+            color: "error",
+            icon: AppIcons.error,
+          });
         }
       },
       onSuccess: () => {
-        toast.success("Password updated successfully.");
+        toast.add({
+          title: "Password updated successfully.",
+          color: "success",
+        });
         showPasswordChangeDialog.value = false;
       },
     },
@@ -67,11 +77,18 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
     {
       onError: (error) => {
         console.error("Error changing email:", error);
-        toast.error("Failed to change email. Please try again.");
+        toast.add({
+          title: "Failed to change email. ",
+          description: "Please try again later",
+          color: "error",
+          icon: AppIcons.error,
+        });
       },
       onSuccess: () => {
-        toast.success("Request to change email sent. ", {
+        toast.add({
+          title: "Request to change email sent.",
           description: "Confirmation email sent to your new address.",
+          color: "success",
         });
         showEmailChangeDialog.value = false;
       },

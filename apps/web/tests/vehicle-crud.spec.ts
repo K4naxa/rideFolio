@@ -105,7 +105,7 @@ test.describe("Edit vehicle", () => {
     await page.getByRole("textbox", { name: "License plate" }).fill("ZZ-99");
     await page.getByTestId("submit").click();
 
-    await expect(page.getByText("Vehicle updated")).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Vehicle updated" })).toBeVisible();
     await expect(page.getByTestId("vehicle-name")).toContainText("Edit Completed");
     await expect(page.getByTestId("vehicle-hero")).toContainText("make edit");
     await expect(page.getByTestId("vehicle-hero")).toContainText("model edit");

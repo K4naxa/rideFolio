@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
-import { toast } from "vue-sonner";
 
 import StepPreferences from "./components/StepPreferences.vue";
 import StepVehicleBasics from "./components/StepVehicleBasics.vue";
@@ -15,6 +14,7 @@ import { useVehicleCreate } from "@/lib/queries/vehicles/vehicle-mutations";
 import { CreateVehicleSchema, type CreateVehicleSchemaType } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { useToast } from "@nuxt/ui/composables";
 
 const TOTAL_STEPS = 3;
 const STEP_LABELS: Record<number, string> = {
@@ -23,6 +23,7 @@ const STEP_LABELS: Record<number, string> = {
   3: "A few details",
 };
 
+const toast = useToast();
 const router = useRouter();
 const auth = useAuth();
 const isMobile = useIsMobile();
@@ -99,7 +100,12 @@ async function skipOnboarding() {
     await auth.setOnboardingCompleted();
     await router.push({ name: "Dashboard" });
   } catch (error) {
-    toast.error("Failed to complete onboarding. Please try again.");
+    toast.add({
+      title: "Failed to complete onboarding",
+      description: "Please try again later.",
+      color: "error",
+      icon: AppIcons.error,
+    });
     console.error(error);
   }
 }
@@ -110,7 +116,12 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
     await auth.setOnboardingCompleted();
     await router.push(`/vehicles/${newVehicle.newVehicleId}`);
   } catch (error) {
-    toast.error("Failed to create vehicle. Please try again.");
+    toast.add({
+      title: "Failed to create vehicle",
+      description: "Please try again later.",
+      color: "error",
+      icon: AppIcons.error,
+    });
     console.error(error);
   }
 }

@@ -2,13 +2,15 @@
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { computed, ref } from "vue";
 import { useUserImageDelete, useUserImageUpdate } from "@/lib/queries/user/user-mutations.ts";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 import Label from "../../../../../components/ui/label/Label.vue";
 import { safeParse, treeifyError } from "zod";
 import { profileImageSchema } from "@repo/validation";
 
 const { user } = useCurrentUser();
+const toast = useToast();
 const hasAvatar = computed(() => !!user.value?.image);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 
@@ -23,15 +25,29 @@ async function onFileSelected(event: Event) {
   const result = safeParse(profileImageSchema, file);
   if (!result.success) {
     const message = treeifyError(result.error).errors[0];
-    toast.error(message);
+    toast.add({
+      title: message,
+      color: "error",
+      icon: AppIcons.error,
+    });
     return;
   }
 
   await updateImage(
     { image: file },
     {
-      onError: () => toast.error("Failed to update avatar. Please try again."),
-      onSuccess: () => toast.success("Avatar updated successfully."),
+      onError: () =>
+        toast.add({
+          title: "Failed to update avatar. ",
+          description: "Something went wrong, please try again later.",
+          color: "error",
+          icon: AppIcons.error,
+        }),
+      onSuccess: () =>
+        toast.add({
+          title: "Avatar updated successfully.",
+          color: "success",
+        }),
     },
   );
 
@@ -41,8 +57,19 @@ async function onFileSelected(event: Event) {
 
 function removeAvatar() {
   deleteImage(undefined, {
-    onError: () => toast.error("Failed to remove avatar. Please try again."),
-    onSuccess: () => toast.success("Avatar removed."),
+    onError: () =>
+      toast.add({
+        title: "Failed to remove avatar.",
+        description: "Something went wrong, please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      }),
+    onSuccess: () =>
+      toast.add({
+        title: "Avatar removed.",
+        description: "Your avatar was removed successfully",
+        color: "success",
+      }),
   });
 }
 

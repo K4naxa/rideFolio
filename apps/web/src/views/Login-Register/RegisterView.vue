@@ -3,7 +3,7 @@ import { authClient } from "@/lib/authClient";
 import { RegisterSchema } from "@repo/validation";
 import { computed, reactive, ref, useTemplateRef } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
 import { z } from "zod";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useSocialAccounts } from "@/lib/composables/useSocialAccounts.ts";
@@ -32,6 +32,7 @@ async function onGoogleLogin() {
   if (ok) await router.push(callbackUrl.value);
 }
 const router = useRouter();
+const toast = useToast();
 
 const authError = ref<string | null>(null);
 
@@ -67,8 +68,11 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 
         const message = error.message || "Registration failed, please try again.";
         authError.value = message;
-        toast.error("Registration failed", {
+        toast.add({
+          title: "Registration failed",
           description: message,
+          color: "error",
+          icon: AppIcons.error,
         });
       },
       onSuccess() {

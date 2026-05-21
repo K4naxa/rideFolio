@@ -79,6 +79,7 @@ jobs:
       MAIL_FROM_NAME: RideFolio
       VITE_API_URL: http://localhost:3001
       VITE_FRONTEND_URL: http://localhost:4173
+      DISABLE_THROTTLE: 'true'
 
       # ---- Secrets (define in Settings -> Secrets and variables -> Actions)
       # BETTER_AUTH_SECRET: any 32+ byte high-entropy string dedicated to CI.

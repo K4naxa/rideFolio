@@ -12,15 +12,15 @@ import {
 } from "@repo/validation";
 import { computed, reactive, watch } from "vue";
 import { useRouter } from "vue-router";
-import { toast } from "vue-sonner";
 import z from "zod";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "../assets/AppIcons.ts";
+import { useToast } from "@nuxt/ui/composables";
 
 const router = useRouter();
-
+const toast = useToast();
 // Modal logic
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createVehicle");
@@ -74,7 +74,11 @@ async function onSubmit(values: FormSubmitEvent<CreateVehicleSchemaType>) {
   if (isCreatingNew.value) {
     await createVehicleAsync(values.data, {
       onSuccess: (data) => {
-        toast.success("Vehicle created successfully");
+        toast.add({
+          title: "Vehicle created",
+          description: "Your vehicle has been successfully created.",
+          color: "success",
+        });
         handleClose();
         setTimeout(() => {
           router.push(`/vehicles/${data.newVehicleId}`);
@@ -83,18 +87,30 @@ async function onSubmit(values: FormSubmitEvent<CreateVehicleSchemaType>) {
     });
   } else {
     if (!editableVehicle.value?.id) {
-      toast.error("Failed to update vehicle. Please try again.");
+      toast.add({
+        title: "Failed to update vehicle",
+        description: "No active vehicle found",
+        color: "error",
+      });
       return;
     }
     await updateVehicleAsync(
       { vehicleId: editableVehicle.value.id, data: values.data },
       {
         onSuccess: () => {
-          toast.success("Vehicle updated successfully");
+          toast.add({
+            title: "Vehicle updated",
+            description: "Your vehicle has been successfully updated.",
+            color: "success",
+          });
           handleClose();
         },
         onError: () => {
-          toast.error("Failed to update vehicle. Please try again.");
+          toast.add({
+            title: "Failed to update vehicle",
+            description: "Please try again later.",
+            color: "error",
+          });
         },
       },
     );

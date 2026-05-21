@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useQuery } from "@tanstack/vue-query";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 import { authClient } from "@/lib/authClient";
-import { useSocialAccounts, type SocialProvider } from "@/lib/composables/useSocialAccounts";
+import { type SocialProvider, useSocialAccounts } from "@/lib/composables/useSocialAccounts";
 
 import Button from "@/components/ui/button/Button.vue";
 import Icon from "@/components/icons/Icon.vue";
@@ -37,6 +38,8 @@ type LinkedAccount = {
   scopes: string[];
 };
 
+const toast = useToast();
+
 const accountsQuery = useQuery({
   queryKey: ["user", "linked-accounts"] as const,
   queryFn: async (): Promise<LinkedAccount[]> => {
@@ -65,7 +68,10 @@ const { activeProvider: linkingProvider, linkWith } = useSocialAccounts();
 async function connectProvider(providerId: ProviderId) {
   const ok = await linkWith(providerId);
   if (ok) {
-    toast.success(`${labelFor(providerId)} connected.`);
+    toast.add({
+      title: `${labelFor(providerId)} connected.`,
+      color: "success",
+    });
     await accountsQuery.refetch();
   }
 }
@@ -84,16 +90,27 @@ async function confirmUnlink() {
       accountId: account?.accountId,
     });
     if (res?.error) {
-      toast.error(res.error.message ?? "Could not disconnect this account.");
+      toast.add({
+        title: res.error.message ?? "Could not disconnect this account.",
+        color: "error",
+        icon: AppIcons.error,
+      });
       return;
     }
-    toast.success(`${labelFor(providerId)} disconnected.`);
+    toast.add({
+      title: `${labelFor(providerId)} disconnected.`,
+      color: "success",
+    });
     await accountsQuery.refetch();
     pendingUnlink.value = null;
     if (expandedProvider.value === providerId) expandedProvider.value = null;
   } catch (err) {
     console.error("unlinkAccount failed", err);
-    toast.error("Could not disconnect this account.");
+    toast.add({
+      title: "Could not disconnect this account.",
+      color: "error",
+      icon: AppIcons.error,
+    });
   } finally {
     isUnlinking.value = false;
   }

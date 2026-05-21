@@ -2,7 +2,8 @@ import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import type { ShoppingItem, ShoppingItemValues } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 function sortItems(items: ShoppingItem[]): ShoppingItem[] {
   return [...items].sort((a, b) => {
@@ -13,6 +14,7 @@ function sortItems(items: ShoppingItem[]): ShoppingItem[] {
 
 export function useShoppingCreate() {
   const queryClient = useQueryClient();
+  const toast = useToast();
 
   return useMutation({
     mutationKey: ["shopping-create-item"],
@@ -31,14 +33,20 @@ export function useShoppingCreate() {
       });
     },
     onError: (error) => {
-      toast.error("Error creating the Shopping List item");
-      console.error("SHOPPING LIST CREATION API ERROR: ", error);
+      toast.add({
+        title: "Error creating Shopping List item",
+        description: "Something went wrong. Please try again later.",
+        icon: AppIcons.error,
+        color: "error",
+      });
+      console.error("Error creating shopping list item: ", error);
     },
   });
 }
 
 export function useShoppingToggle() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationKey: ["shopping-toggle-item"],
     mutationFn: async ({ itemId, purchased }: { itemId: string; purchased: boolean }) => {
@@ -60,14 +68,20 @@ export function useShoppingToggle() {
       });
     },
     onError: (error) => {
-      toast.error("Error toggling the Shopping List item");
-      console.error("SHOPPING LIST TOGGLE API ERROR: ", error);
+      toast.add({
+        title: "Error toggling Shopping List item",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
+      console.error("Error toggling shopping list item: ", error);
     },
   });
 }
 
 export function useShoppingDelete() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationKey: ["shopping-delete-item"],
     mutationFn: async (variables: { itemId: string; vehicleId: string }) => {
@@ -85,7 +99,12 @@ export function useShoppingDelete() {
       });
     },
     onError: (error) => {
-      toast.error("Error deleting the Shopping List item");
+      toast.add({
+        title: "Error deleting Shopping List item",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
       console.error("SHOPPING LIST DELETION API ERROR: ", error);
     },
   });

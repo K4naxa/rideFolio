@@ -2,7 +2,8 @@ import { api } from "@/lib/api";
 import { useNoteCacheSync } from "@/lib/queries/notes/useNoteCacheSync";
 import type { Note, NoteSchemaType } from "@repo/validation";
 import { useMutation } from "@tanstack/vue-query";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 export function useCreateNote() {
   const { syncNewNoteToCache } = useNoteCacheSync();
@@ -34,6 +35,7 @@ export function useUpdateNote() {
 
 export function useDeleteNote() {
   const { syncDeletedNoteFromCache } = useNoteCacheSync();
+  const toast = useToast();
   return useMutation({
     mutationKey: ["delete-note"],
     mutationFn: async ({ noteId }: { noteId: Note["id"]; vehicleId?: Note["vehicle"]["id"] }) => {
@@ -42,10 +44,18 @@ export function useDeleteNote() {
     },
     onSuccess: (data) => {
       syncDeletedNoteFromCache(data.noteId);
-      toast.success("Note deleted successfully");
+      toast.add({
+        title: "Note deleted successfully",
+        color: "success",
+      });
     },
     onError: (error) => {
-      toast.error("Error deleting the Note");
+      toast.add({
+        title: "Error deleting the Note",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
       console.error("NOTE API ERROR: ", error);
     },
   });
@@ -53,6 +63,7 @@ export function useDeleteNote() {
 
 export function useTogglePinNote() {
   const { syncNoteToCache } = useNoteCacheSync();
+  const toast = useToast();
   return useMutation({
     mutationKey: ["toggle-pin-note"],
     mutationFn: async ({ noteId, pinned }: { noteId: Note["id"]; pinned: Note["pinned"] }) => {
@@ -65,7 +76,12 @@ export function useTogglePinNote() {
       syncNoteToCache(data);
     },
     onError: (error) => {
-      toast.error("Error toggling pin on the Note");
+      toast.add({
+        title: "Error toggling pin on the Note",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
       console.error("NOTE PIN API ERROR: ", error);
     },
   });

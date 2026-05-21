@@ -2,7 +2,8 @@ import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import type { RefillSchemaOutput, TAccessibleVehicle, TRefillForClient } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 export function useRefillCreate() {
   const queryClient = useQueryClient();
@@ -48,6 +49,7 @@ export function useRefillCreate() {
 
 export function useRefillDelete() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationFn: async (variables: { refillId: string; vehicleId: string }) => {
       const response = await api.delete(`/refills/${variables.refillId}`);
@@ -58,11 +60,19 @@ export function useRefillDelete() {
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.consumptionCharts(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.heroStatCards(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
-      toast.success("Refill deleted successfully");
+      toast.add({
+        title: "Refill deleted successfully",
+        color: "success",
+      });
     },
     onError: (error) => {
       console.error("Refill API: Delete Error ", error);
-      toast.error("Error deleting the refill");
+      toast.add({
+        title: "Error deleting the refill",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 }

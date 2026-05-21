@@ -57,13 +57,25 @@ import { GrantsModule } from './grants/grants.module';
       inject: [ConfigService],
     }),
     // Throttling requests
-    ThrottlerModule.forRoot([
-      {
-        name: 'default',
-        ttl: 60000, // 1-minute window
-        limit: 60, // 100 requests per IP per window
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const nodeEnv = config.get<string | undefined>('NODE_ENV');
+        const throttleDisabled = config.get('DISABLE_THROTTLE') === 'true';
+
+        // Hard guard: never allow disabling in production, no matter what
+        if (nodeEnv === 'production') {
+          return [{ ttl: 60_000, limit: 100 }];
+        }
+
+        if (throttleDisabled) {
+          return [{ ttl: 60_000, limit: 1_000_000 }];
+        }
+
+        // Default rate limits
+        return [{ ttl: 60_000, limit: 100 }];
       },
-    ]),
+    }),
     // Accepting Express.Multer.Files from forms
     MulterModule.register({
       limits: {

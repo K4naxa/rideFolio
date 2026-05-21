@@ -1,10 +1,12 @@
 import { api } from "@/lib/api";
 import type { CreateFeedbackSchemaType } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import { addNetworkDelay } from "@/lib/utils.ts";
 
 export function useFeedbackCreate() {
+  const toast = useToast();
   return useMutation({
     mutationKey: ["create-feedback"],
     mutationFn: async (data: CreateFeedbackSchemaType) => {
@@ -14,13 +16,19 @@ export function useFeedbackCreate() {
     },
     onError: (error) => {
       console.error("Feedback API: Create Error ", error);
-      toast.error("Failed to send feedback. Please try again.");
+      toast.add({
+        title: "Failed to send feedback",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 }
 
 export function useFeedbackDelete() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationKey: ["delete-feedback"],
     mutationFn: async (id: string) => {
@@ -32,7 +40,12 @@ export function useFeedbackDelete() {
     },
     onError: (error) => {
       console.error("Feedback API: Delete Error ", error);
-      toast.error("Failed to delete feedback. Please try again.");
+      toast.add({
+        title: "Failed to delete feedback",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 }

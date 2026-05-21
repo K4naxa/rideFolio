@@ -11,9 +11,9 @@ import { useGroupAddVehicles } from "@/lib/queries/groups/group-mutations";
 import type { GroupDetails } from "@repo/validation";
 import { ErrorMessage, Field, useForm } from "vee-validate";
 import { computed } from "vue";
-import { toast } from "vue-sonner";
 import { array, cuid, object } from "zod";
 import { cn } from "@/lib/utils.ts";
+import { useToast } from "@nuxt/ui/composables";
 
 const props = defineProps<{
   open: boolean;
@@ -35,13 +35,20 @@ const { handleSubmit, isSubmitting } = useForm({
 });
 
 const submit = handleSubmit(async (values) => {
+  const toast = useToast();
   await addVehiclesToGroup(values, {
     onSuccess() {
-      toast.success("Vehicles added to the group successfully!");
+      toast.add({
+        title: "Vehicles added to the group",
+        description: "The vehicles have been added to the group successfully.",
+      });
       emit("update:open", false);
     },
     onError() {
-      toast.error("Failed to add vehicles to the group. Please try again.");
+      toast.add({
+        title: "Failed to add vehicles to the group",
+        description: "Please try again later. If the problem persists, contact support.",
+      });
     },
   });
 });

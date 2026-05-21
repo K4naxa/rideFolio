@@ -5,12 +5,12 @@ import { Field, useForm } from "vee-validate";
 import { type Note, NoteSchema, type NoteSchemaType } from "@repo/validation";
 import { computed, type HTMLAttributes, onUnmounted, ref, useSlots, watch } from "vue";
 import { useRouter } from "vue-router";
-import { toast } from "vue-sonner";
 import { useCreateNote, useDeleteNote, useTogglePinNote, useUpdateNote } from "@/lib/queries/notes/note-mutations";
 import TipTapEditor from "@/components/notes/textEditor/TipTapEditor.vue";
 import { useNoteAutoSave } from "@/modals/composables/useNoteAutoSave";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { cn } from "@/lib/utils.ts";
+import { useToast } from "@nuxt/ui/composables";
 
 interface NoteSectionProps {
   note: Note | undefined;
@@ -94,6 +94,7 @@ const saveStatus = computed<"saving" | "pending" | "saved" | "invalid">(() => {
 
 // Action handlers
 async function handleDelete() {
+  const toast = useToast();
   if (!lastServerState.value) return;
   try {
     await deleteNote({
@@ -109,7 +110,8 @@ async function handleDelete() {
       });
     }
   } catch (error) {
-    toast.error("Failed to delete note", {
+    toast.add({
+      title: "Failed to delete note",
       description: (error as Error)?.message || "Unknown error",
     });
   }

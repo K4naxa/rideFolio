@@ -1,7 +1,7 @@
 import { onBeforeUnmount, ref } from "vue";
-import { toast } from "vue-sonner";
 
 import { authClient, useAuth } from "@/lib/authClient";
+import { useToast } from "@nuxt/ui/composables";
 
 export type SocialProvider = "google";
 
@@ -17,28 +17,45 @@ type AuthUrlResult = {
   error?: { message?: string } | null;
 };
 
-type ToastErrorArgs = Parameters<typeof toast.error>;
+type ToastErrorArgs = {
+  title: string;
+  description?: string;
+  color?: "error" | "success";
+  icon?: string;
+};
 
-function mapOAuthError(code: string | null | undefined, description?: string | null): ToastErrorArgs {
+function mapOAuthError(code: string | null | undefined): ToastErrorArgs {
   switch (code) {
     case "email_doesn't_match":
-      return ["Account's email doesn't match", { description: "Use the account that matches your sign-in email." }];
+      return {
+        title: "Email doesn't match",
+        description: "Please use an account with the same email address.",
+        color: "error",
+      };
     case "account_already_linked_to_different_user":
-      return [
-        "Account is already linked to a different user.",
-        { description: "Sign in with that account, or unlink it first." },
-      ];
+      return {
+        title: "Account is already linked to different user",
+        description: "Sign in with that account, or unlink it first.",
+        color: "error",
+      };
+
     case "unable_to_link_account":
-      return ["We couldn't link that account.", { description: "Please try again." }];
+      return {
+        title: "Unable to link account",
+        description: "Please try again later.",
+        color: "error",
+      };
     case "email_not_found":
-      return [
-        "No email returned by the provider.",
-        { description: "An email address is required to link this account." },
-      ];
+      return {
+        title: "No email returned by the provider.",
+        description: "An email address is required to link this account.",
+        color: "error",
+      };
+
     case "access_denied":
-      return ["Connection cancelled."];
+      return { title: "Access denied", description: "Please try again.", color: "error" };
     default:
-      return ["Could not complete the sign-in.", { description: description ?? "Please try again." }];
+      return { title: "Could not complete the sign-in", description: "Please try again.", color: "error" };
   }
 }
 
@@ -91,12 +108,17 @@ export function useSocialAccounts() {
   }
 
   async function runPopupFlow(provider: SocialProvider, request: () => Promise<AuthUrlResult>): Promise<boolean> {
+    const toast = useToast();
     if (activeProvider.value) return false;
 
     // Open synchronously so browsers don't flag this as a popup.
     popup = openCenteredPopup();
     if (!popup) {
-      toast.error("Popup was blocked. Allow popups for this site and try again.");
+      toast.add({
+        title: "Popup blocked",
+        description: "Please allow popups for this site and try again.",
+        color: "error",
+      });
       return false;
     }
     activeProvider.value = provider;
@@ -107,14 +129,22 @@ export function useSocialAccounts() {
     } catch (err) {
       console.error("OAuth request failed", err);
       teardown();
-      toast.error("Could not start the sign-in flow. Please try again.");
+      toast.add({
+        title: "Could not start the sign-in flow",
+        description: "Please try again.",
+        color: "error",
+      });
       return false;
     }
 
     const url = res?.data?.url;
     if (res?.error || !url) {
       teardown();
-      toast.error(res?.error?.message ?? "Could not start the sign-in flow.");
+      toast.add({
+        title: "Could not start the sign-in flow",
+        description: "Please try again.",
+        color: "error",
+      });
       return false;
     }
 
@@ -124,7 +154,11 @@ export function useSocialAccounts() {
     } catch (err) {
       console.error("Failed to navigate popup", err);
       teardown();
-      toast.error("Could not start the sign-in flow. Please try again.");
+      toast.add({
+        title: "Could not start the sign-in flow",
+        description: "Please try again.",
+        color: "error",
+      });
       return false;
     }
 
@@ -136,7 +170,8 @@ export function useSocialAccounts() {
 
         const ok = data.ok;
         if (!ok) {
-          toast.error(...mapOAuthError(data.error, data.errorDescription));
+          toast.add(mapOAuthError(data.error));
+          console.log("OAuth error", data);
         } else {
           // better-auth's default atomListeners don't cover /sign-in/social or
           // /link-social, so the reactive session atom never auto-refetches after

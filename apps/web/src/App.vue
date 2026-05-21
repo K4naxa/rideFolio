@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
-import { Toaster } from "@/components/ui/sonner";
 import VehicleFormModal from "./modals/VehicleFormModal.vue";
-import { useThemeStore } from "./stores/theme";
 import RefillModal from "./modals/refill/RefillModal.vue";
 import NoteModal from "./modals/NoteModal.vue";
 import TodoModal from "./modals/TodoModal.vue";
@@ -18,22 +16,29 @@ import TodoDetailsDialog from "@/components/todos/TodoDetailsDialog.vue";
 import FeedbackModal from "@/modals/FeedbackModal.vue";
 import MyPlanModal from "@/modals/my-plan/MyPlanModal.vue";
 import { watch } from "vue";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import { usePwa } from "@/lib/composables/usePwa.ts";
 
-const themeStore = useThemeStore();
+const toast = useToast();
 
 const { needRefresh, updateServiceWorker } = usePwa();
 
 watch(needRefresh, (value) => {
   if (value) {
-    toast.info("New version available!", {
+    toast.add({
+      title: "New version available!",
       description: "Please refresh the page to update.",
+
+      icon: AppIcons.download,
+      color: "info",
       duration: Infinity,
-      action: {
-        label: "Refresh",
-        onClick: () => updateServiceWorker(),
-      },
+      actions: [
+        {
+          label: "Refresh",
+          onClick: () => updateServiceWorker(),
+        },
+      ],
     });
   }
 });
@@ -43,19 +48,6 @@ watch(needRefresh, (value) => {
   <!--  Nuxt Wrapper -->
   <UApp>
     <RouterView />
-
-    <Toaster
-      class="pointer-events-auto"
-      :theme="themeStore.resolvedTheme"
-      position="top-center"
-      :toastOptions="{
-        classes: {
-          error: 'border-destructive text-destructive [&>svg]:text-destructive',
-          success: 'border-green-500 text-green-500 [&>svg]:text-green-500',
-          warning: 'border-yellow-500 text-yellow-500 [&>svg]:text-yellow-500',
-        },
-      }"
-    />
 
     <!-- Modals -->
     <VehicleFormModal />

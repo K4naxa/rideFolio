@@ -5,13 +5,15 @@ import { useModalStore } from "@/stores/modal";
 import { QuicklinkSchema, type QuicklinkSchemaType } from "@repo/validation";
 import { computed, reactive, useTemplateRef, watch } from "vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
-import { toast } from "vue-sonner";
+import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "quicklink");
 const handleClose = () => modalStore.onClose();
 
 const { mutateAsync: createQuicklink } = useQuicklinkCreate();
+const toast = useToast();
 
 const formRef = useTemplateRef("form");
 const formState = reactive<QuicklinkSchemaType>({
@@ -26,7 +28,11 @@ async function onSubmit(values: FormSubmitEvent<QuicklinkSchemaType>) {
       modalStore.onClose();
     },
     onError: (error) => {
-      toast.error("Error creating quicklink");
+      toast.add({
+        title: "Error creating quicklink",
+        color: "error",
+        icon: AppIcons.error,
+      });
       console.error(error);
     },
   });
