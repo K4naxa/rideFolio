@@ -65,15 +65,15 @@ import { GrantsModule } from './grants/grants.module';
 
         // Hard guard: never allow disabling in production, no matter what
         if (nodeEnv === 'production') {
-          return [{ name: 'production', ttl: 60_000, limit: 100 }];
+          return [{ ttl: 60_000, limit: 100 }];
         }
 
         if (throttleDisabled) {
-          return [{ name: 'Throttle disabled', ttl: 60_000, limit: 1_000_000 }];
+          return [{ ttl: 60_000, limit: 1_000_000 }];
         }
 
         // Default rate limits
-        return [{ name: 'default', ttl: 60_000, limit: 100 }];
+        return [{ ttl: 60_000, limit: 100 }];
       },
     }),
     // Accepting Express.Multer.Files from forms
