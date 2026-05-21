@@ -29,7 +29,7 @@ export function useNoteAutoSave(options: AutoSaveOptions) {
   function hasMinimumContent(note: NoteSchemaType): boolean {
     // Vehicle Id always required
     if (!note.vehicleId) return false;
-    const hasTitle = !!(note.title && note.title.trim().length > 0);
+    const hasTitle = note.title && note.title.trim().length > 0;
     const hasContent = !isHtmlEmpty(note.content);
     return hasTitle || hasContent;
   }
