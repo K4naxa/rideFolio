@@ -127,19 +127,3 @@ const onSubmit = handleSubmit(async (formValues) => {
     </template>
   </ResponsiveFormDialog>
 </template>
-
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 200ms;
-  inset: 0;
-}
-
-.fade-leave-active {
-  position: absolute;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0%;
-}
-</style>
