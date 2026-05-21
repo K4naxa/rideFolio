@@ -85,12 +85,12 @@ export default defineConfig({
     {
       command: isCI ? "pnpm --filter api start:prod" : "pnpm --filter api dev",
       cwd: "../..",
-      url: "http://localhost:3101/api/auth/ok",
+      url: "http://localhost:3001/api/auth/ok",
       reuseExistingServer: false,
       env: {
         NODE_ENV: "test",
         DISABLE_THROTTLE: "true",
-        PORT: "3101",
+        PORT: "3001",
       },
       timeout: 120_000,
       stdout: "pipe",
