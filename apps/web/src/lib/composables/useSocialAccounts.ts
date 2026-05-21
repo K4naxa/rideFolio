@@ -1,6 +1,7 @@
 import { onBeforeUnmount, ref } from "vue";
 
 import { authClient, useAuth } from "@/lib/authClient";
+import { useToast } from "@nuxt/ui/composables";
 
 export type SocialProvider = "google";
 
