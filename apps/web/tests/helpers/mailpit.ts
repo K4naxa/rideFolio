@@ -3,7 +3,7 @@
  * Used in Playwright tests to retrieve verification links sent by Better Auth.
  */
 
-const MAILPIT_BASE_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
+const MAILPIT_BASE_URL = process.env.MAILPIT_URL ?? "http://localhost:8026";
 
 interface MailpitMessageSummary {
   ID: string;
@@ -24,14 +24,6 @@ interface MailpitListResponse {
   messages: MailpitMessageSummary[];
   total: number;
   unread: number;
-}
-
-/**
- * Delete every message in the inbox. Call before each test to ensure a clean slate.
- */
-export async function clearInbox(): Promise<void> {
-  const res = await fetch(`${MAILPIT_BASE_URL}/api/v1/messages`, { method: "DELETE" });
-  if (!res.ok) throw new Error(`Mailpit clearInbox failed: ${res.status} ${res.statusText}`);
 }
 
 /**
