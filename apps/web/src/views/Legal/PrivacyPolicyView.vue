@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
-import { Button } from "@/components/ui/button";
+import { AppIcons } from "@/assets/AppIcons.ts";
 </script>
 
 <template>
-  <main class="bg-background flex min-h-screen items-start justify-center px-4 py-12 sm:py-20">
-    <div class="w-full max-w-3xl">
+  <main class="bg-background flex min-h-svh items-start justify-center">
+    <UContainer class="w-full max-w-3xl">
       <div class="mb-8">
-        <RouterLink to="/login">
-          <Button variant="ghost" size="sm" class="text-muted-foreground mb-4">&larr; Back</Button>
-        </RouterLink>
+        <UButton
+          to="/login"
+          variant="link"
+          color="neutral"
+          :icon="AppIcons.chevronLeft"
+          class="mb-2"
+          label="Back to login"
+        />
         <h1 class="text-foreground text-3xl font-bold tracking-tight">Privacy Policy</h1>
         <p class="text-muted-foreground mt-2 text-sm">Last updated: March 29, 2026</p>
       </div>
@@ -380,7 +385,7 @@ import { Button } from "@/components/ui/button";
         </section>
       </div>
 
-      <div class="border-border mt-12 border-t pt-6 text-center">
+      <div class="border-border mt-12 border-t py-4 text-center">
         <p class="text-muted-foreground text-xs">
           See also:
           <RouterLink to="/terms" class="text-primary hover:text-primary/80 underline underline-offset-4"
@@ -388,6 +393,6 @@ import { Button } from "@/components/ui/button";
           >
         </p>
       </div>
-    </div>
+    </UContainer>
   </main>
 </template>
