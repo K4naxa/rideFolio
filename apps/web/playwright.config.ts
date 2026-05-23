@@ -5,9 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
  * https://github.com/motdotla/dotenv
  */
 
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+// import dotenv from "dotenv";
+// import path from "path";
+// dotenv.config({ path: path.resolve(__dirname, ".env") });
 
 /**
  * Shared storage-state path. Kept in sync with `STORAGE_STATE` exported from
@@ -26,14 +26,6 @@ export default defineConfig({
   testDir: "./tests",
   outputDir: "./tests/.output/test-results",
   reporter: [["html", { outputFolder: "./tests/.output/playwright-report" }]],
-
-  /**
-   * NOTE: container startup + DB migrate/seed is NOT done here. Playwright
-   * launches `webServer` (the API) BEFORE `globalSetup` runs, so the infra the
-   * API needs at boot has to exist beforehand. That lifecycle lives in
-   * tests/run-e2e.mjs, which brackets `playwright test`. See that file and the
-   * `test:e2e` script in package.json.
-   */
 
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -76,8 +68,6 @@ export default defineConfig({
 
   /**
    * Boots the API and web servers before tests run.
-   * Locally, reuses an already-running stack (faster); CI always starts fresh.
-   * The Postgres/Redis/Mailpit services are expected to be up via `docker compose up` (or CI service containers).
    */
   webServer: [
     {
@@ -85,8 +75,7 @@ export default defineConfig({
         ? "pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && pnpm --filter api start:prod"
         : // `down -v` wipes ALL volumes (postgres, redis, minio) so each run starts
           // pristine — this kills the orphaned-session bug where Redis kept sessions
-          // for users a recreated Postgres no longer had. The API self-provisions
-          // its S3 bucket on boot (S3Service.ensureBucket), so no bucket-init step.
+          // for users a recreated Postgres no longer had.
           "docker compose -f docker-compose.test.yml down -v && docker compose -f docker-compose.test.yml up -d --wait && pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && pnpm --filter api dev",
       cwd: "../..",
       url: "http://localhost:3101/api/auth/ok",
