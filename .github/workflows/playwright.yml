@@ -27,7 +27,7 @@ jobs:
       MAIL_FROM_NAME: RideFolio
       VITE_API_URL: http://localhost:3101
       BACKEND_URL: http://localhost:3101
-      DATABASE_URL: "postgresql://root:root@localhost:5433/ridefolio-test?schema=public",
+      DATABASE_URL: "postgresql://root:root@localhost:5433/ridefolio-test?schema=public"
 
 
       # ---- Secrets (define in Settings -> Secrets and variables -> Actions)
@@ -39,16 +39,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Start test stack
         run: docker compose -f docker-compose.test.yml up -d --wait
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
