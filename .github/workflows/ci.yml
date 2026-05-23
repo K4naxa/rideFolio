@@ -27,10 +27,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .turbo
-          key: turbo-${{ github.ref_name }}-${{ github.sha }}
+          key: turbo-${{ runner.arch }}-${{ github.ref_name }}-${{ github.sha }}
           restore-keys: |
-            turbo-${{ github.ref_name }}-
-            turbo-main-
+            turbo-${{ runner.arch }}-${{ github.ref_name }}-
+            turbo-${{ runner.arch }}-main-
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter api exec prisma generate
@@ -102,7 +102,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          key: pw-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}
 
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
