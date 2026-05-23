@@ -125,7 +125,9 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "http://localhost:3001",
+        // Defaults to the normal dev API port. The e2e webServer sets BACKEND_URL
+        // (see playwright.config.ts) so the proxy follows wherever the test API boots.
+        target: process.env.BACKEND_URL || "http://localhost:3001",
         changeOrigin: true,
         secure: false,
       },

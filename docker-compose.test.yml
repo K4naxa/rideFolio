@@ -1,0 +1,75 @@
+name: ridefolio-test-stack
+services:
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: ridefolio-test
+    ports:
+      - "5433:5432"
+    networks:
+      - "test-network"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d ridefolio-test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - "9011:9000"   # S3 API
+      - "9002:9001"   # Web console
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    networks:
+      - "test-network"
+    healthcheck:
+      # Hit MinIO's built-in liveness endpoint on the *internal* S3 API port (9000).
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy   # wait until MinIO is actually serving, not just started
+    entrypoint: >
+      /bin/sh -c "
+      set -e;
+      /usr/bin/mc alias set local http://minio:9000 minioadmin minioadmin;
+      /usr/bin/mc mb --ignore-existing local/ridefolio-test;
+      /usr/bin/mc anonymous set download local/ridefolio-test;
+      echo 'minio-init: bucket ridefolio-test ready';
+      tail -f /dev/null;
+      "
+    networks:
+      - "test-network"
+
+  redis:
+    image: redis:latest
+    command: ["redis-server", "--requirepass", "password", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    networks:
+      - "test-network"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1026:1025"
+      - "8026:8025"
+    environment:
+      MP_MAX_MESSAGES: 5000
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    networks:
+      - "test-network"
+
+networks:
+  test-network:

@@ -5,9 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
  * https://github.com/motdotla/dotenv
  */
 
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+// import dotenv from "dotenv";
+// import path from "path";
+// dotenv.config({ path: path.resolve(__dirname, ".env") });
 
 /**
  * Shared storage-state path. Kept in sync with `STORAGE_STATE` exported from
@@ -15,7 +15,7 @@ import { defineConfig, devices } from "@playwright/test";
  * file, so this lands at apps/web/playwright/.auth/user.json.
  */
 const STORAGE_STATE = "tests/.output/.auth/user.json";
-export const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+export const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5174";
 // Are we running tests in CI environment
 const isCI = !!process.env.CI;
 
@@ -43,20 +43,10 @@ export default defineConfig({
     trace: "on-first-retry",
   },
 
-  /* Configure projects for major browsers.
-   *
-   * The `setup` project runs once and produces a `storageState` JSON file at
-   * STORAGE_STATE. Browser projects declare `dependencies: ["setup"]` so they
-   * wait for it, then boot every test with that state pre-loaded — the user
-   * is already verified + onboarded, no per-test login UI required.
-   *
-   * Specs that need an unauthenticated browser (login, register) opt out per-file:
-   *   test.use({ storageState: { cookies: [], origins: [] } });
-   */
   projects: [
     {
       name: "setup",
-      testMatch: /.*\.setup\.ts/,
+      testMatch: /auth\.setup\.ts/,
     },
     {
       name: "chromium",
@@ -78,29 +68,49 @@ export default defineConfig({
 
   /**
    * Boots the API and web servers before tests run.
-   * Locally, reuses an already-running stack (faster); CI always starts fresh.
-   * The Postgres/Redis/Mailpit services are expected to be up via `docker compose up` (or CI service containers).
    */
   webServer: [
     {
-      command: isCI ? "pnpm --filter api start:prod" : "pnpm --filter api dev",
+      command: isCI
+        ? "pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && pnpm --filter api start:prod"
+        : // `down -v` wipes ALL volumes (postgres, redis, minio) so each run starts
+          // pristine — this kills the orphaned-session bug where Redis kept sessions
+          // for users a recreated Postgres no longer had.
+          "docker compose -f docker-compose.test.yml down -v && docker compose -f docker-compose.test.yml up -d --wait && pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && pnpm --filter api dev",
       cwd: "../..",
-      url: "http://localhost:3001/api/auth/ok",
+      url: "http://localhost:3101/api/auth/ok",
       reuseExistingServer: false,
       env: {
         NODE_ENV: "test",
         DISABLE_THROTTLE: "true",
-        PORT: "3001",
+        PORT: "3101",
+        BETTER_AUTH_URL: "http://localhost:3101",
+        BACKEND_URL: "http://localhost:3101",
+        FRONTEND_URL: FRONTEND_URL,
+        DATABASE_URL: "postgresql://root:root@localhost:5433/ridefolio-test?schema=public",
+        REDIS_URL: "redis://default:password@localhost:6380",
+        S3_ENDPOINT: "http://localhost:9011",
+        S3_REGION: "hel1",
+        S3_ACCESS_KEY_ID: "minioadmin",
+        S3_SECRET_ACCESS_KEY: "minioadmin",
+        S3_BUCKET: "ridefolio-test",
+        SMTP_PORT: "1026",
       },
       timeout: 120_000,
       stdout: "pipe",
       stderr: "pipe",
     },
     {
-      command: isCI ? "pnpm --filter web preview" : "pnpm --filter web dev",
+      command: isCI ? "pnpm --filter web preview" : "pnpm --filter web dev --port 5174",
       cwd: "../..",
       url: FRONTEND_URL,
-      reuseExistingServer: !isCI,
+      env: {
+        VITE_FRONTEND_URL: FRONTEND_URL,
+        // Point the Vite dev-server proxy at the test API (booted on 3101 above),
+        // not the default dev port baked into vite.config.ts.
+        BACKEND_URL: "http://localhost:3101",
+      },
+      reuseExistingServer: false,
       timeout: 120_000,
       stdout: "pipe",
       stderr: "pipe",
