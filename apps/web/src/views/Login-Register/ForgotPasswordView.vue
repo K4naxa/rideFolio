@@ -47,8 +47,8 @@ async function onSubmit(event: FormSubmitEvent<EmailSchemaValues>) {
 </script>
 
 <template>
-  <main class="b flex min-h-dvh flex-col p-2">
-    <div class="mb-4 flex items-center justify-between">
+  <main class="flex min-h-svh flex-col p-2">
+    <div class="safe-top absolute top-0 right-2 left-2 mb-4 flex items-center justify-between">
       <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
         Back to login
       </UButton>

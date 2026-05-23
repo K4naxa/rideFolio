@@ -65,7 +65,7 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
 </script>
 
 <template>
-  <main class="flex min-h-dvh flex-col">
+  <main class="flex min-h-svh flex-col">
     <div class="mb-4 flex w-full items-center justify-end p-2">
       <UColorModeButton />
     </div>
@@ -137,7 +137,7 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
       </div>
     </UContainer>
 
-    <div class="bottom-safe-area flex items-center justify-center p-2">
+    <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
         class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
