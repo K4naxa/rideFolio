@@ -8,9 +8,8 @@ RUN corepack enable
 # --- Stage 1: Prune the monorepo ---
 FROM base AS pruner
 WORKDIR /app
-RUN pnpm add -g turbo
 COPY . .
-RUN turbo prune api --docker
+RUN pnpm dlx turbo prune api --docker
 
 
 # --- Stage 2: Install dependencies ---
