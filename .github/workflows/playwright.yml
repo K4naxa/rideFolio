@@ -27,6 +27,8 @@ jobs:
       MAIL_FROM_NAME: RideFolio
       VITE_API_URL: http://localhost:3101
       BACKEND_URL: http://localhost:3101
+      DATABASE_URL: "postgresql://root:root@localhost:5433/ridefolio-test?schema=public",
+
 
       # ---- Secrets (define in Settings -> Secrets and variables -> Actions)
       # BETTER_AUTH_SECRET: any 32+ byte high-entropy string dedicated to CI.
