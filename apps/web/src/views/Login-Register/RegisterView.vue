@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import { authClient } from "@/lib/authClient";
 import { RegisterSchema } from "@repo/validation";
-import { computed, reactive, ref, useTemplateRef } from "vue";
-import { RouterLink, useRoute, useRouter } from "vue-router";
+import { reactive, ref, useTemplateRef } from "vue";
+import { RouterLink, useRouter } from "vue-router";
 import { useToast } from "@nuxt/ui/composables";
 import { z } from "zod";
 import type { FormSubmitEvent } from "@nuxt/ui";
-import { useSocialAccounts } from "@/lib/composables/useSocialAccounts.ts";
 import FormError from "@/components/forms/FormError.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -18,19 +17,6 @@ const refinedSchema = RegisterSchema.safeExtend({
   path: ["confirmPassword"],
 });
 
-const route = useRoute();
-const callbackUrl = computed(() => {
-  const candidate = route.query.callbackUrl;
-  const nextPath = Array.isArray(candidate) ? candidate[0] : candidate;
-
-  return typeof nextPath === "string" && nextPath.startsWith("/") ? nextPath : "/dashboard";
-});
-
-const { signInWith, activeProvider } = useSocialAccounts();
-async function onGoogleLogin() {
-  const ok = await signInWith("google");
-  if (ok) await router.push(callbackUrl.value);
-}
 const router = useRouter();
 const toast = useToast();
 
@@ -153,17 +139,6 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
             data-testid="submit"
           />
         </UForm>
-        <USeparator label="or continue with" />
-        <UButton
-          variant="subtle"
-          color="neutral"
-          label="Login with Google"
-          size="lg"
-          icon="i-simple-icons:google"
-          class="w-full justify-center gap-2.5"
-          :disabled="activeProvider === 'google'"
-          @click="onGoogleLogin"
-        />
       </div>
     </UContainer>
 
