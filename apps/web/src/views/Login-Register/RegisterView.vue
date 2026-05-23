@@ -87,7 +87,7 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 </script>
 
 <template>
-  <main class="flex min-h-dvh flex-col">
+  <main class="flex min-h-svh flex-col">
     <div class="mb-4 flex items-center justify-between p-2">
       <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
         Back to login
