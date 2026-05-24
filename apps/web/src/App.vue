@@ -19,21 +19,24 @@ import { watch } from "vue";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { usePwa } from "@/lib/composables/usePwa.ts";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
 const toast = useToast();
-
 const { needRefresh, updateServiceWorker } = usePwa();
 
 watch(needRefresh, (value) => {
   if (value) {
     toast.add({
       title: "New version available!",
-      description: "Please refresh the page to update.",
+      description: "Refresh the page to update.",
 
       icon: AppIcons.download,
+      close: false,
+      progress: false,
+
       color: "primary",
       duration: Infinity,
-      progress: false,
+      orientation: "horizontal",
 
       actions: [
         {
@@ -45,11 +48,13 @@ watch(needRefresh, (value) => {
     });
   }
 });
+
+const isMobile = useIsMobile();
 </script>
 
 <template>
   <!--  Nuxt Wrapper -->
-  <UApp>
+  <UApp :toaster="{ position: isMobile ? 'top-center' : 'bottom-right' }">
     <RouterView />
 
     <!-- Modals -->
