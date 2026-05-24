@@ -31,11 +31,14 @@ watch(needRefresh, (value) => {
       description: "Please refresh the page to update.",
 
       icon: AppIcons.download,
-      color: "info",
+      color: "primary",
       duration: Infinity,
+      progress: false,
+
       actions: [
         {
           label: "Refresh",
+          leadingIcon: "i-lucide-refresh-cw",
           onClick: () => updateServiceWorker(),
         },
       ],
