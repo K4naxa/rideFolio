@@ -17,7 +17,7 @@ const isOpen = ref(false);
       <div class="flex w-56 flex-col p-2">
         <UButton
           variant="ghost"
-          color="primary"
+          color="neutral"
           v-for="option in actionOptions"
           :key="option.label"
           :data-cy="option.cypressDataAttr"
