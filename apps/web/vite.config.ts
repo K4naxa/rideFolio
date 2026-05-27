@@ -77,7 +77,9 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
-    vueDevTools(),
+    vueDevTools({
+      launchEditor: "webstorm",
+    }),
     VitePWA({
       registerType: "prompt",
       manifest: false,
