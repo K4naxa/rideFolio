@@ -43,22 +43,34 @@ export class TodosService {
     return this.todoFormatter.toBaseTodo(newTodo);
   }
 
-  async getAllTodos(userSession: UserSession): Promise<BaseTodo[]> {
-    // Fetch todos for all accessible vehicles
+  async getActiveTodos(userSession: UserSession): Promise<BaseTodo[]> {
     const todos = await this.prisma.todo.findMany({
-      where: { ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+      where: { ...VehicleAccessPrisma.nestedForUser(userSession.user.id), isCompleted: false },
       include: this.todoFormatter.DB_include_baseTodo(),
-      orderBy: this.getTodoOrderBy(),
+      orderBy: {
+        createdAt: 'desc',
+      },
     });
 
-    // Format todos with proper odometer calculations
-    return todos.map((todo) => {
-      return {
-        ...this.todoFormatter.toBaseTodo(todo),
-      };
+    const formattedTodos = todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
+    return formattedTodos.sort((a, b) => {
+      if ((a.dueDate?.overdue && !b.dueDate?.overdue) || (a.dueOdometer?.overdue && !b.dueOdometer?.overdue)) return -1;
+      if ((a.dueOdometer?.overdue && !b.dueOdometer?.overdue) || (a.dueDate?.overdue && !b.dueDate?.overdue)) return 1;
+      return 0;
     });
   }
 
+  async getCompletedTodos(userSession: UserSession): Promise<BaseTodo[]> {
+    const todos = await this.prisma.todo.findMany({
+      where: { ...VehicleAccessPrisma.nestedForUser(userSession.user.id), isCompleted: true },
+      include: this.todoFormatter.DB_include_baseTodo(),
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    return todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
+  }
   async getTodoById(userSession: UserSession, todoId: string): Promise<BaseTodo> {
     const todo = await this.prisma.todo.findUnique({
       where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
@@ -78,7 +90,10 @@ export class TodosService {
     const todos = await this.prisma.todo.findMany({
       where: { vehicleId },
       include: this.todoFormatter.DB_include_baseTodo(),
-      orderBy: this.getTodoOrderBy(),
+      orderBy: {
+        isCompleted: 'asc',
+        createdAt: 'asc',
+      },
     });
 
     return todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
@@ -177,9 +192,5 @@ export class TodosService {
       dueOdometer_km: this.unitConversion.normalizeOdometer(dueOdometer, vehicle.odometerType),
       dueOdometer_hour: null,
     };
-  }
-
-  private getTodoOrderBy() {
-    return [{ isCompleted: 'asc' as const }, { createdAt: 'asc' as const }];
   }
 }
