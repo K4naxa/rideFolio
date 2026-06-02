@@ -31,7 +31,7 @@ function handleClose() {
 </script>
 
 <template>
-  <UDrawer v-model:open="isOpen" handleOnly>
+  <UDrawer v-model:open="isOpen" handleOnly :ui="{ body: 'flex flex-col gap-4' }">
     <UButton
       size="xl"
       variant="link"
@@ -66,7 +66,7 @@ function handleClose() {
       </div>
 
       <!-- Workspace -->
-      <div class="mt-4 flex flex-col py-1">
+      <div>
         <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Workspace</p>
         <nav class="flex flex-col divide-y rounded border">
           <UButton
@@ -98,7 +98,7 @@ function handleClose() {
       </div>
 
       <!-- Account -->
-      <div class="mt-4 flex flex-col py-1">
+      <div>
         <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Account</p>
         <nav class="flex flex-col divide-y rounded border">
           <UButton
@@ -145,7 +145,7 @@ function handleClose() {
 
       <UButton
         variant="subtle"
-        class="mt-4 w-full"
+        class="w-full"
         size="lg"
         color="error"
         :icon="AppIcons.logout"
