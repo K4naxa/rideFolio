@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Separator } from "@/components/ui/separator";
 import Icon from "@/components/icons/Icon.vue";
 
 import { ref } from "vue";
@@ -67,50 +66,92 @@ function handleClose() {
       </div>
 
       <!-- Workspace -->
-      <nav class="mt-4 flex flex-col py-1">
+      <div class="mt-4 flex flex-col py-1">
         <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Workspace</p>
-        <UButton variant="link" size="xl" active-color="primary" color="neutral" to="/notes" @click="isOpen = false">
-          <Icon name="notes" />
-          <span>Notes</span>
-        </UButton>
-        <UButton variant="link" size="xl" to="/todos" active-color="primary" color="neutral" @click="isOpen = false">
-          <Icon name="todo" />
-          <span>To-dos</span>
-        </UButton>
-        <MobileGroupsDrawer @navigation="handleClose()" />
-      </nav>
+        <nav class="flex flex-col divide-y rounded border">
+          <UButton
+            variant="link"
+            active-color="primary"
+            size="xl"
+            class="rounded-none px-3 py-2.5"
+            color="neutral"
+            to="/notes"
+            @click="isOpen = false"
+            :icon="AppIcons.notes"
+            label="Notes"
+          />
 
-      <!-- Account -->
-      <nav class="flex flex-col py-1">
-        <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Account</p>
-        <UButton variant="link" size="xl" color="neutral" @click="handleModalOpen('my-plan')">
-          <Icon name="billing" />
-          <span>My Plan</span>
-        </UButton>
-        <UButton variant="link" size="xl" color="neutral" @click="handleModalOpen('settings')">
-          <Icon name="settings" />
-          <span>Settings</span>
-        </UButton>
-        <UButton variant="link" size="xl" color="neutral" @click="handleModalOpen('feedback')">
-          <Icon name="feedback" />
-          <span>Send Feedback</span>
-        </UButton>
-      </nav>
+          <UButton
+            variant="link"
+            size="xl"
+            to="/todos"
+            active-color="primary"
+            class="rounded-none px-3 py-2.5"
+            color="neutral"
+            @click="isOpen = false"
+            :icon="AppIcons.todo"
+            label="To-dos"
+          />
 
-      <Separator />
-
-      <!-- Appearance -->
-      <div class="text-foreground/80 flex items-center justify-between gap-3 py-2.5 font-medium">
-        <span class="flex items-center gap-3">
-          <Icon name="lightMode" />
-          Display Theme
-        </span>
-        <ThemeSelectionGroup />
+          <MobileGroupsDrawer @navigation="handleClose()" />
+        </nav>
       </div>
 
-      <Separator />
+      <!-- Account -->
+      <div class="mt-4 flex flex-col py-1">
+        <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Account</p>
+        <nav class="flex flex-col divide-y rounded border">
+          <UButton
+            variant="link"
+            size="xl"
+            class="rounded-none px-3 py-2.5"
+            color="neutral"
+            @click="handleModalOpen('my-plan')"
+          >
+            <Icon name="billing" />
+            <span>My Plan</span>
+          </UButton>
+          <UButton
+            variant="link"
+            size="xl"
+            class="rounded-none px-3 py-2.5"
+            color="neutral"
+            @click="handleModalOpen('settings')"
+          >
+            <Icon name="settings" />
+            <span>Settings</span>
+          </UButton>
+          <UButton
+            variant="link"
+            size="xl"
+            class="rounded-none px-3 py-2.5"
+            color="neutral"
+            @click="handleModalOpen('feedback')"
+          >
+            <Icon name="feedback" />
+            <span>Send Feedback</span>
+          </UButton>
 
-      <UButton variant="ghost" size="xl" color="error" :icon="AppIcons.logout" label="Log out" @click="handleLogout" />
+          <!-- Appearance -->
+          <div class="text-muted flex items-center justify-between gap-2.5 px-3 py-1.5 font-medium">
+            <span class="flex items-center gap-2.5">
+              <Icon name="lightMode" />
+              Display Theme
+            </span>
+            <ThemeSelectionGroup />
+          </div>
+        </nav>
+      </div>
+
+      <UButton
+        variant="subtle"
+        class="mt-4 w-full"
+        size="lg"
+        color="error"
+        :icon="AppIcons.logout"
+        label="Log out"
+        @click="handleLogout"
+      />
     </template>
   </UDrawer>
 </template>
