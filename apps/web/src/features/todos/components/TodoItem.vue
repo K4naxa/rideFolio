@@ -45,6 +45,7 @@ const odometerText = computed(() => {
   <li
     class="hover:bg-elevated/50 flex gap-2.5 px-4 py-3 transition-colors"
     :class="cn(todo.isCompleted && 'text-muted-foreground')"
+    data-testid="todoItem"
   >
     <UCheckbox
       @click.stop
