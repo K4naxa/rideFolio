@@ -17,7 +17,7 @@ const props = defineProps<TodoTableProps>();
         v-for="todo in props.todos"
         :key="todo.id"
         :todo="todo"
-        :show-vehicle="showVehicle"
+        :showVehicleName="props.showVehicle"
         class="bg-elevated/50 hover:bg-elevated/75 rounded border"
       />
     </TransitionGroup>
