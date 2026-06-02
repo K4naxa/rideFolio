@@ -15,7 +15,6 @@ export const useTodoPreviewPagination = (todos: Ref<BaseTodo[] | undefined>) => 
 
   function loadMore() {
     extraItems.value += 5;
-    console.log("extraItems.value", extraItems.value);
   }
 
   return { visibleTodos, loadMore, canLoadMore };
