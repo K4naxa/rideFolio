@@ -12,7 +12,7 @@ import ShoppingItemModal from "@/modals/ShoppingItemModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/modals/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
-import TodoDetailsDialog from "@/components/todos/TodoDetailsDialog.vue";
+import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
 import FeedbackModal from "@/modals/FeedbackModal.vue";
 import MyPlanModal from "@/modals/my-plan/MyPlanModal.vue";
 import { watch } from "vue";

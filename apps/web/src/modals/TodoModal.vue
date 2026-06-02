@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import VehicleSelect from "@/components/forms/VehicleSelect.vue";
 
-import { useTodoCreate, useTodoUpdate } from "@/lib/queries/todos/todo-mutations";
+import { useTodoCreate, useTodoUpdate } from "../features/todos/queries/todo-mutations";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useModalStore } from "@/stores/modal";
 import { todoSchema, type TodoSchemaType } from "@repo/validation";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import { useTodoById } from "@/lib/queries/todos/todo-queries";
+import { useTodoById } from "../features/todos/queries/todo-queries";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import DateInputNuxt from "@/components/forms/DateInputNuxt.vue";
 import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";

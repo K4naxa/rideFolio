@@ -2,11 +2,11 @@
 import VehicleScrollArea from "@/components/VehicleScrollArea.vue";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
-import DashboardTodos from "./components/DashboardTodos.vue";
 import DashboardNotes from "./components/DashboardNotes.vue";
 import DashboardShopping from "./components/DashboardShopping.vue";
 import DashboardReminders from "./components/DashboardReminders.vue";
 import QuickLinkSection from "./components/QuickLinkSection.vue";
+import TodoPreviewSection from "@/features/todos/components/TodoPreviewSection.vue";
 </script>
 
 <template>
@@ -19,7 +19,7 @@ import QuickLinkSection from "./components/QuickLinkSection.vue";
     <div class="gaps-lg grid grid-cols-1 lg:grid-cols-[2fr_1fr]">
       <!-- Left column: Todos + Notes -->
       <div class="gaps-lg flex flex-col">
-        <DashboardTodos />
+        <TodoPreviewSection showViewAll />
         <DashboardNotes />
       </div>
 

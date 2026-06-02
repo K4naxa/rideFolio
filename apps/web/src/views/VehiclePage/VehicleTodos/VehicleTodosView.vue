@@ -1,53 +1,33 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useModalStore } from "@/stores/modal";
-
-import Button from "@/components/ui/button/Button.vue";
-import Input from "@/components/ui/input/Input.vue";
 
 import Icon from "@/components/icons/Icon.vue";
 import TodoTable from "./components/TodoTable.vue";
-import { useVehicleTodos } from "@/lib/queries/todos/todo-queries";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
-import { useFilters } from "@/lib/composables/useFilters.ts";
+import { useActiveTodos, useCompletedTodos } from "@/features/todos/queries/todo-queries.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
+import type { BaseTodo } from "@repo/validation";
 
 const { currentVehicleId } = useCurrentVehicle();
-const { data: todos, isLoading } = useVehicleTodos(currentVehicleId);
+const { data: activeTodos, isLoading } = useActiveTodos({ vehicleId: () => currentVehicleId.value });
+const { data: completedTodos } = useCompletedTodos({ vehicleId: () => currentVehicleId.value });
 const modalStore = useModalStore();
 
-const TYPE_FILTERS = [
-  { type: "pending", label: "Pending" },
-  { type: "completed", label: "Completed" },
-];
-type TodoFilterType = (typeof TYPE_FILTERS)[number]["type"];
-
-const {
-  searchQuery,
-  activeTypes,
-  allTypesActive,
-  isTypeActive,
-  toggleType,
-  hasActiveFilters,
-  clearAllFilters,
-  clearTypes,
-} = useFilters<TodoFilterType>({ types: ["pending"], mode: "radio" });
+const activeTab = ref<"active" | "completed">("active");
+const searchQuery = ref("");
 
 const filteredTodos = computed(() => {
-  if (!todos.value) return [];
+  let todos: BaseTodo[] = [];
+  if (activeTab.value === "active") todos = activeTodos.value ?? [];
+  else if (activeTab.value === "completed") todos = completedTodos.value ?? [];
 
-  return todos.value.filter((todo) => {
+  return todos.filter((todo) => {
     if (searchQuery.value) {
       const qr = searchQuery.value.toLowerCase();
       if (!todo.title?.toLowerCase().includes(qr) && !todo.description?.toLowerCase().includes(qr)) return false;
-    }
-
-    // Type filters
-    if (activeTypes.value.length > 0) {
-      const types = activeTypes.value;
-      if (types.includes("completed") && !todo.isCompleted) return false;
-      if (types.includes("pending") && todo.isCompleted) return false;
     }
 
     return true;
@@ -59,34 +39,48 @@ const filteredTodos = computed(() => {
   <div class="flex w-full flex-1 flex-col overflow-hidden">
     <div class="mb-6 flex flex-col content-center justify-between gap-3">
       <div class="flex w-full items-center justify-between gap-4">
-        <Input v-model="searchQuery" type="text" icon="search" placeholder="Search todos..." class="w-full max-w-96" />
+        <UInput
+          v-model="searchQuery"
+          type="text"
+          :leading-icon="AppIcons.search"
+          placeholder="Search todos..."
+          class="w-full max-w-96"
+        />
         <div class="flex content-center justify-evenly gap-4">
-          <Button variant="default" class="flex-1 sm:w-auto" @click="modalStore.onOpen('createTodo')">
+          <UButton class="flex-1 sm:w-auto" @click="modalStore.onOpen('createTodo')">
             <Icon name="plus" />
             <span class="hidden md:block">Create To-do</span>
-          </Button>
+          </UButton>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <Button size="sm" class="rounded-full" :variant="allTypesActive ? 'default' : 'outline'" @click="clearTypes">
-          All
-        </Button>
-
-        <Button
-          v-for="type in TYPE_FILTERS"
-          :key="type.type"
-          size="sm"
+        <UButton
           class="rounded-full"
-          :variant="isTypeActive(type.type) ? 'default' : 'outline'"
-          @click="toggleType(type.type)"
+          variant="outline"
+          activeVariant="solid"
+          color="neutral"
+          activeColor="primary"
+          :active="activeTab === 'active'"
+          @click="activeTab = 'active'"
         >
-          {{ type.label }}
-        </Button>
+          Active
+        </UButton>
+        <UButton
+          class="rounded-full"
+          variant="outline"
+          activeVariant="solid"
+          color="neutral"
+          activeColor="primary"
+          :active="activeTab === 'completed'"
+          @click="activeTab = 'completed'"
+        >
+          Completed
+        </UButton>
       </div>
     </div>
 
-    <div>
+    <div class="relative">
       <!-- ── Loading skeletons ────────────────────────────────────── -->
       <div v-if="isLoading" class="flex flex-col">
         <Spinner class="mx-auto my-10" />
@@ -98,18 +92,19 @@ const filteredTodos = computed(() => {
             <Icon name="todo" />
           </EmptyMedia>
           <EmptyTitle>No todos found</EmptyTitle>
-          <EmptyDescription>
-            {{
-              hasActiveFilters ? "Try adjusting your filters or search query." : "Get started by creating a new todo!"
-            }}
-          </EmptyDescription>
+          <EmptyDescription> "Get started by creating a new todo!" </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent>
-          <Button v-if="hasActiveFilters" variant="outline" class="" @click="clearAllFilters"> Clear filters </Button>
-        </EmptyContent>
       </Empty>
 
-      <TodoTable :todos="filteredTodos" />
+      <Transition name="fade">
+        <template v-if="activeTab === 'active'">
+          <TodoTable :todos="filteredTodos" />
+        </template>
+
+        <template v-else-if="activeTab === 'completed'">
+          <TodoTable :todos="filteredTodos" />
+        </template>
+      </Transition>
     </div>
   </div>
 </template>
