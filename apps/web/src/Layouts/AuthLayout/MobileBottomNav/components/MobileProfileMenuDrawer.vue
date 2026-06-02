@@ -51,7 +51,7 @@ function handleClose() {
     </template>
     <template #body>
       <!-- User identity card -->
-      <div class="bg-elevated/50 flex items-center gap-4 rounded px-2 py-2">
+      <div class="flex items-center gap-4 rounded">
         <UAvatar class="size-12 rounded-lg" :alt="user?.name" :src="user?.image?.thumbnail.url" />
 
         <div class="w-full">
@@ -61,7 +61,7 @@ function handleClose() {
             </p>
             <UBadge variant="soft">{{ user?.subscriptionPlan.name }}</UBadge>
           </div>
-          <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ user?.email }}</p>
+          <p class="text-muted-foreground truncate text-sm">{{ user?.email }}</p>
         </div>
       </div>
 
