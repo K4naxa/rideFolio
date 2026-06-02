@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
 import Button from "@/components/ui/button/Button.vue";
-import { Checkbox } from "@/components/ui/checkbox";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
@@ -56,7 +55,7 @@ const displayedItems = computed(() =>
       </Button>
     </div>
 
-    <div class="scrollbar-macos h-full overflow-y-auto rounded">
+    <div class="scrollbar-macos h-full overflow-y-auto">
       <div v-if="isShoppingLoading" class="grid flex-1 place-items-center">
         <Spinner class="text-muted-foreground size-10" />
       </div>
@@ -69,13 +68,14 @@ const displayedItems = computed(() =>
         </EmptyHeader>
       </Empty>
 
-      <ul v-else class="card divide-y overflow-x-hidden">
+      <ul v-else class="divide-y overflow-x-hidden rounded border">
         <li
           v-for="item in displayedItems"
           :key="item.id"
           class="group cardHover flex items-center gap-4 px-3 py-2.5 shadow-none"
         >
-          <Checkbox
+          <UCheckbox
+            size="xl"
             :model-value="item.isPurchased"
             @update:model-value="
               toggleItem({
@@ -83,8 +83,6 @@ const displayedItems = computed(() =>
                 purchased: !item.isPurchased,
               })
             "
-            class="group-hover:bg-accent/10 group-hover:border-foreground/50 size-6 bg-transparent"
-            variant="secondary"
           />
           <div class="flex w-full items-center justify-between gap-4">
             <span class="line-through" :class="item.isPurchased && 'text-muted-foreground purchased'">
