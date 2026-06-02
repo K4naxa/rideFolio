@@ -29,11 +29,11 @@ const modalStore = useModalStore();
 </script>
 
 <template>
-  <div class="w-full">
-    <div class="mb-1 flex items-center justify-between gap-2">
+  <section class="w-full">
+    <header class="flex shrink-0 items-center justify-between gap-2 py-2">
       <h2 class="mb-1 flex items-center gap-2">
         <LogTypeIcon type="notes" size="default" icon="notes" />
-        To-dos
+        Notes
       </h2>
 
       <UButton
@@ -44,7 +44,7 @@ const modalStore = useModalStore();
         class="shrink-0"
         :icon="AppIcons.plus"
       />
-    </div>
+    </header>
 
     <div class="scrollbar-macos w-full min-w-0 overflow-x-auto">
       <div v-if="isNotesLoading" class="grid flex-1 place-items-center">
@@ -69,5 +69,5 @@ const modalStore = useModalStore();
         </Button>
       </ul>
     </div>
-  </div>
+  </section>
 </template>

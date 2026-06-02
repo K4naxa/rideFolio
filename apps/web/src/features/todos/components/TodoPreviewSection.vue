@@ -29,7 +29,7 @@ const { visibleTodos, loadMore, canLoadMore } = useTodoPreviewPagination(todos);
     <header class="flex shrink-0 items-center justify-between gap-2 py-2">
       <div class="flex min-w-0 items-center gap-2">
         <LogTypeIcon type="todo" class="size-8" icon="todo" />
-        <h3>To-dos</h3>
+        <h2>To-dos</h2>
       </div>
       <UButton
         v-if="showViewAll"
@@ -37,7 +37,7 @@ const { visibleTodos, loadMore, canLoadMore } = useTodoPreviewPagination(todos);
         color="neutral"
         :trailing-icon="AppIcons.chevronRight"
         size="xs"
-        variant="link"
+        variant="ghost"
       >
         View all
       </UButton>

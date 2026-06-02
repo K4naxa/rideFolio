@@ -38,9 +38,9 @@ const displayedItems = computed(() =>
 </script>
 
 <template>
-  <div class="flex h-full max-h-96 min-h-0 flex-col">
-    <div class="mb-1 flex items-center justify-between gap-2">
-      <h2 class="mb-1 flex items-center gap-2">
+  <section class="flex h-full max-h-96 min-h-0 flex-col">
+    <header class="flex shrink-0 items-center justify-between gap-2 py-2">
+      <h2 class="flex items-center gap-2">
         <LogTypeIcon type="refill" size="default" icon="shopping" />
         Shopping list
       </h2>
@@ -53,7 +53,7 @@ const displayedItems = computed(() =>
       >
         <Icon name="plus" />
       </Button>
-    </div>
+    </header>
 
     <div class="scrollbar-macos h-full overflow-y-auto">
       <div v-if="isShoppingLoading" class="grid flex-1 place-items-center">
@@ -95,7 +95,7 @@ const displayedItems = computed(() =>
         </li>
       </ul>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
