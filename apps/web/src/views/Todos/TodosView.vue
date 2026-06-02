@@ -204,8 +204,7 @@ function clearAllFilters() {
             <EmptyDescription> "Get started by creating a new todo!" </EmptyDescription>
           </EmptyHeader>
         </Empty>
-
-        <TodoTable v-else :todos="filteredTodos" />
+        <TodoTable v-else :todos="filteredTodos" showVehicle />
       </template>
 
       <template v-if="activeTab === 'completed'">
