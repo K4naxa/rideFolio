@@ -41,13 +41,14 @@ const filteredTodos = computed(() => {
       <div class="flex w-full items-center justify-between gap-4">
         <UInput
           v-model="searchQuery"
+          aria-label="search"
           type="text"
           :leading-icon="AppIcons.search"
           placeholder="Search todos..."
           class="w-full max-w-96"
         />
         <div class="flex content-center justify-evenly gap-4">
-          <UButton class="flex-1 sm:w-auto" @click="modalStore.onOpen('createTodo')">
+          <UButton class="flex-1 sm:w-auto" @click="modalStore.onOpen('createTodo')" aria-label="create to-do">
             <Icon name="plus" />
             <span class="hidden md:block">Create To-do</span>
           </UButton>
