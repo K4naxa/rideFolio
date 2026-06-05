@@ -37,7 +37,35 @@ jobs:
       - run: pnpm build
       - run: pnpm lint
 
+  unit:
+   name: unit & component tests
 
+   needs: quality
+   runs-on: ubuntu-24.04-arm
+   timeout-minutes: 10
+
+   steps:
+     - uses: actions/checkout@v6
+     - uses: pnpm/action-setup@v6
+     - uses: actions/setup-node@v6
+#       Download cached turbo build from previous quality job
+     - name: Cache turbo
+       uses: actions/cache@v5
+       with:
+         path: .turbo
+         key: turbo-${{ runner.arch }}-${{ github.ref_name }}-${{ github.event.pull_request.head.sha }}
+         restore-keys: |
+           turbo-${{ runner.arch }}-${{ github.ref_name }}-
+           turbo-${{ runner.arch }}-main-
+
+     - name: Install dependencies
+       run: pnpm install --frozen-lockfile
+
+     - name: Install Playwright Browser for component tests
+       run: npx playwright install --with-deps chromium
+
+     - name: Run component tests
+       run: pnpm test
 
   e2e:
     name: Playwright tests
@@ -82,7 +110,7 @@ jobs:
           node-version: 24
           cache: pnpm
 
-#      Get cached turbo from previous quality job
+#      Get cached turbo build from previous quality job
       - name: Cache turbo
         uses: actions/cache@v5
         with:
