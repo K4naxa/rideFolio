@@ -71,6 +71,7 @@ const odometerText = computed(() => {
             {{ getVehicleName(todo.vehicleId) }}
           </p>
           <UButton
+            aria-label="Toggle description"
             :icon="AppIcons.chevronDown"
             @click="showDescription = !showDescription"
             :class="cn('transition duration-200', showDescription && 'rotate-180')"
@@ -92,7 +93,7 @@ const odometerText = computed(() => {
           class="min-h-0 overflow-hidden transition-opacity duration-200"
           :class="cn(showDescription ? 'opacity-100' : 'opacity-0')"
         >
-          <p class="text-muted-foreground text-sm">{{ todo.description }}</p>
+          <p class="text-muted-foreground text-sm" :aria-hidden="!showDescription">{{ todo.description }}</p>
         </div>
       </div>
 
