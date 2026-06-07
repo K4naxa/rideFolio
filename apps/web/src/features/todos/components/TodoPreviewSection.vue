@@ -56,6 +56,7 @@ const { visibleTodos, loadMore, canLoadMore } = useTodoPreviewPagination(todos);
     <TodoList
       v-else
       :todos="visibleTodos"
+      :groupKey="props.vehicleId"
       :showVehicleName="!props.vehicleId"
       :canLoadMore
       @loadMore="loadMore"

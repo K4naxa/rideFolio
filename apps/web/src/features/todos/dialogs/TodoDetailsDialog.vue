@@ -4,6 +4,7 @@ import { useModalStore } from "@/stores/modal.ts";
 import { useTodoToggle } from "../queries/todo-mutations.ts";
 import { useTodoById } from "../queries/todo-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import ResponsiveModal from "@/components/ResponsiveModal.vue";
 
 const modalStore = useModalStore();
 
