@@ -58,9 +58,7 @@ const shouldRenderDetails = computed(() => {
                 class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
               >
                 Make:
-                <UBadge variant="soft" size="lg" color="neutral">
-                  {{ currentVehicle?.vehicleData.make }}
-                </UBadge>
+                <CopyableBadge :value="currentVehicle?.vehicleData.make" />
               </span>
 
               <span
@@ -68,9 +66,7 @@ const shouldRenderDetails = computed(() => {
                 class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
               >
                 Model:
-                <UBadge variant="soft" size="lg" color="neutral">
-                  {{ currentVehicle?.vehicleData.model }}
-                </UBadge>
+                <CopyableBadge :value="currentVehicle?.vehicleData.model" />
               </span>
 
               <span
@@ -78,9 +74,7 @@ const shouldRenderDetails = computed(() => {
                 class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
               >
                 Year:
-                <UBadge variant="soft" size="lg" color="neutral">
-                  {{ currentVehicle?.vehicleData.year }}
-                </UBadge>
+                <CopyableBadge :value="currentVehicle.vehicleData.year" />
               </span>
 
               <span
@@ -88,9 +82,7 @@ const shouldRenderDetails = computed(() => {
                 class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
               >
                 License:
-                <UBadge variant="soft" size="lg" color="neutral">
-                  {{ currentVehicle?.vehicleData.licensePlate }}
-                </UBadge>
+                <CopyableBadge :value="currentVehicle.vehicleData.licensePlate" />
               </span>
 
               <span
@@ -98,9 +90,8 @@ const shouldRenderDetails = computed(() => {
                 class="text-muted-foreground flex items-center gap-2 text-base"
               >
                 VIN:
-                <UBadge variant="soft" size="lg" color="neutral">
-                  {{ currentVehicle?.vehicleData.vin }}
-                </UBadge>
+
+                <CopyableBadge :value="currentVehicle.vehicleData.vin" />
               </span>
             </ScrollableNav>
           </div>
