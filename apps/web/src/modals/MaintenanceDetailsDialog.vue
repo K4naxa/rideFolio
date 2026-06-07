@@ -6,6 +6,7 @@ import { useMaintenanceByIdQuery } from "@/lib/queries/maintenances/maintenance-
 import { computed } from "vue";
 import { getInitials } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import ResponsiveModal from "@/components/ResponsiveModal.vue";
 
 const modalStore = useModalStore();
 
