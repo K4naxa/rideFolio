@@ -10,6 +10,9 @@ const props = defineProps<{
   todos: BaseTodo[];
   canLoadMore: boolean;
   showVehicleName?: boolean;
+  // Identity of the list's source (e.g. vehicleId). When it changes the whole
+  // list cross-fades instead of animating every row in/out individually.
+  groupKey?: string;
 }>();
 const emit = defineEmits(["loadMore"]);
 
@@ -36,18 +39,20 @@ const isMobile = useIsMobile();
 
 <template>
   <div class="flex">
-    <div ref="wrapper" class="scrollbar-thin flex flex-1 flex-col overflow-y-auto" :style="style">
-      <ul class="divide-border divide-y">
-        <TransitionGroup name="list">
-          <TodoItem
-            v-for="todo in props.todos"
-            :todo="todo"
-            :key="todo.id"
-            :showVehicleName="showVehicleName"
-            collapsible
-          />
-        </TransitionGroup>
-      </ul>
+    <div ref="wrapper" class="scrollbar-thin relative flex flex-1 flex-col overflow-y-auto" :style="style">
+      <Transition name="fade">
+        <ul :key="groupKey" class="divide-border divide-y">
+          <TransitionGroup name="list" :appear="false">
+            <TodoItem
+              v-for="todo in props.todos"
+              :todo="todo"
+              :key="todo.id"
+              :showVehicleName="showVehicleName"
+              collapsible
+            />
+          </TransitionGroup>
+        </ul>
+      </Transition>
 
       <!-- real element to observe, outside the TransitionGroup -->
       <div v-if="canLoadMore" ref="sentinel" class="flex justify-center">
