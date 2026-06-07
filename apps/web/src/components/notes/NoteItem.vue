@@ -31,7 +31,7 @@ const selectNote = (note: Note) => {
     @click="selectNote(props.note)"
     @keydown.enter="selectNote(props.note)"
     @keydown.space.prevent="selectNote(props.note)"
-    class="card group cardHover flex w-full cursor-pointer flex-col gap-1 p-5 transition-colors"
+    class="hover:bg-elevated/50 group flex w-full cursor-pointer flex-col gap-1 rounded border px-4 py-3 transition-colors"
   >
     <!--      Header-->
     <span class="relative flex justify-between gap-4 font-medium">

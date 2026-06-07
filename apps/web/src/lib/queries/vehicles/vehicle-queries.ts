@@ -18,6 +18,7 @@ export function useVehiclesAll() {
   return useQuery({
     queryKey: ["vehicles"],
     queryFn: async () => await fetchApi<TAccessibleVehicle[]>("vehicles/accessible"),
+    placeholderData: [],
     staleTime: 1000 * 60 * 30,
     enabled: isAuthenticated,
   });

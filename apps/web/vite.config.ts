@@ -7,6 +7,10 @@ import vueDevTools from "vite-plugin-vue-devtools";
 import { VitePWA } from "vite-plugin-pwa";
 import ui from "@nuxt/ui/vite";
 
+// Vitest sets this when it loads the (inherited) Vite config. Dev-only plugins
+// below are disabled under test — Vite ignores falsy plugin entries.
+const isVitest = process.env.VITEST === "true";
+
 export default defineConfig({
   plugins: [
     vue(),
@@ -77,7 +81,11 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
-    vueDevTools(),
+    isVitest
+      ? null
+      : vueDevTools({
+          launchEditor: "webstorm",
+        }),
     VitePWA({
       registerType: "prompt",
       manifest: false,
@@ -133,12 +141,15 @@ export default defineConfig({
       },
     },
     watch: {
-      ignored: ["**/tests/.output/**", "**/tests/**/test-results/**"],
+      ignored: ["**/tests/.output/**", "**/tests/**/test-results/**", "**/*.spec.*"],
     },
   },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
+  },
+  optimizeDeps: {
+    include: ["reka-ui", "zod"],
   },
 });

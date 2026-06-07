@@ -7,7 +7,7 @@ import { computed } from "vue";
 import Button from "../../components/ui/button/Button.vue";
 
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
-import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useFilters } from "@/lib/composables/useFilters.ts";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";

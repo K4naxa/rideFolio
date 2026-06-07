@@ -26,7 +26,14 @@ defineEmits<{
 <template>
   <Drawer v-model:open="isOpen" title="Your Groups" description="Collaborate with other people">
     <DrawerTrigger asChild>
-      <UButton variant="link" color="neutral" label="Groups" :leading-icon="AppIcons.users" size="xl" class="w-full" />
+      <UButton
+        variant="link"
+        color="neutral"
+        label="Groups"
+        class="rounded-none px-3 py-2.5"
+        :leading-icon="AppIcons.users"
+        size="xl"
+      />
     </DrawerTrigger>
     <DrawerContent>
       <DrawerHeader>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import FormError from "@/components/forms/FormError.vue";
 import Icon from "@/components/icons/Icon.vue";
 

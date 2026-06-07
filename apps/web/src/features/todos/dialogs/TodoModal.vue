@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import VehicleSelect from "@/components/forms/VehicleSelect.vue";
-
-import { useTodoCreate, useTodoUpdate } from "@/lib/queries/todos/todo-mutations";
-import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { useModalStore } from "@/stores/modal";
-import { todoSchema, type TodoSchemaType } from "@repo/validation";
+import { useTodoCreate, useTodoUpdate } from "../queries/todo-mutations";
+import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
+import { useModalStore } from "@/stores/modal.ts";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
-import { useToast } from "@nuxt/ui/composables";
-import { AppIcons } from "@/assets/AppIcons.ts";
-import { useTodoById } from "@/lib/queries/todos/todo-queries";
-import type { FormSubmitEvent } from "@nuxt/ui";
-import DateInputNuxt from "@/components/forms/DateInputNuxt.vue";
+import { useTodoById } from "@/features/todos/queries/todo-queries.ts";
+import { todoSchema, type TodoSchemaType } from "@repo/validation";
 import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import type { FormSubmitEvent } from "@nuxt/ui";
+import { AppIcons } from "@/assets/AppIcons.ts";
+import { useToast } from "@nuxt/ui/composables";
+import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import VehicleSelect from "../../../components/vehicle-select/VehicleSelect.vue";
 
 const { currentVehicle } = useCurrentVehicle();
 

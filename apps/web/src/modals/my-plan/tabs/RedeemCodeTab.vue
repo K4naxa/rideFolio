@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import { useRedeemCodeMutation } from "@/lib/queries/grants/grant-mutations.ts";
 import z from "zod";
-import FormInput from "@/components/forms/FormInput.vue";
-import { useForm } from "vee-validate";
 import { type ClientUserGrant, redeemCodeSchema } from "@repo/validation";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
-import { ref } from "vue";
+import { reactive, ref, useTemplateRef } from "vue";
 import { isAxiosError } from "axios";
 import Icon from "@/components/icons/Icon.vue";
 import { formatBytes, formatDateTime } from "@/lib/utils.ts";
+import type { FormSubmitEvent } from "@nuxt/ui";
 
-const { mutateAsync: redeemCode, isPending } = useRedeemCodeMutation();
+const { mutateAsync: redeemCode } = useRedeemCodeMutation();
 const toast = useToast();
 type tab = "success" | "form";
 const activeWindow = ref<tab>("form");
@@ -22,22 +19,21 @@ const codeValidationSchema = z.object({
   code: redeemCodeSchema,
 });
 
-const { handleSubmit, setFieldError, setFieldValue } = useForm({
-  validationSchema: codeValidationSchema,
-  initialValues: {
-    code: "",
-  },
+type CodeValidationValues = z.infer<typeof codeValidationSchema>;
+
+const formRef = useTemplateRef("formRef");
+const formState = reactive<CodeValidationValues>({
+  code: "",
 });
 
 const redeemedGrant = ref<ClientUserGrant | null>(null);
 
-const onSubmit = handleSubmit(async (values) => {
-  const code = values.code;
-
-  await redeemCode(code, {
+async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
+  console.log("submitting code", event.data.code);
+  await redeemCode(event.data.code, {
     onSuccess: (data) => {
       redeemedGrant.value = data.data;
-      setFieldValue("code", "");
+      formState.code = "";
       activeWindow.value = "success";
       toast.add({
         title: "Code redeemed successfully!",
@@ -50,13 +46,13 @@ const onSubmit = handleSubmit(async (values) => {
         const status = error.response?.status;
         switch (status) {
           case 404:
-            setFieldError("code", "Invalid code");
+            formRef.value?.setErrors([{ name: "code", message: "Invalid code" }]);
             return;
           case 429:
-            setFieldError("code", "Too many retries. Please try again later.");
+            formRef.value?.setErrors([{ name: "code", message: "Too many retries. Please try again later." }]);
             return;
           case 409:
-            setFieldError("code", "Code already redeemed");
+            formRef.value?.setErrors([{ name: "code", message: "Code already redeemed" }]);
             return;
           default:
             toast.add({
@@ -76,25 +72,30 @@ const onSubmit = handleSubmit(async (values) => {
       }
     },
   });
-});
+}
 </script>
 
 <template>
   <Transition name="fade">
     <template v-if="activeWindow === 'form'">
-      <form @submit.prevent="onSubmit">
-        <div class="flex flex-col gap-4">
-          <FormInput name="code" label="Promo code" type="text" placeholder="Enter your code" autofocus />
-          <Button type="submit" :disabled="isPending">
-            <span v-if="isPending"> <Spinner class="mr-2" /> Redeeming </span>
-            <span v-else>Redeem code</span>
-          </Button>
-        </div>
-      </form>
+      <UForm
+        @submit="onSubmit"
+        :schema="codeValidationSchema"
+        ref="formRef"
+        :state="formState"
+        class="space-y-4"
+        data-testid="redeem-code-form"
+      >
+        <UFormField name="code" label="Promo code">
+          <UInput type="text" v-model="formState.code" placeholder="Enter your code" autofocus class="w-full" />
+        </UFormField>
+
+        <UButton loadingAuto type="submit" class="w-full justify-center" label="Redeem code" />
+      </UForm>
     </template>
 
     <template v-else-if="activeWindow === 'success'">
-      <div class="flex flex-col items-center justify-center gap-4 py-8 text-center" v-if="redeemedGrant">
+      <div class="flex flex-col items-center justify-center gap-4 text-center" v-if="redeemedGrant">
         <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
           <Icon name="check" class="text-primary size-8" />
         </div>
@@ -130,9 +131,9 @@ const onSubmit = handleSubmit(async (values) => {
           </div>
         </div>
 
-        <Button class="mt-4 w-full text-white" variant="secondary" @click="activeWindow = 'form'">
+        <UButton color="neutral" class="w-full justify-center" @click="activeWindow = 'form'">
           Redeem another code
-        </Button>
+        </UButton>
       </div>
     </template>
   </Transition>

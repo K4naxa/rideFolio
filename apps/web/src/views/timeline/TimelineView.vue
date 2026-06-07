@@ -5,7 +5,7 @@ import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import type { TimelineEventType, TimelineItem, TimelineQueryInput } from "@repo/validation";
 import { computed, ref } from "vue";
 import { useTimeAgoIntl } from "@vueuse/core";
-import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import DateInput from "@/components/forms/DateInput.vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
@@ -210,11 +210,11 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
     </template>
   </MobileHeader>
 
-  <UContainer class="md:pt-6">
+  <UContainer class="pt-4 sm:pt-6">
     <header class="mb-4 hidden md:block"><h1>Timeline</h1></header>
 
     <!-- ── Type filter chips + advanced filters ──────────────── -->
-    <div class="bg-background top-0 z-10 mb-4 flex h-14 w-full items-center gap-4 md:sticky">
+    <div class="bg-background top-0 z-10 mb-4 flex w-full items-center gap-4 md:sticky">
       <ScrollableNav class="scrollbar-none flex justify-between gap-2">
         <UButton
           class="shrink-0 rounded-full"
@@ -261,6 +261,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
                 variant="outline"
                 color="neutral"
                 :leading-icon="AppIcons.filter"
+                size="lg"
                 active-color="primary"
                 :active="advancedFilterCount > 0"
               >

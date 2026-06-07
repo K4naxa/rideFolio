@@ -4,6 +4,11 @@ on:
   pull_request:
     branches: [ main ]
 
+# Global env vars for all jobs
+env:
+  VITE_API_URL: http://localhost:3101
+
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -37,7 +42,39 @@ jobs:
       - run: pnpm build
       - run: pnpm lint
 
+  unit:
+   name: unit & component tests
 
+   needs: quality
+   runs-on: ubuntu-24.04-arm
+   timeout-minutes: 10
+
+   steps:
+     - uses: actions/checkout@v6
+     - uses: pnpm/action-setup@v6
+     - uses: actions/setup-node@v6
+#       Download cached turbo build from previous quality job
+     - name: Cache turbo
+       uses: actions/cache@v5
+       with:
+         path: .turbo
+         key: turbo-${{ runner.arch }}-${{ github.ref_name }}-${{ github.event.pull_request.head.sha }}
+         restore-keys: |
+           turbo-${{ runner.arch }}-${{ github.ref_name }}-
+           turbo-${{ runner.arch }}-main-
+
+     - name: Install dependencies
+       run: pnpm install --frozen-lockfile
+
+     - name: Install Playwright Browser for component tests
+       run: pnpm --filter web exec playwright install --with-deps chromium
+
+    # Built instantly from the quality jobs turbo cache
+     - name: Build packages
+       run: pnpm build
+
+     - name: Run component tests
+       run: pnpm test
 
   e2e:
     name: Playwright tests
@@ -54,7 +91,6 @@ jobs:
       SMTP_SECURE: 'false'
       MAIL_FROM_EMAIL: noreply@ridefolio.test
       MAIL_FROM_NAME: RideFolio
-      VITE_API_URL: http://localhost:3101
       BACKEND_URL: http://localhost:3101
       DATABASE_URL: "postgresql://root:root@localhost:5433/ridefolio-test?schema=public"
 
@@ -82,7 +118,7 @@ jobs:
           node-version: 24
           cache: pnpm
 
-#      Get cached turbo from previous quality job
+#      Get cached turbo build from previous quality job
       - name: Cache turbo
         uses: actions/cache@v5
         with:
@@ -122,6 +158,7 @@ jobs:
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: pnpm --filter web exec playwright install-deps
 
+      # Built instantly from the quality jobs turbo cache
       - name: Build packages
         run: pnpm build
 

@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
-import { useModalStore } from "@/stores/modal.ts";
-import { useTodoById } from "@/lib/queries/todos/todo-queries.ts";
 import { computed } from "vue";
-import { useTodoToggle } from "@/lib/queries/todos/todo-mutations.ts";
-import ResponsiveModal from "@/components/ResponsiveModal.vue";
+import { useModalStore } from "@/stores/modal.ts";
+import { useTodoToggle } from "../queries/todo-mutations.ts";
+import { useTodoById } from "../queries/todo-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const modalStore = useModalStore();

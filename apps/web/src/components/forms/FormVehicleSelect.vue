@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useField } from "vee-validate";
-import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import VehicleSelect from "../vehicle-select/VehicleSelect.vue";
 import Label from "@/components/ui/label/Label.vue";
 import type { HTMLAttributes } from "vue";
 

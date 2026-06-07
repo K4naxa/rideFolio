@@ -45,8 +45,8 @@ const isMobile = useIsMobile();
     <ResponsiveNotification />
 
     <!-- Fixed header — `#page-header-mobile` is a teleport target so child views can inject their own header content. -->
-    <div ref="header" class="bg-background/50 fixed top-0 z-30 w-full border-b backdrop-blur-sm">
-      <div v-if="isMobile" class="safe-top pb-3">
+    <div ref="header" v-if="isMobile" class="bg-background/50 fixed top-0 z-30 w-full border-b backdrop-blur-sm">
+      <div class="safe-top pb-2">
         <div id="page-header-mobile" />
       </div>
     </div>

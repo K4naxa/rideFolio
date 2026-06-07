@@ -18,9 +18,14 @@ export class TodosController {
     return await this.todoservice.createTodo(userSession, todoDto);
   }
 
-  @Get()
-  async getAllTodosWithVehicles(@Session() userSession: UserSession) {
-    return await this.todoservice.getAllTodos(userSession);
+  @Get('active')
+  async getActiveTodos(@Session() userSession: UserSession) {
+    return await this.todoservice.getActiveTodos(userSession);
+  }
+
+  @Get('completed')
+  async getCompletedTodos(@Session() userSession: UserSession) {
+    return await this.todoservice.getCompletedTodos(userSession);
   }
 
   @Get(':todoId')

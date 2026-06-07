@@ -13,7 +13,7 @@ import { useMaintenanceCreate } from "@/lib/queries/maintenances/maintenance-mut
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import MobilePartsView from "@/modals/Maintenance/components/MobilePartsView.vue";
-import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";

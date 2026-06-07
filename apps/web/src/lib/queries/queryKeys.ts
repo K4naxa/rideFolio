@@ -39,8 +39,9 @@ export const queryKeys = {
   // ============ TODOS DOMAIN ============
   todos: {
     all: ["todos"] as const,
+    active: ["todos", "active"] as const,
+    completed: ["todos", "completed"] as const,
     byId: (todoId: string) => ["todos", "id", todoId] as const,
-    byVehicle: (vehicleId: string) => ["todos", "vehicle", vehicleId] as const,
   },
 
   // ============ NOTES DOMAIN ============
