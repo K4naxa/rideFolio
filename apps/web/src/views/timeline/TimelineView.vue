@@ -5,7 +5,7 @@ import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import type { TimelineEventType, TimelineItem, TimelineQueryInput } from "@repo/validation";
 import { computed, ref } from "vue";
 import { useTimeAgoIntl } from "@vueuse/core";
-import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import DateInput from "@/components/forms/DateInput.vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";

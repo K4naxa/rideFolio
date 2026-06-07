@@ -3,7 +3,7 @@ import { RouterView } from "vue-router";
 import VehicleFormModal from "./modals/VehicleFormModal.vue";
 import RefillModal from "./modals/refill/RefillModal.vue";
 import NoteModal from "./modals/NoteModal.vue";
-import TodoModal from "./modals/TodoModal.vue";
+import TodoModal from "./features/todos/dialogs/TodoModal.vue";
 import GroupModal from "./modals/GroupModal.vue";
 import QuickLinkModal from "@/modals/QuickLinkModal.vue";
 import CreateMaintenanceModal from "@/modals/Maintenance/createMaintenanceModal.vue";

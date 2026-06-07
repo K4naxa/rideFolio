@@ -6,7 +6,7 @@ import { useModalStore } from "@/stores/modal";
 import TodoTable from "@/views/VehiclePage/VehicleTodos/components/TodoTable.vue";
 import { computed, ref } from "vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
-import VehicleSelect from "@/components/forms/VehicleSelect.vue";
+import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { Spinner } from "@/components/ui/spinner";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
