@@ -1,4 +1,4 @@
-import { UnitConversionService } from '../../utils/unit-conversion.service';
+import { UnitConversionService } from '../utils/unit-conversion.service';
 import { Injectable } from '@nestjs/common';
 import { AppBadRequestException, AppNotFoundException } from 'src/exceptions';
 import { Prisma, Refill, Vehicle } from 'prisma/generated/client';
@@ -11,7 +11,7 @@ import {
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthValidationService } from 'src/utils/authValidation.service';
-import { RefillsTransformerService } from './refills.transformer.service';
+import { RefillsTransformerService } from '../logs/refills/refills.transformer.service';
 
 @Injectable()
 export class RefillsService {
