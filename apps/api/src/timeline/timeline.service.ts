@@ -4,7 +4,7 @@ import { TimelineItem, TimelineQueryInput, TimelineResponse } from '@repo/valida
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { VehicleRepository } from '../vehicles/vehicleRepository';
 import { AuthValidationService } from '../utils/authValidation.service';
-import { RefillsTransformerService } from '../logs/refills/refills.transformer.service';
+import { RefillsTransformerService } from '../refill/refills.transformer.service';
 import { MaintenanceTransformerService } from '../logs/maintenance/maintenance.transformer.service';
 import { TodoFormatterService } from '../todos/todoFormatter.service';
 

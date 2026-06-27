@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { UnitConversionService } from '../../utils/unit-conversion.service';
-import { RefillSelect } from '../../../prisma/generated/models/Refill';
-import { Prisma, Refill, User, Vehicle } from '../../../prisma/generated/client';
+import { UnitConversionService } from '../utils/unit-conversion.service';
+import { RefillSelect } from '../../prisma/generated/models/Refill';
+import { Prisma, Refill, User, Vehicle } from '../../prisma/generated/client';
 import { FileTransformerService } from 'src/media/files/file-transformer.service';
 import { ConsumptionChartValue, TRefillForClient } from '@repo/validation';
 

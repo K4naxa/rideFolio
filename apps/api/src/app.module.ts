@@ -34,6 +34,7 @@ import { MAX_GENERAL_FILE_SIZE } from '@repo/validation';
 import { ScheduleModule } from '@nestjs/schedule';
 import { EntitlementModule } from './entitlement/entitlement.module';
 import { GrantsModule } from './grants/grants.module';
+import { RefillsModule } from './refill/refills.module';
 
 @Module({
   imports: [
@@ -117,6 +118,7 @@ import { GrantsModule } from './grants/grants.module';
     TimelineModule,
     EntitlementModule,
     GrantsModule,
+    RefillsModule,
   ],
   controllers: [AppController, GroupsController, QuicklinksController, FeedbackController],
   providers: [
