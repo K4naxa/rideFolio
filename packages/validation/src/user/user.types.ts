@@ -64,13 +64,6 @@ export const CONSUMPTION_UNITS = {
     unit: "Km / Gallon",
     nameKey: "user.consumptionUnits.kmPerGallon",
   },
-  GALLONS_PER_LITER: {
-    code: "GALLONS_PER_LITER",
-    odometerType: "distance",
-    unit: "Gallons / L",
-    nameKey: "user.consumptionUnits.gallonsPerL",
-  },
-
   LITERS_PER_HOUR: {
     code: "LITERS_PER_HOUR",
     odometerType: "hour",

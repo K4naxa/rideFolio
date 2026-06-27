@@ -31,7 +31,6 @@ enum DistanceConsumptionType {
   GALLONS_PER_100_MILES
   MILES_PER_GALLON
   KILOMETERS_PER_GALLON
-  GALLONS_PER_LITER
 }
 
 enum TimeConsumptionTypes {
