@@ -210,12 +210,10 @@ export class RefillsService {
         if (newLatestRefill) {
           const newLatestOdo = newLatestRefill.odometer;
           Object.assign(vehicleUpdateData, {
-            odometer_hour: isHourly ? newLatestOdo : null,
-            odometer_km: isHourly ? null : newLatestOdo,
-            lastRefillOdometer_hour: isHourly ? newLatestOdo : null,
-            lastRefillOdometer_km: isHourly ? null : newLatestOdo,
-            lifetimeTotalTrackedUnits_km: isHourly ? null : newLatestOdo - (vehicle.initialOdometer || 0),
-            lifetimeTotalTrackedUnits_hour: isHourly ? newLatestOdo - (vehicle.initialOdometer || 0) : null,
+            odometer: newLatestOdo,
+            lastRefillOdometer: newLatestOdo,
+            lifetimeTotalTrackedUnits: newLatestOdo - (vehicle.initialOdometer || 0),
+
           });
         } else {
           // No refills remain — reset to initial values
