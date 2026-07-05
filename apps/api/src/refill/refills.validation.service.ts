@@ -18,17 +18,20 @@ export class RefillsValidationService {
 
     const maxValue = nextRefill ? this.getOdometerValue(nextRefill, isHourly) : null;
 
-    const isBelowMin = minValue !== null && normalizedOdometer <= minValue;
-    const isAboveMax = maxValue !== null && normalizedOdometer >= maxValue;
+    const isBelowMin = minValue !== null && normalizedOdometer < minValue;
+    const isAboveMax = maxValue !== null && normalizedOdometer > maxValue;
+    const isDuplicateValue = normalizedOdometer == minValue || normalizedOdometer == maxValue;
 
-    if (isBelowMin || isAboveMax) {
+    if (isBelowMin || isAboveMax || isDuplicateValue) {
       let message: string;
       if (minValue !== null && maxValue !== null) {
         message = `Odometer must be between ${minValue} and ${maxValue} for the selected date.`;
       } else if (minValue !== null) {
         message = `Odometer must be greater than ${minValue} for the selected date.`;
-      } else {
+      } else if (maxValue !== null) {
         message = `Odometer must be less than ${maxValue} for the selected date.`;
+      } else {
+        message = 'Refill already created for this odometer value';
       }
 
       throw AppBadRequestException.fieldError('odometer', message);
