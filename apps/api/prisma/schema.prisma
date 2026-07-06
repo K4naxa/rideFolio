@@ -49,15 +49,19 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
+  // MEDIA
   externalImage String?
   imageAssetId  String?
   imageAsset    MediaAsset? @relation("UserProfileImage", fields: [imageAssetId], references: [id])
 
-  role       String?
+  role String?
+
+  // BAN INFO
   banned     Boolean?
   banReason  String?
   banExpires DateTime?
 
+  // USER SUBSCRIPTION
   planId       String
   plan         SubscriptionPlan @relation(fields: [planId], references: [id])
   subscription Subscription?
@@ -151,8 +155,8 @@ model Vehicle {
   type        String
   vehicleType VehicleType @relation(fields: [type], references: [code], onDelete: Cascade)
 
-  fuelType     FuelType
   odometerType OdometerType
+  fuelType     FuelType
   make         String?      @default("")
   model        String?      @default("")
   year         Int?
@@ -162,29 +166,25 @@ model Vehicle {
   imageAssetId String?
   imageAsset   MediaAsset? @relation("VehicleProfileImage", fields: [imageAssetId], references: [id], onDelete: SetNull)
 
-  // Initial odometer (Set once, during vehicle creation or when changing the odometer type distance / hour)
-  initialOdometer_km   Float?
-  initialOdometer_hour Float?
+  initialOdometer Float?
 
   // current odometer
-  odometer_km   Float?
-  odometer_hour Float?
+  odometer Float?
 
   // lastRefill Odometer (Used to validate new refills)
 
-  lastRefillOdometer_km   Float? @default(0)
-  lastRefillOdometer_hour Float? @default(0)
+  lastRefillOdometer Float?
 
   // Tracked Units
-  lifetimeTotalTrackedUnits_km   Float?
-  lifetimeTotalTrackedUnits_hour Float?
+
+  lifetimeTotalTrackedUnits Float? @default(0)
 
   lifetimeTotalFuelConsumed_L Float? @default(0)
   lifetimeTotalCost           Float? @default(0)
 
-  lifetimeTotalValidFuelForConsumption_L     Float? @default(0)
-  lifetimeTotalValidUnitsForConsumption_km   Float? @default(0)
-  lifetimeTotalValidUnitsForConsumption_hour Float? @default(0)
+  lifetimeTotalValidFuelForConsumption_L Float? @default(0)
+
+  lifetimeTotalValidUnits Float? @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -295,9 +295,8 @@ model VehicleMonthlyStatistics {
   month Int // 1 for January, 12 for December
 
   // Totals used ONLY for accurate consumption calculation this month
-  monthlyValidUnitsForConsumption_km   Float @default(0)
-  monthlyValidUnitsForConsumption_hour Float @default(0)
-  monthlyValidFuelForConsumption_L     Float @default(0)
+  monthlyValidUnits                Float @default(0)
+  monthlyValidFuelForConsumption_L Float @default(0)
 
   // shared
   totalFuelConsumed_L  Float @default(0)
@@ -320,17 +319,15 @@ model Todo {
   description String? @default("")
   isCompleted Boolean @default(false)
 
-  dueDate          DateTime?
-  dueOdometer_km   Float?
-  dueOdometer_hour Float?
+  dueDate     DateTime?
+  dueOdometer Float?
 
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  completedAt_date DateTime?
-  completedAt_km   Float?
-  completedAt_hour Float?
-  createdById      String?
-  completedById    String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  completedAt_date     DateTime?
+  completedAt_odometer Float?
+  createdById          String?
+  completedById        String?
 
   createdBy   User? @relation("CreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   completedBy User? @relation("CompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
@@ -385,8 +382,7 @@ model Refill {
   userId    String?
   date      DateTime
 
-  odometer_km   Float?
-  odometer_hour Float?
+  odometer Float
 
   fullRefill    Boolean
   skippedRefill Boolean
@@ -417,9 +413,8 @@ model Maintenance {
   vehicleId String
   userId    String?
 
-  date          DateTime
-  odometer_km   Float?
-  odometer_hour Float?
+  date     DateTime
+  odometer Float
 
   costTotal       Float?
   serviceProvider String?

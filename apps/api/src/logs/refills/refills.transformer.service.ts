@@ -16,8 +16,7 @@ export class RefillsTransformerService {
     return {
       id: true,
       date: true,
-      odometer_km: true,
-      odometer_hour: true,
+      odometer: true,
       fullRefill: true,
       skippedRefill: true,
       fuelAmount_L: true,
@@ -36,8 +35,6 @@ export class RefillsTransformerService {
       vehicle: {
         select: {
           id: true,
-          odometer_hour: true,
-          odometer_km: true,
           odometerType: true,
         },
       },
@@ -69,7 +66,6 @@ export class RefillsTransformerService {
   ): TRefillForClient {
     const isVehicleHourly = refill.vehicle.odometerType === 'HOUR';
     const userConsumptionUnit = isVehicleHourly ? user.consumptionUnitCode_hour : user.consumptionUnitCode_distance;
-    const odometerBaseValue = isVehicleHourly ? refill.odometer_hour : refill.odometer_km;
     const consumptionBaseValue = isVehicleHourly ? refill.consumption_L_per_hour : refill.consumption_L_per_100km;
     const hourOrDistance = isVehicleHourly ? 'HOUR' : 'DISTANCE';
 
@@ -84,7 +80,7 @@ export class RefillsTransformerService {
       costTotal: refill.costTotal,
 
       fuelVolume: this.unitConversion.getVolumeDataByUnitType(refill.fuelAmount_L, user.volumeUnit),
-      odometer: this.unitConversion.getOdometerDataByType(odometerBaseValue, refill.vehicle.odometerType),
+      odometer: this.unitConversion.getOdometerDataByType(refill.odometer, refill.vehicle.odometerType),
       consumption: this.unitConversion.getConsumptionData(consumptionBaseValue, userConsumptionUnit, hourOrDistance),
       creator: refill.user
         ? {

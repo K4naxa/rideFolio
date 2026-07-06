@@ -85,8 +85,6 @@ export class MaintenanceService {
       'Maintenance',
     );
 
-    // normalize data
-    const isOdometerHourly = vehicle.odometerType === 'HOUR';
     const normalizedOdometer = this.unitConversion.normalizeOdometer(maintenanceData.odometer, vehicle.odometerType);
 
     await this.prisma.$transaction(async (tx) => {
@@ -95,8 +93,7 @@ export class MaintenanceService {
           vehicleId: maintenanceData.vehicleId,
           userId: userSession.user.id,
           date: maintenanceData.date,
-          odometer_km: isOdometerHourly ? null : normalizedOdometer,
-          odometer_hour: isOdometerHourly ? normalizedOdometer : null,
+          odometer: normalizedOdometer,
           title: maintenanceData.title,
           serviceProvider: maintenanceData.serviceProvider,
           costTotal: maintenanceData.totalCost,

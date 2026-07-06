@@ -42,15 +42,12 @@ export class VehiclesService {
       // Validate that user can create more vehicles
       await this.authValidation.canCreateVehicle(userSession.user.id);
 
-      const odometer_is_distance_type = vehicleData.odometerType !== 'HOUR';
-      let formattedDistanceOdometer: number | null = vehicleData.odometer || null;
+      const normalizedOdometer = vehicleData.odometer
+        ? this.unitConversion.normalizeOdometer(vehicleData.odometer, vehicleData.odometerType)
+        : null;
 
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { odometer, ...formattedVehicleData } = vehicleData;
-      formattedDistanceOdometer = odometer ? odometer : null;
-
-      if (vehicleData.odometerType === 'MILE') {
-        formattedDistanceOdometer = this.unitConversion.milesToKm(vehicleData.odometer);
-      }
 
       let vehicleId: string | undefined;
 
@@ -60,10 +57,8 @@ export class VehiclesService {
           data: {
             ...formattedVehicleData,
             ownerId: userSession.user.id,
-            initialOdometer_km: odometer_is_distance_type ? formattedDistanceOdometer : null,
-            odometer_km: odometer_is_distance_type ? formattedDistanceOdometer : null,
-            initialOdometer_hour: !odometer_is_distance_type ? formattedDistanceOdometer : null,
-            odometer_hour: !odometer_is_distance_type ? formattedDistanceOdometer : null,
+            initialOdometer: normalizedOdometer,
+            odometer: normalizedOdometer,
           },
         });
 
@@ -202,8 +197,8 @@ export class VehiclesService {
       lifetimeStats: {
         totalFuelConsumed: vehicle.lifetimeTotalFuelConsumed_L,
         totalCost: vehicle.lifetimeTotalCost,
-        totalTrackedDistance: vehicle.lifetimeTotalTrackedUnits_km,
-        totalTrackedHours: vehicle.lifetimeTotalTrackedUnits_hour,
+        totalTrackedDistance: vehicle.lifetimeTotalTrackedUnits,
+        totalTrackedHours: vehicle.lifetimeTotalTrackedUnits,
       },
 
       counts: {

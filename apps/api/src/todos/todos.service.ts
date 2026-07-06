@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { AppNotFoundException } from 'src/exceptions';
-import { Vehicle } from 'prisma/generated/client';
 import { BaseTodo, TodoSchemaType } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -22,8 +21,6 @@ export class TodosService {
     // validate and enforce access
     const vehicle = await this.authValidation.canCreateRecord(userSession.user.id, todoDto.vehicleId, 'Todo');
 
-    const { dueOdometer_km, dueOdometer_hour } = this.normalizeOdometerForStorage(todoDto.dueOdometer, vehicle);
-
     const newTodo = await this.prisma.$transaction(async (tx) => {
       return tx.todo.create({
         data: {
@@ -32,8 +29,9 @@ export class TodosService {
           description: todoDto.description,
           isCompleted: false,
           dueDate: todoDto.dueDate ? new Date(todoDto.dueDate) : null,
-          dueOdometer_km,
-          dueOdometer_hour,
+          dueOdometer: todoDto.dueOdometer
+            ? this.unitConversion.normalizeOdometer(todoDto.dueOdometer, vehicle.odometerType)
+            : null,
           createdById: userSession.user.id,
         },
         include: this.todoFormatter.DB_include_baseTodo(),
@@ -104,7 +102,7 @@ export class TodosService {
     const vehicle = await this.prisma.todo
       .findUniqueOrThrow({
         where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
-        select: { vehicle: { select: { odometerType: true, odometer_km: true, odometer_hour: true } } },
+        select: { vehicle: { select: { odometer: true } } },
       })
       .then((r) => r.vehicle);
 
@@ -116,8 +114,7 @@ export class TodosService {
           isCompleted: complete,
           completedById: null,
           completedAt_date: null,
-          completedAt_km: null,
-          completedAt_hour: null,
+          completedAt_odometer: null,
         },
         include: this.todoFormatter.DB_include_baseTodo(),
       });
@@ -130,8 +127,7 @@ export class TodosService {
         isCompleted: true,
         completedById: userSession.user.id,
         completedAt_date: new Date(),
-        completedAt_km: vehicle.odometerType === 'HOUR' ? null : vehicle.odometer_km || 0,
-        completedAt_hour: vehicle.odometerType === 'HOUR' ? vehicle.odometer_hour || 0 : null,
+        completedAt_odometer: vehicle.odometer,
       },
       include: this.todoFormatter.DB_include_baseTodo(),
     });
@@ -157,7 +153,9 @@ export class TodosService {
 
     // Normalize odometer values
     const { dueOdometer, dueDate, ...directFields } = todoDto;
-    const { dueOdometer_km, dueOdometer_hour } = this.normalizeOdometerForStorage(dueOdometer, vehicle);
+    const normalizedDueOdometer = dueOdometer
+      ? this.unitConversion.normalizeOdometer(dueOdometer, vehicle.odometerType)
+      : null;
 
     // Update
     const updatedTodo = await this.prisma.todo.update({
@@ -165,32 +163,11 @@ export class TodosService {
       data: {
         ...directFields,
         dueDate: dueDate ? new Date(dueDate) : null,
-        dueOdometer_km,
-        dueOdometer_hour,
+        dueOdometer: normalizedDueOdometer,
       },
       include: this.todoFormatter.DB_include_baseTodo(),
     });
 
     return this.todoFormatter.toBaseTodo(updatedTodo);
-  }
-
-  //// HELPERS
-
-  private normalizeOdometerForStorage(
-    dueOdometer: number | undefined | null,
-    vehicle: Vehicle,
-  ): { dueOdometer_km: number | null; dueOdometer_hour: number | null } {
-    if (!dueOdometer || !vehicle?.odometerType) {
-      return { dueOdometer_km: null, dueOdometer_hour: null };
-    }
-
-    if (vehicle.odometerType === 'HOUR') {
-      return { dueOdometer_km: null, dueOdometer_hour: dueOdometer };
-    }
-
-    return {
-      dueOdometer_km: this.unitConversion.normalizeOdometer(dueOdometer, vehicle.odometerType),
-      dueOdometer_hour: null,
-    };
   }
 }
