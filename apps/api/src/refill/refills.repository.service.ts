@@ -32,6 +32,33 @@ export class RefillsRepository {
     };
   }
 
+  /**
+   * Returns the next full refill from the given date.
+   * returns null if no full refill is found OR we hit a skipped refill first.
+   */
+  async findNextFullRefillFromDate(
+    vehicleId: string,
+    date: Date,
+    tx?: Prisma.TransactionClient,
+  ): Promise<Refill | null> {
+    const transactionClient = tx ? tx : this.prisma;
+
+    const refill = await transactionClient.refill.findFirst({
+      where: { vehicleId, date: { gt: date }, OR: [{ skippedRefill: true }, { fullRefill: true }] },
+      orderBy: { date: 'asc' },
+    });
+
+    if (!refill || (refill.skippedRefill && !refill.fullRefill)) return null;
+    return refill;
+  }
+
+  /**
+   * Returns all refills between the given dates.
+   * @param vehicleId
+   * @param from from what date to start the query
+   * @param to to what date to end the query
+   * @param tx
+   */
   async getRefillsBetweenDates(
     vehicleId: string,
     from: Date,
@@ -52,6 +79,13 @@ export class RefillsRepository {
     });
   }
 
+  /**
+   * Finds the previous full refill before the given date.
+   * returns null if no full refill is found OR we hit a skipped refill first that is not a full refill.
+   * @param vehicleId
+   * @param date
+   * @param tx
+   */
   async findPreviousFullRefill(vehicleId: string, date: Date, tx?: Prisma.TransactionClient): Promise<Refill | null> {
     const transactionClient = tx ? tx : this.prisma;
 

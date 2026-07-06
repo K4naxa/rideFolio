@@ -6,6 +6,13 @@ import { Refill } from 'prisma/generated/client';
 export class RefillsValidationService {
   constructor() {}
 
+  /**
+   * Validates that the odometer value is within the range of the previous and next refills.
+   * @param normalizedOdometer
+   * @param previousRefill
+   * @param nextRefill
+   * @param isHourly
+   */
   validateOdometerValue(
     normalizedOdometer: number,
     previousRefill: Refill | null,
@@ -38,6 +45,11 @@ export class RefillsValidationService {
     }
   }
 
+  /**
+   * Returns the correct odometer value from Refill based on the isHourly param.
+   * @param refill
+   * @param isHourly
+   */
   getOdometerValue(refill: Refill, isHourly: boolean): number {
     const value = isHourly ? refill.odometer_hour : refill.odometer_km;
     if (value === null || value === undefined) {
