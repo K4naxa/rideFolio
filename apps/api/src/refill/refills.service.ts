@@ -213,16 +213,13 @@ export class RefillsService {
             odometer: newLatestOdo,
             lastRefillOdometer: newLatestOdo,
             lifetimeTotalTrackedUnits: newLatestOdo - (vehicle.initialOdometer || 0),
-
           });
         } else {
           // No refills remain — reset to initial values
           Object.assign(vehicleUpdateData, {
             odometer: vehicle.initialOdometer,
-            lastRefillOdometer_hour: null,
-            lastRefillOdometer_km: null,
-            lifetimeTotalTrackedUnits_km: 0,
-            lifetimeTotalTrackedUnits_hour: 0,
+            lastRefillOdometer: null,
+            lifetimeTotalTrackedUnits: 0,
           });
         }
       }
