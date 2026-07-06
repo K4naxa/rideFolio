@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useVehicleDetailsQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { FUEL_TYPES, type FuelTypeCode, getCurrencySymbol, getOdometerUnit } from "@repo/validation";
@@ -60,7 +59,7 @@ const totalEntries = computed(() => {
       <span class="text-muted-foreground text-sm">Loading details...</span>
     </div>
 
-    <template v-else-if="details">
+    <div class="space-y-6" v-else-if="details">
       <!-- Vehicle Identity -->
       <div class="flex items-start gap-4">
         <VehicleAvatar
@@ -85,10 +84,8 @@ const totalEntries = computed(() => {
         </div>
       </div>
 
-      <Separator />
-
       <!-- Vehicle Information -->
-      <section class="flex flex-col gap-3">
+      <section class="flex flex-col gap-2">
         <SectionHeader>Information</SectionHeader>
         <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
           <DetailRow label="Type" :value="details.vehicle.type.code" />
@@ -108,10 +105,8 @@ const totalEntries = computed(() => {
         </div>
       </section>
 
-      <Separator />
-
       <!-- Lifetime Stats -->
-      <section class="flex flex-col gap-3">
+      <section class="flex flex-col gap-2">
         <SectionHeader>Lifetime Stats</SectionHeader>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <StatCard icon="refill" :value="details.counts.refills" label="Refills" />
@@ -128,16 +123,15 @@ const totalEntries = computed(() => {
         v-if="
           details.lifetimeStats.totalFuelConsumed ||
           details.lifetimeStats.totalCost ||
-          details.lifetimeStats.totalTrackedDistance ||
-          details.lifetimeStats.totalTrackedHours
+          details.lifetimeStats.totalTrackedOdometer
         "
-        class="flex flex-col gap-3"
+        class="flex flex-col gap-2"
       >
         <SectionHeader>Consumption & Cost</SectionHeader>
         <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
           <DetailRow
             v-if="details.lifetimeStats.totalFuelConsumed"
-            label="Total fuel"
+            label="Total consumed fuel"
             :value="`${details.lifetimeStats.totalFuelConsumed.toLocaleString(undefined, { maximumFractionDigits: 1 })} L`"
           />
           <DetailRow
@@ -146,17 +140,12 @@ const totalEntries = computed(() => {
             :value="`${currencySymbol}${details.lifetimeStats.totalCost.toLocaleString(undefined, { maximumFractionDigits: 2 })}`"
           />
           <DetailRow
-            v-if="details.lifetimeStats.totalTrackedDistance"
-            label="Distance tracked"
-            :value="`${details.lifetimeStats.totalTrackedDistance.toLocaleString(undefined, { maximumFractionDigits: 0 })} km`"
-          />
-          <DetailRow
-            v-if="details.lifetimeStats.totalTrackedHours"
-            label="Hours tracked"
-            :value="`${details.lifetimeStats.totalTrackedHours.toLocaleString(undefined, { maximumFractionDigits: 1 })} h`"
+            v-if="details.lifetimeStats.totalTrackedOdometer"
+            label="Tracked for"
+            :value="`${details.lifetimeStats.totalTrackedOdometer.value.toLocaleString(undefined, { maximumFractionDigits: 0 })} ${details.lifetimeStats.totalTrackedOdometer.unit}`"
           />
         </div>
       </section>
-    </template>
+    </div>
   </ResponsiveFormDialog>
 </template>

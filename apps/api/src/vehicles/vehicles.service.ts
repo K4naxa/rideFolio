@@ -197,8 +197,10 @@ export class VehiclesService {
       lifetimeStats: {
         totalFuelConsumed: vehicle.lifetimeTotalFuelConsumed_L,
         totalCost: vehicle.lifetimeTotalCost,
-        totalTrackedDistance: vehicle.lifetimeTotalTrackedUnits,
-        totalTrackedHours: vehicle.lifetimeTotalTrackedUnits,
+        totalTrackedOdometer: this.unitConversion.getOdometerDataByType(
+          vehicle.lifetimeTotalTrackedUnits,
+          vehicle.odometerType,
+        ),
       },
 
       counts: {
