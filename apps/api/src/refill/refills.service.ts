@@ -62,7 +62,7 @@ export class RefillsService {
         : null;
 
       // Get snapshot of old values before creating the new one
-      // used to recalculate monthly statistics delta values
+      // used to recalculate lifetime statistics delta values
       const oldNextFullRefill = await this.getNextFullRefillSnaphot({
         tx: tx,
         vehicleId: refillData.vehicleId,
@@ -152,14 +152,6 @@ export class RefillsService {
       await tx.vehicle.update({
         where: { id: vehicle.id },
         data: vehicleUpdateData,
-      });
-
-      // Update monthly statistics
-      await this.updateMonthlyStatistics(tx, vehicle, refillData.date, {
-        validUnitsForConsumption: validUnitsDelta,
-        validFuelForConsumption: validFuelDelta,
-        totalFuelConsumed: fuelLiters,
-        totalFuelCost: refillData.costTotal ?? 0,
       });
 
       return newRefill;
@@ -252,14 +244,6 @@ export class RefillsService {
       }
 
       await tx.vehicle.update({ where: { id: vehicle.id }, data: vehicleUpdateData });
-
-      // Update monthly statistics (negative deltas)
-      await this.updateMonthlyStatistics(tx, vehicle, existingRefill.date, {
-        validUnitsForConsumption: validUnitsDelta,
-        validFuelForConsumption: validFuelDelta,
-        totalFuelConsumed: -existingRefill.fuelAmount_L,
-        totalFuelCost: -(existingRefill.costTotal ?? 0),
-      });
     });
   }
 
@@ -414,59 +398,6 @@ export class RefillsService {
       }
 
       await tx.vehicle.update({ where: { id: vehicle.id }, data: vehicleUpdateData });
-
-      // Phase 6: Update monthly stats — reverse old month, add new month (nets correctly when same month)
-      await this.updateMonthlyStatistics(tx, vehicle, existingRefill.date, {
-        validUnitsForConsumption: -oldValidUnits,
-        validFuelForConsumption: -oldValidFuel,
-        totalFuelConsumed: -existingRefill.fuelAmount_L,
-        totalFuelCost: -(existingRefill.costTotal ?? 0),
-      });
-      await this.updateMonthlyStatistics(tx, vehicle, refillData.date, {
-        validUnitsForConsumption: newValidUnits,
-        validFuelForConsumption: newValidFuel,
-        totalFuelConsumed: fuelLiters,
-        totalFuelCost: refillData.costTotal ?? 0,
-      });
-    });
-  }
-
-  private async updateMonthlyStatistics(
-    tx: Prisma.TransactionClient,
-    vehicle: Vehicle,
-    date: Date,
-    deltas: {
-      validUnitsForConsumption: number;
-      validFuelForConsumption: number;
-      totalFuelConsumed: number;
-      totalFuelCost: number;
-    },
-  ) {
-    const month = date.getMonth() + 1; // schema uses 1-12
-    const year = date.getFullYear();
-    const isHourly = vehicle.odometerType === 'HOUR';
-
-    const vehicleId = vehicle.id;
-
-    await tx.vehicleMonthlyStatistics.upsert({
-      where: { vehicleId_year_month: { vehicleId, year, month } },
-      update: {
-        monthlyValidUnitsForConsumption_km: isHourly ? undefined : { increment: deltas.validUnitsForConsumption },
-        monthlyValidUnitsForConsumption_hour: isHourly ? { increment: deltas.validUnitsForConsumption } : undefined,
-        monthlyValidFuelForConsumption_L: { increment: deltas.validFuelForConsumption },
-        totalFuelConsumed_L: { increment: deltas.totalFuelConsumed },
-        totalFuelCost: { increment: deltas.totalFuelCost },
-      },
-      create: {
-        vehicleId,
-        year,
-        month,
-        monthlyValidUnitsForConsumption_km: isHourly ? 0 : deltas.validUnitsForConsumption,
-        monthlyValidUnitsForConsumption_hour: isHourly ? deltas.validUnitsForConsumption : 0,
-        monthlyValidFuelForConsumption_L: deltas.validFuelForConsumption,
-        totalFuelConsumed_L: deltas.totalFuelConsumed,
-        totalFuelCost: deltas.totalFuelCost,
-      },
     });
   }
 

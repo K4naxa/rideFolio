@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppBadRequestException, AppForbiddenException, AppNotFoundException } from 'src/exceptions';
-import { Prisma, VehicleType } from 'prisma/generated/client';
+import { VehicleType } from 'prisma/generated/client';
 import { ClientMaintenance, MaintenanceCategoryWithParts, MaintenanceInput } from '@repo/validation';
 import { UserSession } from '@thallesp/nestjs-better-auth';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -108,15 +108,7 @@ export class MaintenanceService {
         data: partsToCreate,
       });
 
-      // Update monthly statistics
       if (maintenanceData.totalCost && maintenanceData.totalCost > 0) {
-        await this.updateMonthlyStatistics({
-          prisma: tx,
-          vehicleId: maintenanceData.vehicleId,
-          date: maintenanceData.date,
-          costTotal: maintenanceData.totalCost,
-        });
-
         // Update vehicle lifetime total cost
         await tx.vehicle.update({
           where: { id: maintenanceData.vehicleId },
@@ -137,15 +129,7 @@ export class MaintenanceService {
     await this.prisma.$transaction(async (tx) => {
       await tx.maintenance.delete({ where: { id: maintenanceId } });
 
-      // Reverse monthly statistics
       if (maintenance.costTotal && maintenance.costTotal > 0) {
-        await this.updateMonthlyStatistics({
-          prisma: tx,
-          vehicleId: maintenance.vehicleId,
-          date: maintenance.date,
-          costTotal: -maintenance.costTotal,
-        });
-
         // Reverse vehicle lifetime total cost
         await tx.vehicle.update({
           where: { id: maintenance.vehicleId },
@@ -154,37 +138,5 @@ export class MaintenanceService {
       }
     });
   }
-
   // TODO: Update maintenance
-
-  // Helpers
-  private async updateMonthlyStatistics({
-    prisma,
-    vehicleId,
-    date,
-    costTotal,
-  }: {
-    prisma: Prisma.TransactionClient;
-    vehicleId: string;
-    date: Date;
-    costTotal: number;
-  }) {
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-
-    await prisma.vehicleMonthlyStatistics.upsert({
-      where: {
-        vehicleId_year_month: { vehicleId, year, month },
-      },
-      update: {
-        totalMaintenanceCost: { increment: costTotal },
-      },
-      create: {
-        vehicleId,
-        year,
-        month,
-        totalMaintenanceCost: costTotal,
-      },
-    });
-  }
 }
