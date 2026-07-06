@@ -10,6 +10,8 @@ import { UnitConversionService } from '../utils/unit-conversion.service';
 import { AuthValidationService } from '../utils/authValidation.service';
 import { OdometerService } from '../utils/odometer.service';
 import { RefillsController } from './refills.controller';
+import { RefillsRepository } from './refills.repository.service';
+import { UserRepository } from '../user/user.repository.service';
 
 @Module({
   imports: [PrismaModule, forwardRef(() => LimitsModule), forwardRef(() => VehiclesModule)],
@@ -22,6 +24,8 @@ import { RefillsController } from './refills.controller';
     RefillsTransformerService,
     RefillsConsumptionService,
     RefillsValidationService,
+    RefillsRepository,
+    UserRepository,
   ],
   controllers: [RefillsController],
 })
