@@ -51,7 +51,7 @@ export class RefillsValidationService {
    * @param isHourly
    */
   getOdometerValue(refill: Refill, isHourly: boolean): number {
-    const value = isHourly ? refill.odometer_hour : refill.odometer_km;
+    const value = refill.odometer;
     if (value === null || value === undefined) {
       Logger.error('odometer value is null', 'getOdometerValue', {
         refill: refill,
