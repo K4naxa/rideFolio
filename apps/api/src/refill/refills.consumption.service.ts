@@ -56,7 +56,7 @@ export class RefillsConsumptionService {
     odometerValue: number,
     fuelLiters: number,
     isHourly: boolean,
-    tx: Prisma.TransactionClient,
+    tx?: Prisma.TransactionClient,
   ): Promise<ConsumptionResult> {
     const previousFullRefill = await this.refillsRepo.findPreviousFullRefill(refill.vehicleId, refill.date, tx);
 
