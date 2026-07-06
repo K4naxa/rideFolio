@@ -24,8 +24,6 @@ export class MaintenanceTransformerService {
       vehicle: {
         select: {
           odometerType: true,
-          odometer_hour: true,
-          odometer_km: true,
         },
       },
       parts: {
@@ -36,10 +34,7 @@ export class MaintenanceTransformerService {
 
   toClientFormat(maintenance: DB_clientMaintenance): ClientMaintenance {
     const odometerType = maintenance.vehicle.odometerType;
-    const isHourlyOdometer = odometerType === 'HOUR';
-    const baseOdometer = isHourlyOdometer ? maintenance.odometer_hour : maintenance.odometer_km;
-
-    const odometerData = this.unitConversion.getOdometerDataByType(baseOdometer, odometerType);
+    const odometerData = this.unitConversion.getOdometerDataByType(maintenance.odometer, odometerType);
 
     return {
       id: maintenance.id,

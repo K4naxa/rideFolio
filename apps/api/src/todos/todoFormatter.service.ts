@@ -24,8 +24,7 @@ export class TodoFormatterService {
       vehicle: {
         select: {
           odometerType: true,
-          odometer_km: true,
-          odometer_hour: true,
+          odometer: true,
         },
       },
       completedBy: {
@@ -36,36 +35,6 @@ export class TodoFormatterService {
         },
       },
     } satisfies TodoInclude;
-  }
-
-  DB_include_todoWithVehicle() {
-    return {
-      createdBy: {
-        select: {
-          id: true,
-          name: true,
-          ...this.fileTransformer.DBSelect_UserImage(),
-        },
-      },
-      vehicle: {
-        include: {
-          vehicleType: {
-            select: {
-              code: true,
-              nameKey: true,
-              icon: true,
-            },
-          },
-        },
-      },
-      completedBy: {
-        select: {
-          id: true,
-          name: true,
-          ...this.fileTransformer.DBSelect_UserImage(),
-        },
-      },
-    };
   }
 
   toBaseTodo(baseTodo: DB_baseTodo): BaseTodo {
@@ -96,10 +65,7 @@ export class TodoFormatterService {
           }
         : null,
       date: todo.completedAt_date,
-      odometer: this.unitConversion.getOdometerDataByType(
-        todo.vehicle.odometerType === 'HOUR' ? todo.completedAt_hour || 0 : todo.completedAt_km || 0,
-        todo.vehicle.odometerType,
-      ),
+      odometer: this.unitConversion.getOdometerDataByType(todo.completedAt_odometer, todo.vehicle.odometerType),
     };
   }
 
@@ -127,29 +93,21 @@ export class TodoFormatterService {
 
   formatDueOdometer(todo: Todo, vehicle: OdometerVehicle): BaseTodo['dueOdometer'] {
     // Check if todo has any odometer value set
-    if (!todo.dueOdometer_hour && !todo.dueOdometer_km) {
+    if (!todo.dueOdometer) {
       return null;
     }
 
-    const todoBaseOdometer = this.getTodoBaseOdometer(todo, vehicle);
-    const vehicleBaseOdometer = this.getVehicleBaseOdometer(vehicle);
+    const todoDueOdometer = todo.dueOdometer ?? 0;
+    const vehicleOdometer = vehicle.odometer ?? 0;
 
     return {
-      ...this.unitConversion.getOdometerDataByType(todoBaseOdometer, vehicle.odometerType),
-      overdue: vehicleBaseOdometer >= todoBaseOdometer,
-      remaining: todoBaseOdometer - vehicleBaseOdometer,
+      ...this.unitConversion.getOdometerDataByType(todoDueOdometer, vehicle.odometerType),
+      overdue: vehicleOdometer >= todoDueOdometer,
+      remaining: todoDueOdometer - vehicleOdometer,
     };
-  }
-
-  private getVehicleBaseOdometer(vehicle: OdometerVehicle): number {
-    return vehicle.odometerType === 'HOUR' ? vehicle.odometer_hour || 0 : vehicle.odometer_km || 0;
-  }
-
-  private getTodoBaseOdometer(todo: Todo, vehicle: OdometerVehicle): number {
-    return vehicle.odometerType === 'HOUR' ? todo.dueOdometer_hour || 0 : todo.dueOdometer_km || 0;
   }
 }
 
 export type DB_baseTodo = TodoGetPayload<{ include: ReturnType<TodoFormatterService['DB_include_baseTodo']> }>;
 
-type OdometerVehicle = Pick<Vehicle, 'odometerType' | 'odometer_km' | 'odometer_hour'>;
+type OdometerVehicle = Pick<Vehicle, 'odometerType' | 'odometer'>;

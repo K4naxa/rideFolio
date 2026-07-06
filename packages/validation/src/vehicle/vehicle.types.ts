@@ -111,8 +111,7 @@ export type VehicleDetails = {
   lifetimeStats: {
     totalFuelConsumed: number | null;
     totalCost: number | null;
-    totalTrackedDistance: number | null;
-    totalTrackedHours: number | null;
+    totalTrackedOdometer: TConversionResult | null;
   };
 
   counts: {
