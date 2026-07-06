@@ -46,12 +46,31 @@ export class RefillsService {
     const { previousRefill, nextRefill } = await this.refillRepository.findAdjacentRefills(vehicle.id, refillData.date);
     this.refillValidation.validateOdometerValue(normalizedOdometer, previousRefill, nextRefill, isOdometerHourly);
 
+    // 3. Calculate consumption values for the new refill
+    // Returns consumption values and validFuel amount and valid units
+    const consumptionResult = await this.refillConsumption.calculateRefillConsumption(
+      refillData,
+      normalizedOdometer,
+      fuelLiters,
+      isOdometerHourly,
+    );
+
     const createdRefill = await this.prisma.$transaction(async (tx) => {
+      // OLD
       const currentConsumptionResult = refillData.fullRefill
         ? await this.calculateConsumption(tx, refillData, normalizedOdometer, fuelLiters, isOdometerHourly)
         : null;
 
-      // Create a new refill
+      // Get snapshot of old values before creating the new one
+      // used to recalculate monthly statistics delta values
+      const oldNextFullRefill = await this.getNextFullRefillSnaphot({
+        tx: tx,
+        vehicleId: refillData.vehicleId,
+        date: refillData.date,
+        vehicle,
+      });
+
+      // 1. Create the new refill
       const newRefill = await tx.refill.create({
         data: {
           vehicleId: refillData.vehicleId,
@@ -65,21 +84,13 @@ export class RefillsService {
           pricePerUnit: refillData.pricePerUnit,
           costTotal: refillData.costTotal,
           notes: refillData.notes,
-          consumption_L_per_100km: isOdometerHourly ? null : currentConsumptionResult?.consumption,
-          consumption_L_per_hour: isOdometerHourly ? currentConsumptionResult?.consumption : null,
+          ...consumptionResult.consumptions,
         },
         select: this.refillTransformer.DB_refill_select(),
       });
 
       // Recalculate next refills consumption if it exists
       let updatedNextRefillConsumption: ConsumptionResult = null;
-
-      const oldNextFullRefill = await this.getNextFullRefillSnaphot({
-        tx: tx,
-        vehicleId: refillData.vehicleId,
-        date: refillData.date,
-        vehicle,
-      });
 
       if (oldNextFullRefill) {
         // If the next full refill exists, we need to recalculate the updated consumption
