@@ -22,7 +22,7 @@ export function useRefillCreate() {
 
           const newOdometer = variables.odometer as number | null;
           const currentOdometer = vehicle.vehicleData.odometerData?.value;
-          const isLatestRefill = newOdometer != null && (currentOdometer == null || newOdometer > currentOdometer);
+          const isLatestRefill = newOdometer != null && (currentOdometer == null || newOdometer >= currentOdometer);
 
           if (!isLatestRefill) return vehicle;
 
