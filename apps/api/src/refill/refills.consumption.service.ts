@@ -30,8 +30,9 @@ export class RefillsConsumptionService {
     fuelLiters: number,
     tx?: Prisma.TransactionClient,
   ): Promise<ConsumptionResult> {
-    // Return null if the refill is not a full refill
-    if (!refill.fullRefill) return this.nullResult;
+    // Return null if the refill is not a full refill or it has previous refill marked as missed
+    const hasMissed = refill.skippedRefill;
+    if (!refill.fullRefill || hasMissed) return this.nullResult;
 
     const previousFullRefill = await this.refillsRepo.findPreviousFullRefill(refill.vehicleId, refill.date, tx);
 
