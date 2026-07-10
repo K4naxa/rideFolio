@@ -22,10 +22,10 @@ export class TimelineService {
   async getTimeline(session: UserSession, query: TimelineQueryInput): Promise<TimelineResponse> {
     const { vehicleId, cursor, limit = 20, eventTypes, startDate, endDate } = query;
 
-    let vehicles: string[] = [];
+    let vehicles: string[];
 
     if (vehicleId) {
-      // If vehicle id is provided > validate users access
+      // If vehicle id is provided > validate users' access
       await this.authValidation.hasAccessToVehicle(session.user.id, vehicleId);
       vehicles = [vehicleId];
     } else {
@@ -66,7 +66,7 @@ export class TimelineService {
             ...(endDate && { lte: endDate }),
           },
         },
-        select: this.refillTransformer.DB_refill_select(),
+        include: this.refillTransformer.DB_refill_include(),
         orderBy: { date: 'desc' },
         take: limit,
       });

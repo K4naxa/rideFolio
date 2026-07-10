@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { AppBadRequestException } from '../exceptions';
 import { Refill } from 'prisma/generated/client';
 
@@ -11,19 +11,12 @@ export class RefillsValidationService {
    * @param normalizedOdometer
    * @param previousRefill
    * @param nextRefill
-   * @param isHourly
    */
-  validateOdometerValue(
-    normalizedOdometer: number,
-    previousRefill: Refill | null,
-    nextRefill: Refill | null,
-    isHourly: boolean,
-  ): void {
+  validateOdometerValue(normalizedOdometer: number, previousRefill: Refill | null, nextRefill: Refill | null): void {
     if (!previousRefill && !nextRefill) return;
 
-    const minValue = previousRefill ? this.getOdometerValue(previousRefill, isHourly) : null;
-
-    const maxValue = nextRefill ? this.getOdometerValue(nextRefill, isHourly) : null;
+    const minValue = previousRefill ? previousRefill.odometer : null;
+    const maxValue = nextRefill ? nextRefill.odometer : null;
 
     const isBelowMin = minValue !== null && normalizedOdometer < minValue;
     const isAboveMax = maxValue !== null && normalizedOdometer > maxValue;
@@ -43,23 +36,5 @@ export class RefillsValidationService {
 
       throw AppBadRequestException.fieldError('odometer', message);
     }
-  }
-
-  /**
-   * Returns the correct odometer value from Refill based on the isHourly param.
-   * @param refill
-   * @param isHourly
-   */
-  getOdometerValue(refill: Refill, isHourly: boolean): number {
-    const value = refill.odometer;
-    if (value === null || value === undefined) {
-      Logger.error('odometer value is null', 'getOdometerValue', {
-        refill: refill,
-        isHourly: isHourly,
-      });
-      throw AppBadRequestException.unknown();
-    }
-
-    return value;
   }
 }

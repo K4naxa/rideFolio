@@ -10,19 +10,29 @@ export class RefillsRepository {
     vehicleId: string,
     dateTime: Date,
     tx?: Prisma.TransactionClient,
+    options?: {
+      excludeRefillId?: string;
+    },
   ): Promise<{
     previousRefill: Refill | null;
     nextRefill: Refill | null;
   }> {
     const transactionClient = tx ? tx : this.prisma;
-
     const previousRefill = await transactionClient.refill.findFirst({
-      where: { vehicleId, date: { lt: dateTime } },
+      where: {
+        vehicleId,
+        date: { lt: dateTime },
+        NOT: options?.excludeRefillId ? { id: options.excludeRefillId } : undefined,
+      },
       orderBy: { date: 'desc' },
     });
 
     const nextRefill = await transactionClient.refill.findFirst({
-      where: { vehicleId, date: { gt: dateTime } },
+      where: {
+        vehicleId,
+        date: { gt: dateTime },
+        NOT: options?.excludeRefillId ? { id: options.excludeRefillId } : undefined,
+      },
       orderBy: { date: 'asc' },
     });
 
@@ -50,6 +60,13 @@ export class RefillsRepository {
 
     if (!refill || (refill.skippedRefill && !refill.fullRefill)) return null;
     return refill;
+  }
+
+  async findLatestRefill(vehicleId: string, tx: Prisma.TransactionClient) {
+    return tx.refill.findFirst({
+      where: { vehicleId },
+      orderBy: { date: 'desc' },
+    });
   }
 
   /**

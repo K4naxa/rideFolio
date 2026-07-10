@@ -171,7 +171,6 @@ model Vehicle {
   odometer Float?
 
   // lastRefill Odometer (Used to validate new refills)
-
   lastRefillOdometer Float?
 
   // Tracked Units
@@ -182,7 +181,7 @@ model Vehicle {
   lifetimeTotalCost           Float? @default(0)
 
   lifetimeTotalValidFuelForConsumption_L Float? @default(0)
-  lifetimeTotalValidUnits Float? @default(0)
+  lifetimeTotalValidUnits                Float? @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -367,6 +366,11 @@ model Refill {
   // Consumption
   consumption_L_per_100km Float?
   consumption_L_per_hour  Float?
+
+  // Valid units are only given to refills that have a valid consumption calculation period.
+  // These are used instead of the actual Consumption value to make more dynamic consumption calculations easier without requiring to recalculate the valid values again
+  validUnits      Float?
+  validFuelVolume Float?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

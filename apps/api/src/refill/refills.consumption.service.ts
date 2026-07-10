@@ -1,55 +1,19 @@
 import { Injectable } from '@nestjs/common';
-import { calculateBaseConsumption } from '../utils/consumption-math.utils';
 import { RefillSchemaOutput } from '@repo/validation';
 import { Prisma, Refill } from 'prisma/generated/client';
 import { RefillsRepository } from './refills.repository.service';
-import { RefillsValidationService } from './refills.validation.service';
 
-type ConsumptionResult = {
-  consumptions: Pick<Refill, 'consumption_L_per_100km' | 'consumption_L_per_hour'>;
-  validFuel: number | null;
-  validUnits: number | null;
-};
+type ConsumptionResult = Pick<Refill, 'validUnits' | 'validFuelVolume'>;
 
 @Injectable()
 export class RefillsConsumptionService {
-  constructor(
-    private refillsRepo: RefillsRepository,
-    private refillValidation: RefillsValidationService,
-  ) {}
+  constructor(private refillsRepo: RefillsRepository) {}
 
-  private formatReturnConsumptions(
-    value: number | null,
-    isHourly: boolean,
-  ): Pick<Refill, 'consumption_L_per_100km' | 'consumption_L_per_hour'> {
-    if (!value)
-      return {
-        consumption_L_per_100km: null,
-        consumption_L_per_hour: null,
-      };
-
-    return {
-      consumption_L_per_100km: isHourly ? null : value,
-      consumption_L_per_hour: isHourly ? value : null,
-    };
-  }
-
-  calculatePeriodConsumption(periodUnits: number, periodFuelConsumed: number, isHourly: boolean): ConsumptionResult {
-    if (periodUnits <= 0)
-      return {
-        consumptions: this.formatReturnConsumptions(null, isHourly),
-        validFuel: null,
-        validUnits: null,
-      };
-
-    const consumption = calculateBaseConsumption(periodFuelConsumed, periodUnits, isHourly);
-
-    return {
-      consumptions: this.formatReturnConsumptions(consumption, isHourly),
-      validFuel: periodFuelConsumed,
-      validUnits: periodUnits,
-    };
-  }
+  // Used to return null if no valid values are found or if the refill is not a full refill
+  nullResult = {
+    validUnits: null,
+    validFuelVolume: null,
+  };
 
   /**
    * Returns the calculated consumption values for a refill if possible.
@@ -58,33 +22,21 @@ export class RefillsConsumptionService {
    * @param refill
    * @param odometerValue
    * @param fuelLiters
-   * @param isHourly
    * @param tx
    */
   async calculateRefillConsumption(
     refill: RefillSchemaOutput | Refill,
     odometerValue: number,
     fuelLiters: number,
-    isHourly: boolean,
     tx?: Prisma.TransactionClient,
   ): Promise<ConsumptionResult> {
     // Return null if the refill is not a full refill
-    if (!refill.fullRefill)
-      return {
-        consumptions: this.formatReturnConsumptions(null, isHourly),
-        validFuel: null,
-        validUnits: null,
-      };
+    if (!refill.fullRefill) return this.nullResult;
 
     const previousFullRefill = await this.refillsRepo.findPreviousFullRefill(refill.vehicleId, refill.date, tx);
 
     // Early return if no valid previous full refill was found
-    if (!previousFullRefill)
-      return {
-        consumptions: this.formatReturnConsumptions(null, isHourly),
-        validFuel: null,
-        validUnits: null,
-      };
+    if (!previousFullRefill) return this.nullResult;
 
     // Get all refills for the vehicle up to the previous full refill
     // We need the fuel volume total to calculate period consumption
@@ -98,52 +50,55 @@ export class RefillsConsumptionService {
     // calculate period total fuel volume
     const totalFuelVolume = periodRefills.reduce((sum: number, refill) => sum + refill.fuelAmount_L, 0) + fuelLiters;
     // Calculate period distance/hours
-    const totalUnits = odometerValue - this.refillValidation.getOdometerValue(previousFullRefill, isHourly);
+    const totalUnits = odometerValue - previousFullRefill.odometer;
 
     // calculate and return consumption
-    return this.calculatePeriodConsumption(totalUnits, totalFuelVolume, isHourly);
+    return {
+      validUnits: totalUnits,
+      validFuelVolume: totalFuelVolume,
+    };
   }
 
   /**
-   * Recalculates the consumption of an existing refill.
-   * Used to recalculate the existing refill when its consumption variables are changed.
-   * (New refill is created between this and the previous full refill)
-   * @param refill old refill to recalculate consumption for
-   * @param isHourly is the vehicles odometer hourly or distance driven
-   * @param tx optional transaction client to use for the query
+   * Recalculates the next full refill consumption values.
+   * Fetches the next full refill from the date and recalculates the consumption values.
+   * @param vehicleId
+   * @param date
+   * @param tx
    */
-  async recalculateRefillConsumption(
-    refill: Refill | null,
-    isHourly: boolean,
-    tx?: Prisma.TransactionClient,
-  ): Promise<ConsumptionResult> {
-    // Early return if no refill was found
-    if (!refill)
-      return { consumptions: this.formatReturnConsumptions(null, isHourly), validFuel: null, validUnits: null };
+  async recalculateNextFullRefill(vehicleId: string, date: Date, tx: Prisma.TransactionClient) {
+    const nextFullRefill = await this.refillsRepo.findNextFullRefillFromDate(vehicleId, date, tx);
+    if (!nextFullRefill) return;
 
-    const odometerValue = this.refillValidation.getOdometerValue(refill, isHourly);
-    const fuelLiters = refill.fuelAmount_L;
+    const newConsumptionValues = await this.calculateRefillConsumption(
+      nextFullRefill,
+      nextFullRefill.odometer,
+      nextFullRefill.fuelAmount_L,
+      tx,
+    );
 
-    return this.calculateRefillConsumption(refill, odometerValue, fuelLiters, isHourly, tx);
+    await tx.refill.update({
+      where: { id: nextFullRefill.id },
+      data: {
+        validUnits: newConsumptionValues.validUnits,
+        validFuelVolume: newConsumptionValues.validFuelVolume,
+      },
+    });
   }
 
-  calculateLifetimeStatDeltas(
-    currentConsumption: ConsumptionResult,
-    oldNextConsumption: ConsumptionResult,
-    newNextConsumption: ConsumptionResult,
-  ): {
-    validFuelDelta: number;
-    validUnitsDelta: number;
-  } {
-    const addedFuel = (currentConsumption.validFuel ?? 0) + (newNextConsumption.validFuel ?? 0);
-    const addedUnits = (currentConsumption.validUnits ?? 0) + (newNextConsumption.validUnits ?? 0);
+  async syncAffectedFullRefills(newRefill: Refill, tx: Prisma.TransactionClient) {
+    const nextFullRefillOrNull = await this.refillsRepo.findNextFullRefillFromDate(newRefill.vehicleId, newRefill.date);
+    if (!nextFullRefillOrNull) return;
 
-    const removedFuel = oldNextConsumption.validFuel ?? 0;
-    const removedUnits = oldNextConsumption.validUnits ?? 0;
-
-    return {
-      validFuelDelta: addedFuel - removedFuel,
-      validUnitsDelta: addedUnits - removedUnits,
-    };
+    if (newRefill.skippedRefill && !newRefill.fullRefill) {
+      // Invalidate the next full refill period
+      await tx.refill.update({
+        where: { id: nextFullRefillOrNull.id },
+        data: { validUnits: null, validFuelVolume: null },
+      });
+    } else {
+      // Whether it's a full or partial refill, recalculating the next one from scratch guarantees 100% accuracy
+      await this.recalculateNextFullRefill(newRefill.vehicleId, newRefill.date, tx);
+    }
   }
 }

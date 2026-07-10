@@ -59,7 +59,7 @@ export type VehicleType = {
   nameKey: string;
   icon: string | null;
 };
-export type TConversionResult = { value: number; unit: string; type: string };
+export type TConversionResult = { value: number; unit: string; type?: string };
 export type TOdometerData = {
   value: number | null;
   lifeTimeTracked: number | null;
