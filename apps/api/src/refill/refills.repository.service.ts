@@ -55,14 +55,14 @@ export class RefillsRepository {
   /**
    * Returns all refills between the given dates.
    * @param vehicleId
-   * @param from from what date to start the query
-   * @param to to what date to end the query
+   * @param laterDate from what date to start the query
+   * @param earlierDate to what date to end the query
    * @param tx
    */
   async getRefillsBetweenDates(
     vehicleId: string,
-    from: Date,
-    to: Date,
+    laterDate: Date,
+    earlierDate: Date,
     tx?: Prisma.TransactionClient,
   ): Promise<Pick<Refill, 'fuelAmount_L'>[]> {
     const transactionClient = tx ? tx : this.prisma;
@@ -70,7 +70,7 @@ export class RefillsRepository {
     return transactionClient.refill.findMany({
       where: {
         vehicleId,
-        date: { lt: from, gt: to },
+        date: { lt: laterDate, gt: earlierDate },
       },
       orderBy: { date: 'desc' },
       select: {
