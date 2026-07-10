@@ -2,21 +2,31 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
   "tasks": {
+    "generate": {
+      "outputs": ["prisma/generated/client/**"]
+    },
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**"]
     },
-    "test": {},
-    "test:watch": {},
-    "test:e2e": {},
+    "test": {
+      "dependsOn": ["generate"]
+    },
+    "test:watch": {
+      "dependsOn": ["generate"]
+    },
+    "test:e2e": {
+      "dependsOn": ["generate"]
+    },
     "lint": {
       "dependsOn": ["^lint"]
     },
     "check-types": {
-      "dependsOn": ["^check-types"]
+      "dependsOn": ["^check-types", "generate"]
     },
     "dev": {
+      "dependsOn": ["generate"],
       "cache": false,
       "persistent": true
     },

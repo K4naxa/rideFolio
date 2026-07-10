@@ -16,7 +16,6 @@ import { RefillsService } from './refills.service';
 export class RefillsController {
   constructor(private refillService: RefillsService) {}
 
-  // ** REFILL **
   @Post()
   async createRefill(
     @Session() SessionUser: UserSession,

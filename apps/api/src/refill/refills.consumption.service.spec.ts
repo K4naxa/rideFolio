@@ -1,0 +1,209 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { RefillsConsumptionService } from './refills.consumption.service';
+import { RefillsRepository } from './refills.repository.service';
+import { RefillsValidationService } from './refills.validation.service';
+
+describe('RefillsConsumptionService', () => {
+  let service: RefillsConsumptionService;
+
+  let mockRefillsRepo: {
+    findPreviousFullRefill: jest.Mock;
+    getRefillsBetweenDates: jest.Mock;
+    findNextFullRefillFromDate: jest.Mock;
+  };
+  let mockValidationService: any;
+  let mockTx: any; // Used to spy on Prisma transaction updates
+
+  beforeEach(async () => {
+    mockRefillsRepo = {
+      findPreviousFullRefill: jest.fn(),
+      getRefillsBetweenDates: jest.fn(),
+      findNextFullRefillFromDate: jest.fn(),
+    };
+
+    mockValidationService = {};
+
+    // Mock a basic Prisma transaction client with an update method we can spy on
+    mockTx = {
+      refill: {
+        update: jest.fn(),
+      },
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        RefillsConsumptionService,
+        { provide: RefillsRepository, useValue: mockRefillsRepo },
+        { provide: RefillsValidationService, useValue: mockValidationService },
+      ],
+    }).compile();
+
+    service = module.get<RefillsConsumptionService>(RefillsConsumptionService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  // =====================================================================
+  // 1. Core Consumption Calculations (calculateRefillConsumption)
+  // =====================================================================
+  describe('calculateRefillConsumption', () => {
+    it('should return nulls if the new refill is a partial refill', async () => {
+      const partialRefill = { fullRefill: false } as any;
+      const result = await service.calculateRefillConsumption(partialRefill, 1000, 50, mockTx);
+
+      expect(result).toEqual({ validUnits: null, validFuelVolume: null });
+      expect(mockRefillsRepo.findPreviousFullRefill).not.toHaveBeenCalled();
+    });
+
+    it('should return nulls if there is no previous full refill available at all', async () => {
+      const fullRefill = { fullRefill: true, vehicleId: 'v1', date: new Date() } as any;
+      mockRefillsRepo.findPreviousFullRefill.mockResolvedValue(null);
+
+      const result = await service.calculateRefillConsumption(fullRefill, 1000, 50, mockTx);
+      expect(result).toEqual({ validUnits: null, validFuelVolume: null });
+    });
+
+    it('should return nulls if the previous hit was a skipped refill (repo returns null)', async () => {
+      // If the user forgot to log a refill, the chain is broken. The repository logic
+      // returns null in this scenario, so the service should correctly output nulls.
+      const fullRefill = { fullRefill: true, vehicleId: 'v1', date: new Date() } as any;
+      mockRefillsRepo.findPreviousFullRefill.mockResolvedValue(null);
+
+      const result = await service.calculateRefillConsumption(fullRefill, 1000, 50, mockTx);
+      expect(result).toEqual({ validUnits: null, validFuelVolume: null });
+    });
+
+    it('should correctly calculate a normal creation (full refill back-to-back with no partials)', async () => {
+      const newRefill = { fullRefill: true, vehicleId: 'v1', date: new Date('2026-07-10') } as any;
+      const prevRefill = { date: new Date('2026-07-01'), odometer: 10000 } as any;
+
+      mockRefillsRepo.findPreviousFullRefill.mockResolvedValue(prevRefill);
+      mockRefillsRepo.getRefillsBetweenDates.mockResolvedValue([]); // No intermediate refills
+
+      const result = await service.calculateRefillConsumption(newRefill, 10500, 40, mockTx);
+
+      expect(result).toEqual({ validUnits: 500, validFuelVolume: 40 });
+    });
+
+    it('should correctly calculate taking intermediate partial refills into account', async () => {
+      const newRefill = { fullRefill: true, vehicleId: 'v1', date: new Date('2026-07-10') } as any;
+      const prevRefill = { date: new Date('2026-07-01'), odometer: 10000 } as any;
+
+      mockRefillsRepo.findPreviousFullRefill.mockResolvedValue(prevRefill);
+      mockRefillsRepo.getRefillsBetweenDates.mockResolvedValue([{ fuelAmount_L: 10 }, { fuelAmount_L: 15 }]); // 25L of un-tracked fuel from partials
+
+      const result = await service.calculateRefillConsumption(newRefill, 10600, 40, mockTx);
+
+      // 10600 - 10000 = 600 units. 10 + 15 + 40 = 65 liters.
+      expect(result).toEqual({ validUnits: 600, validFuelVolume: 65 });
+    });
+  });
+
+  // =====================================================================
+  // 2. Recalculating Next Full Refill (recalculateNextFullRefill)
+  //    (Simulates what happens during Edit or Delete)
+  // =====================================================================
+  describe('recalculateNextFullRefill', () => {
+    it('should exit early and do nothing if no next full refill exists', async () => {
+      mockRefillsRepo.findNextFullRefillFromDate.mockResolvedValue(null);
+
+      await service.recalculateNextFullRefill('v1', new Date(), mockTx);
+
+      expect(mockTx.refill.update).not.toHaveBeenCalled();
+    });
+
+    it('should accurately calculate and update the database for the next full refill', async () => {
+      const nextRefill = {
+        id: 'next-1',
+        fullRefill: true,
+        vehicleId: 'v1',
+        date: new Date('2026-08-01'),
+        odometer: 11000,
+        fuelAmount_L: 50,
+      } as any;
+      const prevRefill = { date: new Date('2026-07-01'), odometer: 10000 } as any; // The refill we just edited
+
+      mockRefillsRepo.findNextFullRefillFromDate.mockResolvedValue(nextRefill);
+
+      // We spy on the service's own method so we don't have to duplicate the logic setup
+      jest.spyOn(service, 'calculateRefillConsumption').mockResolvedValue({ validUnits: 1000, validFuelVolume: 60 });
+
+      await service.recalculateNextFullRefill('v1', prevRefill.date, mockTx);
+
+      expect(mockTx.refill.update).toHaveBeenCalledWith({
+        where: { id: 'next-1' },
+        data: { validUnits: 1000, validFuelVolume: 60 },
+      });
+    });
+  });
+
+  // =====================================================================
+  // 3. Syncing Affected Refills (syncAffectedFullRefills)
+  //    (Simulates what happens during Creation)
+  // =====================================================================
+  describe('syncAffectedFullRefills', () => {
+    it('should do nothing if inserted at the end of the timeline (no next full refill)', async () => {
+      const newRefill = { vehicleId: 'v1', date: new Date(), fullRefill: true } as any;
+      mockRefillsRepo.findNextFullRefillFromDate.mockResolvedValue(null);
+
+      await service.syncAffectedFullRefills(newRefill, mockTx);
+
+      expect(mockTx.refill.update).not.toHaveBeenCalled();
+    });
+
+    it('should invalidate the next full refill if the newly inserted refill is a SKIPPED refill (not full)', async () => {
+      const newRefill = { vehicleId: 'v1', date: new Date(), skippedRefill: true, fullRefill: false } as any;
+      const nextRefill = { id: 'next-1', fullRefill: true } as any;
+
+      mockRefillsRepo.findNextFullRefillFromDate.mockResolvedValue(nextRefill);
+
+      await service.syncAffectedFullRefills(newRefill, mockTx);
+
+      // It should instantly set the next full refill's consumption to nulls
+      expect(mockTx.refill.update).toHaveBeenCalledWith({
+        where: { id: 'next-1' },
+        data: { validUnits: null, validFuelVolume: null },
+      });
+    });
+
+    it('should trigger a recalculation if the newly inserted refill is a FULL refill', async () => {
+      const newRefill = {
+        vehicleId: 'v1',
+        date: new Date('2026-07-10'),
+        fullRefill: true,
+        skippedRefill: false,
+      } as any;
+      const nextRefill = { id: 'next-1', fullRefill: true } as any;
+
+      mockRefillsRepo.findNextFullRefillFromDate.mockResolvedValue(nextRefill);
+
+      // Spy on the recalculator to ensure it gets called
+      const recalculateSpy = jest.spyOn(service, 'recalculateNextFullRefill').mockResolvedValue();
+
+      await service.syncAffectedFullRefills(newRefill, mockTx);
+
+      expect(recalculateSpy).toHaveBeenCalledWith('v1', newRefill.date, mockTx);
+      expect(mockTx.refill.update).not.toHaveBeenCalled(); // The spy intercepted it, which is correct
+    });
+
+    it('should trigger a recalculation if the newly inserted refill is a PARTIAL refill', async () => {
+      const newRefill = {
+        vehicleId: 'v1',
+        date: new Date('2026-07-10'),
+        fullRefill: false,
+        skippedRefill: false,
+      } as any;
+      const nextRefill = { id: 'next-1', fullRefill: true } as any;
+
+      mockRefillsRepo.findNextFullRefillFromDate.mockResolvedValue(nextRefill);
+
+      const recalculateSpy = jest.spyOn(service, 'recalculateNextFullRefill').mockResolvedValue();
+
+      await service.syncAffectedFullRefills(newRefill, mockTx);
+
+      expect(recalculateSpy).toHaveBeenCalledWith('v1', newRefill.date, mockTx);
+    });
+  });
+});

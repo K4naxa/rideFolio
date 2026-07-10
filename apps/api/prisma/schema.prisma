@@ -31,7 +31,6 @@ enum DistanceConsumptionType {
   GALLONS_PER_100_MILES
   MILES_PER_GALLON
   KILOMETERS_PER_GALLON
-  GALLONS_PER_LITER
 }
 
 enum TimeConsumptionTypes {
@@ -155,8 +154,8 @@ model Vehicle {
   type        String
   vehicleType VehicleType @relation(fields: [type], references: [code], onDelete: Cascade)
 
-  odometerType OdometerType
   fuelType     FuelType
+  odometerType OdometerType
   make         String?      @default("")
   model        String?      @default("")
   year         Int?
@@ -172,7 +171,6 @@ model Vehicle {
   odometer Float?
 
   // lastRefill Odometer (Used to validate new refills)
-
   lastRefillOdometer Float?
 
   // Tracked Units
@@ -183,8 +181,7 @@ model Vehicle {
   lifetimeTotalCost           Float? @default(0)
 
   lifetimeTotalValidFuelForConsumption_L Float? @default(0)
-
-  lifetimeTotalValidUnits Float? @default(0)
+  lifetimeTotalValidUnits                Float? @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -193,7 +190,6 @@ model Vehicle {
   groups            GroupVehicle[]
   refills           Refill[]
   maintenances      Maintenance[]
-  monthlyStatistics VehicleMonthlyStatistics[]
   todos             Todo[]
   notes             Note[]
   shoppingListItems ShoppingListItem[]
@@ -284,31 +280,6 @@ model Notification {
   @@index([userId, isRead])
 }
 
-model VehicleMonthlyStatistics {
-  id String @id @default(cuid())
-
-  vehicleId String
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  // The specific month and year for this statistic record
-  year  Int
-  month Int // 1 for January, 12 for December
-
-  // Totals used ONLY for accurate consumption calculation this month
-  monthlyValidUnits                Float @default(0)
-  monthlyValidFuelForConsumption_L Float @default(0)
-
-  // shared
-  totalFuelConsumed_L  Float @default(0)
-  totalFuelCost        Float @default(0)
-  totalMaintenanceCost Float @default(0)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([vehicleId, year, month])
-}
-
 // VEHICLE LOGS
 
 model Todo {
@@ -395,6 +366,11 @@ model Refill {
   // Consumption
   consumption_L_per_100km Float?
   consumption_L_per_hour  Float?
+
+  // Valid units are only given to refills that have a valid consumption calculation period.
+  // These are used instead of the actual Consumption value to make more dynamic consumption calculations easier without requiring to recalculate the valid values again
+  validUnits      Float?
+  validFuelVolume Float?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

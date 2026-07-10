@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { UnitConversionService } from '../../utils/unit-conversion.service';
-import { RefillSelect } from '../../../prisma/generated/models/Refill';
-import { Prisma, Refill, User, Vehicle } from '../../../prisma/generated/client';
+import { UnitConversionService } from '../utils/unit-conversion.service';
+import { RefillSelect } from '../../prisma/generated/models/Refill';
+import { Prisma, Refill, User, Vehicle } from '../../prisma/generated/client';
 import { FileTransformerService } from 'src/media/files/file-transformer.service';
 import { ConsumptionChartValue, TRefillForClient } from '@repo/validation';
 
@@ -12,19 +12,8 @@ export class RefillsTransformerService {
     private readonly fileTransformer: FileTransformerService,
   ) {}
 
-  DB_refill_select() {
+  DB_refill_include() {
     return {
-      id: true,
-      date: true,
-      odometer: true,
-      fullRefill: true,
-      skippedRefill: true,
-      fuelAmount_L: true,
-      pricePerUnit: true,
-      costTotal: true,
-      consumption_L_per_100km: true,
-      consumption_L_per_hour: true,
-      notes: true,
       user: {
         select: {
           id: true,
@@ -42,7 +31,7 @@ export class RefillsTransformerService {
   }
 
   toConsumptionChartValues(
-    refills: Pick<Refill, 'date' | 'consumption_L_per_hour' | 'consumption_L_per_100km'>[],
+    refills: Pick<Refill, 'date' | 'validFuelVolume' | 'validUnits'>[],
     odometerType: Vehicle['odometerType'],
     user: Pick<User, 'volumeUnit' | 'consumptionUnitCode_distance' | 'consumptionUnitCode_hour'>,
   ): ConsumptionChartValue[] {
@@ -50,12 +39,9 @@ export class RefillsTransformerService {
     const userConsumptionUnit = isVehicleHourly ? user.consumptionUnitCode_hour : user.consumptionUnitCode_distance;
 
     return refills.map((refill) => {
-      const consumptionBaseValue = isVehicleHourly ? refill.consumption_L_per_hour : refill.consumption_L_per_100km;
-      const hourOrDistance = isVehicleHourly ? 'HOUR' : 'DISTANCE';
-
       return {
         date: refill.date,
-        consumption: this.unitConversion.getConsumptionData(consumptionBaseValue, userConsumptionUnit, hourOrDistance),
+        consumption: this.unitConversion.getConsumptionData(refill, userConsumptionUnit),
       };
     });
   }
@@ -66,8 +52,6 @@ export class RefillsTransformerService {
   ): TRefillForClient {
     const isVehicleHourly = refill.vehicle.odometerType === 'HOUR';
     const userConsumptionUnit = isVehicleHourly ? user.consumptionUnitCode_hour : user.consumptionUnitCode_distance;
-    const consumptionBaseValue = isVehicleHourly ? refill.consumption_L_per_hour : refill.consumption_L_per_100km;
-    const hourOrDistance = isVehicleHourly ? 'HOUR' : 'DISTANCE';
 
     return {
       id: refill.id,
@@ -75,13 +59,13 @@ export class RefillsTransformerService {
       fullRefill: refill.fullRefill,
       skippedRefill: refill.skippedRefill,
       notes: refill.notes,
-      vehicleId: refill.vehicle.id,
+      vehicleId: refill.vehicleId,
       pricePerUnit: refill.pricePerUnit,
       costTotal: refill.costTotal,
 
-      fuelVolume: this.unitConversion.getVolumeDataByUnitType(refill.fuelAmount_L, user.volumeUnit),
+      fuelVolume: this.unitConversion.getVolumeDataByType(refill.fuelAmount_L, user.volumeUnit),
       odometer: this.unitConversion.getOdometerDataByType(refill.odometer, refill.vehicle.odometerType),
-      consumption: this.unitConversion.getConsumptionData(consumptionBaseValue, userConsumptionUnit, hourOrDistance),
+      consumption: this.unitConversion.getConsumptionData(refill, userConsumptionUnit),
       creator: refill.user
         ? {
             id: refill.user.id,
@@ -94,5 +78,5 @@ export class RefillsTransformerService {
 }
 
 export type DB_ClientRefill = Prisma.RefillGetPayload<{
-  select: ReturnType<RefillsTransformerService['DB_refill_select']>;
+  include: ReturnType<RefillsTransformerService['DB_refill_include']>;
 }>;

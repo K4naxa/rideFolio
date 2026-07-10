@@ -7,6 +7,7 @@ on:
 # Global env vars for all jobs
 env:
   VITE_API_URL: http://localhost:3101
+  DATABASE_URL: "postgresql://user:password@localhost/dummy"
 
 
 concurrency:
@@ -68,6 +69,9 @@ jobs:
 
      - name: Install Playwright Browser for component tests
        run: pnpm --filter web exec playwright install --with-deps chromium
+
+     - name: Generate Prisma Client
+       run: pnpm --filter api exec prisma generate
 
     # Built instantly from the quality jobs turbo cache
      - name: Build packages
