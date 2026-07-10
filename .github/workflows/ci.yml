@@ -7,6 +7,7 @@ on:
 # Global env vars for all jobs
 env:
   VITE_API_URL: http://localhost:3101
+  DATABASE_URL: "postgresql://user:password@localhost/dummy"
 
 
 concurrency:
