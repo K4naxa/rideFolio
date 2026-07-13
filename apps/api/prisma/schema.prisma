@@ -353,10 +353,6 @@ model Refill {
   costTotal    Float?
   notes        String?
 
-  // Consumption
-  consumption_L_per_100km Float?
-  consumption_L_per_hour  Float?
-
   // Valid units are only given to refills that have a valid consumption calculation period.
   // These are used instead of the actual Consumption value to make more dynamic consumption calculations easier without requiring to recalculate the valid values again
   validUnits      Float?
