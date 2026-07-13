@@ -132,7 +132,7 @@ const totalEntries = computed(() => {
           <DetailRow
             v-if="details.lifetimeStats.totalFuelConsumed"
             label="Total consumed fuel"
-            :value="`${details.lifetimeStats.totalFuelConsumed.toLocaleString(undefined, { maximumFractionDigits: 1 })} L`"
+            :value="`${details.lifetimeStats.totalFuelConsumed.value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${details.lifetimeStats.totalFuelConsumed.unit}`"
           />
           <DetailRow
             v-if="details.lifetimeStats.totalCost"
