@@ -59,10 +59,13 @@ export type VehicleType = {
   nameKey: string;
   icon: string | null;
 };
-export type TConversionResult = { value: number; unit: string; type?: string };
+export type TConversionResult = {
+  value: number | null;
+  unit: string;
+  type?: string;
+};
 export type TOdometerData = {
   value: number | null;
-  lifeTimeTracked: number | null;
   lastRefillValue: number | null;
   unit: TOdometerTypeShort;
   type: OdometerTypeCode;
@@ -102,17 +105,19 @@ export type TAccessibleVehicle = {
 };
 
 export type TVehicleOwner = { id: string; name: string };
+export type VehicleLifetimeStats = {
+  totalFuelConsumed: TConversionResult;
+  totalCost: number | null;
+  totalTrackedOdometer: TConversionResult | null;
+  consumption: TConversionResult | null;
+};
 
 export type VehicleDetails = {
   vehicle: BasicVehicle;
   owner: TVehicleOwner;
   createdAt: string;
 
-  lifetimeStats: {
-    totalFuelConsumed: number | null;
-    totalCost: number | null;
-    totalTrackedOdometer: TConversionResult | null;
-  };
+  lifetimeStats: VehicleLifetimeStats;
 
   counts: {
     refills: number;

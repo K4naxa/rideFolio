@@ -112,7 +112,7 @@ export class UnitConversionService {
     const hasValidData = units > 0 && liters > 0;
 
     return {
-      value: hasValidData ? this.formatValue(strategy.calculate()) : 0,
+      value: hasValidData ? this.formatValue(strategy.calculate()) : null,
       unit: strategy.unit,
     };
   }
