@@ -10,15 +10,15 @@ import type { NavigationMenuItem } from "@nuxt/ui";
 import { useScrollShadow } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useVehicleByIdQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
-import { isAxiosError } from "axios";
+import { isResourceUnavailableError } from "@/lib/api.ts";
 import VehicleNotFound from "./components/VehicleNotFound.vue";
 
 const { currentVehicleId, currentVehicle } = useCurrentVehicle();
 
-// Validate that the user has access to the vehicle and the server doesn't return 404.
+// Validate that the user has access to the vehicle and the server doesn't reject the id.
 // Pass the ref, not its value — the layout is reused when switching between vehicles.
 const { error } = useVehicleByIdQuery(currentVehicleId);
-const isVehicleNotFound = computed(() => isAxiosError(error.value) && error.value.response?.status === 404);
+const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value));
 
 const VEHICLE_TABS = computed<NavigationMenuItem[]>(() => [
   {

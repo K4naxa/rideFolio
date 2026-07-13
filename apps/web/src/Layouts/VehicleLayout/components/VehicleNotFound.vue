@@ -6,7 +6,7 @@ import { RouterLink } from "vue-router";
 </script>
 
 <template>
-  <Empty class="min-h-[60svh]">
+  <Empty data-testid="vehicle-not-found" class="min-h-[60svh]">
     <EmptyContent>
       <EmptyMedia variant="icon">
         <Icon name="carFront" class="text-muted-foreground" />
