@@ -107,14 +107,6 @@ export class MaintenanceService {
       await tx.maintenancePart.createMany({
         data: partsToCreate,
       });
-
-      if (maintenanceData.totalCost && maintenanceData.totalCost > 0) {
-        // Update vehicle lifetime total cost
-        await tx.vehicle.update({
-          where: { id: maintenanceData.vehicleId },
-          data: { lifetimeTotalCost: { increment: maintenanceData.totalCost } },
-        });
-      }
     });
   }
 
@@ -126,17 +118,7 @@ export class MaintenanceService {
 
     if (!maintenance) throw new AppNotFoundException();
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.maintenance.delete({ where: { id: maintenanceId } });
-
-      if (maintenance.costTotal && maintenance.costTotal > 0) {
-        // Reverse vehicle lifetime total cost
-        await tx.vehicle.update({
-          where: { id: maintenance.vehicleId },
-          data: { lifetimeTotalCost: { decrement: maintenance.costTotal } },
-        });
-      }
-    });
+    await this.prisma.maintenance.delete({ where: { id: maintenanceId } });
   }
   // TODO: Update maintenance
 }

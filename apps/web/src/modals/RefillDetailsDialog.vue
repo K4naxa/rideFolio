@@ -80,7 +80,7 @@ function handleEdit() {
               Odometer
             </span>
             <span class="text-foreground inline-flex items-baseline gap-1 text-base font-semibold tracking-tight">
-              {{ refill.odometer.value.toLocaleString() }}
+              {{ refill.odometer.value?.toLocaleString() ?? "N/A" }}
               <span class="text-muted-foreground text-xs font-medium">{{ refill.odometer.unit }}</span>
             </span>
           </div>

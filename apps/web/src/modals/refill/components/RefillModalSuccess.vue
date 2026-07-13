@@ -10,7 +10,7 @@ const props = defineProps<{
 
 const { currencySymbol } = useCurrentUser();
 
-const hasConsumption = computed(() => !!props.refill.consumption && props.refill.consumption.value > 0);
+const hasConsumption = computed(() => !!props.refill.consumption?.value);
 
 const consumptionContextMessage = computed(() => {
   if (!props.refill) return "";
@@ -86,7 +86,7 @@ const consumptionContextMessage = computed(() => {
         <span
           class="text-foreground inline-flex items-baseline gap-1.5 text-lg leading-none font-medium tracking-tight"
         >
-          {{ props.refill.odometer.value.toLocaleString() }}
+          {{ props.refill.odometer.value?.toLocaleString() ?? "N/A" }}
           <span class="text-muted-foreground text-xs font-medium">{{ props.refill.odometer.unit }}</span>
         </span>
       </div>
@@ -102,7 +102,7 @@ const consumptionContextMessage = computed(() => {
           Odometer
         </span>
         <span class="text-foreground inline-flex items-baseline gap-1 text-sm font-semibold tracking-tight">
-          {{ props.refill.odometer.value.toLocaleString() }}
+          {{ props.refill.odometer.value?.toLocaleString() ?? "N/A" }}
           <span class="text-muted-foreground text-xs font-medium">{{ props.refill.odometer.unit }}</span>
         </span>
       </div>

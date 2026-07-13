@@ -30,7 +30,7 @@ const {
   refetch,
 } = useVehicleConsumptionChart(currentVehicleId, chartFilter);
 
-const averageConsumption = useAverage(() => chartData.value?.map((entry) => entry.consumption.value) || []);
+const averageConsumption = useAverage(() => chartData.value?.map((entry) => entry.consumption.value!) || []);
 const avgConsumptionDisplay = computed(() => (chartData.value?.length ? averageConsumption.value.toFixed(1) : null));
 </script>
 

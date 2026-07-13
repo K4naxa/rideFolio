@@ -69,7 +69,7 @@ function handleEdit() {
               Odometer
             </span>
             <span class="text-foreground inline-flex items-baseline gap-1 text-base font-medium tracking-tight">
-              {{ maintenance.odometerData.value.toLocaleString() }}
+              {{ maintenance.odometerData.value?.toLocaleString() ?? "N/A" }}
               <span class="text-muted-foreground text-xs font-medium">{{ maintenance.odometerData.unit }}</span>
             </span>
           </div>
