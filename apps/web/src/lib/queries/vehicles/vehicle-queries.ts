@@ -1,4 +1,4 @@
-import { fetchApi } from "@/lib/api";
+import { fetchApi, isResourceUnavailableError } from "@/lib/api";
 import { useAuth } from "@/lib/authClient";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { handleEmpty } from "@/lib/queries/util";
@@ -29,6 +29,9 @@ export function useVehicleByIdQuery(vehicleId: MaybeRef<string | undefined>) {
     queryKey: computed(() => queryKeys.vehicles.byId(handleEmpty(vehicleId))),
     queryFn: async () => await fetchApi<BasicVehicle>(`vehicles/by-id/${unref(vehicleId)}`),
     enabled: computed(() => !!unref(vehicleId)),
+    // A missing/unshared vehicle or a malformed id won't fix itself — retrying would only keep
+    // VehicleLayout in a loading state for seconds before it can show the not-found view.
+    retry: (failureCount, error) => !isResourceUnavailableError(error) && failureCount < 3,
   });
 }
 

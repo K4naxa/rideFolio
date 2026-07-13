@@ -1,5 +1,18 @@
-import axios, { AxiosError, type AxiosRequestConfig } from "axios";
+import axios, { AxiosError, type AxiosRequestConfig, isAxiosError } from "axios";
 import { useToast } from "@nuxt/ui/composables";
+
+/**
+ * True when the server says a resource isn't available to this user.
+ *
+ * 404 covers both "doesn't exist" and "not shared with you" — the API returns the same
+ * NOT_FOUND_OR_ACCESS_DENIED for both on purpose, so it never leaks which one it was.
+ * 400 covers an id that isn't a valid cuid, which only happens when the URL is malformed.
+ * All three are the same story to the user: this thing isn't there for you.
+ */
+export function isResourceUnavailableError(error: unknown): boolean {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  return status === 404 || status === 400;
+}
 
 export interface ApiError {
   code: string;

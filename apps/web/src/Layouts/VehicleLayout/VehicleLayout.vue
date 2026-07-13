@@ -9,8 +9,16 @@ import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import type { NavigationMenuItem } from "@nuxt/ui";
 import { useScrollShadow } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { useVehicleByIdQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { isResourceUnavailableError } from "@/lib/api.ts";
+import VehicleNotFound from "./components/VehicleNotFound.vue";
 
 const { currentVehicleId, currentVehicle } = useCurrentVehicle();
+
+// Validate that the user has access to the vehicle and the server doesn't reject the id.
+// Pass the ref, not its value — the layout is reused when switching between vehicles.
+const { error } = useVehicleByIdQuery(currentVehicleId);
+const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value));
 
 const VEHICLE_TABS = computed<NavigationMenuItem[]>(() => [
   {
@@ -47,12 +55,18 @@ const { style } = useScrollShadow(scrollEl, { orientation: "horizontal" });
 
 <template>
   <MobileHeader :title="currentVehicle?.vehicleData.name" show-back back-to="/dashboard">
-    <template #actions>
+    <template #actions v-if="!isVehicleNotFound">
       <VehicleControls />
     </template>
   </MobileHeader>
 
-  <div class="flex min-w-0 flex-1 flex-col">
+  <!--
+         The vehicle is missing or no longer shared with the user. The server returns the same 404 for both
+          cases on purpose, so show one calm state instead of the hero and tabs full of failed requests.
+        -->
+  <UContainer v-if="isVehicleNotFound" class="flex flex-1 flex-col"> <VehicleNotFound /> </UContainer>
+
+  <div v-else class="flex min-w-0 flex-1 flex-col">
     <VehicleHero />
 
     <UContainer class="pb-0!">
