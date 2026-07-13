@@ -43,6 +43,27 @@ const totalEntries = computed(() => {
   const c = details.value.counts;
   return c.refills + c.maintenances + c.todos + c.notes + c.shoppingItems;
 });
+
+// Lifetime stats:
+const totalConsumedFuel = computed(() => {
+  if (!details.value?.lifetimeStats.totalFuelConsumed.value) return "N/A";
+  return `${details.value.lifetimeStats.totalFuelConsumed.value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${details.value.lifetimeStats.totalFuelConsumed.unit}`;
+});
+
+const totalCost = computed(() => {
+  if (!details.value?.lifetimeStats.totalCost) return "N/A";
+  return `${details.value.lifetimeStats.totalCost.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${currencySymbol.value}`;
+});
+
+const totalTrackedOdometer = computed(() => {
+  if (!details.value?.lifetimeStats.totalTrackedOdometer.value) return "N/A";
+  return `${details.value.lifetimeStats.totalTrackedOdometer.value.toLocaleString(undefined, { maximumFractionDigits: 0 })} ${details.value.lifetimeStats.totalTrackedOdometer.unit}`;
+});
+
+const lifeTimeConsumption = computed(() => {
+  if (!details.value?.lifetimeStats.consumption.value) return "N/A";
+  return `${details.value.lifetimeStats.consumption.value.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${details.value.lifetimeStats.consumption.unit}`;
+});
 </script>
 
 <template>
@@ -119,31 +140,13 @@ const totalEntries = computed(() => {
       </section>
 
       <!-- Fuel & Cost Summary -->
-      <section
-        v-if="
-          details.lifetimeStats.totalFuelConsumed ||
-          details.lifetimeStats.totalCost ||
-          details.lifetimeStats.totalTrackedOdometer
-        "
-        class="flex flex-col gap-2"
-      >
+      <section class="flex flex-col gap-2">
         <SectionHeader>Consumption & Cost</SectionHeader>
         <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
-          <DetailRow
-            v-if="details.lifetimeStats.totalFuelConsumed"
-            label="Total consumed fuel"
-            :value="`${details.lifetimeStats.totalFuelConsumed.value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${details.lifetimeStats.totalFuelConsumed.unit}`"
-          />
-          <DetailRow
-            v-if="details.lifetimeStats.totalCost"
-            label="Total cost"
-            :value="`${currencySymbol}${details.lifetimeStats.totalCost.toLocaleString(undefined, { maximumFractionDigits: 2 })}`"
-          />
-          <DetailRow
-            v-if="details.lifetimeStats.totalTrackedOdometer"
-            label="Tracked for"
-            :value="`${details.lifetimeStats.totalTrackedOdometer.value.toLocaleString(undefined, { maximumFractionDigits: 0 })} ${details.lifetimeStats.totalTrackedOdometer.unit}`"
-          />
+          <DetailRow label="Total consumed fuel" :value="totalConsumedFuel" />
+          <DetailRow label="Total cost" :value="totalCost" />
+          <DetailRow label="Tracked for" :value="totalTrackedOdometer" />
+          <DetailRow label="average consumption" :value="lifeTimeConsumption" />
         </div>
       </section>
     </div>

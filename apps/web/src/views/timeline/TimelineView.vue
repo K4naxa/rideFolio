@@ -414,12 +414,12 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
               <div class="text-foreground/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
                 <span class="inline-flex items-center gap-1.5">
                   <Icon name="odoDistance" size="sm" class="text-muted-foreground" />
-                  <span class="font-medium">{{ item.raw.data.odometer.value.toLocaleString() }}</span>
+                  <span class="font-medium">{{ item.raw.data.odometer.value?.toLocaleString() ?? "N/A" }}</span>
                   <span class="text-muted-foreground">{{ item.raw.data.odometer.unit }}</span>
                 </span>
                 <span v-if="item.raw.data.consumption" class="inline-flex items-center gap-1.5">
                   <Icon name="droplets" size="sm" class="text-muted-foreground" />
-                  <span class="font-medium">{{ item.raw.data.consumption.value }}</span>
+                  <span class="font-medium">{{ item.raw.data.consumption.value?.toFixed(2) ?? "N/A" }}</span>
                   <span class="text-muted-foreground">{{ item.raw.data.consumption.unit }}</span>
                 </span>
                 <span v-if="item.raw.data.pricePerUnit != null" class="inline-flex items-center gap-1">
@@ -449,7 +449,7 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                   <Icon name="odoDistance" size="sm" class="text-muted-foreground" />
-                  <span class="font-medium">{{ item.raw.data.odometerData.value.toLocaleString() }}</span>
+                  <span class="font-medium">{{ item.raw.data.odometerData.value?.toLocaleString() ?? "N/A" }}</span>
                   <span class="text-muted-foreground">{{ item.raw.data.odometerData.unit }}</span>
                 </span>
                 <span v-if="item.raw.data.costTotal != null" class="inline-flex items-center gap-1.5">

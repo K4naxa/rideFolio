@@ -12,7 +12,6 @@ export class OdometerService {
       case 'HOUR':
         return {
           value: vehicle.odometer,
-          lifeTimeTracked: vehicle.lifetimeTotalTrackedUnits,
           lastRefillValue: vehicle.lastRefillOdometer,
           unit: 'h',
           type: 'HOUR',
@@ -20,7 +19,6 @@ export class OdometerService {
       case 'KILOMETER':
         return {
           value: vehicle.odometer,
-          lifeTimeTracked: vehicle.lifetimeTotalTrackedUnits,
           lastRefillValue: vehicle.lastRefillOdometer,
           unit: 'km',
           type: 'KILOMETER',
@@ -29,7 +27,6 @@ export class OdometerService {
       case 'MILE':
         return {
           value: Number(this.unitConversion.kmToMiles(vehicle.odometer).toFixed(1)),
-          lifeTimeTracked: Number(this.unitConversion.kmToMiles(vehicle.lifetimeTotalTrackedUnits).toFixed(1)),
           lastRefillValue: Number(this.unitConversion.kmToMiles(vehicle.lastRefillOdometer ?? 0).toFixed(1)),
           unit: 'mi',
           type: 'MILE',

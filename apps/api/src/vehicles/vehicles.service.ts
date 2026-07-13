@@ -15,6 +15,8 @@ import { UserSession } from '@thallesp/nestjs-better-auth';
 import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
 import { FilesService } from 'src/media/files/files.service';
 import { AuthValidationService } from '../utils/authValidation.service';
+import { VehicleStatsService } from './vehicle.stats.service';
+import { UserRepository } from '../user/user.repository.service';
 
 @Injectable()
 export class VehiclesService {
@@ -26,6 +28,8 @@ export class VehiclesService {
     private vehicleTransformer: VehicleTransformerService,
     private filesService: FilesService,
     private readonly authValidation: AuthValidationService,
+    private userRepo: UserRepository,
+    private readonly vehicleStats: VehicleStatsService,
   ) {}
 
   // ***       Management       ***
@@ -189,17 +193,34 @@ export class VehiclesService {
       throw new AppNotFoundException();
     }
 
+    const [vehicleStats, userPreferences] = await Promise.all([
+      this.vehicleStats.getVehicleStats(vehicle.id),
+      this.userRepo.getUserPreferredUnits(userSession.user.id),
+    ]);
+
+    const isHourly = vehicle.odometerType === 'HOUR';
+
     return {
       vehicle: this.vehicleTransformer.toBasicVehicle(vehicle),
       owner: { id: vehicle.owner.id, name: vehicle.owner.name },
       createdAt: vehicle.createdAt.toISOString(),
 
       lifetimeStats: {
-        totalFuelConsumed: vehicle.lifetimeTotalFuelConsumed_L,
-        totalCost: vehicle.lifetimeTotalCost,
+        totalFuelConsumed: this.unitConversion.getVolumeDataByType(
+          vehicleStats.totalFuelConsumed,
+          userPreferences.volumeUnit,
+        ),
+        totalCost: vehicleStats.totalCost ?? 0,
         totalTrackedOdometer: this.unitConversion.getOdometerDataByType(
-          vehicle.lifetimeTotalTrackedUnits,
+          vehicleStats.totalTrackedUnits,
           vehicle.odometerType,
+        ),
+        consumption: this.unitConversion.getConsumptionData(
+          {
+            validUnits: vehicleStats.totalValidUnits,
+            validFuelVolume: vehicleStats.totalValidFuelVolume,
+          },
+          isHourly ? userPreferences.consumptionUnitCode_hour : userPreferences.consumptionUnitCode_distance,
         ),
       },
 

@@ -173,16 +173,6 @@ model Vehicle {
   // lastRefill Odometer (Used to validate new refills)
   lastRefillOdometer Float?
 
-  // Tracked Units
-
-  lifetimeTotalTrackedUnits Float? @default(0)
-
-  lifetimeTotalFuelConsumed_L Float? @default(0)
-  lifetimeTotalCost           Float? @default(0)
-
-  lifetimeTotalValidFuelForConsumption_L Float? @default(0)
-  lifetimeTotalValidUnits                Float? @default(0)
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

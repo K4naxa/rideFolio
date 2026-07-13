@@ -108,8 +108,8 @@ export type TVehicleOwner = { id: string; name: string };
 export type VehicleLifetimeStats = {
   totalFuelConsumed: TConversionResult;
   totalCost: number | null;
-  totalTrackedOdometer: TConversionResult | null;
-  consumption: TConversionResult | null;
+  totalTrackedOdometer: TConversionResult;
+  consumption: TConversionResult;
 };
 
 export type VehicleDetails = {
