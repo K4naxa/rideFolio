@@ -11,6 +11,7 @@ import {
   type VehicleType,
 } from "@repo/validation";
 import { useQuery } from "@tanstack/vue-query";
+import { isAxiosError } from "axios";
 import { computed, type MaybeRef, unref } from "vue";
 
 export function useVehiclesAll() {
@@ -29,6 +30,9 @@ export function useVehicleByIdQuery(vehicleId: MaybeRef<string | undefined>) {
     queryKey: computed(() => queryKeys.vehicles.byId(handleEmpty(vehicleId))),
     queryFn: async () => await fetchApi<BasicVehicle>(`vehicles/by-id/${unref(vehicleId)}`),
     enabled: computed(() => !!unref(vehicleId)),
+    // A 404 means the vehicle is gone or unshared — retrying can't change that, and it would
+    // keep VehicleLayout in a loading state for seconds before it can show the not-found view.
+    retry: (failureCount, error) => !(isAxiosError(error) && error.response?.status === 404) && failureCount < 3,
   });
 }
 
