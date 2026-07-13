@@ -32,7 +32,7 @@ const dueDateFormatted = computed(() => {
 const dueOdometerText = computed(() => {
   const d = todo.value?.dueOdometer;
   if (!d) return null;
-  if (todo.value?.isCompleted) return `${d.value.toLocaleString()} ${d.unit}`;
+  if (todo.value?.isCompleted) return `${d.value?.toLocaleString() ?? "N/A"} ${d.unit}`;
   return d.overdue ? `${Math.abs(Number(d.remaining))} ${d.unit} ago` : `in ${d.remaining} ${d.unit}`;
 });
 
