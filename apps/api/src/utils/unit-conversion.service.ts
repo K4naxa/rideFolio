@@ -41,7 +41,7 @@ export class UnitConversionService {
    * @param volume_L
    * @param volumeUnitType
    */
-  getVolumeDataByType(volume_L: number, volumeUnitType: User['volumeUnit']): TConversionResult {
+  getVolumeDataByType(volume_L: number | null, volumeUnitType: User['volumeUnit']): TConversionResult {
     const val = volume_L ?? 0;
 
     const strategies: Record<User['volumeUnit'], TConversionResult> = {
