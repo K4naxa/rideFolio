@@ -116,7 +116,9 @@ const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVeh
           <LogTypeIcon v-if="icon" :type="iconType" class="size-8" :icon="icon" />
           <h1 class="truncate text-lg">{{ props.title }}</h1>
         </div>
+
         <div class="ml-auto flex gap-2">
+          <slot name="actions" />
           <UButton color="neutral" variant="ghost" :icon="AppIcons.close" @click="open = false" />
         </div>
       </div>

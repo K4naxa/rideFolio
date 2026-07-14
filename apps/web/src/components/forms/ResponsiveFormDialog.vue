@@ -51,15 +51,13 @@ const dismissGuard = useExtensionSafeDismiss();
   >
     <template #title>
       <div class="flex w-full items-center gap-2">
-        <LogTypeIcon v-if="iconType" :type="iconType" :icon="icon" size="default" />
-        {{ title }}
-        <UButton
-          variant="ghost"
-          color="neutral"
-          class="absolute top-4 right-2 ml-auto"
-          :icon="AppIcons.close"
-          @click="open = false"
-        />
+        <LogTypeIcon v-if="icon" :type="iconType" class="size-8" :icon="icon" />
+        <h1 class="truncate text-lg">{{ props.title }}</h1>
+
+        <div class="ml-auto flex gap-2">
+          <slot name="actions" />
+          <UButton variant="ghost" color="neutral" :icon="AppIcons.close" @click="open = false" />
+        </div>
       </div>
     </template>
 
@@ -86,6 +84,11 @@ const dismissGuard = useExtensionSafeDismiss();
     }"
     :content="dismissGuard"
   >
+    <template #actions>
+      <slot name="actions" />
+      <UButton color="neutral" variant="ghost" :icon="AppIcons.close" @click="open = false" />
+    </template>
+
     <template #title>
       <div class="flex items-center gap-2">
         <LogTypeIcon v-if="iconType" :type="iconType" :icon="icon" size="default" />
