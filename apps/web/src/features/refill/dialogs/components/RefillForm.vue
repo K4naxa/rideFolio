@@ -4,8 +4,8 @@ import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
 import Icon from "@/components/icons/Icon.vue";
 import { type RefillFormValues, RefillSchema, type RefillSchemaOutput, type TRefillForClient } from "@repo/validation";
-import { useRefillCostCalculations } from "@/modals/refill/composables/useRefillCostCalculations.ts";
-import { type RefillMode, useRefillPreferencesStore } from "@/stores/refillPreferences.ts";
+import { useRefillCostCalculations } from "@/features/refill/composables/useRefillCostCalculations.ts";
+import { type RefillMode, useRefillPreferencesStore } from "@/features/refill/stores/refillPreferences.ts";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
@@ -13,7 +13,7 @@ import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { applyServerError } from "@/lib/api.ts";
-import { useRefillCreate, useRefillEdit } from "@/lib/queries/refills/refill-mutations.ts";
+import { useRefillCreate, useRefillEdit } from "@/features/refill/queries/refill-mutations.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const props = defineProps<{

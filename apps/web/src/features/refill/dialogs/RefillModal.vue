@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 
-import { useModalStore } from "@/stores/modal";
+import { useModalStore } from "@/stores/modal.ts";
 import { type TRefillForClient } from "@repo/validation";
 
 import { computed, ref, useTemplateRef, watch } from "vue";
 
-import RefillModalSuccess from "@/modals/refill/components/RefillModalSuccess.vue";
-import { useRefillByIdQuery } from "@/lib/queries/refills/refill-queries.ts";
+import RefillModalSuccess from "@/features/refill/dialogs/components/RefillModalSuccess.vue";
+import { useRefillByIdQuery } from "@/features/refill/queries/refill-queries.ts";
 import AnimatedSize from "@/components/ui/AnimatedSize.vue";
 
-import RefillForm from "@/modals/refill/components/RefillForm.vue";
-import RefillDeleteDialog from "@/modals/refill/components/RefillDeleteDialog.vue";
+import RefillForm from "@/features/refill/dialogs/components/RefillForm.vue";
+import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 import Icon from "@/components/icons/Icon.vue";
 
 const modalStore = useModalStore();

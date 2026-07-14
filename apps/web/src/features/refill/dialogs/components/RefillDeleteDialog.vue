@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { useRefillDelete } from "@/lib/queries/refills/refill-mutations";
-import { formatDateTime } from "@/lib/utils";
+import { useRefillDelete } from "@/features/refill/queries/refill-mutations.ts";
+import { formatDateTime } from "@/lib/utils.ts";
 import type { TRefillForClient } from "@repo/validation";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
-import { useVehicleInfoById } from "@/lib/composables/useVehicles";
+import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
 import { useToast } from "@nuxt/ui/composables";
 
 const props = defineProps<{

@@ -1,4 +1,4 @@
-import { fetchApi } from "@/lib/api";
+import { fetchApi } from "@/lib/api.ts";
 import type { TRefillForClient } from "@repo/validation";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, type MaybeRef, unref } from "vue";

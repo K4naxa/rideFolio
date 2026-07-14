@@ -1,5 +1,5 @@
-import { api } from "@/lib/api";
-import { queryKeys } from "@/lib/queries/queryKeys";
+import { api } from "@/lib/api.ts";
+import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import type { RefillSchemaOutput, TAccessibleVehicle, TRefillForClient } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";

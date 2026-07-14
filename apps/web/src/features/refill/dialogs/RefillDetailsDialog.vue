@@ -2,7 +2,7 @@
 import Icon from "@/components/icons/Icon.vue";
 import { useModalStore } from "@/stores/modal.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { useRefillByIdQuery } from "@/lib/queries/refills/refill-queries.ts";
+import { useRefillByIdQuery } from "@/features/refill/queries/refill-queries.ts";
 import { computed } from "vue";
 import ResponsiveModal from "@/components/ResponsiveModal.vue";
 
