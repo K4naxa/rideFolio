@@ -83,6 +83,7 @@ const dismissGuard = useExtensionSafeDismiss();
       overlay: 'bg-black/30 backdrop-blur-sm',
     }"
     :content="dismissGuard"
+    :close="false"
   >
     <template #actions>
       <slot name="actions" />
