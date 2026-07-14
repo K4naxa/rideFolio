@@ -54,7 +54,7 @@ async function handleConfirm() {
     :description="description"
     :dismissible="false"
     :ui="{
-      content: cn('max-w-xl divide-none', props.contentClass),
+      content: 'max-w-xl divide-none' + ' ' + props.contentClass,
       header: 'border-b border-default pb-1! ',
       body: 'flex-1 overflow-y-auto overscroll-contain py-3!',
       wrapper: 'flex-1 min-w-0',
