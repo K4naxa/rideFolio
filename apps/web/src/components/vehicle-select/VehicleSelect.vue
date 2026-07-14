@@ -4,6 +4,7 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import VehicleSelectContent from "@/components/vehicle-select/VehicleSelectContent.vue";
 import VehicleSelectTrigger from "@/components/vehicle-select/VehicleSelectTrigger.vue";
+import { cn } from "@/lib/utils.ts";
 
 interface VehicleSelectProps {
   value?: string;
@@ -36,7 +37,12 @@ function handleSelect(value: string) {
   <!-- Desktop Dropdown-->
   <template v-if="!isMobile">
     <DropdownMenu v-model:open="isOpen">
-      <DropdownMenuTrigger asChild class="w-full">
+      <DropdownMenuTrigger
+        asChild
+        class="w-full"
+        :disabled="props.disabled"
+        :class="cn(props.disabled && 'cursor-not-allowed! opacity-50')"
+      >
         <VehicleSelectTrigger :selectedVehicle :placeholder :class="triggerClass" />
       </DropdownMenuTrigger>
 
