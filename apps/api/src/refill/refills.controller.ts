@@ -32,8 +32,7 @@ export class RefillsController {
     @Body(new ZodValidationPipe(RefillSchema as ZodType))
     refillDto: RefillSchemaOutput,
   ) {
-    await this.refillService.editRefill(SessionUser, refillId, refillDto);
-    return { status: 'success' };
+    return await this.refillService.editRefill(SessionUser, refillId, refillDto);
   }
 
   @Delete(':refillId')
