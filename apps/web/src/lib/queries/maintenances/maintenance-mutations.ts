@@ -14,7 +14,6 @@ export function useMaintenanceCreate() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.heroStatCards(variables.vehicleId) });
     },
     onError: (error) => {
       console.error("MAINTENANCE CREATION API ERROR: ", error);
@@ -32,7 +31,6 @@ export function useMaintenanceDelete() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.heroStatCards(variables.vehicleId) });
       toast.add({
         title: "Maintenance deleted successfully",
         color: "success",
