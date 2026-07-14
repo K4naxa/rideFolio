@@ -29,6 +29,10 @@ export const queryKeys = {
     filtered: (query: object) => ["timelines", "filtered", query] as const,
   },
 
+  refills: {
+    byId: (refillId: string) => ["refills", "id", refillId] as const,
+  },
+
   // ============ TODOS DOMAIN ============
   todos: {
     all: ["todos"] as const,
