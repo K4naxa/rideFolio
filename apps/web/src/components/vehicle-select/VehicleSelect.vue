@@ -54,7 +54,12 @@ function handleSelect(value: string) {
 
   <!-- Mobile Drawer -->
   <UDrawer v-else v-model:open="isOpen" title="Select a vehicle" :description="props.description">
-    <VehicleSelectTrigger :selectedVehicle :placeholder :class="triggerClass" />
+    <VehicleSelectTrigger
+      :selectedVehicle
+      :placeholder
+      :disabled="props.disabled"
+      :class="cn(triggerClass, props.disabled && 'cursor-not-allowed! opacity-50')"
+    />
     <template #body>
       <VehicleSelectContent :vehicles :isLoading :isError :selectedVehicle @select="handleSelect" />
     </template>
