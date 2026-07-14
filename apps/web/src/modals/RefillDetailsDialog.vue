@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
-import Button from "@/components/ui/button/Button.vue";
 import { useModalStore } from "@/stores/modal.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { useRefillByIdQuery } from "@/lib/queries/refills/refill-queries.ts";
@@ -38,9 +37,9 @@ function handleEdit() {
     :date="refill?.date"
   >
     <template #actions>
-      <Button variant="ghost" size="icon-sm" @click="handleEdit">
+      <UButton variant="ghost" color="neutral" @click="handleEdit">
         <Icon name="edit" />
-      </Button>
+      </UButton>
     </template>
 
     <!-- Loading -->
