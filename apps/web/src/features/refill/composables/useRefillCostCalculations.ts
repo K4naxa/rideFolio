@@ -4,8 +4,8 @@ import type { RefillFormValues } from "@repo/validation";
 type CostFields = Pick<RefillFormValues, "fuelAmount" | "pricePerUnit" | "costTotal">;
 
 export const useRefillCostCalculations = (formState: Reactive<CostFields>) => {
-  function handleFuelAmountChange(value: number) {
-    const fuelAmount = value;
+  function handleFuelAmountChange(v: string) {
+    const fuelAmount = Number(v.replace(",", ".").replace(/[^\d.-]/g, ""));
     formState.fuelAmount = fuelAmount;
     const pricePerUnit = Number(formState.pricePerUnit);
     if (!isNaN(fuelAmount) && pricePerUnit) {
@@ -13,8 +13,8 @@ export const useRefillCostCalculations = (formState: Reactive<CostFields>) => {
     }
   }
 
-  function handlePricePerUnitChange(value: number) {
-    const pricePerUnit = value;
+  function handlePricePerUnitChange(v: string) {
+    const pricePerUnit = Number(v.replace(",", ".").replace(/[^\d.-]/g, ""));
     formState.pricePerUnit = isNaN(pricePerUnit) ? undefined : pricePerUnit;
     const fuelAmount = Number(formState.fuelAmount);
     if (!isNaN(pricePerUnit) && fuelAmount) {
@@ -22,8 +22,8 @@ export const useRefillCostCalculations = (formState: Reactive<CostFields>) => {
     }
   }
 
-  function handleCostTotalChange(value: number) {
-    const totalCost = value;
+  function handleCostTotalChange(v: string) {
+    const totalCost = Number(v.replace(",", ".").replace(/[^\d.-]/g, ""));
     formState.costTotal = isNaN(totalCost) ? undefined : totalCost;
     const fuelAmount = Number(formState.fuelAmount);
     if (!isNaN(totalCost) && fuelAmount && fuelAmount > 0) {
