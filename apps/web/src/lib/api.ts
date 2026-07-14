@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosRequestConfig, isAxiosError } from "axios";
 import { useToast } from "@nuxt/ui/composables";
+import type { Ref } from "vue";
 
 /**
  * True when the server says a resource isn't available to this user.
@@ -79,5 +80,25 @@ function handleApiError(error: AxiosError<ApiError>): boolean {
       return true;
     default:
       return false;
+  }
+}
+
+interface FormInstance {
+  setErrors: (errors: { name: string; message: string }[]) => void;
+  clear: () => void; // Optional: include this if you use formEl.value.clear() elsewhere
+}
+/**
+ * Used to apply server errors to a form instances,
+ * sets the general form error or fallback message
+ *
+ */
+export function applyServerError(error: unknown, formEl: Ref<FormInstance | null>, formError: Ref<string | null>) {
+  const data = (error as AxiosError<{ message?: string; field?: string }>).response?.data;
+  // If the server returns a specific field to target
+  if (!data?.field) {
+    // set the general form error or fallback message
+    formError.value = data?.message || "Something went wrong. Please try again.";
+  } else {
+    formEl.value?.setErrors([{ name: data.field, message: data.message ?? "Invalid value" }]);
   }
 }
