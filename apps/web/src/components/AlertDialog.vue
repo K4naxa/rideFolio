@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { cn } from "@/lib/utils.ts";
-
 const open = defineModel<boolean>("open", { default: false });
 
 const props = withDefaults(
@@ -40,8 +38,12 @@ function handleCancel() {
 }
 
 async function handleConfirm() {
-  await props.onConfirm();
-  close();
+  try {
+    await props.onConfirm();
+    close();
+  } catch {
+    // parent's error handling normally handles this
+  }
 }
 </script>
 
