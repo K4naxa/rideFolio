@@ -29,7 +29,7 @@ export function useMaintenanceDelete() {
       const response = await api.delete(`/logs/maintenance/${variables.maintenanceId}`);
       return response.data;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
       toast.add({
         title: "Maintenance deleted successfully",
