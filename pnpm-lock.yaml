@@ -373,6 +373,9 @@ importers:
       '@tsconfig/node22':
         specifier: ^22.0.5
         version: 22.0.5
+      '@types/jest':
+        specifier: ^30.0.0
+        version: 30.0.0
       '@types/jsdom':
         specifier: ^28.0.1
         version: 28.0.1

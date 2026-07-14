@@ -68,6 +68,7 @@
     "@tanstack/eslint-plugin-query": "^5.96.2",
     "@tanstack/vue-query-devtools": "^6.1.13",
     "@tsconfig/node22": "^22.0.5",
+    "@types/jest": "^30.0.0",
     "@types/jsdom": "^28.0.1",
     "@types/node": "^25.5.2",
     "@vitejs/plugin-vue": "^6.0.5",
