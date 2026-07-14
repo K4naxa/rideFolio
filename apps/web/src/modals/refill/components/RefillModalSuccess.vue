@@ -5,6 +5,7 @@ import { computed } from "vue";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 
 const props = defineProps<{
+  isEditing: boolean;
   refill: TRefillForClient;
 }>();
 
@@ -30,7 +31,9 @@ const consumptionContextMessage = computed(() => {
       >
         <Icon name="check" class="size-4" />
       </span>
-      <span class="text-toned text-sm font-medium tracking-tight">Logged successfully</span>
+      <span class="text-toned text-sm font-medium tracking-tight">
+        {{ isEditing ? "Updated" : "Logged" }} successfully</span
+      >
     </div>
 
     <!-- Hero: Consumption (when present) -->
