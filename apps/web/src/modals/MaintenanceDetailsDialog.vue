@@ -21,10 +21,10 @@ const { data: maintenance, isLoading } = useMaintenanceByIdQuery(maintenanceId);
 
 const { currencySymbol } = useCurrentUser();
 
-function handleEdit() {
-  if (!maintenance.value) return;
-  modalStore.onOpen("createMaintenance", maintenance.value.id);
-}
+// function handleEdit() {
+//   if (!maintenance.value) return;
+//   modalStore.onOpen("createMaintenance", maintenance.value.id);
+// }
 </script>
 
 <template>
@@ -38,9 +38,9 @@ function handleEdit() {
     :date="maintenance?.date"
     :vehicleId="maintenance?.vehicleId"
   >
-    <template #actions>
-      <UButton variant="ghost" color="neutral" @click="handleEdit" :icon="AppIcons.edit" class="text-muted" />
-    </template>
+    <!--    <template #actions>-->
+    <!--      <UButton variant="ghost" color="neutral" @click="handleEdit" :icon="AppIcons.edit" class="text-muted" />-->
+    <!--    </template>-->
 
     <template #body>
       <!-- Loading -->
