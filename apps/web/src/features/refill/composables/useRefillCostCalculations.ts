@@ -3,31 +3,35 @@ import type { RefillFormValues } from "@repo/validation";
 
 type CostFields = Pick<RefillFormValues, "fuelAmount" | "pricePerUnit" | "costTotal">;
 
+const roundTo = (value: number, decimals: number) => Number(value.toFixed(decimals));
+
+/**
+ * Keeps the three cost fields in agreement: amount x unit price = total.
+ * Text parsing belongs to the input, so these handlers deal in numbers only —
+ * `undefined` means the field is empty and nothing can be derived from it.
+ */
 export const useRefillCostCalculations = (formState: Reactive<CostFields>) => {
-  function handleFuelAmountChange(v: string) {
-    const fuelAmount = Number(v.replace(",", ".").replace(/[^\d.-]/g, ""));
+  function handleFuelAmountChange(fuelAmount: number | undefined) {
     formState.fuelAmount = fuelAmount;
-    const pricePerUnit = Number(formState.pricePerUnit);
-    if (!isNaN(fuelAmount) && pricePerUnit) {
-      formState.costTotal = parseFloat((fuelAmount * pricePerUnit).toFixed(2));
+    const { pricePerUnit } = formState;
+    if (fuelAmount !== undefined && pricePerUnit !== undefined) {
+      formState.costTotal = roundTo(fuelAmount * pricePerUnit, 2);
     }
   }
 
-  function handlePricePerUnitChange(v: string) {
-    const pricePerUnit = Number(v.replace(",", ".").replace(/[^\d.-]/g, ""));
-    formState.pricePerUnit = isNaN(pricePerUnit) ? undefined : pricePerUnit;
-    const fuelAmount = Number(formState.fuelAmount);
-    if (!isNaN(pricePerUnit) && fuelAmount) {
-      formState.costTotal = parseFloat((fuelAmount * pricePerUnit).toFixed(2));
+  function handlePricePerUnitChange(pricePerUnit: number | undefined) {
+    formState.pricePerUnit = pricePerUnit;
+    const { fuelAmount } = formState;
+    if (pricePerUnit !== undefined && fuelAmount !== undefined) {
+      formState.costTotal = roundTo(fuelAmount * pricePerUnit, 2);
     }
   }
 
-  function handleCostTotalChange(v: string) {
-    const totalCost = Number(v.replace(",", ".").replace(/[^\d.-]/g, ""));
-    formState.costTotal = isNaN(totalCost) ? undefined : totalCost;
-    const fuelAmount = Number(formState.fuelAmount);
-    if (!isNaN(totalCost) && fuelAmount && fuelAmount > 0) {
-      formState.pricePerUnit = parseFloat((totalCost / fuelAmount).toFixed(3));
+  function handleCostTotalChange(costTotal: number | undefined) {
+    formState.costTotal = costTotal;
+    const { fuelAmount } = formState;
+    if (costTotal !== undefined && fuelAmount) {
+      formState.pricePerUnit = roundTo(costTotal / fuelAmount, 3);
     }
   }
 
