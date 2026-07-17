@@ -13,7 +13,7 @@ const props = defineProps<{
     type="button"
     :class="
       selectedVehicle
-        ? cn('bg-input flex h-fit w-full items-center justify-between rounded border p-0!')
+        ? cn('bg-default flex h-fit w-full items-center justify-between rounded border p-0!')
         : cn('inputField justify-between')
     "
   >

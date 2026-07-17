@@ -2,7 +2,6 @@
 import FormError from "@/components/forms/FormError.vue";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
-import Icon from "@/components/icons/Icon.vue";
 import { type RefillFormValues, RefillSchema, type RefillSchemaOutput, type TRefillForClient } from "@repo/validation";
 import { useRefillCostCalculations } from "@/features/refill/composables/useRefillCostCalculations.ts";
 import { type RefillMode, useRefillPreferencesStore } from "@/features/refill/stores/refillPreferences.ts";
@@ -15,6 +14,7 @@ import type { FormSubmitEvent } from "@nuxt/ui";
 import { applyServerError } from "@/lib/api.ts";
 import { useRefillCreate, useRefillEdit } from "@/features/refill/queries/refill-mutations.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import AppNumberInput from "@/components/forms/AppNumberInput.vue";
 
 const props = defineProps<{
   initialRefill?: TRefillForClient;
@@ -120,7 +120,7 @@ defineExpose({
     :state="formState"
     @submit="onSubmit"
     data-cy="refill-form"
-    class="gaps-md flex flex-col"
+    class="gaps-sm flex flex-col"
   >
     <FormError :message="formError" />
 
@@ -136,7 +136,7 @@ defineExpose({
 
     <!-- Date & Odometer -->
 
-    <div class="gaps-md grid sm:grid-cols-2">
+    <div class="gaps-sm grid sm:grid-cols-2">
       <UFormField name="date" label="Date" required>
         <AppDateTimeInput v-model="formState.date" class="w-full" preventDeselect disableFuture data-cy="date-input" />
       </UFormField>
@@ -147,17 +147,23 @@ defineExpose({
         required
       >
         <UFieldGroup class="w-full" size="xl">
-          <UInputNumber
+          <AppNumberInput
             v-if="mode === 'edit' || preferenceStore.odometerInputMode === 'odometer'"
             v-model="formState.odometer"
             :placeholder="odometerPlaceholder"
-            :min="0"
-            :increment="false"
-            :decrement="false"
             class="flex-1"
-          />
+            data-cy="odometer-input"
+          >
+            <template #trailing>
+              <span class="text-muted">{{ odometerUnit }}</span>
+            </template>
+          </AppNumberInput>
 
-          <UInput v-else v-model="tripValue" type="number" step="1" :min="0" placeholder="Trip value" class="flex-1" />
+          <AppNumberInput v-else v-model="tripValue" placeholder="Trip value" class="flex-1" data-cy="trip-input">
+            <template #trailing>
+              <span class="text-muted"> {{ odometerUnit }}</span>
+            </template>
+          </AppNumberInput>
 
           <UDropdownMenu
             v-if="mode === 'create'"
@@ -181,91 +187,122 @@ defineExpose({
     </div>
 
     <!-- Fill Type -->
-    <div class="gaps-sm sm:gaps-md grid grid-cols-1 sm:grid-cols-2">
-      <UFormField name="fullRefill">
-        <USwitch
+    <div class="gaps-md grid grid-cols-1 sm:grid-cols-2">
+      <UFormField name="fullRefill" label="Fill type">
+        <PillTabs
+          :items="[
+            { label: 'Full', value: true },
+            { label: 'Partial', value: false },
+          ]"
           v-model="formState.fullRefill"
-          data-cy="full-refill-switch"
-          label="Full refill"
-          class="border-accented w-full rounded border p-2.5"
+          grow
         />
       </UFormField>
 
-      <UFormField name="skippedRefill">
+      <UFormField name="skippedRefill" :label="!isMobile ? 'Missed previous refill' : undefined">
         <USwitch
+          v-if="!isMobile"
           v-model="formState.skippedRefill"
           data-cy="skipped-refill-switch"
-          label="Missed previous refill"
-          class="border-accented w-full rounded border p-2.5"
+          color="primary"
+          class="w-full rounded-md border p-2.5"
+          :label="formState.skippedRefill ? 'Yes' : 'No'"
+          :ui="{ root: 'flex-row-reverse justify-between', wrapper: 'ms-0 me-2' }"
         >
-          <template v-if="isMobile" #description>
-            Consumption calculations will resume after your next full refill.
-          </template>
-          <template #label>
-            <span class="flex items-center gap-2">
-              Missed previous refill
-              <UTooltip
-                :tabindex="-1"
-                v-if="!isMobile"
-                text="Consumption calculations will resume after your next full refill."
-              >
-                <Icon name="help" class="text-muted size-4" />
-              </UTooltip>
-            </span>
-          </template>
+        </USwitch>
+
+        <USwitch
+          v-else
+          v-model="formState.skippedRefill"
+          data-cy="skipped-refill-switch"
+          color="primary"
+          class="border-border w-full rounded-md border p-2.5"
+          label="Missed previous refill"
+          description="Consumption resumes after your next full refill."
+          size="lg"
+          :ui="{ root: 'flex-row-reverse justify-between items-center', wrapper: 'ms-0 me-2' }"
+        >
         </USwitch>
       </UFormField>
     </div>
 
     <!-- Cost breakdown -->
-    <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
-      <UFormField name="fuelAmount" label="Amount" required class="col-span-2 md:col-span-1">
-        <UInput
-          :model-value="formState.fuelAmount"
-          @update:model-value="handleFuelAmountChange"
-          type="number"
-          step="0.01"
-          placeholder="0.00"
-          class="w-full"
-          data-cy="fuel-amount-input"
-        >
-          <template #trailing>
-            {{ preferredVolumeUnit }}
-          </template>
-        </UInput>
-      </UFormField>
+    <div class="">
+      <div class="mb-1.5 flex items-center justify-between">
+        <span class="text-muted text-xs font-medium">Cost & Amount</span>
+        <UBadge color="success" variant="subtle" size="sm">Auto-calculates</UBadge>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 md:grid-cols-3">
+        <UFormField name="fuelAmount" required class="col-span-2 md:col-span-1">
+          <AppNumberInput
+            :model-value="formState.fuelAmount"
+            @update:model-value="handleFuelAmountChange"
+            aria-label="Amount"
+            placeholder="0.00"
+            class="w-full"
+            data-cy="fuel-amount-input"
+            size="xl"
+            :ui="{
+              base: 'pl-18 pr-8 text-end font-medium ',
+              leading: 'pointer-events-none font-medium',
+              trailing: 'pointer-events-none text-muted',
+            }"
+          >
+            <template #leading>
+              <span class="text-muted font-medium"> Amount <span class="text-error!">*</span></span>
+            </template>
+            <template #trailing>
+              {{ preferredVolumeUnit }}
+            </template>
+          </AppNumberInput>
+        </UFormField>
 
-      <UFormField name="pricePerUnit" label="Unit price">
-        <UInput
-          :model-value="formState.pricePerUnit"
-          @update:model-value="handlePricePerUnitChange"
-          type="number"
-          step="0.001"
-          placeholder="0.000"
-          class="w-full"
-          data-cy="price-per-unit-input"
-        >
-          <template #trailing>
-            {{ currencySymbol }}
-          </template>
-        </UInput>
-      </UFormField>
+        <UFormField name="pricePerUnit">
+          <AppNumberInput
+            :model-value="formState.pricePerUnit"
+            @update:model-value="handlePricePerUnitChange"
+            aria-label="Unit price"
+            placeholder="0.000"
+            class="w-full"
+            data-cy="price-per-unit-input"
+            :ui="{
+              base: 'pl-12 pr-8 text-end font-medium',
+              leading: 'pointer-events-none font-medium',
+              trailing: 'pointer-events-none text-muted',
+            }"
+          >
+            <template #leading>
+              <span class="text-muted font-medium">Unit</span>
+            </template>
+            <template #trailing>
+              {{ currencySymbol }}
+            </template>
+          </AppNumberInput>
+        </UFormField>
 
-      <UFormField name="costTotal" label="Total cost">
-        <UInput
-          :model-value="formState.costTotal"
-          @update:model-value="handleCostTotalChange"
-          type="number"
-          step="0.01"
-          placeholder="0.00"
-          class="w-full"
-          data-cy="total-cost-input"
-        >
-          <template #trailing>
-            {{ currencySymbol }}
-          </template>
-        </UInput>
-      </UFormField>
+        <UFormField name="costTotal">
+          <AppNumberInput
+            :model-value="formState.costTotal"
+            @update:model-value="handleCostTotalChange"
+            aria-label="Total cost"
+            placeholder="0.00"
+            class="w-full"
+            data-cy="total-cost-input"
+            :ui="{
+              base: 'pl-12 pr-8 text-end font-medium',
+              leading: 'pointer-events-none font-medium',
+              trailing: 'pointer-events-none text-muted',
+            }"
+          >
+            <template #leading>
+              <span class="text-muted font-medium">Total</span>
+            </template>
+            <template #trailing>
+              {{ currencySymbol }}
+            </template>
+          </AppNumberInput>
+        </UFormField>
+      </div>
     </div>
 
     <UFormField name="notes" label="Notes">

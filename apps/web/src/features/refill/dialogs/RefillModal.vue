@@ -59,8 +59,8 @@ watch(isModalOpen, (isOpen) => {
     key="CreateRefillModal"
   >
     <template #actions>
-      <UButton variant="ghost" v-if="isEditing" color="error" @click="isDeleteModalOpen = true">
-        <Icon name="trash" />
+      <UButton variant="ghost" v-if="isEditing" square color="error" @click="isDeleteModalOpen = true">
+        <Icon name="trash" class="size-4" />
       </UButton>
     </template>
 
@@ -95,14 +95,25 @@ watch(isModalOpen, (isOpen) => {
         Close
       </UButton>
 
-      <UButton
-        v-else
-        type="button"
-        @click="refillFormRef?.submit()"
-        loadingAuto
-        data-cy="submit-refill-btn"
-        :label="editableRefill ? 'Update refill' : 'Create refill'"
-      />
+      <template v-else>
+        <UButton
+          type="button"
+          size="lg"
+          @click="handleClose()"
+          v-if="isEditing"
+          label="Cancel"
+          color="neutral"
+          variant="outline"
+        />
+        <UButton
+          type="button"
+          size="lg"
+          @click="refillFormRef?.submit()"
+          loadingAuto
+          data-cy="submit-refill-btn"
+          :label="editableRefill ? 'Update refill' : 'Create refill'"
+        />
+      </template>
     </template>
   </ResponsiveFormDialog>
   <RefillDeleteDialog
