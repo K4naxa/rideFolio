@@ -29,6 +29,11 @@ export default defineConfig({
             overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
           },
         },
+        formField: {
+          slots: {
+            label: "text-muted text-xs font-semibold",
+          },
+        },
         slideover: {
           slots: {
             content: "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
@@ -61,7 +66,7 @@ export default defineConfig({
         },
         textarea: {
           defaultVariants: {
-            size: "lg",
+            size: "md",
           },
         },
 
