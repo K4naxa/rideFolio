@@ -15,11 +15,19 @@ export default defineConfig({
   plugins: [
     vue(),
     ui({
+      // Build-time allowlist of color aliases Nuxt UI generates variants for.
+      // Anything not listed here can't be used as a `color` prop on components.
+      theme: {
+        colors: ["primary", "secondary", "success", "info", "warning", "error", "refill", "maintenance"],
+      },
       ui: {
         colors: {
           // primary: "#DB9824FF",
           primary: "amber",
           neutral: "new" as "neutral",
+          // Maps the `refill` alias to the --color-refill-* palette (main.css).
+          refill: "refill",
+          maintenance: "maintenance",
         },
         container: {
           base: "max-w-370 p-4 sm:p-6 lg:p-8",
