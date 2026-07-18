@@ -105,7 +105,7 @@ const modalStore = useModalStore();
     <div class="flex justify-end gap-2">
       <UButton
         variant="subtle"
-        color="primary"
+        color="neutral"
         size="lg"
         class="w-full justify-center"
         label="Done"
