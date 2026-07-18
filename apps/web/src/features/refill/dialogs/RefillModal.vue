@@ -34,12 +34,9 @@ function handleFormSuccess(data: TRefillForClient) {
   successData.value = data;
 }
 
-const dialogTitle = computed(() => {
-  if (successData.value) {
-    return isEditing.value ? "Refill updated" : "Refill logged";
-  }
-  return isEditing.value ? "Edit refill" : "New Refill";
-});
+// Header is hidden once we're in the success state (the success card is self-framing),
+// so this only ever drives the form view's title.
+const dialogTitle = computed(() => (isEditing.value ? "Edit refill" : "New Refill"));
 
 watch(isModalOpen, (isOpen) => {
   if (isOpen) {
@@ -57,6 +54,9 @@ watch(isModalOpen, (isOpen) => {
     iconType="refill"
     content-class="max-w-xl"
     key="CreateRefillModal"
+    :hide-footer="!!successData"
+    :hide-header="!!successData"
+    :bleed="!!successData"
   >
     <template #actions>
       <UButton variant="ghost" v-if="isEditing" square color="error" @click="isDeleteModalOpen = true">
@@ -67,7 +67,7 @@ watch(isModalOpen, (isOpen) => {
     <AnimatedSize>
       <Transition name="fade">
         <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
-        <RefillModalSuccess :isEditing :refill="successData" v-if="successData" />
+        <RefillModalSuccess :isEditing :refill="successData" v-if="successData" @close="handleClose" />
 
         <!-- ============== FORM VIEW ============== -->
         <RefillForm
@@ -82,38 +82,23 @@ watch(isModalOpen, (isOpen) => {
     </AnimatedSize>
 
     <template #footer>
-      <!--      Details view -->
       <UButton
-        color="neutral"
-        size="lg"
-        v-if="successData"
         type="button"
+        size="lg"
+        @click="handleClose()"
+        v-if="isEditing"
+        label="Cancel"
+        color="neutral"
         variant="outline"
-        @click="handleClose"
-        data-cy="close-refill-success-btn"
-      >
-        Close
-      </UButton>
-
-      <template v-else>
-        <UButton
-          type="button"
-          size="lg"
-          @click="handleClose()"
-          v-if="isEditing"
-          label="Cancel"
-          color="neutral"
-          variant="outline"
-        />
-        <UButton
-          type="button"
-          size="lg"
-          @click="refillFormRef?.submit()"
-          loadingAuto
-          data-cy="submit-refill-btn"
-          :label="editableRefill ? 'Update refill' : 'Create refill'"
-        />
-      </template>
+      />
+      <UButton
+        type="button"
+        size="lg"
+        @click="refillFormRef?.submit()"
+        loadingAuto
+        data-cy="submit-refill-btn"
+        :label="editableRefill ? 'Update refill' : 'Create refill'"
+      />
     </template>
   </ResponsiveFormDialog>
   <RefillDeleteDialog

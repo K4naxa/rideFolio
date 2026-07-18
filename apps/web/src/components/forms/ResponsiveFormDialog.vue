@@ -18,6 +18,10 @@ interface Props {
   iconType?: LogIconType;
   /** Extra classes applied to the desktop modal content */
   contentClass?: HTMLAttributes["class"];
+  hideHeader?: boolean;
+  hideFooter?: boolean;
+  /** Remove body padding so slotted content can fill the surface edge-to-edge. */
+  bleed?: boolean;
 }
 
 const props = defineProps<Props>();
@@ -38,7 +42,6 @@ const dismissGuard = useExtensionSafeDismiss();
     v-if="isMobile"
     v-model:open="open"
     @update:open="handleOpenChange"
-    :title="title"
     :description="description"
     handle-only
     :ui="{
@@ -49,7 +52,7 @@ const dismissGuard = useExtensionSafeDismiss();
     }"
     :content="dismissGuard"
   >
-    <template #title>
+    <template #title v-if="!hideHeader">
       <div class="flex w-full items-center gap-2">
         <LogTypeIcon v-if="icon" :type="iconType" class="size-8" :icon="icon" />
         <h1 class="truncate text-lg">{{ props.title }}</h1>
@@ -65,7 +68,7 @@ const dismissGuard = useExtensionSafeDismiss();
     <template #body>
       <slot />
 
-      <div v-if="$slots.footer" class="mt-6 grid gap-2 [&_button]:justify-center">
+      <div v-if="!hideFooter && $slots.footer" class="mt-6 grid gap-2 [&_button]:justify-center">
         <slot name="footer" />
       </div>
     </template>
@@ -75,22 +78,24 @@ const dismissGuard = useExtensionSafeDismiss();
     v-else
     v-model:open="open"
     @update:open="handleOpenChange"
-    :title="title"
-    :description="description"
+    :title="hideHeader ? undefined : title"
+    :description="hideHeader ? undefined : description"
     :ui="{
-      content: cn('max-w-xl', props.contentClass),
+      content: cn('max-w-xl', props.contentClass, bleed && 'overflow-hidden'),
       wrapper: 'flex-1 min-w-0',
       overlay: 'bg-black/30 backdrop-blur-sm',
+      header: hideHeader ? 'hidden' : undefined,
+      body: bleed ? 'p-0' : undefined,
     }"
     :content="dismissGuard"
     :close="false"
   >
-    <template #actions>
+    <template v-if="!hideHeader" #actions>
       <slot name="actions" />
       <UButton color="neutral" variant="ghost" :icon="AppIcons.close" @click="open = false" />
     </template>
 
-    <template #title>
+    <template v-if="!hideHeader" #title>
       <div class="flex items-center gap-2">
         <LogTypeIcon v-if="iconType" :type="iconType" :icon="icon" size="default" />
         {{ title }}
@@ -102,7 +107,7 @@ const dismissGuard = useExtensionSafeDismiss();
       <slot />
     </template>
 
-    <template v-if="$slots.footer" #footer>
+    <template v-if="$slots.footer && !hideFooter" #footer>
       <div class="ml-auto flex gap-2">
         <slot name="footer" />
       </div>
