@@ -88,7 +88,11 @@ export class RefillsConsumptionService {
   }
 
   async syncAffectedFullRefills(newRefill: Refill, tx: Prisma.TransactionClient) {
-    const nextFullRefillOrNull = await this.refillsRepo.findNextFullRefillFromDate(newRefill.vehicleId, newRefill.date);
+    const nextFullRefillOrNull = await this.refillsRepo.findNextFullRefillFromDate(
+      newRefill.vehicleId,
+      newRefill.date,
+      tx,
+    );
     if (!nextFullRefillOrNull) return;
 
     if (newRefill.skippedRefill && !newRefill.fullRefill) {
