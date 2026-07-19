@@ -35,7 +35,7 @@ function handleEdit() {
     :date="refill?.date"
   >
     <template #actions>
-      <UButton variant="ghost" color="neutral" @click="handleEdit">
+      <UButton variant="ghost" color="neutral" aria-label="Edit refill" @click="handleEdit">
         <Icon name="edit" />
       </UButton>
     </template>

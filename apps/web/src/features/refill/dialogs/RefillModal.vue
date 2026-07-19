@@ -59,7 +59,14 @@ watch(isModalOpen, (isOpen) => {
     :bleed="!!successData"
   >
     <template #actions>
-      <UButton variant="ghost" v-if="isEditing" square color="error" @click="isDeleteModalOpen = true">
+      <UButton
+        variant="ghost"
+        v-if="isEditing"
+        square
+        color="error"
+        aria-label="Delete refill"
+        @click="isDeleteModalOpen = true"
+      >
         <Icon name="trash" class="size-4" />
       </UButton>
     </template>
