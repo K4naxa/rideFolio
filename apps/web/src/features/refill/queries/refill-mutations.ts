@@ -1,5 +1,5 @@
-import { api } from "@/lib/api";
-import { queryKeys } from "@/lib/queries/queryKeys";
+import { api } from "@/lib/api.ts";
+import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import type { RefillSchemaOutput, TAccessibleVehicle, TRefillForClient } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
@@ -15,6 +15,7 @@ export function useRefillCreate() {
     },
     onSuccess(_, variables) {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detailsForVehicle(variables.vehicleId) });
       queryClient.setQueryData<TAccessibleVehicle[]>(queryKeys.vehicles.all, (old) => {
         if (!old) return old;
         return old.map((vehicle) => {
@@ -41,8 +42,30 @@ export function useRefillCreate() {
       });
 
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.consumptionCharts(variables.vehicleId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.heroStatCards(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
+    },
+  });
+}
+
+export function useRefillEdit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["edit-refill"],
+    mutationFn: async (variables: { refillId: string | undefined; data: RefillSchemaOutput }) => {
+      if (!variables.refillId) {
+        throw new Error("Refill ID is required for editing");
+      }
+      const response = await api.put<TRefillForClient>(`/refills/${variables.refillId}`, variables.data);
+      return response.data;
+    },
+    onSuccess: (updatedRefill) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detailsForVehicle(updatedRefill.vehicleId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.consumptionCharts(updatedRefill.vehicleId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
+
+      // Replace old refill data with updated values
+      queryClient.setQueryData(queryKeys.refills.byId(updatedRefill.id), updatedRefill);
     },
   });
 }
@@ -51,15 +74,16 @@ export function useRefillDelete() {
   const queryClient = useQueryClient();
   const toast = useToast();
   return useMutation({
-    mutationFn: async (variables: { refillId: string; vehicleId: string }) => {
-      const response = await api.delete(`/refills/${variables.refillId}`);
+    mutationFn: async (refill: Pick<TRefillForClient, "id" | "vehicleId">) => {
+      const response = await api.delete(`/refills/${refill.id}`);
       return response.data;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.consumptionCharts(variables.vehicleId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.heroStatCards(variables.vehicleId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detailsForVehicle(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
+      queryClient.removeQueries({ queryKey: queryKeys.refills.byId(variables.id) });
       toast.add({
         title: "Refill deleted successfully",
         color: "success",

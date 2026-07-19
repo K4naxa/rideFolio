@@ -9,7 +9,7 @@ const CONVERSION_FACTORS = {
 
 @Injectable()
 export class UnitConversionService {
-  private formatValue(value: number, decimals: number = 1): number {
+  private formatValue(value: number, decimals: number = 2): number {
     if (isNaN(value) || !isFinite(value)) return 0;
     return Number(value.toFixed(decimals));
   }

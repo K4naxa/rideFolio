@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { cn } from "@/lib/utils.ts";
-
 const open = defineModel<boolean>("open", { default: false });
 
 const props = withDefaults(
@@ -40,8 +38,12 @@ function handleCancel() {
 }
 
 async function handleConfirm() {
-  await props.onConfirm();
-  close();
+  try {
+    await props.onConfirm();
+    close();
+  } catch {
+    // parent's error handling normally handles this
+  }
 }
 </script>
 
@@ -52,7 +54,7 @@ async function handleConfirm() {
     :description="description"
     :dismissible="false"
     :ui="{
-      content: cn('max-w-xl divide-none', props.contentClass),
+      content: 'max-w-xl divide-none' + ' ' + props.contentClass,
       header: 'border-b border-default pb-1! ',
       body: 'flex-1 overflow-y-auto overscroll-contain py-3!',
       wrapper: 'flex-1 min-w-0',

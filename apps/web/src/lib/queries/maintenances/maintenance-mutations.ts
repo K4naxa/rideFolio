@@ -12,9 +12,8 @@ export function useMaintenanceCreate() {
     mutationFn: async (data: MaintenanceInput) => {
       return await api.post("/logs/maintenance", data);
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.heroStatCards(variables.vehicleId) });
     },
     onError: (error) => {
       console.error("MAINTENANCE CREATION API ERROR: ", error);
@@ -30,9 +29,8 @@ export function useMaintenanceDelete() {
       const response = await api.delete(`/logs/maintenance/${variables.maintenanceId}`);
       return response.data;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.heroStatCards(variables.vehicleId) });
       toast.add({
         title: "Maintenance deleted successfully",
         color: "success",

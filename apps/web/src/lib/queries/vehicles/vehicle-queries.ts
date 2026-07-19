@@ -47,7 +47,7 @@ export function useVehicleTypes(options?: { enabled?: MaybeRef<boolean> }) {
 
 export function useVehicleDetailsQuery(vehicleId: MaybeRef<string | undefined>) {
   return useQuery({
-    queryKey: computed(() => ["vehicles", "details-info", unref(vehicleId)]),
+    queryKey: computed(() => queryKeys.vehicles.detailsForVehicle(handleEmpty(vehicleId))),
     queryFn: async () => await fetchApi<VehicleDetails>(`vehicles/details/${unref(vehicleId)}`),
     enabled: computed(() => !!unref(vehicleId)),
   });

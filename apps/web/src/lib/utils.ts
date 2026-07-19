@@ -27,6 +27,40 @@ export function getFaviconUrl(url: string) {
   }
 }
 
+/**
+ * Cleans raw text typed into a decimal field: drops anything that isn't part of a
+ * number and keeps at most one leading minus and one decimal separator.
+ *
+ * Whichever separator the keyboard produced is preserved — a Finnish user types
+ * "12,5" and keeps seeing "12,5". Half-finished input ("12,", "-", ".5") survives
+ * untouched, so the value can still be typed through character by character.
+ */
+export function sanitizeDecimalInput(raw: string): string {
+  const negative = raw.trimStart().startsWith("-");
+  const body = raw.replace(/[^\d.,]/g, "");
+  const separator = body.match(/[.,]/)?.[0];
+  const sign = negative ? "-" : "";
+
+  if (!separator) return `${sign}${body}`;
+
+  const at = body.indexOf(separator);
+  const whole = body.slice(0, at);
+  const decimals = body.slice(at + 1).replace(/[.,]/g, "");
+  return `${sign}${whole}${separator}${decimals}`;
+}
+
+/**
+ * Parses text typed into a decimal field. Input that isn't yet a number — empty,
+ * a lone "-", a dangling separator with no digits — reads as `undefined` rather
+ * than 0, so an empty field never looks like a deliberate zero.
+ */
+export function parseDecimalInput(raw: string): number | undefined {
+  const text = sanitizeDecimalInput(raw).replace(",", ".");
+  if (text === "") return undefined;
+  const value = Number(text);
+  return Number.isFinite(value) ? value : undefined;
+}
+
 export const formatBytes = (bytes: number) => {
   if (bytes === 0) return "0 Bytes";
   const k = 1024;

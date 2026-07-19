@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
 import VehicleFormModal from "./modals/VehicleFormModal.vue";
-import RefillModal from "./modals/refill/RefillModal.vue";
+import RefillModal from "./features/refill/dialogs/RefillModal.vue";
 import NoteModal from "./modals/NoteModal.vue";
 import TodoModal from "./features/todos/dialogs/TodoModal.vue";
 import GroupModal from "./modals/GroupModal.vue";
@@ -10,7 +10,7 @@ import CreateMaintenanceModal from "@/modals/Maintenance/createMaintenanceModal.
 import SettingsModal from "@/modals/Settings/SettingsModal.vue";
 import ShoppingItemModal from "@/modals/ShoppingItemModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
-import RefillDetailsDialog from "@/modals/RefillDetailsDialog.vue";
+import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
 import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
 import FeedbackModal from "@/modals/FeedbackModal.vue";

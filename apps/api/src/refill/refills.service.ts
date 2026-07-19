@@ -125,7 +125,11 @@ export class RefillsService {
     });
   }
 
-  async editRefill(userSession: UserSession, refillId: string, refillDto: RefillSchemaOutput): Promise<void> {
+  async editRefill(
+    userSession: UserSession,
+    refillId: string,
+    refillDto: RefillSchemaOutput,
+  ): Promise<TRefillForClient> {
     const existingRefill = await this.prisma.refill.findUnique({ where: { id: refillId } });
     if (!existingRefill) throw new AppNotFoundException();
 
@@ -157,7 +161,7 @@ export class RefillsService {
       normalizedFuelVolume,
     );
 
-    await this.prisma.$transaction(async (tx) => {
+    const updatedRefill = await this.prisma.$transaction(async (tx) => {
       //  1. Update the refill and add its new calculated consumption values
       const updatedRefill = await tx.refill.update({
         where: { id: refillId },
@@ -167,6 +171,7 @@ export class RefillsService {
           fuelAmount_L: normalizedFuelVolume,
           ...newConsumptionResult,
         },
+        include: this.refillTransformer.DB_refill_include(),
       });
 
       if (nextRefill) {
@@ -177,8 +182,6 @@ export class RefillsService {
         if (refillData.date !== existingRefill.date) {
           await this.refillConsumption.recalculateNextFullRefill(updatedRefill.vehicleId, updatedRefill.date, tx);
         }
-
-        return;
       }
 
       // Validate and correct the vehicle odometer values
@@ -192,7 +195,11 @@ export class RefillsService {
           lastRefillOdometer: currentOdometer,
         },
       });
+
+      return updatedRefill;
     });
+
+    return this.refillTransformer.toClientRefill(updatedRefill, userPreferences);
   }
 
   async getRefillById(userSession: UserSession, refillId: string): Promise<TRefillForClient> {

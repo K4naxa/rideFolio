@@ -38,7 +38,10 @@ export default mergeConfig(
             browser: {
               enabled: true,
               headless: true,
-              provider: playwright(),
+              // Pin the locale: CI runners with a POSIX system locale make
+              // Chromium report navigator.language as "en-US@posix", which is
+              // not a valid BCP 47 tag and crashes Intl.DateTimeFormat.
+              provider: playwright({ contextOptions: { locale: "en-US" } }),
               instances: [{ browser: "chromium" }],
             },
           },

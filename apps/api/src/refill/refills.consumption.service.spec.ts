@@ -65,14 +65,15 @@ describe('RefillsConsumptionService', () => {
       expect(result).toEqual({ validUnits: null, validFuelVolume: null });
     });
 
-    it('should return nulls if the previous hit was a skipped refill (repo returns null)', async () => {
-      // If the user forgot to log a refill, the chain is broken. The repository logic
-      // returns null in this scenario, so the service should correctly output nulls.
-      const fullRefill = { fullRefill: true, vehicleId: 'v1', date: new Date() } as any;
-      mockRefillsRepo.findPreviousFullRefill.mockResolvedValue(null);
+    it('should return nulls without querying if the refill itself is marked as having missed the previous one', async () => {
+      // A skipped previous refill breaks the consumption chain at this refill,
+      // so the service must bail out before even looking for a previous full refill.
+      const skippedRefill = { fullRefill: true, skippedRefill: true, vehicleId: 'v1', date: new Date() } as any;
 
-      const result = await service.calculateRefillConsumption(fullRefill, 1000, 50, mockTx);
+      const result = await service.calculateRefillConsumption(skippedRefill, 1000, 50, mockTx);
+
       expect(result).toEqual({ validUnits: null, validFuelVolume: null });
+      expect(mockRefillsRepo.findPreviousFullRefill).not.toHaveBeenCalled();
     });
 
     it('should correctly calculate a normal creation (full refill back-to-back with no partials)', async () => {
@@ -85,6 +86,14 @@ describe('RefillsConsumptionService', () => {
       const result = await service.calculateRefillConsumption(newRefill, 10500, 40, mockTx);
 
       expect(result).toEqual({ validUnits: 500, validFuelVolume: 40 });
+      // Both lookups must run on the transaction client so they see the transaction's own writes
+      expect(mockRefillsRepo.findPreviousFullRefill).toHaveBeenCalledWith('v1', newRefill.date, mockTx);
+      expect(mockRefillsRepo.getRefillsBetweenDates).toHaveBeenCalledWith(
+        'v1',
+        newRefill.date,
+        prevRefill.date,
+        mockTx,
+      );
     });
 
     it('should correctly calculate taking intermediate partial refills into account', async () => {
@@ -128,10 +137,14 @@ describe('RefillsConsumptionService', () => {
       mockRefillsRepo.findNextFullRefillFromDate.mockResolvedValue(nextRefill);
 
       // We spy on the service's own method so we don't have to duplicate the logic setup
-      jest.spyOn(service, 'calculateRefillConsumption').mockResolvedValue({ validUnits: 1000, validFuelVolume: 60 });
+      const calculateSpy = jest
+        .spyOn(service, 'calculateRefillConsumption')
+        .mockResolvedValue({ validUnits: 1000, validFuelVolume: 60 });
 
       await service.recalculateNextFullRefill('v1', prevRefill.date, mockTx);
 
+      // The recalculation must feed the NEXT refill's own stored values back into the calculator
+      expect(calculateSpy).toHaveBeenCalledWith(nextRefill, nextRefill.odometer, nextRefill.fuelAmount_L, mockTx);
       expect(mockTx.refill.update).toHaveBeenCalledWith({
         where: { id: 'next-1' },
         data: { validUnits: 1000, validFuelVolume: 60 },
@@ -161,6 +174,8 @@ describe('RefillsConsumptionService', () => {
 
       await service.syncAffectedFullRefills(newRefill, mockTx);
 
+      // The lookup runs inside createRefill's transaction, so it must use the tx client
+      expect(mockRefillsRepo.findNextFullRefillFromDate).toHaveBeenCalledWith('v1', newRefill.date, mockTx);
       // It should instantly set the next full refill's consumption to nulls
       expect(mockTx.refill.update).toHaveBeenCalledWith({
         where: { id: 'next-1' },

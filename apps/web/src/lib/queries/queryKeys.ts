@@ -5,8 +5,6 @@ export const queryKeys = {
   vehicles: {
     all: ["vehicles"] as const,
     byId: (vehicleId: string) => ["vehicles", "id", vehicleId] as const,
-    lists: () => ["vehicles", "list"] as const,
-    details: () => ["vehicles", "details"] as const,
     detailsForVehicle: (vehicleId: string) => ["vehicles", "details", vehicleId] as const,
 
     // Vehicle sub-resources (nested under vehicle entity)
@@ -16,8 +14,6 @@ export const queryKeys = {
     consumptionCharts: (vehicleId: string) => ["vehicles", "details", vehicleId, "consumption-chart"] as const,
     consumptionChart: (vehicleId: string, filter: ConsumptionChartFilterValues) =>
       ["vehicles", "details", vehicleId, "consumption-chart", { filter }] as const,
-
-    heroStatCards: (vehicleId: string) => ["vehicles", "details", vehicleId, "hero-stat-cards"] as const,
   },
 
   // ============ GROUPS DOMAIN ============
@@ -30,10 +26,11 @@ export const queryKeys = {
   // ============ TIMELINES DOMAIN (Cross-cutting) ============
   timelines: {
     all: ["timelines"] as const,
-    byVehicle: (vehicleId: string) => ["timelines", "vehicle", vehicleId] as const,
-    byGroup: (groupId: string) => ["timelines", "group", groupId] as const,
-    byUser: (userId: string) => ["timelines", "user", userId] as const,
     filtered: (query: object) => ["timelines", "filtered", query] as const,
+  },
+
+  refills: {
+    byId: (refillId: string) => ["refills", "id", refillId] as const,
   },
 
   // ============ TODOS DOMAIN ============
