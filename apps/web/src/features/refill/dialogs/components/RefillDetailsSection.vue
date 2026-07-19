@@ -1,36 +1,57 @@
 <script setup lang="ts">
 import type { TRefillForClient } from "@repo/validation";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
+import NumberFlow from "@number-flow/vue";
 import Icon from "@/components/icons/Icon.vue";
 
 const props = defineProps<{
   refill: TRefillForClient;
+  animateNumber?: boolean;
 }>();
 const { currencySymbol } = useCurrentUser();
 const hasConsumption = computed(() => !!props.refill.consumption?.value);
+
+const consumptionValue = computed(() => props.refill.consumption?.value ?? 0);
+
+// NumberFlow only animates when its value changes, so on appearance we start
+// from 0 and roll up to the real value once mounted (success modal only).
+const displayValue = ref(props.animateNumber ? 0 : consumptionValue.value);
+onMounted(() => {
+  if (props.animateNumber) {
+    requestAnimationFrame(() => {
+      displayValue.value = consumptionValue.value;
+    });
+  }
+});
 </script>
 
 <template>
   <div class="space-y-4">
     <!-- Hero: Consumption (when present) -->
-    <div v-if="hasConsumption" class="success-hero border-refill/30 bg-refill/5">
-      <span
-        class="text-refill/80 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase"
-      >
+    <div v-if="hasConsumption" class="success-hero consumption-bg">
+      <span class="text-refill inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] uppercase">
         <Icon name="droplets" class="size-3.5" />
         Average consumption
       </span>
-      <div class="text-refill mt-1.5 flex items-baseline gap-1.5 leading-none tracking-tight">
+      <div class="mt-1.5 flex items-baseline gap-1.5 leading-none tracking-tight text-white">
         <span class="text-3xl font-semibold tabular-nums sm:text-4xl">
-          {{ props.refill.consumption?.value }}
+          <NumberFlow
+            v-if="props.animateNumber"
+            :value="displayValue"
+            :animated="true"
+            :suffix="props.refill.consumption?.unit"
+            class="number-flow-vue"
+          />
+          <template v-else>
+            {{ props.refill.consumption?.value }}
+            <span class="text-refill text-xs font-semibold tracking-[0.08em] uppercase">
+              {{ props.refill.consumption?.unit }}
+            </span>
+          </template>
         </span>
-        <span class="text-refill/70 text-sm font-medium">{{ props.refill.consumption?.unit }}</span>
       </div>
-      <span
-        aria-hidden="true"
-        class="bg-refill/8 pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-2xl"
-      />
+      <span aria-hidden="true" class="consumption-hue" />
     </div>
 
     <!-- Contextual line when no consumption -->
@@ -112,5 +133,30 @@ const hasConsumption = computed(() => !!props.refill.consumption?.value);
 @reference "../../../../assets/main.css";
 .success-hero {
   @apply relative overflow-hidden rounded-lg border p-3;
+}
+
+.consumption-bg {
+  background: hsl(191, 32%, 12%);
+  border-color: hsl(191, 32%, 8%);
+}
+
+.consumption-hue {
+  position: absolute;
+  bottom: -46px;
+  right: -26px;
+  width: 140px;
+  height: 140px;
+  border-radius: 999px;
+  background: oklch(0.6 0.13 200 / 0.25);
+  filter: blur(32px);
+  pointer-events: none;
+}
+</style>
+
+<style>
+.number-flow-vue::part(suffix) {
+  margin-left: 0.5em;
+  font-size: var(--text-sm) /* 0.875rem = 14px */;
+  color: var(--color-refill);
 }
 </style>

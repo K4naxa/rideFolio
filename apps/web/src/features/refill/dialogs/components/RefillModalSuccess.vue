@@ -26,7 +26,7 @@ const modalStore = useModalStore();
       >
     </div>
 
-    <RefillDetailsSection :refill="props.refill" />
+    <RefillDetailsSection :refill="props.refill" :animate-number="true" />
 
     <!-- Actions -->
     <div class="flex justify-end gap-2">
