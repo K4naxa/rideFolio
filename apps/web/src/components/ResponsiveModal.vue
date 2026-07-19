@@ -42,8 +42,9 @@ const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVeh
     :title="title"
     :description="description"
     :ui="{
-      content: cn('max-w-xl', props.contentClass),
+      content: cn('max-w-xl ', props.contentClass),
       wrapper: 'flex-1 min-w-0',
+      body: 'p-0! ',
     }"
     :close="false"
   >
@@ -57,7 +58,7 @@ const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVeh
     <template #title>
       <div class="mr-auto flex items-end gap-2">
         <LogTypeIcon v-if="icon" :type="iconType" class="size-8" :icon="icon" />
-        <h1 class="truncate text-lg">{{ props.title }}</h1>
+        <h1 class="text-toned truncate text-lg">{{ props.title }}</h1>
       </div>
     </template>
 
@@ -65,10 +66,11 @@ const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVeh
       <!-- Metadata strip -->
       <div
         v-if="props.vehicleId || props.date"
-        class="text-muted -mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 pb-4 text-sm"
+        class="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-3 sm:px-6"
       >
         <RouterLink
           v-if="props.vehicleId && vehicleUrl"
+          @click="open = false"
           :to="vehicleUrl"
           class="hover:text-foreground inline-flex min-w-0 flex-1 items-center gap-1.5 transition-colors"
         >
@@ -76,21 +78,23 @@ const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVeh
           <span v-if="vehicleSubtitle" class="truncate">· {{ vehicleSubtitle }}</span>
         </RouterLink>
 
-        <span v-if="props.date" class="shrink-0 items-center gap-1.5 font-mono">
+        <span v-if="props.date" class="shrink-0 items-center gap-1.5 font-mono text-sm">
           {{ formatDateTime(props.date) }}
         </span>
       </div>
 
       <!--      Content -->
       <AnimatedSize>
-        <div class="space-y-4">
+        <div class="space-y-4 px-4 py-3 sm:px-6">
           <slot name="body" />
         </div>
       </AnimatedSize>
     </template>
 
     <template v-if="slots.footer" #footer>
-      <slot name="footer" />
+      <div class="px-4 py-3 sm:px-6">
+        <slot name="footer" />
+      </div>
     </template>
   </UModal>
 
