@@ -12,7 +12,7 @@ export function useMaintenanceCreate() {
     mutationFn: async (data: MaintenanceInput) => {
       return await api.post("/logs/maintenance", data);
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
     },
     onError: (error) => {
