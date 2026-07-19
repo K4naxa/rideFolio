@@ -1,10 +1,11 @@
-import { afterEach, describe, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import type { TRefillForClient } from "@repo/validation";
-import { buildConversionResult, buildImageAsset } from "../../../../../tests/helpers/utils.ts";
 import { renderWithApp } from "@/test/renderWithApp.ts";
+import { buildClientRefill } from "@/test/refill-factories.ts";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 import { api } from "@/lib/api.ts";
 import { formatDateTime, formatNumber } from "@/lib/utils.ts";
+import { buildConversionResult } from "../../../../../tests/helpers/utils.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -20,27 +21,6 @@ vi.mock("@nuxt/ui/composables", () => ({
   }),
 }));
 
-function buildClientRefill(values?: Partial<TRefillForClient>): TRefillForClient {
-  return {
-    id: values?.id ?? crypto.randomUUID(),
-    vehicleId: values?.vehicleId ?? crypto.randomUUID(),
-    date: values?.date ?? new Date(),
-    odometer: values?.odometer ?? buildConversionResult(),
-    fuelVolume: values?.fuelVolume ?? buildConversionResult(),
-    pricePerUnit: values?.pricePerUnit ?? 0,
-    costTotal: values?.costTotal ?? 0,
-    notes: values?.notes ?? "",
-    fullRefill: values?.fullRefill ?? false,
-    skippedRefill: values?.skippedRefill ?? false,
-    consumption: values?.consumption ?? buildConversionResult(),
-    creator: values?.creator ?? {
-      id: crypto.randomUUID(),
-      name: "",
-      image: buildImageAsset(),
-    },
-  };
-}
-
 function renderDialog(values?: Partial<TRefillForClient>, extraProps: Record<string, unknown> = {}) {
   const refill = buildClientRefill(values);
   const screen = renderWithApp(RefillDeleteDialog, { props: { refill, open: true, ...extraProps } });
@@ -51,11 +31,11 @@ describe("RefillDeleteDialog", () => {
   describe("Rendering", () => {
     test("renders the refills datetime and odometer", async () => {
       const date = new Date();
-      const odometer = 20000;
-      const { screen } = renderDialog({ date, odometer: { value: odometer } });
+      const odometer = buildConversionResult({ value: 20000 });
+      const { screen } = renderDialog({ date, odometer });
 
       await expect.element(screen.getByText(formatDateTime(date))).toBeVisible();
-      await expect.element(screen.getByText(formatNumber(odometer))).toBeVisible();
+      await expect.element(screen.getByText(formatNumber(odometer.value!))).toBeVisible();
     });
 
     test("renders the action buttons", async () => {
@@ -97,10 +77,25 @@ describe("RefillDeleteDialog", () => {
       await expect.element(screen.getByTestId("refill-delete-dialog")).not.toBeInTheDocument();
     });
 
-    test("clicking the cancel button closes the dialog", async () => {
+    test("clicking the cancel button closes the dialog without deleting anything", async () => {
+      const del = vi.spyOn(api, "delete");
       const { screen } = renderDialog();
       await screen.getByRole("button", { name: "Cancel" }).click();
       await expect.element(screen.getByTestId("refill-delete-dialog")).not.toBeInTheDocument();
+      expect(del).not.toHaveBeenCalled();
+    });
+
+    test("shows a success toast after the refill is deleted", async () => {
+      vi.spyOn(api, "delete").mockResolvedValue({ status: 200 });
+      const { screen } = renderDialog();
+
+      await screen.getByRole("button", { name: "Delete" }).click();
+
+      await vi.waitFor(() =>
+        expect(mockToastAdd).toHaveBeenCalledWith(
+          expect.objectContaining({ title: "Refill deleted successfully", color: "success" }),
+        ),
+      );
     });
 
     test("emits 'deleted' event when refill is successfully removed", async () => {
@@ -119,17 +114,12 @@ describe("RefillDeleteDialog", () => {
 
   describe("Errors", () => {
     test("shows an error and keeps dialog open if deletion fails", async () => {
-      // 1. Force the API call to fail
       vi.spyOn(api, "delete").mockRejectedValue(new Error("Network Error"));
+      const onDeletedSpy = vi.fn();
 
-      const { screen } = renderDialog();
+      const { screen } = renderDialog({}, { onDeleted: onDeletedSpy });
       await screen.getByRole("button", { name: "Delete" }).click();
 
-      // 2. Assert the dialog is still visible (it shouldn't close on error)
-      await expect.element(screen.getByTestId("refill-delete-dialog")).toBeVisible();
-
-      // Note: If you have a way to mock/spy on your `useToast` composable,
-      // you should also assert that the error toast was triggered here!
       await vi.waitFor(() =>
         expect(mockToastAdd).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -139,6 +129,10 @@ describe("RefillDeleteDialog", () => {
           }),
         ),
       );
+
+      // The dialog must stay open and the parent must not be told anything was deleted
+      await expect.element(screen.getByTestId("refill-delete-dialog")).toBeVisible();
+      expect(onDeletedSpy).not.toHaveBeenCalled();
     });
   });
 });

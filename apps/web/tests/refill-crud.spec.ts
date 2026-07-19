@@ -1,0 +1,177 @@
+import { expect, test } from "./playwright/fixtures";
+import { createRefill } from "./helpers/refill";
+
+/**
+ * Refill CRUD flows. Vehicles (and their refills, via cascade) are cleaned up by
+ * the auto `vehicles` fixture, and each seeded refill uses unique notes so the
+ * timeline items can be targeted unambiguously.
+ */
+
+/** Opens the refill creation modal from the sidebar's "Add activity" popover. */
+async function openCreateRefillModal(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "Add activity" }).click();
+  await page.locator('[data-cy="create-refill-button"]').click();
+  await expect(page.getByText("New Refill")).toBeVisible();
+}
+
+/** Opens the refill details dialog by clicking its timeline entry. */
+async function openRefillDetailsFromTimeline(page: import("@playwright/test").Page, uniqueNotes: string) {
+  await page.goto("/timeline");
+  await page.getByText(uniqueNotes).click();
+  const detailsDialog = page.getByRole("dialog", { name: "Fuel refill" });
+  await expect(detailsDialog).toBeVisible();
+  return detailsDialog;
+}
+
+test.describe("Create refill", () => {
+  test("should require vehicle, odometer and amount", async ({ page }) => {
+    await page.goto("/dashboard");
+    await openCreateRefillModal(page);
+
+    await page.locator('[data-cy="submit-refill-btn"]').click();
+
+    await expect(page.getByText("Invalid Vehicle")).toBeVisible();
+    await expect(page.getByText("Odometer required")).toBeVisible();
+    await expect(page.getByText("add amount")).toBeVisible();
+  });
+
+  test("should create a refill and calculate consumption against the previous full refill", async ({
+    page,
+    vehicles,
+  }) => {
+    const vehicle = await vehicles.create({ name: "Refill Test Car" });
+    // Baseline full refill two days ago: 10 000 km. The UI refill below at 10 500 km
+    // with 40 L must yield 8.00 l/100km through the whole API consumption chain.
+    await createRefill(page, {
+      vehicleId: vehicle.id!,
+      date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      odometer: 10000,
+      fuelAmount: 45,
+      notes: "baseline refill",
+    });
+
+    await page.goto("/dashboard");
+    await openCreateRefillModal(page);
+
+    // Vehicle picker (desktop dropdown)
+    await page.getByRole("button", { name: "Select a vehicle" }).click();
+    await page.getByRole("menu").getByText(vehicle.name).click();
+
+    await page.getByRole("textbox", { name: "Odometer" }).fill("10500");
+    await page.getByRole("textbox", { name: "Amount" }).fill("40");
+    await page.getByRole("textbox", { name: "Unit price" }).fill("1.85");
+
+    // total cost is derived from amount × unit price
+    await expect(page.getByRole("textbox", { name: "Total cost" })).toHaveValue("74");
+
+    await page.getByRole("textbox", { name: "Notes" }).fill("Created via e2e");
+    await page.locator('[data-cy="submit-refill-btn"]').click();
+
+    // Success view confirms the server accepted the refill and returned consumption
+    const successView = page.locator('[data-cy="refill-success-view"]');
+    await expect(successView).toBeVisible();
+    await expect(successView.getByText("Logged successfully")).toBeVisible();
+    await expect(successView.getByText("Average consumption")).toBeVisible();
+    await expect(successView.getByText("40 L")).toBeVisible();
+    await expect(successView.getByText("74.00 €")).toBeVisible();
+    await successView.getByRole("button", { name: "Done" }).click();
+
+    // The new refill shows up on the timeline with the calculated consumption
+    await page.goto("/timeline");
+    await expect(page.getByText("Created via e2e")).toBeVisible();
+    await expect(page.getByText("8.00")).toBeVisible();
+  });
+});
+
+test.describe("Read refill", () => {
+  test("should show refill details from the timeline", async ({ page, vehicles }) => {
+    const vehicle = await vehicles.create({ name: "Details Car" });
+    await createRefill(page, {
+      vehicleId: vehicle.id!,
+      odometer: 12345,
+      fuelAmount: 42,
+      costTotal: 80,
+      pricePerUnit: 1.905,
+      notes: "Details refill e2e",
+    });
+
+    const detailsDialog = await openRefillDetailsFromTimeline(page, "Details refill e2e");
+
+    // The dialog shows the seeded values round-tripped through the API
+    await expect(detailsDialog.getByText("Details Car")).toBeVisible();
+    await expect(detailsDialog.getByText("42 L")).toBeVisible();
+    await expect(detailsDialog.getByText("80.00 €")).toBeVisible();
+    await expect(detailsDialog.getByText("12,345 km")).toBeVisible();
+    await expect(detailsDialog.getByText("Details refill e2e")).toBeVisible();
+  });
+});
+
+test.describe("Edit refill", () => {
+  test("should edit a refill", async ({ page, vehicles }) => {
+    const vehicle = await vehicles.create({ name: "Edit Refill Car" });
+    await createRefill(page, {
+      vehicleId: vehicle.id!,
+      odometer: 15000,
+      fuelAmount: 40,
+      notes: "Before edit e2e",
+    });
+
+    const detailsDialog = await openRefillDetailsFromTimeline(page, "Before edit e2e");
+    await detailsDialog.getByRole("button", { name: "Edit refill" }).click();
+
+    // Edit modal opens prefilled; the vehicle cannot be changed
+    const editDialog = page.getByRole("dialog", { name: "Edit refill" });
+    await expect(editDialog).toBeVisible();
+    await expect(editDialog.getByRole("textbox", { name: "Odometer" })).toHaveValue("15000");
+    await expect(editDialog.getByRole("textbox", { name: "Amount" })).toHaveValue("40");
+    await expect(editDialog.getByRole("button", { name: "Edit Refill Car" })).toBeDisabled();
+
+    await editDialog.getByRole("textbox", { name: "Amount" }).fill("50");
+    await editDialog.getByRole("textbox", { name: "Notes" }).fill("After edit e2e");
+    await page.locator('[data-cy="submit-refill-btn"]').click();
+
+    const successView = page.locator('[data-cy="refill-success-view"]');
+    await expect(successView.getByText("Updated successfully")).toBeVisible();
+    await expect(successView.getByText("50 L")).toBeVisible();
+    await successView.getByRole("button", { name: "Done" }).click();
+
+    // Timeline reflects the edit
+    await page.goto("/timeline");
+    await expect(page.getByText("After edit e2e")).toBeVisible();
+    await expect(page.getByText("Before edit e2e")).toHaveCount(0);
+  });
+});
+
+test.describe("Delete refill", () => {
+  test("should delete a refill from the edit modal", async ({ page, vehicles }) => {
+    const vehicle = await vehicles.create({ name: "Doomed Refill Car" });
+    await createRefill(page, {
+      vehicleId: vehicle.id!,
+      odometer: 20000,
+      fuelAmount: 35,
+      notes: "Doomed refill e2e",
+    });
+
+    const detailsDialog = await openRefillDetailsFromTimeline(page, "Doomed refill e2e");
+    await detailsDialog.getByRole("button", { name: "Edit refill" }).click();
+
+    const editDialog = page.getByRole("dialog", { name: "Edit refill" });
+    await expect(editDialog).toBeVisible();
+    await editDialog.getByRole("button", { name: "Delete refill" }).click();
+
+    // Confirmation dialog shows what is being deleted
+    const deleteDialog = page.getByRole("dialog", { name: "Delete Refill" });
+    await expect(deleteDialog).toBeVisible();
+    await expect(deleteDialog.getByText("Are you sure you want to delete this refill?")).toBeVisible();
+    await expect(deleteDialog.getByText("20,000")).toBeVisible();
+
+    await deleteDialog.getByRole("button", { name: "Delete refill" }).click();
+
+    await expect(deleteDialog).not.toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Refill deleted successfully" })).toBeVisible();
+
+    // The refill is gone from the timeline
+    await page.goto("/timeline");
+    await expect(page.getByText("Doomed refill e2e")).toHaveCount(0);
+  });
+});
