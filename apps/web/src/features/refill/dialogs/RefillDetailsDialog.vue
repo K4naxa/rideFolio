@@ -30,7 +30,7 @@ function handleEdit() {
     title="Fuel refill"
     icon="refill"
     icon-type="refill"
-    content-class="max-w-xl"
+    content-class="max-w-lg"
     :vehicleId="refill?.vehicleId"
     :date="refill?.date"
   >
