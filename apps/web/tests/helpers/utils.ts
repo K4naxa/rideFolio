@@ -1,4 +1,4 @@
-import { ImageAsset, TConversionResult } from "@repo/validation";
+import type { ImageAsset, TConversionResult } from "@repo/validation";
 
 export function buildImageAsset(values?: Partial<ImageAsset>): ImageAsset {
   return {
