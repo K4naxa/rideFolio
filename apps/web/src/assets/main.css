@@ -282,8 +282,7 @@ img {
   --color-scrollbar-track: var(--surface-0);
 
   /* Log - Refill */
-  --color-refill: hsl(173, 52%, 36%);
-  --color-refill-foreground: hsl(170, 30%, 98%);
+  --color-refill: var(--color-teal-600);
   /* Log - Maintenance */
   --color-maintenance: hsl(38, 85%, 48%);
   --color-maintenance-foreground: hsl(0, 0%, 100%);
