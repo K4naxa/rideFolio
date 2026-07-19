@@ -165,10 +165,16 @@ test.describe("Delete refill", () => {
     await expect(deleteDialog.getByText("Are you sure you want to delete this refill?")).toBeVisible();
     await expect(deleteDialog.getByText("20,000")).toBeVisible();
 
+    // Wait on the DELETE response instead of the success toast — the toast
+    // auto-dismisses and can expire before assertions run on slow CI runners.
+    const deleteResponsePromise = page.waitForResponse(
+      (response) => response.url().includes("/api/refills/") && response.request().method() === "DELETE",
+    );
     await deleteDialog.getByRole("button", { name: "Delete refill" }).click();
+    const deleteResponse = await deleteResponsePromise;
+    expect(deleteResponse.ok()).toBe(true);
 
     await expect(deleteDialog).not.toBeVisible();
-    await expect(page.getByRole("listitem").filter({ hasText: "Refill deleted successfully" })).toBeVisible();
 
     // The refill is gone from the timeline
     await page.goto("/timeline");
