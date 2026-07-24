@@ -96,7 +96,7 @@ export const createAuth = (emailService: EmailService) => {
               };
             } catch (error) {
               console.error('❌ Error assigning FREE subscription plan to new user:', error);
-              throw new Error('something went wrong');
+              throw new Error('something went wrong', { cause: error });
             }
           },
         },
