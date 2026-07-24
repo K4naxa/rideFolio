@@ -134,7 +134,7 @@ export class VehiclesService {
       }
     } catch (error) {
       this.logger.error('Error updating vehicle:', error);
-      throw new Error();
+      throw new Error('something went wrong updating a vehicle', { cause: error });
     }
   }
 
@@ -160,7 +160,7 @@ export class VehiclesService {
       });
     } catch (error) {
       this.logger.error('Something went wrong deleting a vehicle:', error);
-      throw new Error();
+      throw new Error('something went wrong deleting a vehicle', { cause: error });
     }
 
     if (imageAsset) {
