@@ -20,13 +20,13 @@
     }
   },
   "dependencies": {
-    "isomorphic-dompurify": "^3.7.1",
-    "postcss": "^8.5.8",
-    "zod": "^4.3.6"
+    "isomorphic-dompurify": "^3.19.0",
+    "postcss": "^8.5.20",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "concurrently": "^9.2.1",
+    "concurrently": "^9.2.4",
     "typescript": "^5.9.3"
   }
 }
