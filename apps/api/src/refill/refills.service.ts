@@ -243,7 +243,7 @@ export class RefillsService {
       },
     });
 
-    let refills: Pick<Refill, 'date' | 'validFuelVolume' | 'validUnits'>[] = [];
+    let refills: Pick<Refill, 'date' | 'validFuelVolume' | 'validUnits'>[];
     switch (filter.mode) {
       case 'count': {
         const recentRefills = await this.prisma.refill.findMany({
