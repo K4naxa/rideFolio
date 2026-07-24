@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "isomorphic-dompurify": "^3.19.0",
-    "postcss": "^8.5.20",
+    "postcss": "^8.5.22",
     "zod": "^4.4.3"
   },
   "devDependencies": {
