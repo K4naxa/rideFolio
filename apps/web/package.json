@@ -64,7 +64,7 @@
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.118",
-    "@pinia/testing": "^1.0.3",
+    "@pinia/testing": "^2.0.1",
     "@playwright/test": "^1.61.1",
     "@repo/oxlint-config": "workspace:*",
     "@tanstack/eslint-plugin-query": "^5.101.4",
