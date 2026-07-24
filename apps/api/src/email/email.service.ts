@@ -47,7 +47,7 @@ export class EmailService implements OnModuleDestroy {
       this.logger.log(`Sent email verification to ${userEmail}`);
     } catch (error) {
       this.logger.error(`Failed to send email verification to ${userEmail}`, error);
-      throw new Error('Failed to send email verification');
+      throw new Error('Failed to send email verification', { cause: error });
     }
   }
 
@@ -62,7 +62,7 @@ export class EmailService implements OnModuleDestroy {
       this.logger.log(`Sent password reset email to ${userEmail}`);
     } catch (error) {
       this.logger.error(`Failed to send password reset email to ${userEmail}`, error);
-      throw new Error('Failed to send password reset email to' + userEmail);
+      throw new Error('Failed to send password reset email to' + userEmail, { cause: error });
     }
   }
 
@@ -77,7 +77,7 @@ export class EmailService implements OnModuleDestroy {
       this.logger.log(`Sent OTP verification email to ${userEmail}`);
     } catch (error) {
       this.logger.error(`Failed to send OTP verification email to ${userEmail}`, error);
-      throw new Error('Failed to send OTP verification email');
+      throw new Error('Failed to send OTP verification email', { cause: error });
     }
   }
 
