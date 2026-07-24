@@ -12,7 +12,7 @@ import {
   VehicleDetails,
   VehicleType,
 } from '@repo/validation';
-import z, { ZodType } from 'zod';
+import z from 'zod';
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { FileValidationPipe } from '../pipes/file-validation.pipe';
@@ -34,7 +34,7 @@ export class VehiclesController {
   )
   async createVehicle(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(CreateVehicleBodySchema as ZodType))
+    @Body(new ZodValidationPipe(CreateVehicleBodySchema))
     vehicleDto: CreateVehicleBodySchemaType,
     @UploadedFile(new FileValidationPipe('images')) image?: Express.Multer.File,
   ) {
@@ -49,8 +49,8 @@ export class VehiclesController {
   )
   async updateVehicle(
     @Session() userSession: UserSession,
-    @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
-    @Body(new ZodValidationPipe(CreateVehicleBodySchema as ZodType)) vehicleDTO: CreateVehicleBodySchemaType,
+    @Param('vehicleId', new ZodValidationPipe(z.cuid2())) vehicleId: string,
+    @Body(new ZodValidationPipe(CreateVehicleBodySchema)) vehicleDTO: CreateVehicleBodySchemaType,
     @UploadedFile(new FileValidationPipe('images')) image?: Express.Multer.File,
   ) {
     return await this.vehiclesService.update(userSession, vehicleId, vehicleDTO, image);
@@ -59,7 +59,7 @@ export class VehiclesController {
   @Delete(':vehicleId')
   async deleteVehicle(
     @Session() userSession: UserSession,
-    @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
+    @Param('vehicleId', new ZodValidationPipe(z.cuid2())) vehicleId: string,
   ) {
     console.log('Received request to delete vehicle with ID:', vehicleId);
 
@@ -69,7 +69,7 @@ export class VehiclesController {
   @Get('by-id/:vehicleId')
   async getVehicleById(
     @Session() userSession: UserSession,
-    @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
+    @Param('vehicleId', new ZodValidationPipe(z.cuid2())) vehicleId: string,
   ): Promise<BasicVehicle> {
     return await this.vehiclesService.getVehicleById(userSession, vehicleId);
   }
@@ -77,7 +77,7 @@ export class VehiclesController {
   @Get('details/:vehicleId')
   async getVehicleDetails(
     @Session() userSession: UserSession,
-    @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
+    @Param('vehicleId', new ZodValidationPipe(z.cuid2())) vehicleId: string,
   ): Promise<VehicleDetails> {
     return await this.vehiclesService.getVehicleDetails(userSession, vehicleId);
   }

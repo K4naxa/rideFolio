@@ -8,17 +8,12 @@ import {
   UpdatePreferenceValues,
 } from '@repo/validation';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
-import { ZodType } from 'zod';
-import { LimitsService } from 'src/limits/limits.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { FileValidationPipe } from '../pipes/file-validation.pipe';
 
 @Controller('users')
 export class UsersController {
-  constructor(
-    private usersService: UsersService,
-    private limitsService: LimitsService,
-  ) {}
+  constructor(private usersService: UsersService) {}
 
   @Get('me')
   async getProfile(@Session() session: UserSession) {
@@ -28,7 +23,7 @@ export class UsersController {
   @Patch('preferences')
   async updatePreferences(
     @Session() session: UserSession,
-    @Body(new ZodValidationPipe(UpdatePreferenceSchema as ZodType)) data: UpdatePreferenceValues,
+    @Body(new ZodValidationPipe(UpdatePreferenceSchema)) data: UpdatePreferenceValues,
   ): Promise<TBasicProfile> {
     return this.usersService.updatePreferences(session.user.id, data);
   }

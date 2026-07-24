@@ -7,7 +7,7 @@ import {
   RefillSchemaOutput,
 } from '@repo/validation';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
-import z, { ZodType } from 'zod';
+import z from 'zod';
 
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { RefillsService } from './refills.service';
@@ -19,7 +19,7 @@ export class RefillsController {
   @Post()
   async createRefill(
     @Session() SessionUser: UserSession,
-    @Body(new ZodValidationPipe(RefillSchema as ZodType))
+    @Body(new ZodValidationPipe(RefillSchema))
     refillDto: RefillSchemaOutput,
   ) {
     return await this.refillService.createRefill(SessionUser, refillDto);
@@ -28,8 +28,8 @@ export class RefillsController {
   @Put(':refillId')
   async editRefill(
     @Session() SessionUser: UserSession,
-    @Param('refillId', new ZodValidationPipe(z.cuid())) refillId: string,
-    @Body(new ZodValidationPipe(RefillSchema as ZodType))
+    @Param('refillId', new ZodValidationPipe(z.cuid2())) refillId: string,
+    @Body(new ZodValidationPipe(RefillSchema))
     refillDto: RefillSchemaOutput,
   ) {
     return await this.refillService.editRefill(SessionUser, refillId, refillDto);
@@ -38,7 +38,7 @@ export class RefillsController {
   @Delete(':refillId')
   async deleteRefill(
     @Session() SessionUser: UserSession,
-    @Param('refillId', new ZodValidationPipe(z.cuid())) refillId: string,
+    @Param('refillId', new ZodValidationPipe(z.cuid2())) refillId: string,
   ) {
     await this.refillService.deleteRefill(SessionUser, refillId);
     return { status: 'success' };
@@ -47,7 +47,7 @@ export class RefillsController {
   @Get(':refillId')
   async getRefillById(
     @Session() SessionUser: UserSession,
-    @Param('refillId', new ZodValidationPipe(z.cuid())) refillId: string,
+    @Param('refillId', new ZodValidationPipe(z.cuid2())) refillId: string,
   ) {
     return await this.refillService.getRefillById(SessionUser, refillId);
   }
@@ -55,7 +55,7 @@ export class RefillsController {
   @Get('chart/:vehicleId')
   async getRefills(
     @Session() SessionUser: UserSession,
-    @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
+    @Param('vehicleId', new ZodValidationPipe(z.cuid2())) vehicleId: string,
     @Query(new ZodValidationPipe(ConsumptionChartFilterSchema)) filter: ConsumptionChartFilterValues,
   ): Promise<ConsumptionChartValue[]> {
     return await this.refillService.getRefillsForChart(SessionUser, vehicleId, filter);

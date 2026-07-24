@@ -3,7 +3,6 @@ import { TimelineService } from './timeline.service';
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { TimelineQueryInput, TimelineQuerySchema } from '@repo/validation';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
-import { ZodType } from 'zod';
 
 @Controller('timeline')
 export class TimelineController {
@@ -12,7 +11,7 @@ export class TimelineController {
   @Get()
   async getTimeline(
     @Session() session: UserSession,
-    @Query(new ZodValidationPipe(TimelineQuerySchema as ZodType))
+    @Query(new ZodValidationPipe(TimelineQuerySchema))
     query: TimelineQueryInput,
   ) {
     return await this.timelineService.getTimeline(session, query);

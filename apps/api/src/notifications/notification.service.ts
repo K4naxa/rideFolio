@@ -34,7 +34,7 @@ export class NotificationService {
           message,
           requiresAction,
           expiresAt,
-          metadata: params.meta as Prisma.InputJsonValue,
+          metadata: params.meta,
         },
       });
     } else {
@@ -46,7 +46,7 @@ export class NotificationService {
           message,
           requiresAction,
           expiresAt,
-          metadata: params.meta as Prisma.InputJsonValue,
+          metadata: params.meta,
         },
       });
     }
@@ -73,7 +73,7 @@ export class NotificationService {
         message: def.buildMessage(n.meta),
         requiresAction: def.requiresAction,
         expiresAt: def.ttlSeconds ? new Date(Date.now() + def.ttlSeconds * 1000) : null,
-        metadata: n.meta as Prisma.InputJsonValue,
+        metadata: n.meta,
       };
     });
 

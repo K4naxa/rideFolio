@@ -1,7 +1,7 @@
 import * as z from "zod";
 
 export const MaintenancePartSchema = z.object({
-  partId: z.cuid(),
+  partId: z.cuid2(),
   partCode: z.string(),
   partName: z.string(),
   groupId: z.string(),
@@ -21,7 +21,7 @@ export const MaintenancePartSchema = z.object({
 export type MaintenancePartInput = z.infer<typeof MaintenancePartSchema>;
 
 export const MaintenanceSchema = z.object({
-  vehicleId: z.cuid("Select a vehicle"),
+  vehicleId: z.cuid2("Select a vehicle"),
   date: z.coerce.date("Select a date"),
   odometer: z.coerce
     .number("odometer value required")

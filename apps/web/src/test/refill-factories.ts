@@ -2,7 +2,7 @@ import type { TAccessibleVehicle, TRefillForClient } from "@repo/validation";
 import { buildConversionResult, buildImageAsset } from "../../tests/helpers/utils.ts";
 
 /**
- * `RefillSchema.vehicleId` is a `z.cuid()`, so a plain `crypto.randomUUID()` fails
+ * `RefillSchema.vehicleId` is a `z.cuid2()`, so a plain `crypto.randomUUID()` fails
  * validation and every submit test would die on the vehicle field. Cuid only asks for
  * a leading "c" and no dashes — stripping the uuid's dashes gets us there.
  */

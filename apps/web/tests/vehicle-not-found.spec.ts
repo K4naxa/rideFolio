@@ -5,7 +5,7 @@ import { createReadyTestUser } from "./helpers/users";
 import { createVehicle } from "./helpers/vehicle";
 import { FRONTEND_URL } from "../playwright.config";
 
-// A well-formed cuid that was never persisted. The API validates :vehicleId with z.cuid(),
+// A well-formed cuid that was never persisted. The API validates :vehicleId with z.cuid2(),
 // so this exercises the real "row doesn't exist" 404 rather than the param-validation path.
 const MISSING_VEHICLE_ID = "cjld2cjxh0000qzrmn831i7rn";
 

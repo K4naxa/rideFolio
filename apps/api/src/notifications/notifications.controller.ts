@@ -16,7 +16,7 @@ export class NotificationsController {
   @Post(':notificationId/read')
   async markNotificationAsRead(
     @Session() userSession: UserSession,
-    @Param('notificationId', new ZodValidationPipe(z.cuid())) notificationId: string,
+    @Param('notificationId', new ZodValidationPipe(z.cuid2())) notificationId: string,
   ) {
     await this.notificationService.markAsRead(userSession, notificationId);
   }

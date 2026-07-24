@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { MaintenanceCategoryWithParts, MaintenanceInput, MaintenanceSchema } from '@repo/validation';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
-import z, { ZodType } from 'zod';
+import z from 'zod';
 
 import { MaintenanceService } from 'src/logs/maintenance/maintenance.service';
 import { AllowAnonymous, Session, UserSession } from '@thallesp/nestjs-better-auth';
@@ -23,7 +23,7 @@ export class LogsController {
   @Get('maintenance/:maintenanceId')
   async getMaintenanceById(
     @Session() SessionUser: UserSession,
-    @Param('maintenanceId', new ZodValidationPipe(z.cuid())) maintenanceId: string,
+    @Param('maintenanceId', new ZodValidationPipe(z.cuid2())) maintenanceId: string,
   ) {
     return await this.maintenanceService.getMaintenanceById(SessionUser, maintenanceId);
   }
@@ -31,7 +31,7 @@ export class LogsController {
   @Delete('maintenance/:maintenanceId')
   async deleteMaintenance(
     @Session() SessionUser: UserSession,
-    @Param('maintenanceId', new ZodValidationPipe(z.cuid())) maintenanceId: string,
+    @Param('maintenanceId', new ZodValidationPipe(z.cuid2())) maintenanceId: string,
   ) {
     await this.maintenanceService.deleteMaintenance(SessionUser, maintenanceId);
     return { status: 'success' };
@@ -40,7 +40,7 @@ export class LogsController {
   @Post('maintenance')
   async createMaintenance(
     @Session() SessionUser: UserSession,
-    @Body(new ZodValidationPipe(MaintenanceSchema as ZodType))
+    @Body(new ZodValidationPipe(MaintenanceSchema))
     maintenanceDto: MaintenanceInput,
   ) {
     await this.maintenanceService.createMaintenance(SessionUser, maintenanceDto);

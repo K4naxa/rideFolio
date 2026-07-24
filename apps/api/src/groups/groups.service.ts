@@ -125,7 +125,7 @@ export class GroupsService {
         const vehicleRemovalNotifications = vehiclesToRemove
           .filter((vehicle) => userSession.user.id !== vehicle.vehicle.ownerId)
           .map((vehicle) => ({
-            type: GROUP_VEHICLE_REMOVED_NOTIFICATION.type as typeof GROUP_VEHICLE_REMOVED_NOTIFICATION.type,
+            type: GROUP_VEHICLE_REMOVED_NOTIFICATION.type,
             userId: vehicle.vehicle.ownerId,
             meta: {
               groupId,
@@ -389,7 +389,7 @@ export class GroupsService {
       const disbandNotifications = groupToDelete.members
         .filter((member) => member.userId !== userSession.user.id)
         .map((member) => ({
-          type: GROUP_DISBANDED_NOTIFICATION.type as typeof GROUP_DISBANDED_NOTIFICATION.type,
+          type: GROUP_DISBANDED_NOTIFICATION.type,
           userId: member.userId,
           meta: {
             groupName: groupToDelete.name,

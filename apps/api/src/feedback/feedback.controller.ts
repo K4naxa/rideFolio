@@ -10,7 +10,7 @@ import {
 import { Roles, Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { FeedbackService } from 'src/feedback/feedback.service';
-import { cuid, ZodType } from 'zod';
+import { cuid2 } from 'zod';
 import { FileValidationPipe } from '../pipes/file-validation.pipe';
 
 @Controller('feedback')
@@ -33,7 +33,7 @@ export class FeedbackController {
   )
   async createFeedback(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(CreateFeedbackBodySchema as ZodType))
+    @Body(new ZodValidationPipe(CreateFeedbackBodySchema))
     dto: CreateFeedbackBodyType,
     @UploadedFiles(
       new FileValidationPipe('files', {
@@ -48,7 +48,7 @@ export class FeedbackController {
 
   @Roles(['admin'])
   @Delete(':feedbackId')
-  async deleteFeedback(@Param('feedbackId', new ZodValidationPipe(cuid())) feedbackId: string) {
+  async deleteFeedback(@Param('feedbackId', new ZodValidationPipe(cuid2())) feedbackId: string) {
     await this.feedbackService.deleteFeedback(feedbackId);
   }
 }

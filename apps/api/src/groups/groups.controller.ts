@@ -13,7 +13,7 @@ import { GroupMemberRole } from 'prisma/generated/client';
 
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { GroupsService } from 'src/groups/groups.service';
-import z, { ZodType } from 'zod';
+import z from 'zod';
 
 @Controller('groups')
 export class GroupsController {
@@ -26,7 +26,7 @@ export class GroupsController {
   @Get(':groupId')
   async getGroupDetails(
     @Session() userSession: UserSession,
-    @Param('groupId', new ZodValidationPipe(z.cuid())) groupId: string,
+    @Param('groupId', new ZodValidationPipe(z.cuid2())) groupId: string,
   ): Promise<GroupDetails> {
     return await this.groupsService.getGroupDetails(userSession, groupId);
   }
@@ -34,7 +34,7 @@ export class GroupsController {
   @Post('')
   async createNewGroup(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(GroupSchema as ZodType)) newGroupDto: GroupSchemaValues,
+    @Body(new ZodValidationPipe(GroupSchema)) newGroupDto: GroupSchemaValues,
   ) {
     return await this.groupsService.createNewGroup(userSession, newGroupDto);
   }
@@ -42,8 +42,8 @@ export class GroupsController {
   @Put(':groupId')
   async updateGroup(
     @Session() userSession: UserSession,
-    @Param('groupId', new ZodValidationPipe(z.cuid())) groupId: string,
-    @Body(new ZodValidationPipe(GroupSchema as ZodType)) updateData: GroupSchemaValues,
+    @Param('groupId', new ZodValidationPipe(z.cuid2())) groupId: string,
+    @Body(new ZodValidationPipe(GroupSchema)) updateData: GroupSchemaValues,
   ) {
     return await this.groupsService.updateGroup(userSession, groupId, updateData);
   }
@@ -51,7 +51,7 @@ export class GroupsController {
   @Delete(':groupId')
   async deleteGroup(
     @Session() userSession: UserSession,
-    @Param('groupId', new ZodValidationPipe(z.cuid())) groupId: string,
+    @Param('groupId', new ZodValidationPipe(z.cuid2())) groupId: string,
   ) {
     return await this.groupsService.deleteGroup(userSession, groupId);
   }
@@ -59,7 +59,7 @@ export class GroupsController {
   @Post('leave/:groupId')
   async leaveGroup(
     @Session() userSession: UserSession,
-    @Param('groupId', new ZodValidationPipe(z.cuid())) groupId: string,
+    @Param('groupId', new ZodValidationPipe(z.cuid2())) groupId: string,
   ) {
     return await this.groupsService.leaveGroup(userSession, groupId);
   }
@@ -67,7 +67,7 @@ export class GroupsController {
   @Patch(':groupId/members/:userId/role')
   async updateUserRoleInGroup(
     @Session() userSession: UserSession,
-    @Param('groupId', new ZodValidationPipe(z.cuid())) groupId: string,
+    @Param('groupId', new ZodValidationPipe(z.cuid2())) groupId: string,
     @Param('userId', new ZodValidationPipe(z.string())) userId: string,
     @Body('role', new ZodValidationPipe(z.enum(GroupMemberRole))) role: GroupMemberRole,
   ) {
@@ -77,8 +77,8 @@ export class GroupsController {
   @Patch('vehicles/add/:groupId')
   async addVehiclesToGroup(
     @Session() userSession: UserSession,
-    @Param('groupId', new ZodValidationPipe(z.cuid())) groupId: string,
-    @Body('vehicleIds', new ZodValidationPipe(z.array(z.cuid()))) vehicleIds: string[],
+    @Param('groupId', new ZodValidationPipe(z.cuid2())) groupId: string,
+    @Body('vehicleIds', new ZodValidationPipe(z.array(z.cuid2()))) vehicleIds: string[],
   ): Promise<GroupDetails> {
     return await this.groupsService.addVehiclesToGroup(userSession, groupId, vehicleIds);
   }
@@ -86,8 +86,8 @@ export class GroupsController {
   @Patch('vehicle/remove/:groupId')
   async removeVehicleFromGroup(
     @Session() userSession: UserSession,
-    @Param('groupId', new ZodValidationPipe(z.cuid())) groupId: string,
-    @Body('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
+    @Param('groupId', new ZodValidationPipe(z.cuid2())) groupId: string,
+    @Body('vehicleId', new ZodValidationPipe(z.cuid2())) vehicleId: string,
   ) {
     return await this.groupsService.removeVehicleFromGroup(userSession, groupId, vehicleId);
   }
@@ -95,7 +95,7 @@ export class GroupsController {
   @Delete(':groupId/members/:userId')
   async removeMemberFromGroup(
     @Session() userSession: UserSession,
-    @Param('groupId', new ZodValidationPipe(z.cuid())) groupId: string,
+    @Param('groupId', new ZodValidationPipe(z.cuid2())) groupId: string,
     @Param('userId', new ZodValidationPipe(z.string())) userId: string,
   ) {
     return await this.groupsService.removeMemberFromGroup(userSession, groupId, userId);
@@ -105,7 +105,7 @@ export class GroupsController {
   @Post(':groupId/invites')
   async inviteToGroup(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(GroupInviteSchema as ZodType)) inviteData: GroupInviteValues,
+    @Body(new ZodValidationPipe(GroupInviteSchema)) inviteData: GroupInviteValues,
   ) {
     return await this.groupsService.sendGroupInvite(userSession, inviteData);
   }
@@ -113,7 +113,7 @@ export class GroupsController {
   @Post('invites/:inviteId/accept')
   async acceptGroupInvite(
     @Session() userSession: UserSession,
-    @Param('inviteId', new ZodValidationPipe(z.cuid())) inviteId: string,
+    @Param('inviteId', new ZodValidationPipe(z.cuid2())) inviteId: string,
   ) {
     return await this.groupsService.acceptGroupInvite(userSession, inviteId);
   }
@@ -121,7 +121,7 @@ export class GroupsController {
   @Post('invites/:inviteId/deny')
   async denyGroupInvite(
     @Session() userSession: UserSession,
-    @Param('inviteId', new ZodValidationPipe(z.cuid())) inviteId: string,
+    @Param('inviteId', new ZodValidationPipe(z.cuid2())) inviteId: string,
   ) {
     return await this.groupsService.denyGroupInvite(userSession, inviteId);
   }
@@ -129,7 +129,7 @@ export class GroupsController {
   @Delete('invites/:inviteId')
   async cancelGroupInvite(
     @Session() userSession: UserSession,
-    @Param('inviteId', new ZodValidationPipe(z.cuid())) inviteId: string,
+    @Param('inviteId', new ZodValidationPipe(z.cuid2())) inviteId: string,
   ) {
     return await this.groupsService.cancelGroupInvite(userSession, inviteId);
   }

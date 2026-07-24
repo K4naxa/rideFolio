@@ -7,7 +7,7 @@ export class NotificationRegistry {
   private readonly definitions = new Map<NotificationType, NotificationDefinition>();
 
   register<TType extends NotificationType>(definition: NotificationDefinition<TType>): void {
-    this.definitions.set(definition.type, definition as NotificationDefinition);
+    this.definitions.set(definition.type, definition);
   }
 
   get(type: NotificationType): NotificationDefinition {

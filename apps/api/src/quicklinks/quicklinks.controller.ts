@@ -3,7 +3,7 @@ import { Quicklink, QuicklinkSchema, QuicklinkSchemaType } from '@repo/validatio
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
 import { QuicklinksService } from 'src/quicklinks/quicklinks.service';
-import z, { ZodType } from 'zod';
+import z from 'zod';
 
 @Controller('quicklinks')
 export class QuicklinksController {
@@ -17,13 +17,13 @@ export class QuicklinksController {
   @Post()
   createQuicklink(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(QuicklinkSchema as ZodType)) quickLinkDto: QuicklinkSchemaType,
+    @Body(new ZodValidationPipe(QuicklinkSchema)) quickLinkDto: QuicklinkSchemaType,
   ): Promise<Quicklink> {
     return this.quicklinksService.createQuickLink(userSession, quickLinkDto);
   }
 
   @Delete(':id')
-  deleteQuicklink(@Session() userSession: UserSession, @Param('id', new ZodValidationPipe(z.cuid())) id: string) {
+  deleteQuicklink(@Session() userSession: UserSession, @Param('id', new ZodValidationPipe(z.cuid2())) id: string) {
     return this.quicklinksService.deleteQuicklink(userSession, id);
   }
 }
