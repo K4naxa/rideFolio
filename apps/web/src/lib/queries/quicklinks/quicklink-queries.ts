@@ -1,8 +1,8 @@
 import { fetchApi } from "@/lib/api";
 import { useAuth } from "@/lib/authClient";
 import { useQuery } from "@tanstack/vue-query";
-import type { Quicklink } from "node_modules/@repo/validation/dist/types/quicklink/quicklink.types";
 import { computed } from "vue";
+import type { Quicklink } from "@repo/validation";
 
 export function useQuicklinks() {
   const { isAuthenticated } = useAuth();
