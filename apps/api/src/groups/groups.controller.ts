@@ -1,18 +1,27 @@
-import {Body, Controller, Delete, Get, Param, Patch, Post, Put,} from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+} from "@nestjs/common";
 
 import {
-    AccessibleGroup,
-    GroupDetails,
-    GroupInviteSchema,
-    GroupInviteValues,
-    GroupSchema,
-    GroupSchemaValues,
+  AccessibleGroup,
+  GroupDetails,
+  GroupInviteSchema,
+  GroupInviteValues,
+  GroupSchema,
+  GroupSchemaValues,
 } from "@repo/validation";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {GroupMemberRole} from "prisma/generated/client";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { GroupMemberRole } from "prisma/generated/client";
 
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
-import {GroupsService} from "src/groups/groups.service";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
+import { GroupsService } from "src/groups/groups.service";
 import z from "zod";
 
 @Controller("groups")

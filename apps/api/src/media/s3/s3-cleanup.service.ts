@@ -1,7 +1,7 @@
-import {Injectable, Logger} from "@nestjs/common";
-import {Cron, CronExpression} from "@nestjs/schedule";
-import {S3Service} from "./s3.service";
-import {PrismaService} from "src/prisma/prisma.service";
+import { Injectable, Logger } from "@nestjs/common";
+import { Cron, CronExpression } from "@nestjs/schedule";
+import { S3Service } from "./s3.service";
+import { PrismaService } from "src/prisma/prisma.service";
 
 const GRACE_PERIOD_MS = 2 * 60 * 60 * 1000; // 2 hours
 

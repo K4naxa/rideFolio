@@ -1,11 +1,15 @@
-import {Injectable, Logger} from "@nestjs/common";
-import {AppNotFoundException} from "src/exceptions";
-import {FileTransformerService} from "src/media/files/file-transformer.service";
-import {PrismaService} from "src/prisma/prisma.service";
-import {CurrencyCode, TBasicProfile, UpdatePreferenceValues,} from "@repo/validation";
+import { Injectable, Logger } from "@nestjs/common";
+import { AppNotFoundException } from "src/exceptions";
+import { FileTransformerService } from "src/media/files/file-transformer.service";
+import { PrismaService } from "src/prisma/prisma.service";
+import {
+  CurrencyCode,
+  TBasicProfile,
+  UpdatePreferenceValues,
+} from "@repo/validation";
 
-import {UserSession} from "@thallesp/nestjs-better-auth";
-import {FilesService} from "../media/files/files.service";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { FilesService } from "../media/files/files.service";
 
 @Injectable()
 export class UsersService {

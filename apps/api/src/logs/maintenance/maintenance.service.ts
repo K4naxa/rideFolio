@@ -1,14 +1,22 @@
-import {Injectable} from "@nestjs/common";
-import {AppBadRequestException, AppForbiddenException, AppNotFoundException,} from "src/exceptions";
-import {VehicleType} from "prisma/generated/client";
-import {ClientMaintenance, MaintenanceCategoryWithParts, MaintenanceInput,} from "@repo/validation";
-import {UserSession} from "@thallesp/nestjs-better-auth";
-import {PrismaService} from "src/prisma/prisma.service";
-import {AuthValidationService} from "src/utils/authValidation.service";
-import {UnitConversionService} from "src/utils/unit-conversion.service";
-import {MaintenancePartTransformer} from "src/logs/maintenance/maintenance-part.transformer";
-import {MaintenanceTransformerService} from "src/logs/maintenance/maintenance.transformer.service";
-import {VehicleAccessPrisma} from "../../auth/vehicle-access.prisma";
+import { Injectable } from "@nestjs/common";
+import {
+  AppBadRequestException,
+  AppForbiddenException,
+  AppNotFoundException,
+} from "src/exceptions";
+import { VehicleType } from "prisma/generated/client";
+import {
+  ClientMaintenance,
+  MaintenanceCategoryWithParts,
+  MaintenanceInput,
+} from "@repo/validation";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { PrismaService } from "src/prisma/prisma.service";
+import { AuthValidationService } from "src/utils/authValidation.service";
+import { UnitConversionService } from "src/utils/unit-conversion.service";
+import { MaintenancePartTransformer } from "src/logs/maintenance/maintenance-part.transformer";
+import { MaintenanceTransformerService } from "src/logs/maintenance/maintenance.transformer.service";
+import { VehicleAccessPrisma } from "../../auth/vehicle-access.prisma";
 
 @Injectable()
 export class MaintenanceService {

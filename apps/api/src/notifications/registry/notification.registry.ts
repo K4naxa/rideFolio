@@ -1,6 +1,9 @@
-import {Injectable} from "@nestjs/common";
-import type {NotificationType} from "@repo/validation";
-import {AnyNotificationDefinition, NotificationDefinition,} from "./notification-definition.interface";
+import { Injectable } from "@nestjs/common";
+import type { NotificationType } from "@repo/validation";
+import {
+  AnyNotificationDefinition,
+  NotificationDefinition,
+} from "./notification-definition.interface";
 
 @Injectable()
 export class NotificationRegistry {

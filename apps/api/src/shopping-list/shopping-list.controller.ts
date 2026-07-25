@@ -1,8 +1,20 @@
-import {Body, Controller, Delete, Get, Param, Patch, Post,} from "@nestjs/common";
-import {ShoppingItem, ShoppingItemValues, ShoppingListItemSchema,} from "@repo/validation";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
-import {ShoppingListService} from "src/shopping-list/shopping-list.service";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from "@nestjs/common";
+import {
+  ShoppingItem,
+  ShoppingItemValues,
+  ShoppingListItemSchema,
+} from "@repo/validation";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
+import { ShoppingListService } from "src/shopping-list/shopping-list.service";
 import z from "zod";
 
 @Controller("shopping-list")

@@ -1,11 +1,19 @@
-import {Body, Controller, Delete, Get, Param, Post} from "@nestjs/common";
-import {MaintenanceCategoryWithParts, MaintenanceInput, MaintenanceSchema,} from "@repo/validation";
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
+import { Body, Controller, Delete, Get, Param, Post } from "@nestjs/common";
+import {
+  MaintenanceCategoryWithParts,
+  MaintenanceInput,
+  MaintenanceSchema,
+} from "@repo/validation";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
 
-import {MaintenanceService} from "src/logs/maintenance/maintenance.service";
-import {AllowAnonymous, Session, UserSession,} from "@thallesp/nestjs-better-auth";
-import {VehicleType} from "prisma/generated/client";
+import { MaintenanceService } from "src/logs/maintenance/maintenance.service";
+import {
+  AllowAnonymous,
+  Session,
+  UserSession,
+} from "@thallesp/nestjs-better-auth";
+import { VehicleType } from "prisma/generated/client";
 
 @Controller("logs")
 export class LogsController {

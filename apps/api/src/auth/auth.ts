@@ -1,12 +1,12 @@
-import {betterAuth} from "better-auth";
-import {prismaAdapter} from "better-auth/adapters/prisma";
-import {admin} from "better-auth/plugins";
-import {EmailService} from "src/email/email.service";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { admin } from "better-auth/plugins";
+import { EmailService } from "src/email/email.service";
 
-import {prisma} from "src/lib/prisma";
+import { prisma } from "src/lib/prisma";
 import Redis from "ioredis";
-import {redisStorage} from "@better-auth/redis-storage";
-import {InternalServerErrorException} from "@nestjs/common";
+import { redisStorage } from "@better-auth/redis-storage";
+import { InternalServerErrorException } from "@nestjs/common";
 
 if (!process.env.REDIS_URL) {
   throw new Error("REDIS_URL is required");

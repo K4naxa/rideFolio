@@ -1,4 +1,7 @@
-import {AnyNotificationDefinition, NotificationDefinition,} from "../registry/notification-definition.interface";
+import {
+  AnyNotificationDefinition,
+  NotificationDefinition,
+} from "../registry/notification-definition.interface";
 
 export const GROUP_INVITE_NOTIFICATION: NotificationDefinition<"GROUP_INVITE"> =
   {

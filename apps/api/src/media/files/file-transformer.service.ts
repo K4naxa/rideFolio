@@ -1,6 +1,11 @@
-import {Injectable, Logger} from "@nestjs/common";
-import {type AssetType, type FileAsset, type ImageAsset, type MediaAsset,} from "@repo/validation";
-import {Prisma} from "prisma/generated/client";
+import { Injectable, Logger } from "@nestjs/common";
+import {
+  type AssetType,
+  type FileAsset,
+  type ImageAsset,
+  type MediaAsset,
+} from "@repo/validation";
+import { Prisma } from "prisma/generated/client";
 
 @Injectable()
 export class FileTransformerService {

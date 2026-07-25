@@ -1,9 +1,12 @@
-import {Injectable} from "@nestjs/common";
-import {MaintenanceGetPayload, MaintenanceInclude,} from "../../../prisma/generated/models/Maintenance";
-import {UnitConversionService} from "../../utils/unit-conversion.service";
-import {MaintenancePartTransformer} from "./maintenance-part.transformer";
-import {ClientMaintenance} from "@repo/validation";
-import {FileTransformerService} from "../../media/files/file-transformer.service";
+import { Injectable } from "@nestjs/common";
+import {
+  MaintenanceGetPayload,
+  MaintenanceInclude,
+} from "../../../prisma/generated/models/Maintenance";
+import { UnitConversionService } from "../../utils/unit-conversion.service";
+import { MaintenancePartTransformer } from "./maintenance-part.transformer";
+import { ClientMaintenance } from "@repo/validation";
+import { FileTransformerService } from "../../media/files/file-transformer.service";
 
 @Injectable()
 export class MaintenanceTransformerService {

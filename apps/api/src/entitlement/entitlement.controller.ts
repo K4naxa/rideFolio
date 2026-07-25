@@ -1,7 +1,7 @@
-import {Controller, Get} from "@nestjs/common";
-import {EntitlementService} from "./entitlement.service";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {UserEntitlements} from "@repo/validation";
+import { Controller, Get } from "@nestjs/common";
+import { EntitlementService } from "./entitlement.service";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { UserEntitlements } from "@repo/validation";
 
 @Controller("entitlements")
 export class EntitlementController {

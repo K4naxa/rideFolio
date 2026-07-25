@@ -1,8 +1,13 @@
-import {Injectable, InternalServerErrorException, Logger, OnModuleInit,} from "@nestjs/common";
-import {ConfigService} from "@nestjs/config";
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  OnModuleInit,
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import * as crypto from "crypto";
-import {Decipheriv} from "node:crypto";
-import {Readable} from "stream";
+import { Decipheriv } from "node:crypto";
+import { Readable } from "stream";
 
 /** The encryption fields needed to decrypt a file — any model with these fields works */
 export type EncryptedFileData = {

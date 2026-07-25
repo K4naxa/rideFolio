@@ -1,10 +1,10 @@
-import {Controller, Get, Param, Res} from "@nestjs/common";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {FilesService} from "./files.service";
-import {Response} from "express";
-import {ZodValidationPipe} from "../../pipes/zod-validation.pipe";
-import {cuid} from "zod";
-import {Throttle} from "@nestjs/throttler";
+import { Controller, Get, Param, Res } from "@nestjs/common";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { FilesService } from "./files.service";
+import { Response } from "express";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
+import { cuid } from "zod";
+import { Throttle } from "@nestjs/throttler";
 
 @Controller("files")
 export class FilesController {

@@ -1,7 +1,12 @@
-import {ForbiddenException, Injectable, InternalServerErrorException, Logger,} from "@nestjs/common";
-import {PrismaService} from "src/prisma/prisma.service";
-import {EntitlementService} from "../entitlement/entitlement.service";
-import {FAIR_USE_COUNT_LIMITS, FAIR_USE_MODEL} from "./limits.constants";
+import {
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from "@nestjs/common";
+import { PrismaService } from "src/prisma/prisma.service";
+import { EntitlementService } from "../entitlement/entitlement.service";
+import { FAIR_USE_COUNT_LIMITS, FAIR_USE_MODEL } from "./limits.constants";
 
 @Injectable()
 export class LimitsService {

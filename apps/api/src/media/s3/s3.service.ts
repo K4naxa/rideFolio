@@ -1,14 +1,19 @@
-import {Injectable, Logger, OnModuleInit, ServiceUnavailableException,} from "@nestjs/common";
-import {ConfigService} from "@nestjs/config";
 import {
-    DeleteObjectCommand,
-    GetObjectCommand,
-    HeadBucketCommand,
-    ListObjectsV2Command,
-    PutObjectCommand,
-    S3Client,
+  Injectable,
+  Logger,
+  OnModuleInit,
+  ServiceUnavailableException,
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadBucketCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
 } from "@aws-sdk/client-s3";
-import {Readable} from "stream";
+import { Readable } from "stream";
 
 @Injectable()
 export class S3Service implements OnModuleInit {

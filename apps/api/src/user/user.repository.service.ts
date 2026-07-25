@@ -1,6 +1,10 @@
-import {PrismaService} from "../prisma/prisma.service";
-import {DistanceConsumptionType, TimeConsumptionTypes, VolumeUnitType,} from "prisma/generated/client";
-import {Injectable, Logger} from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import {
+  DistanceConsumptionType,
+  TimeConsumptionTypes,
+  VolumeUnitType,
+} from "prisma/generated/client";
+import { Injectable, Logger } from "@nestjs/common";
 
 @Injectable()
 export class UserRepository {

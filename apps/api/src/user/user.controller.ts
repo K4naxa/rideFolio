@@ -1,10 +1,23 @@
-import {Body, Controller, Delete, Get, Patch, UploadedFile, UseInterceptors,} from "@nestjs/common";
-import {UsersService} from "src/user/user.service";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {MAX_PROFILE_IMAGE_SIZE, TBasicProfile, UpdatePreferenceSchema, UpdatePreferenceValues,} from "@repo/validation";
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
-import {FileInterceptor} from "@nestjs/platform-express";
-import {FileValidationPipe} from "../pipes/file-validation.pipe";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Patch,
+  UploadedFile,
+  UseInterceptors,
+} from "@nestjs/common";
+import { UsersService } from "src/user/user.service";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import {
+  MAX_PROFILE_IMAGE_SIZE,
+  TBasicProfile,
+  UpdatePreferenceSchema,
+  UpdatePreferenceValues,
+} from "@repo/validation";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { FileValidationPipe } from "../pipes/file-validation.pipe";
 
 @Controller("users")
 export class UsersController {

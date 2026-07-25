@@ -1,7 +1,7 @@
-import {Injectable, Logger} from "@nestjs/common";
-import {FileVariant} from "prisma/generated/client";
+import { Injectable, Logger } from "@nestjs/common";
+import { FileVariant } from "prisma/generated/client";
 import sharp from "sharp";
-import {encode} from "blurhash";
+import { encode } from "blurhash";
 
 const THUMBNAIL_WIDTH = 200;
 const MEDIUM_WIDTH = 800;

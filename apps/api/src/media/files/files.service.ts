@@ -1,17 +1,23 @@
-import {Injectable, Logger} from "@nestjs/common";
-import {InjectQueue} from "@nestjs/bullmq";
-import {Queue} from "bullmq";
-import {PrismaService} from "../../prisma/prisma.service";
-import {UserSession} from "@thallesp/nestjs-better-auth";
-import {MediaAccessScope, MediaAsset, MediaFile, MediaParentType, Prisma,} from "prisma/generated/client";
-import {Readable} from "stream";
-import {AppNotFoundException} from "../../exceptions";
-import {S3Service} from "../s3/s3.service";
-import {FileTransformerService} from "./file-transformer.service";
-import {FileAccessService} from "./file-access.service";
-import {ImageProcessingService} from "../image/image-processing.service";
-import {IMAGE_PROCESSING_QUEUE} from "../image/image-processing.constants";
-import {EncryptionService} from "../encryption/encryption.service";
+import { Injectable, Logger } from "@nestjs/common";
+import { InjectQueue } from "@nestjs/bullmq";
+import { Queue } from "bullmq";
+import { PrismaService } from "../../prisma/prisma.service";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import {
+  MediaAccessScope,
+  MediaAsset,
+  MediaFile,
+  MediaParentType,
+  Prisma,
+} from "prisma/generated/client";
+import { Readable } from "stream";
+import { AppNotFoundException } from "../../exceptions";
+import { S3Service } from "../s3/s3.service";
+import { FileTransformerService } from "./file-transformer.service";
+import { FileAccessService } from "./file-access.service";
+import { ImageProcessingService } from "../image/image-processing.service";
+import { IMAGE_PROCESSING_QUEUE } from "../image/image-processing.constants";
+import { EncryptionService } from "../encryption/encryption.service";
 
 export type AssetRef = {
   parentType: MediaParentType;

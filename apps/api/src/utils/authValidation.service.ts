@@ -1,10 +1,10 @@
-import {PrismaService} from "src/prisma/prisma.service";
-import {Injectable, Logger} from "@nestjs/common";
-import {AppForbiddenException, AppNotFoundException} from "src/exceptions";
-import {Group, Vehicle} from "prisma/generated/client";
-import {VehicleAccessPrisma} from "../auth/vehicle-access.prisma";
-import {LimitsService} from "../limits/limits.service";
-import {FAIR_USE_MODEL} from "../limits/limits.constants";
+import { PrismaService } from "src/prisma/prisma.service";
+import { Injectable, Logger } from "@nestjs/common";
+import { AppForbiddenException, AppNotFoundException } from "src/exceptions";
+import { Group, Vehicle } from "prisma/generated/client";
+import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
+import { LimitsService } from "../limits/limits.service";
+import { FAIR_USE_MODEL } from "../limits/limits.constants";
 
 @Injectable()
 export class AuthValidationService {

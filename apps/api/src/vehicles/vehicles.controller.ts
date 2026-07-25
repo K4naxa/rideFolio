@@ -1,8 +1,18 @@
-import {Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors,} from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  UploadedFile,
+  UseInterceptors,
+} from "@nestjs/common";
 
-import {VehiclesService} from "src/vehicles/vehicles.service";
+import { VehiclesService } from "src/vehicles/vehicles.service";
 
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import {
   BasicVehicle,
   CreateVehicleBodySchema,
@@ -13,9 +23,9 @@ import {
   VehicleType,
 } from "@repo/validation";
 import z from "zod";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {FileInterceptor} from "@nestjs/platform-express";
-import {FileValidationPipe} from "../pipes/file-validation.pipe";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { FileValidationPipe } from "../pipes/file-validation.pipe";
 
 @Controller("vehicles")
 export class VehiclesController {

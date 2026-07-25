@@ -1,7 +1,7 @@
-import {Injectable, Logger, OnModuleDestroy} from "@nestjs/common";
-import {ConfigService} from "@nestjs/config";
-import {EmailTemplateService} from "src/email/emailTemplate.service";
-import {createTransport, Transporter} from "nodemailer";
+import { Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { EmailTemplateService } from "src/email/emailTemplate.service";
+import { createTransport, Transporter } from "nodemailer";
 
 @Injectable()
 export class EmailService implements OnModuleDestroy {

@@ -1,7 +1,13 @@
-import {Injectable} from "@nestjs/common";
-import {type MaintenancePartDisplay, MaintenancePartInput,} from "@repo/validation";
-import {MaintenancePart} from "prisma/generated/client";
-import {MaintenancePartGetPayload, MaintenancePartInclude,} from "../../../prisma/generated/models/MaintenancePart";
+import { Injectable } from "@nestjs/common";
+import {
+  type MaintenancePartDisplay,
+  MaintenancePartInput,
+} from "@repo/validation";
+import { MaintenancePart } from "prisma/generated/client";
+import {
+  MaintenancePartGetPayload,
+  MaintenancePartInclude,
+} from "../../../prisma/generated/models/MaintenancePart";
 
 type MaintenancePartDbFormat = Omit<MaintenancePart, "id">;
 @Injectable()

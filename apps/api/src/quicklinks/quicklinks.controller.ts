@@ -1,8 +1,12 @@
-import {Body, Controller, Delete, Get, Param, Post} from "@nestjs/common";
-import {Quicklink, QuicklinkSchema, QuicklinkSchemaType,} from "@repo/validation";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
-import {QuicklinksService} from "src/quicklinks/quicklinks.service";
+import { Body, Controller, Delete, Get, Param, Post } from "@nestjs/common";
+import {
+  Quicklink,
+  QuicklinkSchema,
+  QuicklinkSchemaType,
+} from "@repo/validation";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
+import { QuicklinksService } from "src/quicklinks/quicklinks.service";
 import z from "zod";
 
 @Controller("quicklinks")

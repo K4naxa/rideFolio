@@ -1,6 +1,6 @@
-import {Injectable} from "@nestjs/common";
-import {PrismaService} from "../prisma/prisma.service";
-import {AppNotFoundException} from "../exceptions";
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { AppNotFoundException } from "../exceptions";
 
 export type StatsDateRange = { from?: Date; to?: Date };
 

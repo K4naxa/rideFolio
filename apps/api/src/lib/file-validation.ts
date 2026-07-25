@@ -5,8 +5,12 @@
  *   - Allowlist (images): file MUST match one of the allowed mimetypes
  *   - Blocklist (general files): file must NOT be a dangerous executable type
  */
-import {fromBuffer} from "file-type";
-import {ALLOWED_IMAGE_TYPES, BLOCKED_EXTENSIONS, BLOCKED_MIMETYPES,} from "@repo/validation";
+import { fromBuffer } from "file-type";
+import {
+  ALLOWED_IMAGE_TYPES,
+  BLOCKED_EXTENSIONS,
+  BLOCKED_MIMETYPES,
+} from "@repo/validation";
 
 export type FileValidationResult =
   { valid: true } | { valid: false; file: string; reason: string };

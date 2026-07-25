@@ -1,21 +1,21 @@
-import {UnitConversionService} from "../utils/unit-conversion.service";
-import {Injectable} from "@nestjs/common";
-import {AppBadRequestException, AppNotFoundException} from "src/exceptions";
-import {Refill} from "prisma/generated/client";
+import { UnitConversionService } from "../utils/unit-conversion.service";
+import { Injectable } from "@nestjs/common";
+import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
+import { Refill } from "prisma/generated/client";
 import {
   ConsumptionChartFilterValues,
   ConsumptionChartValue,
   RefillSchemaOutput,
   TRefillForClient,
 } from "@repo/validation";
-import {UserSession} from "@thallesp/nestjs-better-auth";
-import {PrismaService} from "src/prisma/prisma.service";
-import {AuthValidationService} from "src/utils/authValidation.service";
-import {RefillsTransformerService} from "./refills.transformer.service";
-import {RefillsValidationService} from "./refills.validation.service";
-import {RefillsConsumptionService} from "./refills.consumption.service";
-import {RefillsRepository} from "./refills.repository.service";
-import {UserRepository} from "../user/user.repository.service";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { PrismaService } from "src/prisma/prisma.service";
+import { AuthValidationService } from "src/utils/authValidation.service";
+import { RefillsTransformerService } from "./refills.transformer.service";
+import { RefillsValidationService } from "./refills.validation.service";
+import { RefillsConsumptionService } from "./refills.consumption.service";
+import { RefillsRepository } from "./refills.repository.service";
+import { UserRepository } from "../user/user.repository.service";
 
 @Injectable()
 export class RefillsService {

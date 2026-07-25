@@ -1,10 +1,15 @@
-import {ConflictException, Injectable, InternalServerErrorException, NotFoundException,} from "@nestjs/common";
-import {PrismaService} from "../prisma/prisma.service";
-import {UserSession} from "@thallesp/nestjs-better-auth";
-import {BenefitCampaign, Prisma} from "prisma/generated/client";
-import {InputJsonValue} from "@prisma/client/runtime/client";
-import {GrantsTransformerService} from "./grants.transformer.service";
-import {ClientUserGrant, ClientUserGrants} from "@repo/validation";
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { BenefitCampaign, Prisma } from "prisma/generated/client";
+import { InputJsonValue } from "@prisma/client/runtime/client";
+import { GrantsTransformerService } from "./grants.transformer.service";
+import { ClientUserGrant, ClientUserGrants } from "@repo/validation";
 
 @Injectable()
 export class GrantsService {

@@ -1,8 +1,8 @@
-import {ForbiddenException, Injectable} from "@nestjs/common";
-import {QuicklinkSchemaType} from "@repo/validation";
-import {UserSession} from "@thallesp/nestjs-better-auth";
-import {PrismaService} from "src/prisma/prisma.service";
-import {FAIR_USE_COUNT_LIMITS} from "../limits/limits.constants";
+import { ForbiddenException, Injectable } from "@nestjs/common";
+import { QuicklinkSchemaType } from "@repo/validation";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { PrismaService } from "src/prisma/prisma.service";
+import { FAIR_USE_COUNT_LIMITS } from "../limits/limits.constants";
 
 @Injectable()
 export class QuicklinksService {

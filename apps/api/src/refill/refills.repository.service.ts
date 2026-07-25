@@ -1,6 +1,6 @@
-import {Injectable} from "@nestjs/common";
-import {PrismaService} from "../prisma/prisma.service";
-import {Prisma, Refill} from "prisma/generated/client";
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { Prisma, Refill } from "prisma/generated/client";
 
 @Injectable()
 export class RefillsRepository {

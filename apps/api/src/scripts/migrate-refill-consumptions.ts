@@ -1,8 +1,8 @@
-import {NestFactory} from "@nestjs/core";
-import {AppModule} from "../app.module"; // Adjust path to your main module
-import {PrismaService} from "../prisma/prisma.service"; // Adjust path
-import {RefillsConsumptionService} from "../refill/refills.consumption.service";
-import {Logger} from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "../app.module"; // Adjust path to your main module
+import { PrismaService } from "../prisma/prisma.service"; // Adjust path
+import { RefillsConsumptionService } from "../refill/refills.consumption.service";
+import { Logger } from "@nestjs/common";
 
 async function bootstrap() {
   const logger = new Logger("MigrationScript");

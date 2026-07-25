@@ -1,8 +1,8 @@
-import {UnitConversionService} from "src/utils/unit-conversion.service";
-import {VehicleTransformerService} from "./vehicleTransformer.service";
-import {VehicleRepository} from "./vehicleRepository";
-import {Injectable, Logger} from "@nestjs/common";
-import {AppBadRequestException, AppNotFoundException} from "src/exceptions";
+import { UnitConversionService } from "src/utils/unit-conversion.service";
+import { VehicleTransformerService } from "./vehicleTransformer.service";
+import { VehicleRepository } from "./vehicleRepository";
+import { Injectable, Logger } from "@nestjs/common";
+import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
 import {
   BasicVehicle,
   CreateVehicleBodySchemaType,
@@ -10,13 +10,13 @@ import {
   VehicleDetails,
   VehicleType,
 } from "@repo/validation";
-import {PrismaService} from "src/prisma/prisma.service";
-import {UserSession} from "@thallesp/nestjs-better-auth";
-import {VehicleAccessPrisma} from "../auth/vehicle-access.prisma";
-import {FilesService} from "src/media/files/files.service";
-import {AuthValidationService} from "../utils/authValidation.service";
-import {VehicleStatsService} from "./vehicle.stats.service";
-import {UserRepository} from "../user/user.repository.service";
+import { PrismaService } from "src/prisma/prisma.service";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
+import { FilesService } from "src/media/files/files.service";
+import { AuthValidationService } from "../utils/authValidation.service";
+import { VehicleStatsService } from "./vehicle.stats.service";
+import { UserRepository } from "../user/user.repository.service";
 
 @Injectable()
 export class VehiclesService {

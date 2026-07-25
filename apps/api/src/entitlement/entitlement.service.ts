@@ -1,6 +1,6 @@
-import {Injectable, Logger, NotFoundException} from "@nestjs/common";
-import {PrismaService} from "../prisma/prisma.service";
-import {UserEntitlements} from "@repo/validation";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { UserEntitlements } from "@repo/validation";
 
 export type BENEFIT_JSON = {
   extraVehicles: number;

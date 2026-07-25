@@ -1,9 +1,9 @@
-import {Injectable} from "@nestjs/common";
-import {GroupDetails, GroupMemberRoleCode} from "@repo/validation";
-import {Prisma} from "prisma/generated/client";
-import {FileTransformerService} from "src/media/files/file-transformer.service";
-import {VehicleRepository} from "src/vehicles/vehicleRepository";
-import {VehicleTransformerService} from "src/vehicles/vehicleTransformer.service";
+import { Injectable } from "@nestjs/common";
+import { GroupDetails, GroupMemberRoleCode } from "@repo/validation";
+import { Prisma } from "prisma/generated/client";
+import { FileTransformerService } from "src/media/files/file-transformer.service";
+import { VehicleRepository } from "src/vehicles/vehicleRepository";
+import { VehicleTransformerService } from "src/vehicles/vehicleTransformer.service";
 
 @Injectable()
 export class GroupsTransformerService {

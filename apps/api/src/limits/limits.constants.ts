@@ -1,4 +1,4 @@
-import {Prisma} from "prisma/generated/client";
+import { Prisma } from "prisma/generated/client";
 
 export const FAIR_USE_COUNT_LIMITS: Record<
   Extract<

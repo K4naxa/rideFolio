@@ -1,6 +1,6 @@
-import {Injectable} from "@nestjs/common";
-import {Refill, User, Vehicle} from "prisma/generated/client";
-import {ConsumptionUnitCode, TConversionResult} from "@repo/validation";
+import { Injectable } from "@nestjs/common";
+import { Refill, User, Vehicle } from "prisma/generated/client";
+import { ConsumptionUnitCode, TConversionResult } from "@repo/validation";
 
 const CONVERSION_FACTORS = {
   KM_PER_MILE: 1.60934,

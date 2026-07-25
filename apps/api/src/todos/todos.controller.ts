@@ -1,9 +1,18 @@
-import {Body, Controller, Delete, Get, Param, Patch, Post, Put,} from "@nestjs/common";
-import {todoSchema, TodoSchemaType} from "@repo/validation";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+} from "@nestjs/common";
+import { todoSchema, TodoSchemaType } from "@repo/validation";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 
-import {TodosService} from "src/todos/todos.service";
+import { TodosService } from "src/todos/todos.service";
 import z from "zod";
 
 @Controller("todos")

@@ -1,9 +1,13 @@
-import {Injectable} from "@nestjs/common";
-import {Prisma} from "prisma/generated/client";
+import { Injectable } from "@nestjs/common";
+import { Prisma } from "prisma/generated/client";
 
-import {BasicVehicle, TAccessibleVehicle, VehicleMinimal,} from "@repo/validation";
-import {OdometerService} from "src/utils/odometer.service";
-import {FileTransformerService} from "src/media/files/file-transformer.service";
+import {
+  BasicVehicle,
+  TAccessibleVehicle,
+  VehicleMinimal,
+} from "@repo/validation";
+import { OdometerService } from "src/utils/odometer.service";
+import { FileTransformerService } from "src/media/files/file-transformer.service";
 
 @Injectable()
 export class VehicleTransformerService {

@@ -1,4 +1,4 @@
-import {Prisma} from "prisma/generated/client";
+import { Prisma } from "prisma/generated/client";
 
 export class VehicleAccessPrisma {
   // Used to check if a user has access to a vehicle

@@ -1,6 +1,10 @@
-import {Injectable} from "@nestjs/common";
-import {Prisma} from "prisma/generated/client";
-import {ClientUserGrant, ClientUserGrants, GrantValues,} from "@repo/validation";
+import { Injectable } from "@nestjs/common";
+import { Prisma } from "prisma/generated/client";
+import {
+  ClientUserGrant,
+  ClientUserGrants,
+  GrantValues,
+} from "@repo/validation";
 
 @Injectable()
 export class GrantsTransformerService {

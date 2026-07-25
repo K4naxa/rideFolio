@@ -1,7 +1,7 @@
-import {Injectable} from "@nestjs/common";
-import {Vehicle} from "prisma/generated/client";
-import {TOdometerData} from "@repo/validation";
-import {UnitConversionService} from "src/utils/unit-conversion.service";
+import { Injectable } from "@nestjs/common";
+import { Vehicle } from "prisma/generated/client";
+import { TOdometerData } from "@repo/validation";
+import { UnitConversionService } from "src/utils/unit-conversion.service";
 
 @Injectable()
 export class OdometerService {

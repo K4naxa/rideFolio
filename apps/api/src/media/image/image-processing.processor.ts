@@ -1,9 +1,9 @@
-import {OnWorkerEvent, Processor, WorkerHost} from "@nestjs/bullmq";
-import {Logger} from "@nestjs/common";
-import {Job} from "bullmq";
-import {IMAGE_PROCESSING_QUEUE} from "./image-processing.constants";
-import {FilesService, ImageProcessingJobData} from "../files/files.service";
-import {PrismaService} from "../../prisma/prisma.service";
+import { OnWorkerEvent, Processor, WorkerHost } from "@nestjs/bullmq";
+import { Logger } from "@nestjs/common";
+import { Job } from "bullmq";
+import { IMAGE_PROCESSING_QUEUE } from "./image-processing.constants";
+import { FilesService, ImageProcessingJobData } from "../files/files.service";
+import { PrismaService } from "../../prisma/prisma.service";
 
 @Processor(IMAGE_PROCESSING_QUEUE, { concurrency: 3 })
 export class ImageProcessingProcessor extends WorkerHost {

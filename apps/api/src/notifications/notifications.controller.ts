@@ -1,8 +1,8 @@
-import {Controller, Get, Param, Post} from "@nestjs/common";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {NotificationService} from "./notification.service";
+import { Controller, Get, Param, Post } from "@nestjs/common";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { NotificationService } from "./notification.service";
 import z from "zod";
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 
 @Controller("notifications")
 export class NotificationsController {

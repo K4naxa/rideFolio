@@ -1,9 +1,12 @@
-import {Injectable} from "@nestjs/common";
-import {BaseTodo} from "@repo/validation";
-import {Todo, Vehicle} from "prisma/generated/client";
-import {FileTransformerService} from "src/media/files/file-transformer.service";
-import {UnitConversionService} from "src/utils/unit-conversion.service";
-import {TodoGetPayload, TodoInclude,} from "../../prisma/generated/models/Todo";
+import { Injectable } from "@nestjs/common";
+import { BaseTodo } from "@repo/validation";
+import { Todo, Vehicle } from "prisma/generated/client";
+import { FileTransformerService } from "src/media/files/file-transformer.service";
+import { UnitConversionService } from "src/utils/unit-conversion.service";
+import {
+  TodoGetPayload,
+  TodoInclude,
+} from "../../prisma/generated/models/Todo";
 
 @Injectable()
 export class TodoFormatterService {

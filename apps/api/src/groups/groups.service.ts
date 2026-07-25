@@ -1,19 +1,28 @@
-import {ForbiddenException, Injectable} from "@nestjs/common";
-import {AppBadRequestException, AppForbiddenException, AppNotFoundException,} from "src/exceptions";
-import {Group, GroupMemberRole, Prisma} from "prisma/generated/client";
-import {AccessibleGroup, GroupDetails, GroupInviteValues, GroupSchemaValues,} from "@repo/validation";
-import {UserSession} from "@thallesp/nestjs-better-auth";
-import {PrismaService} from "src/prisma/prisma.service";
-import {AuthValidationService} from "src/utils/authValidation.service";
-import {NotificationService} from "src/notifications/notification.service";
-import {GroupsTransformerService} from "./groups.transformer.service";
+import { ForbiddenException, Injectable } from "@nestjs/common";
+import {
+  AppBadRequestException,
+  AppForbiddenException,
+  AppNotFoundException,
+} from "src/exceptions";
+import { Group, GroupMemberRole, Prisma } from "prisma/generated/client";
+import {
+  AccessibleGroup,
+  GroupDetails,
+  GroupInviteValues,
+  GroupSchemaValues,
+} from "@repo/validation";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { PrismaService } from "src/prisma/prisma.service";
+import { AuthValidationService } from "src/utils/authValidation.service";
+import { NotificationService } from "src/notifications/notification.service";
+import { GroupsTransformerService } from "./groups.transformer.service";
 import {
   GROUP_DISBANDED_NOTIFICATION,
   GROUP_INVITE_NOTIFICATION,
   GROUP_ROLE_UPDATED_NOTIFICATION,
   GROUP_VEHICLE_REMOVED_NOTIFICATION,
 } from "src/notifications/definitions/group.notifications";
-import {FAIR_USE_COUNT_LIMITS} from "../limits/limits.constants";
+import { FAIR_USE_COUNT_LIMITS } from "../limits/limits.constants";
 
 @Injectable()
 export class GroupsService {

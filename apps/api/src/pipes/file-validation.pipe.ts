@@ -1,5 +1,9 @@
-import {BadRequestException, Injectable, PipeTransform} from "@nestjs/common";
-import {type FileValidationResult, validateFileNotBlocked, validateImageAllowedType,} from "src/lib/file-validation";
+import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
+import {
+  type FileValidationResult,
+  validateFileNotBlocked,
+  validateImageAllowedType,
+} from "src/lib/file-validation";
 
 type FilePreset = "images" | "files";
 interface ValidationOptions {

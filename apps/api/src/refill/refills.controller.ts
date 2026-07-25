@@ -1,4 +1,13 @@
-import {Body, Controller, Delete, Get, Param, Post, Put, Query,} from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+} from "@nestjs/common";
 import {
   ConsumptionChartFilterSchema,
   ConsumptionChartFilterValues,
@@ -6,11 +15,11 @@ import {
   RefillSchema,
   RefillSchemaOutput,
 } from "@repo/validation";
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
 
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {RefillsService} from "./refills.service";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { RefillsService } from "./refills.service";
 
 @Controller("refills")
 export class RefillsController {

@@ -1,7 +1,7 @@
-import {Injectable} from "@nestjs/common";
-import {RefillSchemaOutput} from "@repo/validation";
-import {Prisma, Refill} from "prisma/generated/client";
-import {RefillsRepository} from "./refills.repository.service";
+import { Injectable } from "@nestjs/common";
+import { RefillSchemaOutput } from "@repo/validation";
+import { Prisma, Refill } from "prisma/generated/client";
+import { RefillsRepository } from "./refills.repository.service";
 
 type ConsumptionResult = Pick<Refill, "validUnits" | "validFuelVolume">;
 

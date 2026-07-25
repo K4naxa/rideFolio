@@ -1,8 +1,16 @@
-import {Body, Controller, Delete, Get, Param, Patch, Post,} from "@nestjs/common";
-import {Note, NoteSchema, NoteSchemaType} from "@repo/validation";
-import {Session, UserSession} from "@thallesp/nestjs-better-auth";
-import {NoteService} from "src/note/note.service";
-import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from "@nestjs/common";
+import { Note, NoteSchema, NoteSchemaType } from "@repo/validation";
+import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { NoteService } from "src/note/note.service";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
 
 @Controller("notes")
