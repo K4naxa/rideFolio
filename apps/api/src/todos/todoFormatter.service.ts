@@ -1,9 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { BaseTodo } from '@repo/validation';
-import { Todo, Vehicle } from 'prisma/generated/client';
-import { FileTransformerService } from 'src/media/files/file-transformer.service';
-import { UnitConversionService } from 'src/utils/unit-conversion.service';
-import { TodoGetPayload, TodoInclude } from '../../prisma/generated/models/Todo';
+import { Injectable } from "@nestjs/common";
+import { BaseTodo } from "@repo/validation";
+import { Todo, Vehicle } from "prisma/generated/client";
+import { FileTransformerService } from "src/media/files/file-transformer.service";
+import { UnitConversionService } from "src/utils/unit-conversion.service";
+import {
+  TodoGetPayload,
+  TodoInclude,
+} from "../../prisma/generated/models/Todo";
 
 @Injectable()
 export class TodoFormatterService {
@@ -51,7 +54,7 @@ export class TodoFormatterService {
     };
   }
 
-  private formatCompletedData(todo: DB_baseTodo): BaseTodo['completedData'] {
+  private formatCompletedData(todo: DB_baseTodo): BaseTodo["completedData"] {
     if (!todo.isCompleted) {
       return null;
     }
@@ -65,11 +68,14 @@ export class TodoFormatterService {
           }
         : null,
       date: todo.completedAt_date,
-      odometer: this.unitConversion.getOdometerDataByType(todo.completedAt_odometer, todo.vehicle.odometerType),
+      odometer: this.unitConversion.getOdometerDataByType(
+        todo.completedAt_odometer,
+        todo.vehicle.odometerType,
+      ),
     };
   }
 
-  private formatCreatedData(todo: DB_baseTodo): BaseTodo['createdData'] {
+  private formatCreatedData(todo: DB_baseTodo): BaseTodo["createdData"] {
     return {
       user: todo.createdBy
         ? {
@@ -82,7 +88,7 @@ export class TodoFormatterService {
     };
   }
 
-  formatDueDate(dueDate: Date | null): BaseTodo['dueDate'] {
+  formatDueDate(dueDate: Date | null): BaseTodo["dueDate"] {
     if (!dueDate) return null;
 
     return {
@@ -91,7 +97,10 @@ export class TodoFormatterService {
     };
   }
 
-  formatDueOdometer(todo: Todo, vehicle: OdometerVehicle): BaseTodo['dueOdometer'] {
+  formatDueOdometer(
+    todo: Todo,
+    vehicle: OdometerVehicle,
+  ): BaseTodo["dueOdometer"] {
     // Check if todo has any odometer value set
     if (!todo.dueOdometer) {
       return null;
@@ -101,13 +110,18 @@ export class TodoFormatterService {
     const vehicleOdometer = vehicle.odometer ?? 0;
 
     return {
-      ...this.unitConversion.getOdometerDataByType(todoDueOdometer, vehicle.odometerType),
+      ...this.unitConversion.getOdometerDataByType(
+        todoDueOdometer,
+        vehicle.odometerType,
+      ),
       overdue: vehicleOdometer >= todoDueOdometer,
       remaining: todoDueOdometer - vehicleOdometer,
     };
   }
 }
 
-export type DB_baseTodo = TodoGetPayload<{ include: ReturnType<TodoFormatterService['DB_include_baseTodo']> }>;
+export type DB_baseTodo = TodoGetPayload<{
+  include: ReturnType<TodoFormatterService["DB_include_baseTodo"]>;
+}>;
 
-type OdometerVehicle = Pick<Vehicle, 'odometerType' | 'odometer'>;
+type OdometerVehicle = Pick<Vehicle, "odometerType" | "odometer">;

@@ -1,6 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { type AssetType, type FileAsset, type ImageAsset, type MediaAsset } from '@repo/validation';
-import { Prisma } from 'prisma/generated/client';
+import { Injectable, Logger } from "@nestjs/common";
+import {
+  type AssetType,
+  type FileAsset,
+  type ImageAsset,
+  type MediaAsset,
+} from "@repo/validation";
+import type { Prisma } from "prisma/generated/client";
 
 @Injectable()
 export class FileTransformerService {
@@ -34,7 +39,7 @@ export class FileTransformerService {
     const attachments: MediaAsset[] = [];
 
     for (const asset of assets) {
-      if (asset.assetType === 'IMAGE') {
+      if (asset.assetType === "IMAGE") {
         const image = this.toImage(asset);
         if (image) attachments.push(image);
       } else {
@@ -47,14 +52,16 @@ export class FileTransformerService {
   }
 
   private toDocument(asset: DB_AssetWithFiles): FileAsset | null {
-    const original = asset.files.find((f) => f.variant === 'ORIGINAL');
+    const original = asset.files.find((f) => f.variant === "ORIGINAL");
     if (!original) {
-      this.logger.error('Missing ORIGINAL file for document asset', { assetId: asset.id });
+      this.logger.error("Missing ORIGINAL file for document asset", {
+        assetId: asset.id,
+      });
       return null;
     }
 
     return {
-      assetType: asset.assetType as FileAsset['assetType'],
+      assetType: asset.assetType as FileAsset["assetType"],
       originalName: asset.originalName,
       mimeType: asset.mimeType,
       url: `/api/files/${original.id}`,
@@ -64,29 +71,31 @@ export class FileTransformerService {
 
   private toImage(asset: DB_AssetWithFiles): ImageAsset | null {
     // PENDING: only original exists, use it as fallback for all variant slots
-    if (asset.processingStatus === 'PENDING') {
+    if (asset.processingStatus === "PENDING") {
       return this.toPendingImage(asset);
     }
 
     // FAILED: use original as fallback
-    if (asset.processingStatus === 'FAILED') {
+    if (asset.processingStatus === "FAILED") {
       return this.toFailedImage(asset);
     }
 
-    const thumbnail = asset.files.find((f) => f.variant === 'THUMBNAIL');
-    const medium = asset.files.find((f) => f.variant === 'MEDIUM');
-    const large = asset.files.find((f) => f.variant === 'LARGE');
-    const original = asset.files.find((f) => f.variant === 'ORIGINAL');
+    const thumbnail = asset.files.find((f) => f.variant === "THUMBNAIL");
+    const medium = asset.files.find((f) => f.variant === "MEDIUM");
+    const large = asset.files.find((f) => f.variant === "LARGE");
+    const original = asset.files.find((f) => f.variant === "ORIGINAL");
 
     if (!thumbnail || !medium || !large || !original) {
-      this.logger.error('Missing image variants for READY asset', { assetId: asset.id });
+      this.logger.error("Missing image variants for READY asset", {
+        assetId: asset.id,
+      });
       return null;
     }
 
     return {
-      assetType: 'IMAGE',
+      assetType: "IMAGE",
       originalName: asset.originalName,
-      blurHash: asset.blurHash ?? '',
+      blurHash: asset.blurHash ?? "",
       processingStatus: asset.processingStatus,
       thumbnail: {
         url: `/api/files/${thumbnail.id}`,
@@ -117,9 +126,11 @@ export class FileTransformerService {
 
   /** FAILED image: processing exhausted all retries, return original as fallback */
   private toFailedImage(asset: DB_AssetWithFiles): ImageAsset | null {
-    const original = asset.files.find((f) => f.variant === 'ORIGINAL');
+    const original = asset.files.find((f) => f.variant === "ORIGINAL");
     if (!original) {
-      this.logger.error('Missing ORIGINAL file for failed image asset', { assetId: asset.id });
+      this.logger.error("Missing ORIGINAL file for failed image asset", {
+        assetId: asset.id,
+      });
       return null;
     }
 
@@ -131,10 +142,10 @@ export class FileTransformerService {
     };
 
     return {
-      assetType: 'IMAGE',
+      assetType: "IMAGE",
       originalName: asset.originalName,
-      blurHash: '',
-      processingStatus: 'FAILED',
+      blurHash: "",
+      processingStatus: "FAILED",
       thumbnail: imageInfo,
       medium: imageInfo,
       large: imageInfo,
@@ -144,9 +155,11 @@ export class FileTransformerService {
 
   /** PENDING image: only the original exists, use it as fallback for all variant slots */
   private toPendingImage(asset: DB_AssetWithFiles): ImageAsset | null {
-    const original = asset.files.find((f) => f.variant === 'ORIGINAL');
+    const original = asset.files.find((f) => f.variant === "ORIGINAL");
     if (!original) {
-      this.logger.error('Missing ORIGINAL file for pending image asset', { assetId: asset.id });
+      this.logger.error("Missing ORIGINAL file for pending image asset", {
+        assetId: asset.id,
+      });
       return null;
     }
 
@@ -158,10 +171,10 @@ export class FileTransformerService {
     };
 
     return {
-      assetType: 'IMAGE',
+      assetType: "IMAGE",
       originalName: asset.originalName,
-      blurHash: asset.blurHash ?? '',
-      processingStatus: 'PENDING',
+      blurHash: asset.blurHash ?? "",
+      processingStatus: "PENDING",
       thumbnail: imageInfo,
       medium: imageInfo,
       large: imageInfo,
@@ -184,20 +197,28 @@ export class FileTransformerService {
    * Resolves a user's profile image from either an uploaded asset or an external URL (OAuth).
    * Prioritizes the uploaded imageAsset over the externalImage.
    */
-  resolveUserImage(user: { externalImage: string | null; imageAsset: DB_AssetWithFiles | null }): ImageAsset | null {
+  resolveUserImage(user: {
+    externalImage: string | null;
+    imageAsset: DB_AssetWithFiles | null;
+  }): ImageAsset | null {
     if (user.imageAsset) {
       const assets = this.toMediaAssets([user.imageAsset]);
       const image = assets[0];
-      if (image?.assetType === 'IMAGE') return image;
+      if (image?.assetType === "IMAGE") return image;
     }
 
     if (user.externalImage) {
-      const variant = { url: user.externalImage, sizeBytes: 0, width: 0, height: 0 };
+      const variant = {
+        url: user.externalImage,
+        sizeBytes: 0,
+        width: 0,
+        height: 0,
+      };
       return {
-        assetType: 'IMAGE',
-        originalName: 'external',
-        blurHash: '',
-        processingStatus: 'READY',
+        assetType: "IMAGE",
+        originalName: "external",
+        blurHash: "",
+        processingStatus: "READY",
         thumbnail: variant,
         medium: variant,
         large: variant,
@@ -210,14 +231,14 @@ export class FileTransformerService {
 
   /** Derive an asset type from mimeType */
   getAssetType(mimeType: string): AssetType {
-    if (mimeType.startsWith('image/')) return 'IMAGE';
-    if (mimeType.startsWith('video/')) return 'VIDEO';
-    if (mimeType.startsWith('audio/')) return 'AUDIO';
-    if (mimeType === 'application/pdf') return 'PDF';
-    return 'OTHER';
+    if (mimeType.startsWith("image/")) return "IMAGE";
+    if (mimeType.startsWith("video/")) return "VIDEO";
+    if (mimeType.startsWith("audio/")) return "AUDIO";
+    if (mimeType === "application/pdf") return "PDF";
+    return "OTHER";
   }
 }
 
 export type DB_AssetWithFiles = Prisma.MediaAssetGetPayload<{
-  select: ReturnType<FileTransformerService['DBSelect_AssetWithFiles']>;
+  select: ReturnType<FileTransformerService["DBSelect_AssetWithFiles"]>;
 }>;

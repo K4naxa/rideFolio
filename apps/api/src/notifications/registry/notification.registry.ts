@@ -1,20 +1,28 @@
-import { Injectable } from '@nestjs/common';
-import type { NotificationType } from '@repo/validation';
-import { NotificationDefinition } from './notification-definition.interface';
+import { Injectable } from "@nestjs/common";
+import type { NotificationType } from "@repo/validation";
+import {
+  AnyNotificationDefinition,
+  NotificationDefinition,
+} from "./notification-definition.interface";
 
 @Injectable()
 export class NotificationRegistry {
-  private readonly definitions = new Map<NotificationType, NotificationDefinition>();
+  private readonly definitions = new Map<
+    NotificationType,
+    AnyNotificationDefinition
+  >();
 
-  register<TType extends NotificationType>(definition: NotificationDefinition<TType>): void {
-    this.definitions.set(definition.type, definition as NotificationDefinition);
+  register(definition: AnyNotificationDefinition): void {
+    this.definitions.set(definition.type, definition);
   }
 
-  get(type: NotificationType): NotificationDefinition {
+  get<TType extends NotificationType>(
+    type: TType,
+  ): NotificationDefinition<TType> {
     const def = this.definitions.get(type);
     if (!def) throw new Error(`Unknown notification type: ${type}`);
 
-    return def;
+    return def as unknown as NotificationDefinition<TType>;
   }
 
   has(type: NotificationType): boolean {

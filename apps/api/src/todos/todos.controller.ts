@@ -1,70 +1,84 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put } from '@nestjs/common';
-import { todoSchema, TodoSchemaType } from '@repo/validation';
-import { Session, UserSession } from '@thallesp/nestjs-better-auth';
-import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+} from "@nestjs/common";
+import { todoSchema, type TodoSchemaType } from "@repo/validation";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
+import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 
-import { TodosService } from 'src/todos/todos.service';
-import z, { ZodType } from 'zod';
+import { TodosService } from "src/todos/todos.service";
+import z from "zod";
 
-@Controller('todos')
+@Controller("todos")
 export class TodosController {
   constructor(private todoservice: TodosService) {}
 
   @Post()
   async createTodo(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(todoSchema as ZodType)) todoDto: TodoSchemaType,
+    @Body(new ZodValidationPipe(todoSchema)) todoDto: TodoSchemaType,
   ) {
     return await this.todoservice.createTodo(userSession, todoDto);
   }
 
-  @Get('active')
+  @Get("active")
   async getActiveTodos(@Session() userSession: UserSession) {
     return await this.todoservice.getActiveTodos(userSession);
   }
 
-  @Get('completed')
+  @Get("completed")
   async getCompletedTodos(@Session() userSession: UserSession) {
     return await this.todoservice.getCompletedTodos(userSession);
   }
 
-  @Get(':todoId')
+  @Get(":todoId")
   async getTodoById(
     @Session() userSession: UserSession,
-    @Param('todoId', new ZodValidationPipe(z.cuid())) todoId: string,
+    @Param("todoId", new ZodValidationPipe(z.cuid2())) todoId: string,
   ) {
     return await this.todoservice.getTodoById(userSession, todoId);
   }
 
-  @Get('vehicle/:vehicleId')
+  @Get("vehicle/:vehicleId")
   async getTodos(
     @Session() userSession: UserSession,
-    @Param('vehicleId', new ZodValidationPipe(z.cuid())) vehicleId: string,
+    @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
   ) {
     return await this.todoservice.getVehicleTodos(userSession, vehicleId);
   }
-  @Patch(':todoId/toggle')
+  @Patch(":todoId/toggle")
   async toggleTodo(
     @Session() userSession: UserSession,
-    @Param('todoId', new ZodValidationPipe(z.cuid())) todoId: string,
-    @Body('complete', new ZodValidationPipe(z.boolean())) complete: boolean,
+    @Param("todoId", new ZodValidationPipe(z.cuid2())) todoId: string,
+    @Body("complete", new ZodValidationPipe(z.boolean())) complete: boolean,
   ) {
-    return await this.todoservice.toggleTodoCompletion(userSession, todoId, complete);
+    return await this.todoservice.toggleTodoCompletion(
+      userSession,
+      todoId,
+      complete,
+    );
   }
-  @Delete(':todoId')
+  @Delete(":todoId")
   async deleteTodo(
     @Session() userSession: UserSession,
-    @Param('todoId', new ZodValidationPipe(z.cuid())) todoId: string,
+    @Param("todoId", new ZodValidationPipe(z.cuid2())) todoId: string,
   ) {
     await this.todoservice.deleteTodo(userSession, todoId);
-    return { status: 'success' };
+    return { status: "success" };
   }
 
-  @Put(':todoId')
+  @Put(":todoId")
   async updateTodo(
     @Session() userSession: UserSession,
-    @Param('todoId', new ZodValidationPipe(z.cuid())) todoId: string,
-    @Body(new ZodValidationPipe(todoSchema as ZodType)) todoDto: TodoSchemaType,
+    @Param("todoId", new ZodValidationPipe(z.cuid2())) todoId: string,
+    @Body(new ZodValidationPipe(todoSchema)) todoDto: TodoSchemaType,
   ) {
     return await this.todoservice.updateTodo(userSession, todoId, todoDto);
   }

@@ -1,11 +1,11 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from '../app.module'; // Adjust path to your main module
-import { PrismaService } from '../prisma/prisma.service'; // Adjust path
-import { RefillsConsumptionService } from '../refill/refills.consumption.service';
-import { Logger } from '@nestjs/common';
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "../app.module"; // Adjust path to your main module
+import { PrismaService } from "../prisma/prisma.service"; // Adjust path
+import { RefillsConsumptionService } from "../refill/refills.consumption.service";
+import { Logger } from "@nestjs/common";
 
 async function bootstrap() {
-  const logger = new Logger('MigrationScript');
+  const logger = new Logger("MigrationScript");
 
   // 1. Initialize the NestJS application context (no HTTP server is started)
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -14,7 +14,7 @@ async function bootstrap() {
   const prisma = app.get(PrismaService);
   const refillConsumption = app.get(RefillsConsumptionService);
 
-  logger.log('🚀 Starting refill consumption recalculation...');
+  logger.log("🚀 Starting refill consumption recalculation...");
 
   try {
     // BUG FIX 1: Do not fetch all refills at once. Fetch vehicle by vehicle.
@@ -28,7 +28,7 @@ async function bootstrap() {
       // BUG FIX 2: Refills MUST be processed in chronological order (oldest to newest)
       const refills = await prisma.refill.findMany({
         where: { vehicleId: vehicle.id },
-        orderBy: { date: 'asc' },
+        orderBy: { date: "asc" },
       });
 
       // Process one vehicle per transaction. If one vehicle fails, the rest are fine.
@@ -37,19 +37,27 @@ async function bootstrap() {
           // BUG FIX 3: You MUST pass `tx` to `calculateRefillConsumption`
           // Otherwise, the internal queries (findPreviousFullRefill) will look at
           // the database outside the transaction and might miss updates or deadlock.
-          const newConsumptionValues = await refillConsumption.calculateRefillConsumption(
-            refill,
-            refill.odometer,
-            refill.fuelAmount_L,
-            tx,
-          );
+          const newConsumptionValues =
+            await refillConsumption.calculateRefillConsumption(
+              refill,
+              refill.odometer,
+              refill.fuelAmount_L,
+              tx,
+            );
 
-          if (newConsumptionValues.validUnits === null || newConsumptionValues.validFuelVolume === null) {
-            logger.debug(` ❌ NO consumption values for refill ${refill.id}, skipping...`);
+          if (
+            newConsumptionValues.validUnits === null ||
+            newConsumptionValues.validFuelVolume === null
+          ) {
+            logger.debug(
+              ` ❌ NO consumption values for refill ${refill.id}, skipping...`,
+            );
             continue;
           }
 
-          logger.debug(` ✅ Updating consumption values for refill ${refill.id}`);
+          logger.debug(
+            ` ✅ Updating consumption values for refill ${refill.id}`,
+          );
 
           await tx.refill.update({
             where: { id: refill.id },
@@ -62,9 +70,9 @@ async function bootstrap() {
       });
     }
 
-    logger.log('⭐⭐⭐ Successfully finished recalculating all refills!');
+    logger.log("⭐⭐⭐ Successfully finished recalculating all refills!");
   } catch (error) {
-    logger.error('⚠️⚠️⚠️ Migration failed: ', error);
+    logger.error("⚠️⚠️⚠️ Migration failed: ", error);
   } finally {
     // 3. Gracefully close the app context and database connections
     await app.close();
@@ -72,6 +80,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((error) => {
-  console.error('Fatal execution error:', error);
+  console.error("Fatal execution error:", error);
   process.exit(1);
 });

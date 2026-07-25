@@ -2,9 +2,17 @@
 /dist
 /node_modules
 /build
+*.tsbuildinfo
 
 # Prisma
 /prisma/generated
+
+# Safety net: prisma/ holds only .prisma, .sql and .ts sources. Any JS or
+# declaration files here are stray tsc output from a tsconfig rootDir/exclude
+# misconfiguration, never something to commit.
+/prisma/**/*.js
+/prisma/**/*.js.map
+/prisma/**/*.d.ts
 
 
 # Logs

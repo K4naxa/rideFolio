@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
-import { Vehicle } from 'prisma/generated/client';
-import { TOdometerData } from '@repo/validation';
-import { UnitConversionService } from 'src/utils/unit-conversion.service';
+import { Injectable } from "@nestjs/common";
+import { Vehicle } from "prisma/generated/client";
+import { TOdometerData } from "@repo/validation";
+import { UnitConversionService } from "src/utils/unit-conversion.service";
 
 @Injectable()
 export class OdometerService {
@@ -9,27 +9,33 @@ export class OdometerService {
 
   getOdometerValues(vehicle: Vehicle): TOdometerData {
     switch (vehicle.odometerType) {
-      case 'HOUR':
+      case "HOUR":
         return {
           value: vehicle.odometer,
           lastRefillValue: vehicle.lastRefillOdometer,
-          unit: 'h',
-          type: 'HOUR',
+          unit: "h",
+          type: "HOUR",
         };
-      case 'KILOMETER':
+      case "KILOMETER":
         return {
           value: vehicle.odometer,
           lastRefillValue: vehicle.lastRefillOdometer,
-          unit: 'km',
-          type: 'KILOMETER',
+          unit: "km",
+          type: "KILOMETER",
         };
 
-      case 'MILE':
+      case "MILE":
         return {
-          value: Number(this.unitConversion.kmToMiles(vehicle.odometer).toFixed(1)),
-          lastRefillValue: Number(this.unitConversion.kmToMiles(vehicle.lastRefillOdometer ?? 0).toFixed(1)),
-          unit: 'mi',
-          type: 'MILE',
+          value: Number(
+            this.unitConversion.kmToMiles(vehicle.odometer).toFixed(1),
+          ),
+          lastRefillValue: Number(
+            this.unitConversion
+              .kmToMiles(vehicle.lastRefillOdometer ?? 0)
+              .toFixed(1),
+          ),
+          unit: "mi",
+          type: "MILE",
         };
     }
   }

@@ -20,6 +20,6 @@ export type GroupSchemaValues = z.infer<typeof GroupSchema>;
 export const GroupInviteSchema = z.object({
   email: z.email("Invalid email address"),
   roleToGrant: z.enum(groupMemberRoleCodes, { message: "Role is required" }),
-  groupId: z.cuid("Invalid group ID"),
+  groupId: z.cuid2("Invalid group ID"),
 });
 export type GroupInviteValues = z.infer<typeof GroupInviteSchema>;

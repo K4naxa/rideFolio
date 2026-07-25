@@ -1,12 +1,16 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { TimelineItem, TimelineQueryInput, TimelineResponse } from '@repo/validation';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { VehicleRepository } from '../vehicles/vehicleRepository';
-import { AuthValidationService } from '../utils/authValidation.service';
-import { RefillsTransformerService } from '../refill/refills.transformer.service';
-import { MaintenanceTransformerService } from '../logs/maintenance/maintenance.transformer.service';
-import { TodoFormatterService } from '../todos/todoFormatter.service';
+import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import {
+  TimelineItem,
+  TimelineQueryInput,
+  TimelineResponse,
+} from "@repo/validation";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { VehicleRepository } from "../vehicles/vehicleRepository";
+import { AuthValidationService } from "../utils/authValidation.service";
+import { RefillsTransformerService } from "../refill/refills.transformer.service";
+import { MaintenanceTransformerService } from "../logs/maintenance/maintenance.transformer.service";
+import { TodoFormatterService } from "../todos/todoFormatter.service";
 
 @Injectable()
 export class TimelineService {
@@ -19,8 +23,18 @@ export class TimelineService {
     private todoTransformer: TodoFormatterService,
   ) {}
 
-  async getTimeline(session: UserSession, query: TimelineQueryInput): Promise<TimelineResponse> {
-    const { vehicleId, cursor, limit = 20, eventTypes, startDate, endDate } = query;
+  async getTimeline(
+    session: UserSession,
+    query: TimelineQueryInput,
+  ): Promise<TimelineResponse> {
+    const {
+      vehicleId,
+      cursor,
+      limit = 20,
+      eventTypes,
+      startDate,
+      endDate,
+    } = query;
 
     let vehicles: string[];
 
@@ -30,7 +44,9 @@ export class TimelineService {
       vehicles = [vehicleId];
     } else {
       // If no vehicle id is provided > fetch accessible vehicles
-      vehicles = await this.vehicleRepo.findAccessibleVehicleIds(session.user.id);
+      vehicles = await this.vehicleRepo.findAccessibleVehicleIds(
+        session.user.id,
+      );
     }
 
     if (vehicles.length === 0) {
@@ -50,9 +66,9 @@ export class TimelineService {
 
     // Build filter for event types
     const shouldInclude = {
-      refills: !eventTypes || eventTypes.includes('refill'),
-      maintenances: !eventTypes || eventTypes.includes('maintenance'),
-      todosCompleted: !eventTypes || eventTypes.includes('todo'),
+      refills: !eventTypes || eventTypes.includes("refill"),
+      maintenances: !eventTypes || eventTypes.includes("maintenance"),
+      todosCompleted: !eventTypes || eventTypes.includes("todo"),
     };
 
     // Fetch refills
@@ -67,13 +83,13 @@ export class TimelineService {
           },
         },
         include: this.refillTransformer.DB_refill_include(),
-        orderBy: { date: 'desc' },
+        orderBy: { date: "desc" },
         take: limit,
       });
 
       items.push(
         ...refills.map((refill) => ({
-          type: 'refill' as const,
+          type: "refill" as const,
           timestamp: refill.date,
           data: this.refillTransformer.toClientRefill(refill, user),
         })),
@@ -91,14 +107,14 @@ export class TimelineService {
             ...(endDate && { lte: endDate }),
           },
         },
-        orderBy: { date: 'desc' },
+        orderBy: { date: "desc" },
         take: limit,
         include: this.maintenanceTransformer.DB_ClientMaintenance_include(),
       });
 
       items.push(
         ...maintenances.map((maintenance) => ({
-          type: 'maintenance' as const,
+          type: "maintenance" as const,
           timestamp: maintenance.date,
           data: this.maintenanceTransformer.toClientFormat(maintenance),
         })),
@@ -117,14 +133,14 @@ export class TimelineService {
             ...(endDate && { lte: endDate }),
           },
         },
-        orderBy: { completedAt_date: 'desc' },
+        orderBy: { completedAt_date: "desc" },
         include: this.todoTransformer.DB_include_baseTodo(),
         take: limit,
       });
 
       items.push(
         ...completedTodos.map((todo) => ({
-          type: 'todo' as const,
+          type: "todo" as const,
           timestamp: todo.completedAt_date!,
           data: this.todoTransformer.toBaseTodo(todo),
         })),
@@ -139,8 +155,9 @@ export class TimelineService {
     const hasMore = items.length > limit;
 
     // Get the next cursor from the last item's timestamp
+    const lastItem = paginatedItems.at(-1);
     const nextCursor =
-      hasMore && paginatedItems.length > 0 ? paginatedItems[paginatedItems.length - 1].timestamp.toISOString() : null;
+      hasMore && lastItem ? lastItem.timestamp.toISOString() : null;
 
     return {
       items: paginatedItems,

@@ -1,10 +1,14 @@
-import { Injectable } from '@nestjs/common';
-import { AppNotFoundException } from 'src/exceptions';
-import { ShoppingItem, ShoppingItemValues, ShoppingListDB_Select } from '@repo/validation';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { AuthValidationService } from 'src/utils/authValidation.service';
-import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
+import { Injectable } from "@nestjs/common";
+import { AppNotFoundException } from "src/exceptions";
+import {
+  ShoppingItem,
+  ShoppingItemValues,
+  ShoppingListDB_Select,
+} from "@repo/validation";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { PrismaService } from "src/prisma/prisma.service";
+import { AuthValidationService } from "src/utils/authValidation.service";
+import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
 
 @Injectable()
 export class ShoppingListService {
@@ -13,8 +17,15 @@ export class ShoppingListService {
     private readonly authValidation: AuthValidationService,
   ) {}
 
-  async createItem(userSession: UserSession, itemDto: ShoppingItemValues): Promise<ShoppingItem> {
-    await this.authValidation.canCreateRecord(userSession.user.id, itemDto.vehicleId, 'ShoppingListItem');
+  async createItem(
+    userSession: UserSession,
+    itemDto: ShoppingItemValues,
+  ): Promise<ShoppingItem> {
+    await this.authValidation.canCreateRecord(
+      userSession.user.id,
+      itemDto.vehicleId,
+      "ShoppingListItem",
+    );
 
     return await this.prisma.$transaction(async (tx) => {
       return tx.shoppingListItem.create({
@@ -31,21 +42,34 @@ export class ShoppingListService {
     return this.prisma.shoppingListItem.findMany({
       where: { ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
       select: ShoppingListDB_Select,
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
     });
   }
 
-  async getItemsForVehicle(userSession: UserSession, vehicleId: string): Promise<ShoppingItem[]> {
+  async getItemsForVehicle(
+    userSession: UserSession,
+    vehicleId: string,
+  ): Promise<ShoppingItem[]> {
     return this.prisma.shoppingListItem.findMany({
-      where: { vehicleId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+      where: {
+        vehicleId,
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+      },
       select: ShoppingListDB_Select,
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
     });
   }
 
-  async toggleItemPurchased(userSession: UserSession, itemId: string, isPurchased: boolean): Promise<ShoppingItem> {
+  async toggleItemPurchased(
+    userSession: UserSession,
+    itemId: string,
+    isPurchased: boolean,
+  ): Promise<ShoppingItem> {
     const result = await this.prisma.shoppingListItem.update({
-      where: { id: itemId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+      where: {
+        id: itemId,
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+      },
       data: {
         isPurchased,
         purchasedAt: isPurchased ? new Date() : null,
@@ -60,7 +84,10 @@ export class ShoppingListService {
 
   async deleteItem(userSession: UserSession, itemId: string) {
     const item = await this.prisma.shoppingListItem.findUnique({
-      where: { id: itemId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+      where: {
+        id: itemId,
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+      },
       include: { vehicle: { select: { ownerId: true } } },
     });
     if (!item) throw new AppNotFoundException();

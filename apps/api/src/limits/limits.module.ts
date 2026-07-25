@@ -1,7 +1,7 @@
-import { Module } from '@nestjs/common';
-import { LimitsService } from './limits.service';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { EntitlementModule } from '../entitlement/entitlement.module';
+import { Module } from "@nestjs/common";
+import { LimitsService } from "./limits.service";
+import { PrismaService } from "src/prisma/prisma.service";
+import { EntitlementModule } from "../entitlement/entitlement.module";
 
 @Module({
   imports: [EntitlementModule],

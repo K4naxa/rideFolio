@@ -20,13 +20,15 @@
     }
   },
   "dependencies": {
-    "isomorphic-dompurify": "^3.7.1",
-    "postcss": "^8.5.8",
-    "zod": "^4.3.6"
+    "isomorphic-dompurify": "^3.19.0",
+    "postcss": "^8.5.22",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/prettier-config": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "concurrently": "^9.2.1",
-    "typescript": "^5.9.3"
+    "concurrently": "^9.2.4"
   }
 }

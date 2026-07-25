@@ -1,6 +1,10 @@
-import { PrismaService } from '../prisma/prisma.service';
-import { DistanceConsumptionType, TimeConsumptionTypes, VolumeUnitType } from 'prisma/generated/client';
-import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from "../prisma/prisma.service";
+import {
+  DistanceConsumptionType,
+  TimeConsumptionTypes,
+  VolumeUnitType,
+} from "prisma/generated/client";
+import { Injectable, Logger } from "@nestjs/common";
 
 @Injectable()
 export class UserRepository {
@@ -23,7 +27,7 @@ export class UserRepository {
 
     if (!preferences) {
       this.logger.error(`User with id ${userId} not found`);
-      throw new Error('Something went wrong. Please try again later.');
+      throw new Error("Something went wrong. Please try again later.");
     }
 
     return preferences;

@@ -1,9 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import { Prisma } from 'prisma/generated/client';
+import { Injectable } from "@nestjs/common";
+import type { Prisma } from "prisma/generated/client";
 
-import { BasicVehicle, TAccessibleVehicle, VehicleMinimal } from '@repo/validation';
-import { OdometerService } from 'src/utils/odometer.service';
-import { FileTransformerService } from 'src/media/files/file-transformer.service';
+import {
+  BasicVehicle,
+  TAccessibleVehicle,
+  VehicleMinimal,
+} from "@repo/validation";
+import { OdometerService } from "src/utils/odometer.service";
+import { FileTransformerService } from "src/media/files/file-transformer.service";
 
 @Injectable()
 export class VehicleTransformerService {
@@ -52,7 +56,7 @@ export class VehicleTransformerService {
     if (!rawVehicle.imageAsset) return null;
     const assets = this.fileTransformer.toMediaAssets([rawVehicle.imageAsset]);
     const image = assets[0];
-    return image?.assetType === 'IMAGE' ? image : null;
+    return image?.assetType === "IMAGE" ? image : null;
   }
 
   toMinimalVehicle(rawVehicle: DB_BasicVehicle): VehicleMinimal {
@@ -88,7 +92,10 @@ export class VehicleTransformerService {
   }
 
   // Transform raw vehicle with groups to TAccessibleVehicle
-  toAccessibleVehicle(rawVehicle: DB_BasicVehicleWithGroups, userId: string): TAccessibleVehicle {
+  toAccessibleVehicle(
+    rawVehicle: DB_BasicVehicleWithGroups,
+    userId: string,
+  ): TAccessibleVehicle {
     const isOwnerUser = rawVehicle.ownerId === userId;
     const groupAccess = rawVehicle.groups?.[0];
 
@@ -106,8 +113,10 @@ export class VehicleTransformerService {
 }
 
 export type DB_BasicVehicle = Prisma.VehicleGetPayload<{
-  include: VehicleTransformerService['DBInclude_BasicVehicle'];
+  include: VehicleTransformerService["DBInclude_BasicVehicle"];
 }>;
 export type DB_BasicVehicleWithGroups = Prisma.VehicleGetPayload<{
-  include: ReturnType<VehicleTransformerService['DBInclude_BasicVehicleWithGroups']>;
+  include: ReturnType<
+    VehicleTransformerService["DBInclude_BasicVehicleWithGroups"]
+  >;
 }>;

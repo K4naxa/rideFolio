@@ -1,5 +1,10 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  ServiceUnavailableException,
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -7,35 +12,49 @@ import {
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
-} from '@aws-sdk/client-s3';
-import { Readable } from 'stream';
+} from "@aws-sdk/client-s3";
+import { Readable } from "stream";
 
 @Injectable()
 export class S3Service implements OnModuleInit {
   private readonly logger = new Logger(S3Service.name);
-  private client: S3Client;
-  private bucket: string;
+  private client?: S3Client;
+  private bucket?: string;
 
   constructor(private readonly config: ConfigService) {}
 
+  /**
+   * Returns the initialized client and bucket, narrowed to non-optional.
+   * Call this at the top of every method that touches S3 so a missing
+   * configuration fails loudly and predictably instead of crashing on
+   * an `undefined` client deep inside the AWS SDK.
+   */
+  private ready(): { client: S3Client; bucket: string } {
+    if (!this.client || !this.bucket) {
+      this.logger.error("S3 is not configured, services are unavailable");
+      throw new ServiceUnavailableException(
+        "Something went wrong with media handling",
+      );
+    }
+    return { client: this.client, bucket: this.bucket };
+  }
+
   async onModuleInit() {
-    const endpoint = this.config.get<string>('S3_ENDPOINT');
-    const region = this.config.get<string>('S3_REGION');
-    const bucket = this.config.get<string>('S3_BUCKET');
-    const accessKeyId = this.config.get<string>('S3_ACCESS_KEY_ID');
-    const secretAccessKey = this.config.get<string>('S3_SECRET_ACCESS_KEY');
+    const endpoint = this.config.get<string>("S3_ENDPOINT");
+    const region = this.config.get<string>("S3_REGION");
+    const bucket = this.config.get<string>("S3_BUCKET");
+    const accessKeyId = this.config.get<string>("S3_ACCESS_KEY_ID");
+    const secretAccessKey = this.config.get<string>("S3_SECRET_ACCESS_KEY");
 
     if (!endpoint || !region || !bucket || !accessKeyId || !secretAccessKey) {
       this.logger.warn(
-        'S3 is not configured — file uploads will fail.' +
-          ' Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.',
+        "S3 is not configured — file uploads will fail." +
+          " Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.",
       );
       return;
     }
 
-    this.bucket = bucket;
-
-    this.client = new S3Client({
+    const client = new S3Client({
       endpoint,
       region,
       credentials: { accessKeyId, secretAccessKey },
@@ -43,28 +62,35 @@ export class S3Service implements OnModuleInit {
     });
 
     try {
-      await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
-      this.logger.log(`S3 connected: ${endpoint} / ${this.bucket}`);
+      await client.send(new HeadBucketCommand({ Bucket: bucket }));
+      this.logger.log(`S3 connected: ${endpoint} / ${bucket}`);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`S3 connection check failed for bucket "${this.bucket}": ${message}`);
+      this.logger.error(
+        `S3 connection check failed for bucket "${bucket}": ${message}`,
+      );
       throw error;
     }
+
+    // Only publish to the instance once the connection check passes.
+    this.client = client;
+    this.bucket = bucket;
   }
 
   async upload(buffer: Buffer): Promise<string> {
+    const { client, bucket } = this.ready();
     const s3Key = crypto.randomUUID();
 
-    await this.client.send(
+    await client.send(
       new PutObjectCommand({
-        Bucket: this.bucket,
+        Bucket: bucket,
         Key: s3Key,
         Body: buffer,
-        ContentType: 'application/octet-stream', // encrypted blobs are opaque
-        ChecksumAlgorithm: 'SHA256', // S3-side integrity check on upload
+        ContentType: "application/octet-stream", // encrypted blobs are opaque
+        ChecksumAlgorithm: "SHA256", // S3-side integrity check on upload
         Metadata: {
           // version of your encryption scheme, so you can migrate later
-          'x-ridefolio-enc-version': '1',
+          "x-ridefolio-enc-version": "1",
         },
       }),
     );
@@ -73,9 +99,10 @@ export class S3Service implements OnModuleInit {
   }
 
   async downloadBuffer(key: string): Promise<Buffer> {
-    const response = await this.client.send(
+    const { client, bucket } = this.ready();
+    const response = await client.send(
       new GetObjectCommand({
-        Bucket: this.bucket,
+        Bucket: bucket,
         Key: key,
       }),
     );
@@ -88,9 +115,10 @@ export class S3Service implements OnModuleInit {
   }
 
   async downloadStream(key: string): Promise<Readable> {
-    const response = await this.client.send(
+    const { client, bucket } = this.ready();
+    const response = await client.send(
       new GetObjectCommand({
-        Bucket: this.bucket,
+        Bucket: bucket,
         Key: key,
       }),
     );
@@ -103,9 +131,10 @@ export class S3Service implements OnModuleInit {
   }
 
   async delete(key: string): Promise<void> {
-    await this.client.send(
+    const { client, bucket } = this.ready();
+    await client.send(
       new DeleteObjectCommand({
-        Bucket: this.bucket,
+        Bucket: bucket,
         Key: key,
       }),
     );
@@ -117,9 +146,10 @@ export class S3Service implements OnModuleInit {
    * Pass `continuationToken` from the previous result to get the next page.
    */
   async listObjects(continuationToken?: string) {
-    const response = await this.client.send(
+    const { client, bucket } = this.ready();
+    const response = await client.send(
       new ListObjectsV2Command({
-        Bucket: this.bucket,
+        Bucket: bucket,
         ContinuationToken: continuationToken,
       }),
     );
@@ -129,7 +159,9 @@ export class S3Service implements OnModuleInit {
         key: obj.Key!,
         lastModified: obj.LastModified!,
       })),
-      nextToken: response.IsTruncated ? response.NextContinuationToken : undefined,
+      nextToken: response.IsTruncated
+        ? response.NextContinuationToken
+        : undefined,
     };
   }
 }

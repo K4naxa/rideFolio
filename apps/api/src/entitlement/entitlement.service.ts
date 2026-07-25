@@ -1,6 +1,6 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { UserEntitlements } from '@repo/validation';
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { UserEntitlements } from "@repo/validation";
 
 export type BENEFIT_JSON = {
   extraVehicles: number;
@@ -36,10 +36,11 @@ export class EntitlementService {
 
     if (!userUsage || !entitlements) {
       this.logger.error(`User with id ${userId} not found`);
-      throw new Error('User not found');
+      throw new Error("User not found");
     }
 
-    const canUploadFiles = entitlements.maxFileStorageBytes > userUsage.fileStorageBytes;
+    const canUploadFiles =
+      entitlements.maxFileStorageBytes > userUsage.fileStorageBytes;
     const vehicleCount = userUsage._count.ownedVehicles;
 
     return {
@@ -77,7 +78,7 @@ export class EntitlementService {
       throw new NotFoundException();
     }
 
-    if (user.role === 'admin') {
+    if (user.role === "admin") {
       return {
         maxVehicles: -1,
         maxFileStorageBytes: BigInt(-1),
@@ -100,7 +101,8 @@ export class EntitlementService {
 
     return {
       maxVehicles: user.plan.maxVehicles + extraVehicles,
-      maxFileStorageBytes: user.plan.maxFileStorageBytes + BigInt(extraStorageBytes),
+      maxFileStorageBytes:
+        user.plan.maxFileStorageBytes + BigInt(extraStorageBytes),
     };
   }
 }

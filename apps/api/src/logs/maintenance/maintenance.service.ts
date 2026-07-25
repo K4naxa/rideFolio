@@ -1,14 +1,22 @@
-import { Injectable } from '@nestjs/common';
-import { AppBadRequestException, AppForbiddenException, AppNotFoundException } from 'src/exceptions';
-import { VehicleType } from 'prisma/generated/client';
-import { ClientMaintenance, MaintenanceCategoryWithParts, MaintenanceInput } from '@repo/validation';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { AuthValidationService } from 'src/utils/authValidation.service';
-import { UnitConversionService } from 'src/utils/unit-conversion.service';
-import { MaintenancePartTransformer } from 'src/logs/maintenance/maintenance-part.transformer';
-import { MaintenanceTransformerService } from 'src/logs/maintenance/maintenance.transformer.service';
-import { VehicleAccessPrisma } from '../../auth/vehicle-access.prisma';
+import { Injectable } from "@nestjs/common";
+import {
+  AppBadRequestException,
+  AppForbiddenException,
+  AppNotFoundException,
+} from "src/exceptions";
+import { VehicleType } from "prisma/generated/client";
+import {
+  ClientMaintenance,
+  MaintenanceCategoryWithParts,
+  MaintenanceInput,
+} from "@repo/validation";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { PrismaService } from "src/prisma/prisma.service";
+import { AuthValidationService } from "src/utils/authValidation.service";
+import { UnitConversionService } from "src/utils/unit-conversion.service";
+import { MaintenancePartTransformer } from "src/logs/maintenance/maintenance-part.transformer";
+import { MaintenanceTransformerService } from "src/logs/maintenance/maintenance.transformer.service";
+import { VehicleAccessPrisma } from "../../auth/vehicle-access.prisma";
 
 @Injectable()
 export class MaintenanceService {
@@ -20,9 +28,15 @@ export class MaintenanceService {
     private maintenanceTransformer: MaintenanceTransformerService,
   ) {}
 
-  async getMaintenanceById(userSession: UserSession, maintenanceId: string): Promise<ClientMaintenance> {
+  async getMaintenanceById(
+    userSession: UserSession,
+    maintenanceId: string,
+  ): Promise<ClientMaintenance> {
     const maintenance = await this.prisma.maintenance.findUnique({
-      where: { id: maintenanceId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+      where: {
+        id: maintenanceId,
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+      },
       include: this.maintenanceTransformer.DB_ClientMaintenance_include(),
     });
 
@@ -31,14 +45,18 @@ export class MaintenanceService {
     return this.maintenanceTransformer.toClientFormat(maintenance);
   }
 
-  async getCategoriesWithParts(vehicleType: VehicleType['code']): Promise<MaintenanceCategoryWithParts[]> {
+  async getCategoriesWithParts(
+    vehicleType: VehicleType["code"],
+  ): Promise<MaintenanceCategoryWithParts[]> {
     const vehicleType_id = await this.prisma.vehicleType.findUnique({
       where: { code: vehicleType },
       select: { id: true },
     });
 
     if (!vehicleType_id) {
-      throw AppBadRequestException.formError(`Vehicle type not found: ${String(vehicleType)}`);
+      throw AppBadRequestException.formError(
+        `Vehicle type not found: ${String(vehicleType)}`,
+      );
     }
 
     return this.prisma.maintenanceCategory.findMany({
@@ -72,20 +90,26 @@ export class MaintenanceService {
               },
             },
           },
-          orderBy: { sortOrder: 'asc' },
+          orderBy: { sortOrder: "asc" },
         },
       },
     });
   }
 
-  async createMaintenance(userSession: UserSession, maintenanceData: MaintenanceInput) {
+  async createMaintenance(
+    userSession: UserSession,
+    maintenanceData: MaintenanceInput,
+  ) {
     const vehicle = await this.authValidation.canCreateRecord(
       userSession.user.id,
       maintenanceData.vehicleId,
-      'Maintenance',
+      "Maintenance",
     );
 
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(maintenanceData.odometer, vehicle.odometerType);
+    const normalizedOdometer = this.unitConversion.normalizeOdometer(
+      maintenanceData.odometer,
+      vehicle.odometerType,
+    );
 
     await this.prisma.$transaction(async (tx) => {
       const newMaintenance = await tx.maintenance.create({
@@ -101,7 +125,10 @@ export class MaintenanceService {
         },
       });
 
-      const partsToCreate = this.partTransformer.toDbFormat(newMaintenance.id, maintenanceData.parts);
+      const partsToCreate = this.partTransformer.toDbFormat(
+        newMaintenance.id,
+        maintenanceData.parts,
+      );
 
       // Create MaintenanceParts entries
       await tx.maintenancePart.createMany({
@@ -110,9 +137,15 @@ export class MaintenanceService {
     });
   }
 
-  async deleteMaintenance(userSession: UserSession, maintenanceId: string): Promise<void> {
+  async deleteMaintenance(
+    userSession: UserSession,
+    maintenanceId: string,
+  ): Promise<void> {
     const maintenance = await this.prisma.maintenance.findUnique({
-      where: { id: maintenanceId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+      where: {
+        id: maintenanceId,
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+      },
       include: { vehicle: { select: { id: true, ownerId: true } } },
     });
 

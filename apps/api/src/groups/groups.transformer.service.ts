@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { GroupDetails, GroupMemberRoleCode } from '@repo/validation';
-import { Prisma } from 'prisma/generated/client';
-import { FileTransformerService } from 'src/media/files/file-transformer.service';
-import { VehicleRepository } from 'src/vehicles/vehicleRepository';
-import { VehicleTransformerService } from 'src/vehicles/vehicleTransformer.service';
+import { Injectable } from "@nestjs/common";
+import { GroupDetails, GroupMemberRoleCode } from "@repo/validation";
+import type { Prisma } from "prisma/generated/client";
+import { FileTransformerService } from "src/media/files/file-transformer.service";
+import { VehicleRepository } from "src/vehicles/vehicleRepository";
+import { VehicleTransformerService } from "src/vehicles/vehicleTransformer.service";
 
 @Injectable()
 export class GroupsTransformerService {
@@ -62,8 +62,9 @@ export class GroupsTransformerService {
   }
 
   toGroupDetails(group: DB_GroupDetails, currentUserId: string): GroupDetails {
-    const userRole = group.members.find((m) => m.user.id === currentUserId)?.role as GroupMemberRoleCode;
-    const userCanManageGroup = userRole === 'OWNER' || userRole === 'ADMIN';
+    const userRole = group.members.find((m) => m.user.id === currentUserId)
+      ?.role as GroupMemberRoleCode;
+    const userCanManageGroup = userRole === "OWNER" || userRole === "ADMIN";
 
     const groupInvites = group.invites.map((invite) => ({
       id: invite.id,
@@ -106,5 +107,5 @@ export class GroupsTransformerService {
 }
 
 export type DB_GroupDetails = Prisma.GroupGetPayload<{
-  include: ReturnType<GroupsTransformerService['DB_GroupDetails_Include']>;
+  include: ReturnType<GroupsTransformerService["DB_GroupDetails_Include"]>;
 }>;

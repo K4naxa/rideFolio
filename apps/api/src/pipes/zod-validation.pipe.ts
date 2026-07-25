@@ -1,5 +1,10 @@
-import { ArgumentMetadata, BadRequestException, Logger, PipeTransform } from '@nestjs/common';
-import { ZodError, ZodType } from 'zod';
+import {
+  ArgumentMetadata,
+  BadRequestException,
+  Logger,
+  PipeTransform,
+} from "@nestjs/common";
+import { ZodError, ZodType } from "zod";
 
 export class ZodValidationPipe implements PipeTransform {
   private readonly logger = new Logger(ZodValidationPipe.name);
@@ -12,17 +17,19 @@ export class ZodValidationPipe implements PipeTransform {
     } catch (error) {
       if (error instanceof ZodError) {
         const flatErrors = error.flatten().fieldErrors;
-        const issuesSummary = error.issues.map((i) => `  → ${i.path.join('.')} (${i.code}): ${i.message}`).join('\n');
+        const issuesSummary = error.issues
+          .map((i) => `  → ${i.path.join(".")} (${i.code}): ${i.message}`)
+          .join("\n");
 
         this.logger.error(
-          `Zod validation failed on "${metadata.type}" (${this.schema.description ?? 'unnamed schema'}):\n` +
+          `Zod validation failed on "${metadata.type}" (${this.schema.description ?? "unnamed schema"}):\n` +
             `  Received value: ${JSON.stringify(value)}\n` +
             `  Issues:\n${issuesSummary}`,
         );
 
         throw new BadRequestException({
           statusCode: 400,
-          message: 'Validation failed',
+          message: "Validation failed",
           errors: flatErrors,
         });
       }

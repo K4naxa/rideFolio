@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { AppNotFoundException } from 'src/exceptions';
-import { BaseTodo, TodoSchemaType } from '@repo/validation';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { AuthValidationService } from 'src/utils/authValidation.service';
-import { UnitConversionService } from 'src/utils/unit-conversion.service';
-import { TodoFormatterService } from 'src/todos/todoFormatter.service';
-import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
+import { Injectable } from "@nestjs/common";
+import { AppNotFoundException } from "src/exceptions";
+import { BaseTodo, TodoSchemaType } from "@repo/validation";
+import { UserSession } from "@thallesp/nestjs-better-auth";
+import { PrismaService } from "src/prisma/prisma.service";
+import { AuthValidationService } from "src/utils/authValidation.service";
+import { UnitConversionService } from "src/utils/unit-conversion.service";
+import { TodoFormatterService } from "src/todos/todoFormatter.service";
+import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
 
 @Injectable()
 export class TodosService {
@@ -17,9 +17,16 @@ export class TodosService {
     private readonly todoFormatter: TodoFormatterService,
   ) {}
 
-  async createTodo(userSession: UserSession, todoDto: TodoSchemaType): Promise<BaseTodo> {
+  async createTodo(
+    userSession: UserSession,
+    todoDto: TodoSchemaType,
+  ): Promise<BaseTodo> {
     // validate and enforce access
-    const vehicle = await this.authValidation.canCreateRecord(userSession.user.id, todoDto.vehicleId, 'Todo');
+    const vehicle = await this.authValidation.canCreateRecord(
+      userSession.user.id,
+      todoDto.vehicleId,
+      "Todo",
+    );
 
     const newTodo = await this.prisma.$transaction(async (tx) => {
       return tx.todo.create({
@@ -30,7 +37,10 @@ export class TodosService {
           isCompleted: false,
           dueDate: todoDto.dueDate ? new Date(todoDto.dueDate) : null,
           dueOdometer: todoDto.dueOdometer
-            ? this.unitConversion.normalizeOdometer(todoDto.dueOdometer, vehicle.odometerType)
+            ? this.unitConversion.normalizeOdometer(
+                todoDto.dueOdometer,
+                vehicle.odometerType,
+              )
             : null,
           createdById: userSession.user.id,
         },
@@ -43,35 +53,57 @@ export class TodosService {
 
   async getActiveTodos(userSession: UserSession): Promise<BaseTodo[]> {
     const todos = await this.prisma.todo.findMany({
-      where: { ...VehicleAccessPrisma.nestedForUser(userSession.user.id), isCompleted: false },
+      where: {
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+        isCompleted: false,
+      },
       include: this.todoFormatter.DB_include_baseTodo(),
       orderBy: {
-        createdAt: 'desc',
+        createdAt: "desc",
       },
     });
 
-    const formattedTodos = todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
+    const formattedTodos = todos.map((todo) =>
+      this.todoFormatter.toBaseTodo(todo),
+    );
     return formattedTodos.sort((a, b) => {
-      if ((a.dueDate?.overdue && !b.dueDate?.overdue) || (a.dueOdometer?.overdue && !b.dueOdometer?.overdue)) return -1;
-      if ((a.dueOdometer?.overdue && !b.dueOdometer?.overdue) || (a.dueDate?.overdue && !b.dueDate?.overdue)) return 1;
+      if (
+        (a.dueDate?.overdue && !b.dueDate?.overdue) ||
+        (a.dueOdometer?.overdue && !b.dueOdometer?.overdue)
+      )
+        return -1;
+      if (
+        (a.dueOdometer?.overdue && !b.dueOdometer?.overdue) ||
+        (a.dueDate?.overdue && !b.dueDate?.overdue)
+      )
+        return 1;
       return 0;
     });
   }
 
   async getCompletedTodos(userSession: UserSession): Promise<BaseTodo[]> {
     const todos = await this.prisma.todo.findMany({
-      where: { ...VehicleAccessPrisma.nestedForUser(userSession.user.id), isCompleted: true },
+      where: {
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+        isCompleted: true,
+      },
       include: this.todoFormatter.DB_include_baseTodo(),
       orderBy: {
-        createdAt: 'desc',
+        createdAt: "desc",
       },
     });
 
     return todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
   }
-  async getTodoById(userSession: UserSession, todoId: string): Promise<BaseTodo> {
+  async getTodoById(
+    userSession: UserSession,
+    todoId: string,
+  ): Promise<BaseTodo> {
     const todo = await this.prisma.todo.findUnique({
-      where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+      where: {
+        id: todoId,
+        ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+      },
       include: this.todoFormatter.DB_include_baseTodo(),
     });
 
@@ -80,28 +112,41 @@ export class TodosService {
     return this.todoFormatter.toBaseTodo(todo);
   }
 
-  async getVehicleTodos(userSession: UserSession, vehicleId: string): Promise<BaseTodo[]> {
+  async getVehicleTodos(
+    userSession: UserSession,
+    vehicleId: string,
+  ): Promise<BaseTodo[]> {
     // Validate vehicle access
-    await this.authValidation.hasAccessToVehicle(userSession.user.id, vehicleId);
+    await this.authValidation.hasAccessToVehicle(
+      userSession.user.id,
+      vehicleId,
+    );
 
     // fetch todos
     const todos = await this.prisma.todo.findMany({
       where: { vehicleId },
       include: this.todoFormatter.DB_include_baseTodo(),
       orderBy: {
-        isCompleted: 'asc',
-        createdAt: 'asc',
+        isCompleted: "asc",
+        createdAt: "asc",
       },
     });
 
     return todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
   }
 
-  async toggleTodoCompletion(userSession: UserSession, todoId: string, complete: boolean): Promise<BaseTodo> {
+  async toggleTodoCompletion(
+    userSession: UserSession,
+    todoId: string,
+    complete: boolean,
+  ): Promise<BaseTodo> {
     // Find the vehicle and validate access
     const vehicle = await this.prisma.todo
       .findUniqueOrThrow({
-        where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+        where: {
+          id: todoId,
+          ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+        },
         select: { vehicle: { select: { odometer: true } } },
       })
       .then((r) => r.vehicle);
@@ -143,10 +188,17 @@ export class TodosService {
     });
   }
 
-  async updateTodo(userSession: UserSession, todoId: string, todoDto: TodoSchemaType): Promise<BaseTodo> {
+  async updateTodo(
+    userSession: UserSession,
+    todoId: string,
+    todoDto: TodoSchemaType,
+  ): Promise<BaseTodo> {
     const vehicle = await this.prisma.todo
       .findFirstOrThrow({
-        where: { id: todoId, ...VehicleAccessPrisma.nestedForUser(userSession.user.id) },
+        where: {
+          id: todoId,
+          ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
+        },
         select: { vehicle: true },
       })
       .then((r) => r.vehicle);

@@ -1,7 +1,7 @@
 import * as z from "zod";
 
 export const RefillSchema = z.object({
-  vehicleId: z.cuid("Invalid Vehicle"),
+  vehicleId: z.cuid2("Invalid Vehicle"),
   date: z.coerce.date("Select a date").refine((date) => date <= new Date(), {
     message: "Date cant be in the future",
   }),

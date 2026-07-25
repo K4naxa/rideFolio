@@ -1,9 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { MaintenanceGetPayload, MaintenanceInclude } from '../../../prisma/generated/models/Maintenance';
-import { UnitConversionService } from '../../utils/unit-conversion.service';
-import { MaintenancePartTransformer } from './maintenance-part.transformer';
-import { ClientMaintenance } from '@repo/validation';
-import { FileTransformerService } from '../../media/files/file-transformer.service';
+import { Injectable } from "@nestjs/common";
+import {
+  MaintenanceGetPayload,
+  MaintenanceInclude,
+} from "../../../prisma/generated/models/Maintenance";
+import { UnitConversionService } from "../../utils/unit-conversion.service";
+import { MaintenancePartTransformer } from "./maintenance-part.transformer";
+import { ClientMaintenance } from "@repo/validation";
+import { FileTransformerService } from "../../media/files/file-transformer.service";
 
 @Injectable()
 export class MaintenanceTransformerService {
@@ -34,7 +37,10 @@ export class MaintenanceTransformerService {
 
   toClientFormat(maintenance: DB_clientMaintenance): ClientMaintenance {
     const odometerType = maintenance.vehicle.odometerType;
-    const odometerData = this.unitConversion.getOdometerDataByType(maintenance.odometer, odometerType);
+    const odometerData = this.unitConversion.getOdometerDataByType(
+      maintenance.odometer,
+      odometerType,
+    );
 
     return {
       id: maintenance.id,
@@ -58,5 +64,7 @@ export class MaintenanceTransformerService {
 }
 
 export type DB_clientMaintenance = MaintenanceGetPayload<{
-  include: ReturnType<MaintenanceTransformerService['DB_ClientMaintenance_include']>;
+  include: ReturnType<
+    MaintenanceTransformerService["DB_ClientMaintenance_include"]
+  >;
 }>;

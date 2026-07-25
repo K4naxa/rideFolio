@@ -1,3 +1,35 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+allowBuilds:
+  '@prisma/engines': true
+  '@swc/core': true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true
+  vue-demi: true
+
+catalog:
+  "zod": "^4.4.3"
+  "better-auth": "^1.6.25"
+  "oxlint": "^1.75.0"
+  "typescript": "^6.0.3"
+  "eslint": "^10.7.0"
+  "prettier": "^3.9.6"
+  "@types/node": "^26.1.1"
+
+
+# pnpm 10 blocks dependency install/build scripts by default (supply-chain safety).
+# Only the packages listed here are permitted to run their postinstall/build scripts.
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - "prisma"
+  - "sharp"
+  - "@swc/core"
+  - "esbuild"
+  - "msgpackr-extract"
+  - "unrs-resolver"
+  - "vue-demi"

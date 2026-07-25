@@ -1,6 +1,6 @@
 export async function uploadImageToBucket(file: File): Promise<string> {
   if (!(file instanceof File)) {
-    throw new Error('Invalid file type');
+    throw new Error("Invalid file type");
   }
   // upload image to bucket
 
@@ -8,5 +8,5 @@ export async function uploadImageToBucket(file: File): Promise<string> {
 
   // return image url
 
-  return await Promise.resolve('');
+  return await Promise.resolve("");
 }
