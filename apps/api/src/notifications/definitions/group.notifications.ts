@@ -1,5 +1,4 @@
-import { NotificationMetaMap } from '@repo/validation';
-import { NotificationDefinition } from '../registry/notification-definition.interface';
+import { AnyNotificationDefinition, NotificationDefinition } from '../registry/notification-definition.interface';
 
 export const GROUP_INVITE_NOTIFICATION: NotificationDefinition<'GROUP_INVITE'> = {
   type: 'GROUP_INVITE',
@@ -44,4 +43,4 @@ export const GROUP_NOTIFICATIONS = [
   GROUP_ROLE_UPDATED_NOTIFICATION,
   GROUP_DISBANDED_NOTIFICATION,
   GROUP_VEHICLE_REMOVED_NOTIFICATION,
-] as const satisfies readonly NotificationDefinition<keyof NotificationMetaMap>[];
+] as const satisfies readonly AnyNotificationDefinition[];
