@@ -4,8 +4,8 @@
     "outDir": "dist/cjs",
     "rootDir": "src",
     "lib": ["ES2020", "DOM"],
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "declaration": false,
     "declarationMap": false
   },
