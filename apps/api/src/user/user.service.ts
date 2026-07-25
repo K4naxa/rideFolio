@@ -1,11 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { AppNotFoundException } from 'src/exceptions';
-import { FileTransformerService } from 'src/media/files/file-transformer.service';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { CurrencyCode, TBasicProfile, UpdatePreferenceValues } from '@repo/validation';
+import {Injectable, Logger} from "@nestjs/common";
+import {AppNotFoundException} from "src/exceptions";
+import {FileTransformerService} from "src/media/files/file-transformer.service";
+import {PrismaService} from "src/prisma/prisma.service";
+import {CurrencyCode, TBasicProfile, UpdatePreferenceValues,} from "@repo/validation";
 
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { FilesService } from '../media/files/files.service';
+import {UserSession} from "@thallesp/nestjs-better-auth";
+import {FilesService} from "../media/files/files.service";
 
 @Injectable()
 export class UsersService {
@@ -68,7 +68,10 @@ export class UsersService {
     };
   }
 
-  async updatePreferences(userId: string, data: UpdatePreferenceValues): Promise<TBasicProfile> {
+  async updatePreferences(
+    userId: string,
+    data: UpdatePreferenceValues,
+  ): Promise<TBasicProfile> {
     await this.prisma.user.update({
       where: { id: userId },
       data: {
@@ -102,11 +105,11 @@ export class UsersService {
       await this.files.withProfileImage(image, async (tx, linkAsset) => {
         //  Create new asset and link to user image
         const assetId = await linkAsset({
-          parentType: 'USER',
+          parentType: "USER",
           parentId: userSession.user.id,
-          accessScope: 'GROUP_SHARED',
+          accessScope: "GROUP_SHARED",
         });
-        if (!assetId) throw new Error('Failed to link asset to user');
+        if (!assetId) throw new Error("Failed to link asset to user");
 
         await tx.user.update({
           where: { id: userSession.user.id },
@@ -153,7 +156,10 @@ export class UsersService {
     const asset = user.imageAsset;
 
     await this.prisma.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: userSession.user.id }, data: { imageAssetId: null } });
+      await tx.user.update({
+        where: { id: userSession.user.id },
+        data: { imageAssetId: null },
+      });
       await tx.mediaAsset.delete({ where: { id: asset.id } });
     });
 

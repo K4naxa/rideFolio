@@ -1,24 +1,24 @@
-import { Body, Controller, Delete, Get, Param, Post, UploadedFiles, UseInterceptors } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import {Body, Controller, Delete, Get, Param, Post, UploadedFiles, UseInterceptors,} from "@nestjs/common";
+import {FilesInterceptor} from "@nestjs/platform-express";
 import {
-  CreateFeedbackBodySchema,
-  type CreateFeedbackBodyType,
-  type Feedback,
-  MAX_FEEDBACK_FILE_SIZE,
-  MAX_FEEDBACK_FILES,
-} from '@repo/validation';
-import { Roles, Session, UserSession } from '@thallesp/nestjs-better-auth';
-import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
-import { FeedbackService } from 'src/feedback/feedback.service';
-import { cuid2 } from 'zod';
-import { FileValidationPipe } from '../pipes/file-validation.pipe';
+    CreateFeedbackBodySchema,
+    type CreateFeedbackBodyType,
+    type Feedback,
+    MAX_FEEDBACK_FILE_SIZE,
+    MAX_FEEDBACK_FILES,
+} from "@repo/validation";
+import {Roles, Session, UserSession} from "@thallesp/nestjs-better-auth";
+import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
+import {FeedbackService} from "src/feedback/feedback.service";
+import {cuid2} from "zod";
+import {FileValidationPipe} from "../pipes/file-validation.pipe";
 
-@Controller('feedback')
+@Controller("feedback")
 export class FeedbackController {
   constructor(private readonly feedbackService: FeedbackService) {}
 
-  @Roles(['admin'])
-  @Get('all')
+  @Roles(["admin"])
+  @Get("all")
   getAllFeedback(): Promise<Feedback[]> {
     return this.feedbackService.getAllFeedback();
   }
@@ -27,7 +27,7 @@ export class FeedbackController {
   // @Throttle({ default: { limit: 5, ttl: 1000 * 60 * 60 } })
   @Post()
   @UseInterceptors(
-    FilesInterceptor('files', MAX_FEEDBACK_FILES, {
+    FilesInterceptor("files", MAX_FEEDBACK_FILES, {
       limits: { fileSize: MAX_FEEDBACK_FILE_SIZE },
     }),
   )
@@ -36,7 +36,7 @@ export class FeedbackController {
     @Body(new ZodValidationPipe(CreateFeedbackBodySchema))
     dto: CreateFeedbackBodyType,
     @UploadedFiles(
-      new FileValidationPipe('files', {
+      new FileValidationPipe("files", {
         maxFiles: MAX_FEEDBACK_FILES,
         maxSize: MAX_FEEDBACK_FILE_SIZE,
       }),
@@ -46,9 +46,11 @@ export class FeedbackController {
     await this.feedbackService.createFeedback(userSession, dto, files);
   }
 
-  @Roles(['admin'])
-  @Delete(':feedbackId')
-  async deleteFeedback(@Param('feedbackId', new ZodValidationPipe(cuid2())) feedbackId: string) {
+  @Roles(["admin"])
+  @Delete(":feedbackId")
+  async deleteFeedback(
+    @Param("feedbackId", new ZodValidationPipe(cuid2())) feedbackId: string,
+  ) {
     await this.feedbackService.deleteFeedback(feedbackId);
   }
 }

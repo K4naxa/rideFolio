@@ -1,10 +1,10 @@
-import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { BenefitCampaign, Prisma } from 'prisma/generated/client';
-import { InputJsonValue } from '@prisma/client/runtime/client';
-import { GrantsTransformerService } from './grants.transformer.service';
-import { ClientUserGrant, ClientUserGrants } from '@repo/validation';
+import {ConflictException, Injectable, InternalServerErrorException, NotFoundException,} from "@nestjs/common";
+import {PrismaService} from "../prisma/prisma.service";
+import {UserSession} from "@thallesp/nestjs-better-auth";
+import {BenefitCampaign, Prisma} from "prisma/generated/client";
+import {InputJsonValue} from "@prisma/client/runtime/client";
+import {GrantsTransformerService} from "./grants.transformer.service";
+import {ClientUserGrant, ClientUserGrants} from "@repo/validation";
 
 @Injectable()
 export class GrantsService {
@@ -22,7 +22,10 @@ export class GrantsService {
     return this.transformer.toClientGrants(grantsRaw);
   }
 
-  async validateRedemptionCode(redemptionCode: string, session: UserSession): Promise<ClientUserGrant> {
+  async validateRedemptionCode(
+    redemptionCode: string,
+    session: UserSession,
+  ): Promise<ClientUserGrant> {
     const campaign = await this.prisma.benefitCampaign.findFirst({
       where: {
         isActive: true,
@@ -40,19 +43,27 @@ export class GrantsService {
     });
 
     // Validate that campaign exists and is not full
-    if (!campaign) throw new NotFoundException('Redemption code not valid');
-    if (campaign.maxRecipients && campaign._count.userGrants >= campaign.maxRecipients) {
-      throw new NotFoundException('Redemption code not valid');
+    if (!campaign) throw new NotFoundException("Redemption code not valid");
+    if (
+      campaign.maxRecipients &&
+      campaign._count.userGrants >= campaign.maxRecipients
+    ) {
+      throw new NotFoundException("Redemption code not valid");
     }
 
     return this.createUserBenefitGrant(campaign, session.user.id);
   }
 
-  async createUserBenefitGrant(campaign: BenefitCampaign, userId: string): Promise<ClientUserGrant> {
+  async createUserBenefitGrant(
+    campaign: BenefitCampaign,
+    userId: string,
+  ): Promise<ClientUserGrant> {
     let expiresAt: Date | null = null;
 
     if (campaign.grantDurationDays) {
-      expiresAt = new Date(Date.now() + campaign.grantDurationDays * 24 * 60 * 60 * 1000);
+      expiresAt = new Date(
+        Date.now() + campaign.grantDurationDays * 24 * 60 * 60 * 1000,
+      );
     }
 
     const maxRetries = 5; // Maximum number of retries
@@ -60,9 +71,16 @@ export class GrantsService {
       try {
         const newGrant = await this.prisma.$transaction(async (tx) => {
           //  Validate max recipient count
-          const currentRecipients = await tx.userBenefitGrant.count({ where: { campaignId: campaign.id } });
-          if (campaign.maxRecipients && currentRecipients >= campaign.maxRecipients)
-            throw new ConflictException('Redemption code not valid: Max Recipients reached');
+          const currentRecipients = await tx.userBenefitGrant.count({
+            where: { campaignId: campaign.id },
+          });
+          if (
+            campaign.maxRecipients &&
+            currentRecipients >= campaign.maxRecipients
+          )
+            throw new ConflictException(
+              "Redemption code not valid: Max Recipients reached",
+            );
 
           const created = await tx.userBenefitGrant.create({
             data: {
@@ -88,7 +106,10 @@ export class GrantsService {
           });
 
           // Update campaign status if max recipients limit is reached
-          if (campaign.maxRecipients && currentRecipients + 1 >= campaign.maxRecipients) {
+          if (
+            campaign.maxRecipients &&
+            currentRecipients + 1 >= campaign.maxRecipients
+          ) {
             await tx.benefitCampaign.update({
               where: { id: created.campaignId },
               data: { isActive: false },
@@ -103,16 +124,24 @@ export class GrantsService {
       } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
           switch (error.code) {
-            case 'P2002':
-              throw new ConflictException('This code has already been redeemed by you');
-            case 'P2026':
+            case "P2002":
+              throw new ConflictException(
+                "This code has already been redeemed by you",
+              );
+            case "P2026":
               if (attempt === maxRetries - 1) {
-                throw new InternalServerErrorException('Failed to create grant', error);
+                throw new InternalServerErrorException(
+                  "Failed to create grant",
+                  error,
+                );
               }
               await new Promise((resolve) => setTimeout(resolve, 100));
               continue;
             default:
-              throw new InternalServerErrorException('Unhandled Prisma error', error);
+              throw new InternalServerErrorException(
+                "Unhandled Prisma error",
+                error,
+              );
           }
         } else {
           throw new InternalServerErrorException(error);
@@ -121,6 +150,8 @@ export class GrantsService {
     }
 
     // If all retries failed, throw an error indicating failure
-    throw new InternalServerErrorException('Failed to create grant after maximum retry attempts');
+    throw new InternalServerErrorException(
+      "Failed to create grant after maximum retry attempts",
+    );
   }
 }

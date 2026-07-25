@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { AppBadRequestException } from '../exceptions';
-import { Refill } from 'prisma/generated/client';
+import {Injectable} from "@nestjs/common";
+import {AppBadRequestException} from "../exceptions";
+import {Refill} from "prisma/generated/client";
 
 @Injectable()
 export class RefillsValidationService {
@@ -12,7 +12,11 @@ export class RefillsValidationService {
    * @param previousRefill
    * @param nextRefill
    */
-  validateOdometerValue(normalizedOdometer: number, previousRefill: Refill | null, nextRefill: Refill | null): void {
+  validateOdometerValue(
+    normalizedOdometer: number,
+    previousRefill: Refill | null,
+    nextRefill: Refill | null,
+  ): void {
     if (!previousRefill && !nextRefill) return;
 
     const minValue = previousRefill ? previousRefill.odometer : null;
@@ -20,7 +24,8 @@ export class RefillsValidationService {
 
     const isBelowMin = minValue !== null && normalizedOdometer < minValue;
     const isAboveMax = maxValue !== null && normalizedOdometer > maxValue;
-    const isDuplicateValue = normalizedOdometer == minValue || normalizedOdometer == maxValue;
+    const isDuplicateValue =
+      normalizedOdometer == minValue || normalizedOdometer == maxValue;
 
     if (isBelowMin || isAboveMax || isDuplicateValue) {
       let message: string;
@@ -31,10 +36,10 @@ export class RefillsValidationService {
       } else if (maxValue !== null) {
         message = `Odometer must be less than ${maxValue} for the selected date.`;
       } else {
-        message = 'Refill already created for this odometer value';
+        message = "Refill already created for this odometer value";
       }
 
-      throw AppBadRequestException.fieldError('odometer', message);
+      throw AppBadRequestException.fieldError("odometer", message);
     }
   }
 }

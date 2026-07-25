@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { Refill, User, Vehicle } from 'prisma/generated/client';
-import { ConsumptionUnitCode, TConversionResult } from '@repo/validation';
+import {Injectable} from "@nestjs/common";
+import {Refill, User, Vehicle} from "prisma/generated/client";
+import {ConsumptionUnitCode, TConversionResult} from "@repo/validation";
 
 const CONVERSION_FACTORS = {
   KM_PER_MILE: 1.60934,
@@ -28,11 +28,11 @@ export class UnitConversionService {
     return (liters ?? 0) / CONVERSION_FACTORS.LITERS_PER_GALLON;
   }
 
-  normalizeFuelAmount(fuelAmount: number, type: User['volumeUnit']): number {
-    return type === 'GALLON' ? this.gallonsToLiters(fuelAmount) : fuelAmount;
+  normalizeFuelAmount(fuelAmount: number, type: User["volumeUnit"]): number {
+    return type === "GALLON" ? this.gallonsToLiters(fuelAmount) : fuelAmount;
   }
-  normalizeOdometer(odometer: number, type: Vehicle['odometerType']): number {
-    return type === 'MILE' ? this.milesToKm(odometer) : odometer;
+  normalizeOdometer(odometer: number, type: Vehicle["odometerType"]): number {
+    return type === "MILE" ? this.milesToKm(odometer) : odometer;
   }
 
   // DATA GENERATORS
@@ -41,16 +41,24 @@ export class UnitConversionService {
    * @param volume_L
    * @param volumeUnitType
    */
-  getVolumeDataByType(volume_L: number | null, volumeUnitType: User['volumeUnit']): TConversionResult {
+  getVolumeDataByType(
+    volume_L: number | null,
+    volumeUnitType: User["volumeUnit"],
+  ): TConversionResult {
     const val = volume_L ?? 0;
 
-    const strategies: Record<User['volumeUnit'], TConversionResult> = {
-      LITER: { value: this.formatValue(val), unit: 'L', type: 'LITER' },
-      GALLON: { value: this.formatValue(this.litersToGallons(val)), unit: 'gal', type: 'GALLON' },
+    const strategies: Record<User["volumeUnit"], TConversionResult> = {
+      LITER: { value: this.formatValue(val), unit: "L", type: "LITER" },
+      GALLON: {
+        value: this.formatValue(this.litersToGallons(val)),
+        unit: "gal",
+        type: "GALLON",
+      },
     };
 
     const result = strategies[volumeUnitType];
-    if (!result) throw new Error(`Unsupported volume unit: ${String(volumeUnitType)}`);
+    if (!result)
+      throw new Error(`Unsupported volume unit: ${String(volumeUnitType)}`);
     return result;
   }
 
@@ -59,17 +67,29 @@ export class UnitConversionService {
    * @param baseValue
    * @param odometerType
    */
-  getOdometerDataByType(baseValue: number | null, odometerType: Vehicle['odometerType']): TConversionResult {
+  getOdometerDataByType(
+    baseValue: number | null,
+    odometerType: Vehicle["odometerType"],
+  ): TConversionResult {
     const val = baseValue ?? 0;
 
-    const strategies: Record<Vehicle['odometerType'], TConversionResult> = {
-      HOUR: { value: this.formatValue(val), unit: 'h', type: 'HOUR' },
-      MILE: { value: this.formatValue(this.kmToMiles(val)), unit: 'mi', type: 'MILE' },
-      KILOMETER: { value: this.formatValue(val), unit: 'km', type: 'KILOMETER' },
+    const strategies: Record<Vehicle["odometerType"], TConversionResult> = {
+      HOUR: { value: this.formatValue(val), unit: "h", type: "HOUR" },
+      MILE: {
+        value: this.formatValue(this.kmToMiles(val)),
+        unit: "mi",
+        type: "MILE",
+      },
+      KILOMETER: {
+        value: this.formatValue(val),
+        unit: "km",
+        type: "KILOMETER",
+      },
     };
 
     const result = strategies[odometerType];
-    if (!result) throw new Error(`Unsupported odometer unit: ${String(odometerType)}`);
+    if (!result)
+      throw new Error(`Unsupported odometer unit: ${String(odometerType)}`);
     return result;
   }
 
@@ -79,7 +99,7 @@ export class UnitConversionService {
    * @param preferredUnit
    */
   getConsumptionData(
-    consumptionValues: Pick<Refill, 'validUnits' | 'validFuelVolume'>,
+    consumptionValues: Pick<Refill, "validUnits" | "validFuelVolume">,
     preferredUnit: ConsumptionUnitCode,
   ): TConversionResult {
     const units = consumptionValues.validUnits ?? 0;
@@ -89,24 +109,37 @@ export class UnitConversionService {
     const miles = this.kmToMiles(units);
     const gallons = this.litersToGallons(liters);
 
-    const consumptionStrategies: Record<ConsumptionUnitCode, { unit: string; calculate: () => number }> = {
+    const consumptionStrategies: Record<
+      ConsumptionUnitCode,
+      { unit: string; calculate: () => number }
+    > = {
       // HOUR UNITS
-      LITERS_PER_HOUR: { unit: 'L/h', calculate: () => liters / units },
-      HOURS_PER_LITER: { unit: 'h/L', calculate: () => units / liters },
-      HOURS_PER_GALLON: { unit: 'h/gal', calculate: () => units / gallons },
-      GALLONS_PER_HOUR: { unit: 'gal/h', calculate: () => gallons / units },
+      LITERS_PER_HOUR: { unit: "L/h", calculate: () => liters / units },
+      HOURS_PER_LITER: { unit: "h/L", calculate: () => units / liters },
+      HOURS_PER_GALLON: { unit: "h/gal", calculate: () => units / gallons },
+      GALLONS_PER_HOUR: { unit: "gal/h", calculate: () => gallons / units },
       // KILOMETER UNITS
-      LITERS_PER_100KM: { unit: 'L/100km', calculate: () => (liters / units) * 100 },
-      KILOMETERS_PER_LITER: { unit: 'km/L', calculate: () => units / liters },
-      KILOMETERS_PER_GALLON: { unit: 'km/gal', calculate: () => units / gallons },
+      LITERS_PER_100KM: {
+        unit: "L/100km",
+        calculate: () => (liters / units) * 100,
+      },
+      KILOMETERS_PER_LITER: { unit: "km/L", calculate: () => units / liters },
+      KILOMETERS_PER_GALLON: {
+        unit: "km/gal",
+        calculate: () => units / gallons,
+      },
       // MILE UNITS
-      MILES_PER_GALLON: { unit: 'mi/gal', calculate: () => miles / gallons },
-      MILES_PER_LITER: { unit: 'mi/L', calculate: () => miles / liters },
-      GALLONS_PER_100_MILES: { unit: 'gal/100mi', calculate: () => (gallons / miles) * 100 },
+      MILES_PER_GALLON: { unit: "mi/gal", calculate: () => miles / gallons },
+      MILES_PER_LITER: { unit: "mi/L", calculate: () => miles / liters },
+      GALLONS_PER_100_MILES: {
+        unit: "gal/100mi",
+        calculate: () => (gallons / miles) * 100,
+      },
     };
 
     const strategy = consumptionStrategies[preferredUnit];
-    if (!strategy) throw new Error(`Unsupported consumption unit: ${String(preferredUnit)}`);
+    if (!strategy)
+      throw new Error(`Unsupported consumption unit: ${String(preferredUnit)}`);
 
     // Prevent division by zero or NaN values cleanly
     const hasValidData = units > 0 && liters > 0;

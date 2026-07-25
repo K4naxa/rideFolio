@@ -1,19 +1,19 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
-import { AppBadRequestException, AppForbiddenException, AppNotFoundException } from 'src/exceptions';
-import { Group, GroupMemberRole, Prisma } from 'prisma/generated/client';
-import { AccessibleGroup, GroupDetails, GroupInviteValues, GroupSchemaValues } from '@repo/validation';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { AuthValidationService } from 'src/utils/authValidation.service';
-import { NotificationService } from 'src/notifications/notification.service';
-import { GroupsTransformerService } from './groups.transformer.service';
+import {ForbiddenException, Injectable} from "@nestjs/common";
+import {AppBadRequestException, AppForbiddenException, AppNotFoundException,} from "src/exceptions";
+import {Group, GroupMemberRole, Prisma} from "prisma/generated/client";
+import {AccessibleGroup, GroupDetails, GroupInviteValues, GroupSchemaValues,} from "@repo/validation";
+import {UserSession} from "@thallesp/nestjs-better-auth";
+import {PrismaService} from "src/prisma/prisma.service";
+import {AuthValidationService} from "src/utils/authValidation.service";
+import {NotificationService} from "src/notifications/notification.service";
+import {GroupsTransformerService} from "./groups.transformer.service";
 import {
   GROUP_DISBANDED_NOTIFICATION,
   GROUP_INVITE_NOTIFICATION,
   GROUP_ROLE_UPDATED_NOTIFICATION,
   GROUP_VEHICLE_REMOVED_NOTIFICATION,
-} from 'src/notifications/definitions/group.notifications';
-import { FAIR_USE_COUNT_LIMITS } from '../limits/limits.constants';
+} from "src/notifications/definitions/group.notifications";
+import {FAIR_USE_COUNT_LIMITS} from "../limits/limits.constants";
 
 @Injectable()
 export class GroupsService {
@@ -24,15 +24,20 @@ export class GroupsService {
     private readonly groupTransformer: GroupsTransformerService,
   ) {}
 
-  async createNewGroup(userSession: UserSession, newGroupDto: GroupSchemaValues): Promise<{ newGroupId: string }> {
+  async createNewGroup(
+    userSession: UserSession,
+    newGroupDto: GroupSchemaValues,
+  ): Promise<{ newGroupId: string }> {
     // validate that user can create a new group
     const count = await this.prisma.group.count({
-      where: { members: { some: { userId: userSession.user.id, role: 'OWNER' } } },
+      where: {
+        members: { some: { userId: userSession.user.id, role: "OWNER" } },
+      },
     });
-    const limit = FAIR_USE_COUNT_LIMITS['Group'];
+    const limit = FAIR_USE_COUNT_LIMITS["Group"];
     if (count >= limit)
       throw new ForbiddenException({
-        code: 'RECORD_LIMIT_EXCEEDED',
+        code: "RECORD_LIMIT_EXCEEDED",
         message: `Group limit reached. Please contact support.`,
       });
 
@@ -49,7 +54,12 @@ export class GroupsService {
         });
 
         // 2. Add the creator into the group as a creator
-        await this.addUserToGroup(prisma, userSession.user.id, group.id, 'OWNER');
+        await this.addUserToGroup(
+          prisma,
+          userSession.user.id,
+          group.id,
+          "OWNER",
+        );
 
         // 3. Add optional vehicles to the group if provided
         if (vehicleIds && vehicleIds.length > 0) {
@@ -65,19 +75,23 @@ export class GroupsService {
         return group;
       });
     } catch (error) {
-      console.error('ERROR creating a group: ', error);
+      console.error("ERROR creating a group: ", error);
 
-      throw AppBadRequestException.formError('Error creating a new group');
+      throw AppBadRequestException.formError("Error creating a new group");
     }
 
     if (!createdGroup) {
-      throw AppBadRequestException.formError('Failed to create group');
+      throw AppBadRequestException.formError("Failed to create group");
     }
 
     return { newGroupId: createdGroup.id };
   }
 
-  async updateGroup(userSession: UserSession, groupId: string, updateDate: GroupSchemaValues): Promise<GroupDetails> {
+  async updateGroup(
+    userSession: UserSession,
+    groupId: string,
+    updateDate: GroupSchemaValues,
+  ): Promise<GroupDetails> {
     const { vehicleIds, ...groupData } = updateDate;
 
     const group = await this.prisma.group.findUnique({
@@ -86,7 +100,7 @@ export class GroupsService {
         members: {
           some: {
             userId: userSession.user.id,
-            OR: [{ role: 'OWNER' }, { role: 'ADMIN' }],
+            OR: [{ role: "OWNER" }, { role: "ADMIN" }],
           },
         },
       },
@@ -107,7 +121,9 @@ export class GroupsService {
 
     if (!group) throw new AppNotFoundException();
 
-    const vehiclesToRemove = group.vehicles.filter((v) => !vehicleIds.some((id) => id === v.vehicleId));
+    const vehiclesToRemove = group.vehicles.filter(
+      (v) => !vehicleIds.some((id) => id === v.vehicleId),
+    );
 
     const vehicleToRemoveIds = vehiclesToRemove.map((v) => v.vehicleId);
 
@@ -134,7 +150,10 @@ export class GroupsService {
             },
           }));
 
-        await this.notificationService.createMany(vehicleRemovalNotifications, tx);
+        await this.notificationService.createMany(
+          vehicleRemovalNotifications,
+          tx,
+        );
       }
 
       // update group details
@@ -145,12 +164,22 @@ export class GroupsService {
       });
     });
 
-    return this.groupTransformer.toGroupDetails(updatedGroup, userSession.user.id);
+    return this.groupTransformer.toGroupDetails(
+      updatedGroup,
+      userSession.user.id,
+    );
   }
 
-  async addVehiclesToGroup(userSession: UserSession, groupId: string, vehicleIds: string[]): Promise<GroupDetails> {
+  async addVehiclesToGroup(
+    userSession: UserSession,
+    groupId: string,
+    vehicleIds: string[],
+  ): Promise<GroupDetails> {
     // Find the group and validate that the user has permission to add vehicles
-    await this.authValidationService.canAddVehiclesToGroup(userSession.user.id, groupId);
+    await this.authValidationService.canAddVehiclesToGroup(
+      userSession.user.id,
+      groupId,
+    );
 
     const updatedGroup = await this.prisma.$transaction(async (tx) => {
       await tx.groupVehicle.createMany({
@@ -167,22 +196,42 @@ export class GroupsService {
     });
 
     if (!updatedGroup) {
-      throw new Error('Unexpected error occurred while adding vehicles to the group.');
+      throw new Error(
+        "Unexpected error occurred while adding vehicles to the group.",
+      );
     }
 
-    return this.groupTransformer.toGroupDetails(updatedGroup, userSession.user.id);
+    return this.groupTransformer.toGroupDetails(
+      updatedGroup,
+      userSession.user.id,
+    );
   }
 
-  async removeVehicleFromGroup(userSession: UserSession, groupId: string, vehicleId: string): Promise<void> {
+  async removeVehicleFromGroup(
+    userSession: UserSession,
+    groupId: string,
+    vehicleId: string,
+  ): Promise<void> {
     // Find the group and validate that the user has permission to remove vehicles
     const group = await this.prisma.group.findUnique({
       where: {
         id: groupId,
         OR: [
           // User is an admin or owner of the group
-          { members: { some: { userId: userSession.user.id, OR: [{ role: 'OWNER' }, { role: 'ADMIN' }] } } },
+          {
+            members: {
+              some: {
+                userId: userSession.user.id,
+                OR: [{ role: "OWNER" }, { role: "ADMIN" }],
+              },
+            },
+          },
           // Vehicle belongs to the user
-          { vehicles: { some: { vehicleId, vehicle: { ownerId: userSession.user.id } } } },
+          {
+            vehicles: {
+              some: { vehicleId, vehicle: { ownerId: userSession.user.id } },
+            },
+          },
         ],
       },
       select: {
@@ -227,12 +276,21 @@ export class GroupsService {
     });
   }
 
-  async removeMemberFromGroup(userSession: UserSession, groupId: string, userId: string): Promise<void> {
+  async removeMemberFromGroup(
+    userSession: UserSession,
+    groupId: string,
+    userId: string,
+  ): Promise<void> {
     // Validate that the current user has permission to remove members from the group
     const group = await this.prisma.group.findUnique({
       where: {
         id: groupId,
-        members: { some: { userId: userSession.user.id, OR: [{ role: 'OWNER' }, { role: 'ADMIN' }] } },
+        members: {
+          some: {
+            userId: userSession.user.id,
+            OR: [{ role: "OWNER" }, { role: "ADMIN" }],
+          },
+        },
       },
       include: {
         vehicles: {
@@ -249,12 +307,17 @@ export class GroupsService {
     });
 
     // Prevent removing the owner of the group
-    const memberToRemove = group?.members.find((member) => member.userId === userId);
+    const memberToRemove = group?.members.find(
+      (member) => member.userId === userId,
+    );
     if (!memberToRemove) throw new AppNotFoundException();
-    if (memberToRemove.role === 'OWNER')
-      throw AppBadRequestException.formError('Cannot remove the owner of the group.');
+    if (memberToRemove.role === "OWNER")
+      throw AppBadRequestException.formError(
+        "Cannot remove the owner of the group.",
+      );
 
-    const leavingUserVehicles = group?.vehicles.filter((v) => v.vehicle.ownerId === userId) || [];
+    const leavingUserVehicles =
+      group?.vehicles.filter((v) => v.vehicle.ownerId === userId) || [];
 
     await this.prisma.$transaction(async (tx) => {
       // 1. Remove the member from the group
@@ -291,15 +354,24 @@ export class GroupsService {
     });
   }
 
-  async getGroupDetails(userSession: UserSession, groupId: string): Promise<GroupDetails> {
+  async getGroupDetails(
+    userSession: UserSession,
+    groupId: string,
+  ): Promise<GroupDetails> {
     // Validate that the user has access to the group
     const groupDetails = await this.prisma.group.findUnique({
-      where: { id: groupId, members: { some: { userId: userSession.user.id } } },
+      where: {
+        id: groupId,
+        members: { some: { userId: userSession.user.id } },
+      },
       include: this.groupTransformer.DB_GroupDetails_Include(),
     });
 
     if (!groupDetails) throw new AppNotFoundException();
-    return this.groupTransformer.toGroupDetails(groupDetails, userSession.user.id);
+    return this.groupTransformer.toGroupDetails(
+      groupDetails,
+      userSession.user.id,
+    );
   }
 
   async updateUserRoleInGroup(
@@ -311,13 +383,13 @@ export class GroupsService {
     // 1. Validate that the current user has permission to update roles in the group
     await this.canUserManageGroup(userSession, groupId);
 
-    if (role === 'OWNER') {
+    if (role === "OWNER") {
       await this.prisma.$transaction(async (tx) => {
         // Validate that the current user is the OWNER of the group
         const isOwner = await tx.groupMember.findUnique({
           where: {
             groupId_userId: { groupId, userId: userSession.user.id },
-            role: 'OWNER',
+            role: "OWNER",
           },
         });
         if (!isOwner) {
@@ -327,12 +399,12 @@ export class GroupsService {
         // 1. Update the current OWNER to ADMIN
         await tx.groupMember.update({
           where: { groupId_userId: { groupId, userId: userSession.user.id } },
-          data: { role: 'ADMIN' },
+          data: { role: "ADMIN" },
         });
         // 2. Update the new OWNER
         await tx.groupMember.update({
           where: { groupId_userId: { groupId, userId } },
-          data: { role: 'OWNER' },
+          data: { role: "OWNER" },
         });
       });
     } else {
@@ -364,7 +436,10 @@ export class GroupsService {
 
   async deleteGroup(userSession: UserSession, groupId: string): Promise<void> {
     const groupToDelete = await this.prisma.group.findUnique({
-      where: { id: groupId, members: { some: { userId: userSession.user.id, role: 'OWNER' } } },
+      where: {
+        id: groupId,
+        members: { some: { userId: userSession.user.id, role: "OWNER" } },
+      },
       include: {
         members: true,
       },
@@ -379,7 +454,7 @@ export class GroupsService {
       await tx.notification.deleteMany({
         where: {
           metadata: {
-            path: ['groupId'],
+            path: ["groupId"],
             equals: groupId,
           },
         },
@@ -425,7 +500,10 @@ export class GroupsService {
   }
 
   // Invite handling
-  async sendGroupInvite(userSession: UserSession, inviteData: GroupInviteValues) {
+  async sendGroupInvite(
+    userSession: UserSession,
+    inviteData: GroupInviteValues,
+  ) {
     // 1. Validate that the current user has permission to invite to the group
     await this.canUserManageGroup(userSession, inviteData.groupId);
     // 2. Find the user by email
@@ -503,7 +581,7 @@ export class GroupsService {
           type: GROUP_INVITE_NOTIFICATION.type,
           userId: invite.receiverId,
           metadata: {
-            path: ['inviteId'],
+            path: ["inviteId"],
             equals: inviteId,
           },
         },
@@ -520,7 +598,12 @@ export class GroupsService {
 
     // Add user to the accepted group
     await this.prisma.$transaction(async (tx) => {
-      await this.addUserToGroup(tx, userSession.user.id, invite.groupId, invite.roleToGrant);
+      await this.addUserToGroup(
+        tx,
+        userSession.user.id,
+        invite.groupId,
+        invite.roleToGrant,
+      );
       await tx.groupInvite.delete({ where: { id: invite.id } });
     });
   }
@@ -541,15 +624,23 @@ export class GroupsService {
   // HELPERS
   ////////////////////////////////////
 
-  private async canUserManageGroup(userSession: UserSession, groupId: string): Promise<void> {
-    console.log('Checking invite permissions for user:', userSession.user.id, 'on group/invite:', groupId);
+  private async canUserManageGroup(
+    userSession: UserSession,
+    groupId: string,
+  ): Promise<void> {
+    console.log(
+      "Checking invite permissions for user:",
+      userSession.user.id,
+      "on group/invite:",
+      groupId,
+    );
     const user = await this.prisma.groupMember.findUnique({
       where: {
         groupId_userId: { groupId, userId: userSession.user.id },
-        OR: [{ role: 'ADMIN' }, { role: 'OWNER' }],
+        OR: [{ role: "ADMIN" }, { role: "OWNER" }],
       },
     });
-    console.log('user invite permissions:', user);
+    console.log("user invite permissions:", user);
     if (!user) throw new AppForbiddenException();
   }
 

@@ -1,7 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import { S3Service } from './s3.service';
-import { PrismaService } from 'src/prisma/prisma.service';
+import {Injectable, Logger} from "@nestjs/common";
+import {Cron, CronExpression} from "@nestjs/schedule";
+import {S3Service} from "./s3.service";
+import {PrismaService} from "src/prisma/prisma.service";
 
 const GRACE_PERIOD_MS = 2 * 60 * 60 * 1000; // 2 hours
 
@@ -16,7 +16,7 @@ export class S3CleanupService {
 
   @Cron(CronExpression.EVERY_DAY_AT_3AM)
   async handleOrphanCleanup() {
-    this.logger.log('Starting S3 orphan cleanup sweep');
+    this.logger.log("Starting S3 orphan cleanup sweep");
     const start = performance.now();
 
     let totalChecked = 0;
@@ -25,7 +25,8 @@ export class S3CleanupService {
 
     do {
       // Fetch a page of objects from S3 and set the continuation token
-      const { objects, nextToken } = await this.s3.listObjects(continuationToken);
+      const { objects, nextToken } =
+        await this.s3.listObjects(continuationToken);
       continuationToken = nextToken;
 
       const hits = await this.prisma.mediaFile.findMany({
@@ -52,14 +53,16 @@ export class S3CleanupService {
       });
 
       if (orphans.length) {
-        const results = await Promise.allSettled(orphans.map((orphan) => this.s3.delete(orphan.key)));
+        const results = await Promise.allSettled(
+          orphans.map((orphan) => this.s3.delete(orphan.key)),
+        );
 
         for (const result of results) {
-          if (result.status === 'fulfilled') {
+          if (result.status === "fulfilled") {
             totalDeleted++;
           } else {
             // Promise rejected - SDK throw after 3 tries
-            this.logger.error('S3 orphan delete failed: ', result.reason);
+            this.logger.error("S3 orphan delete failed: ", result.reason);
           }
         }
       }

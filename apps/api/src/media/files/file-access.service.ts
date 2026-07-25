@@ -1,9 +1,9 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { MediaAccessScope, MediaAsset, MediaParentType } from 'prisma/generated/client';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { PrismaService } from '../../prisma/prisma.service';
-import { VehicleAccessPrisma } from '../../auth/vehicle-access.prisma';
-import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager';
+import {Inject, Injectable} from "@nestjs/common";
+import {MediaAccessScope, MediaAsset, MediaParentType,} from "prisma/generated/client";
+import {UserSession} from "@thallesp/nestjs-better-auth";
+import {PrismaService} from "../../prisma/prisma.service";
+import {VehicleAccessPrisma} from "../../auth/vehicle-access.prisma";
+import {Cache, CACHE_MANAGER} from "@nestjs/cache-manager";
 
 @Injectable()
 export class FileAccessService {
@@ -12,9 +12,12 @@ export class FileAccessService {
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
 
-  async hasAccess(asset: MediaAsset, userSession: UserSession): Promise<boolean> {
-    if (asset.accessScope === 'ADMIN_ONLY') {
-      return userSession.user.role === 'admin';
+  async hasAccess(
+    asset: MediaAsset,
+    userSession: UserSession,
+  ): Promise<boolean> {
+    if (asset.accessScope === "ADMIN_ONLY") {
+      return userSession.user.role === "admin";
     }
 
     // Create cache key and check cache
@@ -23,7 +26,12 @@ export class FileAccessService {
     if (cached !== null && cached !== undefined) return cached;
 
     // Cache miss, calculate and store new value
-    const result = await this.checkAccess(asset.accessScope, asset.parentType, asset.parentId, userSession.user.id);
+    const result = await this.checkAccess(
+      asset.accessScope,
+      asset.parentType,
+      asset.parentId,
+      userSession.user.id,
+    );
     await this.cache.set(cacheKey, result, 300000);
     return result;
   }
@@ -35,40 +43,48 @@ export class FileAccessService {
     userId: string,
   ): Promise<boolean> {
     switch (accessScope) {
-      case 'OWNER_ONLY':
+      case "OWNER_ONLY":
         return this.isOwner(parentType, parentId, userId);
-      case 'GROUP_SHARED':
+      case "GROUP_SHARED":
         return this.hasParentAccess(parentType, parentId, userId);
       default:
         return false;
     }
   }
 
-  private async isOwner(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
+  private async isOwner(
+    parentType: MediaParentType,
+    parentId: string,
+    userId: string,
+  ): Promise<boolean> {
     switch (parentType) {
-      case 'VEHICLE': {
+      case "VEHICLE": {
         const vehicle = await this.prisma.vehicle.findUnique({
           where: { id: parentId, ownerId: userId },
         });
         return !!vehicle;
       }
-      case 'USER':
+      case "USER":
         return parentId === userId;
       default:
         return false;
     }
   }
 
-  private async hasParentAccess(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
+  private async hasParentAccess(
+    parentType: MediaParentType,
+    parentId: string,
+    userId: string,
+  ): Promise<boolean> {
     // Validate that user has access to the parent item: VEHICLE / USER (private only visible for user)
     switch (parentType) {
-      case 'VEHICLE': {
+      case "VEHICLE": {
         const vehicle = await this.prisma.vehicle.findFirst({
           where: { id: parentId, ...VehicleAccessPrisma.forUser(userId) },
         });
         return !!vehicle;
       }
-      case 'USER': {
+      case "USER": {
         if (parentId === userId) return true;
         // User is in a group with this person (both must be members or invitees)
         const group = await this.prisma.group.findFirst({
@@ -76,11 +92,17 @@ export class FileAccessService {
             OR: [
               // Both are members
               {
-                AND: [{ members: { some: { userId: userId } } }, { members: { some: { userId: parentId } } }],
+                AND: [
+                  { members: { some: { userId: userId } } },
+                  { members: { some: { userId: parentId } } },
+                ],
               },
               // Current user is a member, file owner is invited
               {
-                AND: [{ members: { some: { userId: userId } } }, { invites: { some: { receiverId: parentId } } }],
+                AND: [
+                  { members: { some: { userId: userId } } },
+                  { invites: { some: { receiverId: parentId } } },
+                ],
               },
             ],
           },

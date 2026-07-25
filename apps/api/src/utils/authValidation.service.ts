@@ -1,10 +1,10 @@
-import { PrismaService } from 'src/prisma/prisma.service';
-import { Injectable, Logger } from '@nestjs/common';
-import { AppForbiddenException, AppNotFoundException } from 'src/exceptions';
-import { Group, Vehicle } from 'prisma/generated/client';
-import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
-import { LimitsService } from '../limits/limits.service';
-import { FAIR_USE_MODEL } from '../limits/limits.constants';
+import {PrismaService} from "src/prisma/prisma.service";
+import {Injectable, Logger} from "@nestjs/common";
+import {AppForbiddenException, AppNotFoundException} from "src/exceptions";
+import {Group, Vehicle} from "prisma/generated/client";
+import {VehicleAccessPrisma} from "../auth/vehicle-access.prisma";
+import {LimitsService} from "../limits/limits.service";
+import {FAIR_USE_MODEL} from "../limits/limits.constants";
 
 @Injectable()
 export class AuthValidationService {
@@ -13,7 +13,11 @@ export class AuthValidationService {
     private readonly limitsService: LimitsService,
   ) {}
 
-  async canCreateRecord(userId: string, vehicleId: string, recordModel: FAIR_USE_MODEL) {
+  async canCreateRecord(
+    userId: string,
+    vehicleId: string,
+    recordModel: FAIR_USE_MODEL,
+  ) {
     const vehicle = await this.hasAccessToVehicle(userId, vehicleId);
     await this.limitsService.enforceRecordLimit(vehicleId, recordModel);
 
@@ -30,10 +34,14 @@ export class AuthValidationService {
         id: groupId,
         OR: [
           // User is an owner or admin of the group
-          { members: { some: { userId, OR: [{ role: 'OWNER' }, { role: 'ADMIN' }] } } },
+          {
+            members: {
+              some: { userId, OR: [{ role: "OWNER" }, { role: "ADMIN" }] },
+            },
+          },
           {
             membersCanAddVehicles: true,
-            members: { some: { userId, role: 'MEMBER' } },
+            members: { some: { userId, role: "MEMBER" } },
           },
         ],
       },
@@ -41,7 +49,10 @@ export class AuthValidationService {
 
     if (!group) {
       Logger.error(
-        'Permission denied: user: ' + userId + ' does not have permission to add vehicles to group: ' + groupId,
+        "Permission denied: user: " +
+          userId +
+          " does not have permission to add vehicles to group: " +
+          groupId,
       );
       throw new AppForbiddenException();
     }
@@ -49,7 +60,10 @@ export class AuthValidationService {
     return group;
   }
 
-  async hasAccessToVehicle(userId: string, vehicleId: string): Promise<Vehicle> {
+  async hasAccessToVehicle(
+    userId: string,
+    vehicleId: string,
+  ): Promise<Vehicle> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: { id: vehicleId, ...VehicleAccessPrisma.forUser(userId) },
     });

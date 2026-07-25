@@ -1,22 +1,22 @@
-import { UnitConversionService } from 'src/utils/unit-conversion.service';
-import { VehicleTransformerService } from './vehicleTransformer.service';
-import { VehicleRepository } from './vehicleRepository';
-import { Injectable, Logger } from '@nestjs/common';
-import { AppBadRequestException, AppNotFoundException } from 'src/exceptions';
+import {UnitConversionService} from "src/utils/unit-conversion.service";
+import {VehicleTransformerService} from "./vehicleTransformer.service";
+import {VehicleRepository} from "./vehicleRepository";
+import {Injectable, Logger} from "@nestjs/common";
+import {AppBadRequestException, AppNotFoundException} from "src/exceptions";
 import {
   BasicVehicle,
   CreateVehicleBodySchemaType,
   TAccessibleVehicle,
   VehicleDetails,
   VehicleType,
-} from '@repo/validation';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
-import { FilesService } from 'src/media/files/files.service';
-import { AuthValidationService } from '../utils/authValidation.service';
-import { VehicleStatsService } from './vehicle.stats.service';
-import { UserRepository } from '../user/user.repository.service';
+} from "@repo/validation";
+import {PrismaService} from "src/prisma/prisma.service";
+import {UserSession} from "@thallesp/nestjs-better-auth";
+import {VehicleAccessPrisma} from "../auth/vehicle-access.prisma";
+import {FilesService} from "src/media/files/files.service";
+import {AuthValidationService} from "../utils/authValidation.service";
+import {VehicleStatsService} from "./vehicle.stats.service";
+import {UserRepository} from "../user/user.repository.service";
 
 @Injectable()
 export class VehiclesService {
@@ -47,11 +47,13 @@ export class VehiclesService {
       await this.authValidation.canCreateVehicle(userSession.user.id);
 
       const normalizedOdometer = vehicleData.odometer
-        ? this.unitConversion.normalizeOdometer(vehicleData.odometer, vehicleData.odometerType)
+        ? this.unitConversion.normalizeOdometer(
+            vehicleData.odometer,
+            vehicleData.odometerType,
+          )
         : null;
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { odometer, ...formattedVehicleData } = vehicleData;
+      const { odometer: _odometer, ...formattedVehicleData } = vehicleData;
 
       let vehicleId: string | undefined;
 
@@ -67,22 +69,29 @@ export class VehiclesService {
         });
 
         // 2. Create the asset and link it back to the vehicle
-        const assetId = await linkAsset({ parentType: 'VEHICLE', parentId: vehicle.id, accessScope: 'GROUP_SHARED' });
+        const assetId = await linkAsset({
+          parentType: "VEHICLE",
+          parentId: vehicle.id,
+          accessScope: "GROUP_SHARED",
+        });
         if (assetId) {
-          await tx.vehicle.update({ where: { id: vehicle.id }, data: { imageAssetId: assetId } });
+          await tx.vehicle.update({
+            where: { id: vehicle.id },
+            data: { imageAssetId: assetId },
+          });
         }
 
         vehicleId = vehicle.id;
       });
 
       if (!vehicleId) {
-        Logger.error('Vehicle ID was not assigned after creation');
-        throw new Error('Failed to create vehicle');
+        Logger.error("Vehicle ID was not assigned after creation");
+        throw new Error("Failed to create vehicle");
       }
 
       return { newVehicleId: vehicleId };
     } catch (error) {
-      Logger.error('Error creating vehicle:', error);
+      Logger.error("Error creating vehicle:", error);
       throw AppBadRequestException.unknown();
     }
   }
@@ -94,8 +103,12 @@ export class VehiclesService {
     image?: Express.Multer.File,
   ) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { odometer, odometerType, type, ...updateData } = vehicleData;
+      const {
+        odometer: _odometer,
+        odometerType: _odometerType,
+        type: _type,
+        ...updateData
+      } = vehicleData;
 
       if (image) {
         const oldImageAsset = await this.prisma.vehicle
@@ -105,21 +118,28 @@ export class VehiclesService {
           })
           .then((vehicle) => vehicle?.imageAsset);
 
-        await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
-          const assetId = await linkAsset({ parentType: 'VEHICLE', parentId: vehicleId, accessScope: 'GROUP_SHARED' });
+        await this.filesService.withProfileImage(
+          image,
+          async (tx, linkAsset) => {
+            const assetId = await linkAsset({
+              parentType: "VEHICLE",
+              parentId: vehicleId,
+              accessScope: "GROUP_SHARED",
+            });
 
-          await tx.vehicle.update({
-            where: { id: vehicleId, ownerId: userSession.user.id },
-            data: {
-              ...updateData,
-              imageAssetId: assetId,
-            },
-          });
+            await tx.vehicle.update({
+              where: { id: vehicleId, ownerId: userSession.user.id },
+              data: {
+                ...updateData,
+                imageAssetId: assetId,
+              },
+            });
 
-          if (oldImageAsset) {
-            await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
-          }
-        });
+            if (oldImageAsset) {
+              await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
+            }
+          },
+        );
 
         if (oldImageAsset) {
           await this.filesService.deleteS3Files(oldImageAsset.files);
@@ -133,8 +153,10 @@ export class VehiclesService {
         });
       }
     } catch (error) {
-      this.logger.error('Error updating vehicle:', error);
-      throw new Error('something went wrong updating a vehicle', { cause: error });
+      this.logger.error("Error updating vehicle:", error);
+      throw new Error("something went wrong updating a vehicle", {
+        cause: error,
+      });
     }
   }
 
@@ -159,8 +181,10 @@ export class VehiclesService {
         }
       });
     } catch (error) {
-      this.logger.error('Something went wrong deleting a vehicle:', error);
-      throw new Error('something went wrong deleting a vehicle', { cause: error });
+      this.logger.error("Something went wrong deleting a vehicle:", error);
+      throw new Error("something went wrong deleting a vehicle", {
+        cause: error,
+      });
     }
 
     if (imageAsset) {
@@ -168,7 +192,10 @@ export class VehiclesService {
     }
   }
 
-  async getVehicleDetails(userSession: UserSession, vehicleId: string): Promise<VehicleDetails> {
+  async getVehicleDetails(
+    userSession: UserSession,
+    vehicleId: string,
+  ): Promise<VehicleDetails> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: {
         id: vehicleId,
@@ -198,7 +225,7 @@ export class VehiclesService {
       this.userRepo.getUserPreferredUnits(userSession.user.id),
     ]);
 
-    const isHourly = vehicle.odometerType === 'HOUR';
+    const isHourly = vehicle.odometerType === "HOUR";
 
     return {
       vehicle: this.vehicleTransformer.toBasicVehicle(vehicle),
@@ -220,7 +247,9 @@ export class VehiclesService {
             validUnits: vehicleStats.totalValidUnits,
             validFuelVolume: vehicleStats.totalValidFuelVolume,
           },
-          isHourly ? userPreferences.consumptionUnitCode_hour : userPreferences.consumptionUnitCode_distance,
+          isHourly
+            ? userPreferences.consumptionUnitCode_hour
+            : userPreferences.consumptionUnitCode_distance,
         ),
       },
 
@@ -245,35 +274,47 @@ export class VehiclesService {
           icon: true,
         },
 
-        orderBy: { sortOrder: 'asc' },
+        orderBy: { sortOrder: "asc" },
       });
     } catch (error) {
-      console.error('Error fetching vehicle types:', error);
-      throw AppBadRequestException.formError('Failed to fetch vehicle types.');
+      console.error("Error fetching vehicle types:", error);
+      throw AppBadRequestException.formError("Failed to fetch vehicle types.");
     }
   }
 
-  async getAccessibleVehicles(userSession: UserSession): Promise<TAccessibleVehicle[]> {
+  async getAccessibleVehicles(
+    userSession: UserSession,
+  ): Promise<TAccessibleVehicle[]> {
     try {
       // 1. Fetch vehicles with groups where the user is a member or owner
-      const rawVehicles = await this.vehicleRepository.findAccessibleVehicles(userSession.user.id);
+      const rawVehicles = await this.vehicleRepository.findAccessibleVehicles(
+        userSession.user.id,
+      );
 
       return rawVehicles.map((v) => {
-        return this.vehicleTransformer.toAccessibleVehicle(v, userSession.user.id);
+        return this.vehicleTransformer.toAccessibleVehicle(
+          v,
+          userSession.user.id,
+        );
       });
     } catch (error) {
-      console.error('Error fetching accessible vehicles:', error);
-      throw AppBadRequestException.formError('Failed to fetch vehicles.');
+      console.error("Error fetching accessible vehicles:", error);
+      throw AppBadRequestException.formError("Failed to fetch vehicles.");
     }
   }
 
-  async getVehicleById(userSession: UserSession, vehicleId: string): Promise<BasicVehicle> {
+  async getVehicleById(
+    userSession: UserSession,
+    vehicleId: string,
+  ): Promise<BasicVehicle> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: {
         id: vehicleId,
         ...VehicleAccessPrisma.forUser(userSession.user.id),
       },
-      include: this.vehicleTransformer.DBInclude_BasicVehicleWithGroups(userSession.user.id),
+      include: this.vehicleTransformer.DBInclude_BasicVehicleWithGroups(
+        userSession.user.id,
+      ),
     });
 
     if (!vehicle) throw new AppNotFoundException();
@@ -286,7 +327,10 @@ export class VehiclesService {
       where: { code: typeCode, isActive: true },
     });
     if (!vehicleType) {
-      throw AppBadRequestException.fieldError('type', 'Invalid vehicle type provided');
+      throw AppBadRequestException.fieldError(
+        "type",
+        "Invalid vehicle type provided",
+      );
     }
   }
 }

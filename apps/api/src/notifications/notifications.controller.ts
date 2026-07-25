@@ -1,10 +1,10 @@
-import { Controller, Get, Param, Post } from '@nestjs/common';
-import { Session, UserSession } from '@thallesp/nestjs-better-auth';
-import { NotificationService } from './notification.service';
-import z from 'zod';
-import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
+import {Controller, Get, Param, Post} from "@nestjs/common";
+import {Session, UserSession} from "@thallesp/nestjs-better-auth";
+import {NotificationService} from "./notification.service";
+import z from "zod";
+import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
 
-@Controller('notifications')
+@Controller("notifications")
 export class NotificationsController {
   constructor(private readonly notificationService: NotificationService) {}
 
@@ -13,10 +13,11 @@ export class NotificationsController {
     return await this.notificationService.getUserNotifications(userSession);
   }
 
-  @Post(':notificationId/read')
+  @Post(":notificationId/read")
   async markNotificationAsRead(
     @Session() userSession: UserSession,
-    @Param('notificationId', new ZodValidationPipe(z.cuid2())) notificationId: string,
+    @Param("notificationId", new ZodValidationPipe(z.cuid2()))
+    notificationId: string,
   ) {
     await this.notificationService.markAsRead(userSession, notificationId);
   }

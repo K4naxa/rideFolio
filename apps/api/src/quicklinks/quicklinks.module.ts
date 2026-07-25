@@ -1,6 +1,6 @@
-import { Module } from '@nestjs/common';
-import { QuicklinksService } from './quicklinks.service';
-import { PrismaModule } from 'src/prisma/prisma.module';
+import {Module} from "@nestjs/common";
+import {QuicklinksService} from "./quicklinks.service";
+import {PrismaModule} from "src/prisma/prisma.module";
 
 @Module({
   imports: [PrismaModule],

@@ -1,14 +1,14 @@
-import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import {Injectable, Logger, OnModuleInit, ServiceUnavailableException,} from "@nestjs/common";
+import {ConfigService} from "@nestjs/config";
 import {
-  DeleteObjectCommand,
-  GetObjectCommand,
-  HeadBucketCommand,
-  ListObjectsV2Command,
-  PutObjectCommand,
-  S3Client,
-} from '@aws-sdk/client-s3';
-import { Readable } from 'stream';
+    DeleteObjectCommand,
+    GetObjectCommand,
+    HeadBucketCommand,
+    ListObjectsV2Command,
+    PutObjectCommand,
+    S3Client,
+} from "@aws-sdk/client-s3";
+import {Readable} from "stream";
 
 @Injectable()
 export class S3Service implements OnModuleInit {
@@ -26,23 +26,25 @@ export class S3Service implements OnModuleInit {
    */
   private ready(): { client: S3Client; bucket: string } {
     if (!this.client || !this.bucket) {
-      this.logger.error('S3 is not configured, services are unavailable');
-      throw new ServiceUnavailableException('Something went wrong with media handling');
+      this.logger.error("S3 is not configured, services are unavailable");
+      throw new ServiceUnavailableException(
+        "Something went wrong with media handling",
+      );
     }
     return { client: this.client, bucket: this.bucket };
   }
 
   async onModuleInit() {
-    const endpoint = this.config.get<string>('S3_ENDPOINT');
-    const region = this.config.get<string>('S3_REGION');
-    const bucket = this.config.get<string>('S3_BUCKET');
-    const accessKeyId = this.config.get<string>('S3_ACCESS_KEY_ID');
-    const secretAccessKey = this.config.get<string>('S3_SECRET_ACCESS_KEY');
+    const endpoint = this.config.get<string>("S3_ENDPOINT");
+    const region = this.config.get<string>("S3_REGION");
+    const bucket = this.config.get<string>("S3_BUCKET");
+    const accessKeyId = this.config.get<string>("S3_ACCESS_KEY_ID");
+    const secretAccessKey = this.config.get<string>("S3_SECRET_ACCESS_KEY");
 
     if (!endpoint || !region || !bucket || !accessKeyId || !secretAccessKey) {
       this.logger.warn(
-        'S3 is not configured — file uploads will fail.' +
-          ' Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.',
+        "S3 is not configured — file uploads will fail." +
+          " Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.",
       );
       return;
     }
@@ -59,7 +61,9 @@ export class S3Service implements OnModuleInit {
       this.logger.log(`S3 connected: ${endpoint} / ${bucket}`);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(`S3 connection check failed for bucket "${bucket}": ${message}`);
+      this.logger.error(
+        `S3 connection check failed for bucket "${bucket}": ${message}`,
+      );
       throw error;
     }
 
@@ -77,11 +81,11 @@ export class S3Service implements OnModuleInit {
         Bucket: bucket,
         Key: s3Key,
         Body: buffer,
-        ContentType: 'application/octet-stream', // encrypted blobs are opaque
-        ChecksumAlgorithm: 'SHA256', // S3-side integrity check on upload
+        ContentType: "application/octet-stream", // encrypted blobs are opaque
+        ChecksumAlgorithm: "SHA256", // S3-side integrity check on upload
         Metadata: {
           // version of your encryption scheme, so you can migrate later
-          'x-ridefolio-enc-version': '1',
+          "x-ridefolio-enc-version": "1",
         },
       }),
     );
@@ -150,7 +154,9 @@ export class S3Service implements OnModuleInit {
         key: obj.Key!,
         lastModified: obj.LastModified!,
       })),
-      nextToken: response.IsTruncated ? response.NextContinuationToken : undefined,
+      nextToken: response.IsTruncated
+        ? response.NextContinuationToken
+        : undefined,
     };
   }
 }

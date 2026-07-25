@@ -1,9 +1,9 @@
-import { Module, OnModuleInit } from '@nestjs/common';
-import { NotificationsController } from './notifications.controller';
-import { PrismaModule } from 'src/prisma/prisma.module';
-import { NotificationRegistry } from './registry/notification.registry';
-import { NotificationService } from './notification.service';
-import { GROUP_NOTIFICATIONS } from './definitions/group.notifications';
+import {Module, OnModuleInit} from "@nestjs/common";
+import {NotificationsController} from "./notifications.controller";
+import {PrismaModule} from "src/prisma/prisma.module";
+import {NotificationRegistry} from "./registry/notification.registry";
+import {NotificationService} from "./notification.service";
+import {GROUP_NOTIFICATIONS} from "./definitions/group.notifications";
 
 @Module({
   imports: [PrismaModule],

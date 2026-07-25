@@ -1,17 +1,17 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { InjectQueue } from '@nestjs/bullmq';
-import { Queue } from 'bullmq';
-import { PrismaService } from '../../prisma/prisma.service';
-import { UserSession } from '@thallesp/nestjs-better-auth';
-import { MediaAccessScope, MediaAsset, MediaFile, MediaParentType, Prisma } from 'prisma/generated/client';
-import { Readable } from 'stream';
-import { AppNotFoundException } from '../../exceptions';
-import { S3Service } from '../s3/s3.service';
-import { FileTransformerService } from './file-transformer.service';
-import { FileAccessService } from './file-access.service';
-import { ImageProcessingService } from '../image/image-processing.service';
-import { IMAGE_PROCESSING_QUEUE } from '../image/image-processing.constants';
-import { EncryptionService } from '../encryption/encryption.service';
+import {Injectable, Logger} from "@nestjs/common";
+import {InjectQueue} from "@nestjs/bullmq";
+import {Queue} from "bullmq";
+import {PrismaService} from "../../prisma/prisma.service";
+import {UserSession} from "@thallesp/nestjs-better-auth";
+import {MediaAccessScope, MediaAsset, MediaFile, MediaParentType, Prisma,} from "prisma/generated/client";
+import {Readable} from "stream";
+import {AppNotFoundException} from "../../exceptions";
+import {S3Service} from "../s3/s3.service";
+import {FileTransformerService} from "./file-transformer.service";
+import {FileAccessService} from "./file-access.service";
+import {ImageProcessingService} from "../image/image-processing.service";
+import {IMAGE_PROCESSING_QUEUE} from "../image/image-processing.constants";
+import {EncryptionService} from "../encryption/encryption.service";
 
 export type AssetRef = {
   parentType: MediaParentType;
@@ -40,7 +40,8 @@ export class FilesService {
     private readonly access: FileAccessService,
     private readonly imageProcess: ImageProcessingService,
     private readonly encryption: EncryptionService,
-    @InjectQueue(IMAGE_PROCESSING_QUEUE) private readonly imageQueue: Queue<ImageProcessingJobData>,
+    @InjectQueue(IMAGE_PROCESSING_QUEUE)
+    private readonly imageQueue: Queue<ImageProcessingJobData>,
   ) {}
 
   async getFile(
@@ -61,8 +62,10 @@ export class FilesService {
     try {
       s3Stream = await this.s3.downloadStream(file.s3Key);
     } catch (error) {
-      if (error instanceof Error && error.name === 'NoSuchKey') {
-        this.logger.warn(`S3 object missing for file ${fileId} (key: ${file.s3Key})`);
+      if (error instanceof Error && error.name === "NoSuchKey") {
+        this.logger.warn(
+          `S3 object missing for file ${fileId} (key: ${file.s3Key})`,
+        );
         throw new AppNotFoundException();
       }
       throw error;
@@ -71,21 +74,27 @@ export class FilesService {
     // Decrypt the file buffer
     const decryptStream = this.encryption.getDecryptStream(s3Stream, file);
 
-    return { stream: decryptStream, mimeType: file.mimeType, originalName: file.asset.originalName };
+    return {
+      stream: decryptStream,
+      mimeType: file.mimeType,
+      originalName: file.asset.originalName,
+    };
   }
 
   async uploadFile(file: Express.Multer.File) {
     const assetType = this.transformer.getAssetType(file.mimetype);
 
     // Encrypt the file buffer
-    const { encryptedBlob, ...encryptionData } = this.encryption.encryptBuffer(file.buffer);
+    const { encryptedBlob, ...encryptionData } = this.encryption.encryptBuffer(
+      file.buffer,
+    );
 
     // Upload the file to S3
     const s3Key = await this.s3.upload(encryptedBlob);
 
     // Get metadata
     let metadata: { width?: number; height?: number } = {};
-    if (assetType === 'IMAGE') {
+    if (assetType === "IMAGE") {
       metadata = await this.imageProcess.getImageMetadata(file.buffer);
     }
 
@@ -122,7 +131,10 @@ export class FilesService {
    */
   async withProfileImage(
     file: Express.Multer.File | undefined,
-    fn: (tx: Prisma.TransactionClient, linkAsset: (entityRef: AssetRef) => Promise<string | null>) => Promise<void>,
+    fn: (
+      tx: Prisma.TransactionClient,
+      linkAsset: (entityRef: AssetRef) => Promise<string | null>,
+    ) => Promise<void>,
   ): Promise<void> {
     if (!file) {
       await this.prisma.$transaction(async (tx) => {
@@ -132,28 +144,39 @@ export class FilesService {
     }
 
     const upload = await this.uploadFile(file);
-    const { assetType, s3Key, originalName, mimeType, sizeBytes, width, height, ...encryptionData } = upload;
-    const isImage = assetType === 'IMAGE';
+    const {
+      assetType,
+      s3Key,
+      originalName,
+      mimeType,
+      sizeBytes,
+      width,
+      height,
+      ...encryptionData
+    } = upload;
+    const isImage = assetType === "IMAGE";
 
     let pendingAsset: ImageProcessingJobData | null = null;
 
     try {
       await this.prisma.$transaction(async (tx) => {
-        const linkAsset = async (entityRef: AssetRef): Promise<string | null> => {
+        const linkAsset = async (
+          entityRef: AssetRef,
+        ): Promise<string | null> => {
           const asset = await tx.mediaAsset.create({
             data: {
               assetType,
               originalName,
               mimeType,
               sizeBytes,
-              processingStatus: isImage ? 'PENDING' : 'READY',
+              processingStatus: isImage ? "PENDING" : "READY",
               ...entityRef,
               files: {
                 create: {
                   s3Key,
                   mimeType,
                   sizeBytes,
-                  variant: 'ORIGINAL',
+                  variant: "ORIGINAL",
                   width: width ?? null,
                   height: height ?? null,
                   ...encryptionData,
@@ -200,7 +223,10 @@ export class FilesService {
    *     return { parentType: 'FEEDBACK', parentId: feedback.id, accessScope: 'ADMIN_ONLY' };
    *   });
    */
-  async withFileUpload(files: Express.Multer.File[], fn: (ctx: FileUploadContext) => Promise<AssetRef>): Promise<void> {
+  async withFileUpload(
+    files: Express.Multer.File[],
+    fn: (ctx: FileUploadContext) => Promise<AssetRef>,
+  ): Promise<void> {
     if (!files.length) {
       await this.prisma.$transaction(async (tx) => {
         await fn({ tx });
@@ -211,7 +237,9 @@ export class FilesService {
     const start = performance.now();
 
     // Upload all files to S3 in parallel (outside the transaction for speed)
-    const uploads = await Promise.all(files.map((file) => this.uploadFile(file)));
+    const uploads = await Promise.all(
+      files.map((file) => this.uploadFile(file)),
+    );
     const s3Keys = uploads.map(({ s3Key }) => ({ s3Key }));
 
     const pendingAssets: ImageProcessingJobData[] = [];
@@ -222,8 +250,17 @@ export class FilesService {
 
         // Create MediaAsset + MediaFile records for each uploaded file
         for (const upload of uploads) {
-          const { assetType, s3Key, originalName, mimeType, sizeBytes, width, height, ...encryptionData } = upload;
-          const isImage = assetType === 'IMAGE';
+          const {
+            assetType,
+            s3Key,
+            originalName,
+            mimeType,
+            sizeBytes,
+            width,
+            height,
+            ...encryptionData
+          } = upload;
+          const isImage = assetType === "IMAGE";
 
           const asset = await tx.mediaAsset.create({
             data: {
@@ -231,14 +268,14 @@ export class FilesService {
               originalName,
               mimeType,
               sizeBytes,
-              processingStatus: isImage ? 'PENDING' : 'READY',
+              processingStatus: isImage ? "PENDING" : "READY",
               ...entityRef,
               files: {
                 create: {
                   s3Key,
                   mimeType,
                   sizeBytes,
-                  variant: 'ORIGINAL',
+                  variant: "ORIGINAL",
                   width: width ?? null,
                   height: height ?? null,
                   ...encryptionData,
@@ -272,14 +309,18 @@ export class FilesService {
     }
   }
 
-  private async enqueueImageProcessing(pendingAssets: ImageProcessingJobData[]) {
+  private async enqueueImageProcessing(
+    pendingAssets: ImageProcessingJobData[],
+  ) {
     for (const job of pendingAssets) {
-      await this.imageQueue.add('process-variants', job, {
+      await this.imageQueue.add("process-variants", job, {
         attempts: 3,
-        backoff: { type: 'exponential', delay: 5000 },
+        backoff: { type: "exponential", delay: 5000 },
       });
     }
-    this.logger.debug(`Enqueued ${pendingAssets.length} image processing job(s)`);
+    this.logger.debug(
+      `Enqueued ${pendingAssets.length} image processing job(s)`,
+    );
   }
 
   /**
@@ -292,15 +333,22 @@ export class FilesService {
 
     // Download and decrypt the original
     const encryptedBuffer = await this.s3.downloadBuffer(originalFile.s3Key);
-    const originalBuffer = this.encryption.decryptFile(encryptedBuffer, originalFile);
+    const originalBuffer = this.encryption.decryptFile(
+      encryptedBuffer,
+      originalFile,
+    );
 
     // Generate 3 WebP variants + blurhash
-    const processed = await this.imageProcess.processVariants(originalBuffer, asset.originalName);
+    const processed = await this.imageProcess.processVariants(
+      originalBuffer,
+      asset.originalName,
+    );
 
     // Encrypt and upload each variant to S3
     const uploadedVariants = await Promise.all(
       processed.variants.map(async ({ buffer, ...variant }) => {
-        const { encryptedBlob, ...encryptData } = this.encryption.encryptBuffer(buffer);
+        const { encryptedBlob, ...encryptData } =
+          this.encryption.encryptBuffer(buffer);
         const s3Key = await this.s3.upload(encryptedBlob);
         return { ...variant, s3Key, ...encryptData };
       }),
@@ -320,7 +368,7 @@ export class FilesService {
         // Mark asset as READY with blurHash
         this.prisma.mediaAsset.update({
           where: { id: asset.id },
-          data: { blurHash: processed.blurHash, processingStatus: 'READY' },
+          data: { blurHash: processed.blurHash, processingStatus: "READY" },
         }),
       ]);
     } catch (error) {
@@ -333,8 +381,10 @@ export class FilesService {
       // violation (Prisma error code "P2003").
 
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === 'P2003') {
-          this.logger.warn(`parent media asset no longer exists, skipping  ${uploadedVariants.length} variant(s))`);
+        if (error.code === "P2003") {
+          this.logger.warn(
+            `parent media asset no longer exists, skipping  ${uploadedVariants.length} variant(s))`,
+          );
           return;
         }
       }
@@ -347,10 +397,12 @@ export class FilesService {
   }
 
   async deleteS3Files(files: { s3Key: string }[]) {
-    const results = await Promise.allSettled(files.map((file) => this.s3.delete(file.s3Key)));
+    const results = await Promise.allSettled(
+      files.map((file) => this.s3.delete(file.s3Key)),
+    );
     for (const result of results) {
-      if (result.status === 'rejected') {
-        this.logger.warn('Failed to delete S3 file', result.reason);
+      if (result.status === "rejected") {
+        this.logger.warn("Failed to delete S3 file", result.reason);
       }
     }
   }

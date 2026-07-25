@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { AppNotFoundException } from '../exceptions';
+import {Injectable} from "@nestjs/common";
+import {PrismaService} from "../prisma/prisma.service";
+import {AppNotFoundException} from "../exceptions";
 
 export type StatsDateRange = { from?: Date; to?: Date };
 
@@ -26,7 +26,12 @@ export class VehicleStatsService {
       }),
       this.prisma.refill.aggregate({
         where: { vehicleId, date: dateFilter },
-        _sum: { fuelAmount_L: true, costTotal: true, validUnits: true, validFuelVolume: true },
+        _sum: {
+          fuelAmount_L: true,
+          costTotal: true,
+          validUnits: true,
+          validFuelVolume: true,
+        },
         _min: { odometer: true },
         _max: { odometer: true },
         _count: true,
@@ -44,17 +49,28 @@ export class VehicleStatsService {
       throw new AppNotFoundException();
     }
 
-    const minLogOdometer = Math.min(refills._min.odometer ?? Infinity, maintenance._min.odometer ?? Infinity);
-    const maxLogOdometer = Math.max(refills._max.odometer ?? -Infinity, maintenance._max.odometer ?? -Infinity);
+    const minLogOdometer = Math.min(
+      refills._min.odometer ?? Infinity,
+      maintenance._min.odometer ?? Infinity,
+    );
+    const maxLogOdometer = Math.max(
+      refills._max.odometer ?? -Infinity,
+      maintenance._max.odometer ?? -Infinity,
+    );
 
     const hasLogs = Number.isFinite(maxLogOdometer);
 
-    const startOdometer = range ? minLogOdometer : (vehicle.initialOdometer ?? minLogOdometer);
-    const trackedUnits = hasLogs ? Math.max(0, maxLogOdometer - startOdometer) : 0;
+    const startOdometer = range
+      ? minLogOdometer
+      : (vehicle.initialOdometer ?? minLogOdometer);
+    const trackedUnits = hasLogs
+      ? Math.max(0, maxLogOdometer - startOdometer)
+      : 0;
 
     return {
       totalFuelConsumed: refills._sum.fuelAmount_L,
-      totalCost: (refills._sum.costTotal ?? 0) + (maintenance._sum.costTotal ?? 0),
+      totalCost:
+        (refills._sum.costTotal ?? 0) + (maintenance._sum.costTotal ?? 0),
       totalTrackedUnits: trackedUnits,
       totalValidUnits: refills._sum.validUnits,
       totalValidFuelVolume: refills._sum.validFuelVolume,

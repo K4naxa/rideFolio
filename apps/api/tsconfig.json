@@ -22,6 +22,6 @@
     "noImplicitAny": false,
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
-    "moduleResolution": "bundler"
+    "moduleResolution": "node"
   }
 }

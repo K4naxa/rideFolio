@@ -1,18 +1,19 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
-import { ShoppingItem, ShoppingItemValues, ShoppingListItemSchema } from '@repo/validation';
-import { Session, UserSession } from '@thallesp/nestjs-better-auth';
-import { ZodValidationPipe } from 'src/pipes/zod-validation.pipe';
-import { ShoppingListService } from 'src/shopping-list/shopping-list.service';
-import z from 'zod';
+import {Body, Controller, Delete, Get, Param, Patch, Post,} from "@nestjs/common";
+import {ShoppingItem, ShoppingItemValues, ShoppingListItemSchema,} from "@repo/validation";
+import {Session, UserSession} from "@thallesp/nestjs-better-auth";
+import {ZodValidationPipe} from "src/pipes/zod-validation.pipe";
+import {ShoppingListService} from "src/shopping-list/shopping-list.service";
+import z from "zod";
 
-@Controller('shopping-list')
+@Controller("shopping-list")
 export class ShoppingListController {
   constructor(private shoppingListService: ShoppingListService) {}
 
   @Post()
   async createItem(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(ShoppingListItemSchema)) itemDto: ShoppingItemValues,
+    @Body(new ZodValidationPipe(ShoppingListItemSchema))
+    itemDto: ShoppingItemValues,
   ): Promise<ShoppingItem> {
     return await this.shoppingListService.createItem(userSession, itemDto);
   }
@@ -22,27 +23,35 @@ export class ShoppingListController {
     return this.shoppingListService.getAllItems(userSession);
   }
 
-  @Get(':vehicleId')
+  @Get(":vehicleId")
   async getItems(
     @Session() userSession: UserSession,
-    @Param('vehicleId', new ZodValidationPipe(z.cuid2())) vehicleId: string,
+    @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
   ): Promise<ShoppingItem[]> {
-    return await this.shoppingListService.getItemsForVehicle(userSession, vehicleId);
+    return await this.shoppingListService.getItemsForVehicle(
+      userSession,
+      vehicleId,
+    );
   }
 
-  @Patch(':itemId/toggle')
+  @Patch(":itemId/toggle")
   async togglePurchased(
     @Session() userSession: UserSession,
-    @Param('itemId', new ZodValidationPipe(z.cuid2())) itemId: string,
-    @Body('isPurchased', new ZodValidationPipe(z.boolean())) isPurchased: boolean,
+    @Param("itemId", new ZodValidationPipe(z.cuid2())) itemId: string,
+    @Body("isPurchased", new ZodValidationPipe(z.boolean()))
+    isPurchased: boolean,
   ): Promise<ShoppingItem> {
-    return await this.shoppingListService.toggleItemPurchased(userSession, itemId, isPurchased);
+    return await this.shoppingListService.toggleItemPurchased(
+      userSession,
+      itemId,
+      isPurchased,
+    );
   }
 
-  @Delete(':itemId')
+  @Delete(":itemId")
   async deleteItem(
     @Session() userSession: UserSession,
-    @Param('itemId', new ZodValidationPipe(z.cuid2())) itemId: string,
+    @Param("itemId", new ZodValidationPipe(z.cuid2())) itemId: string,
   ): Promise<void> {
     await this.shoppingListService.deleteItem(userSession, itemId);
   }

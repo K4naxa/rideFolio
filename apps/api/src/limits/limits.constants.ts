@@ -1,7 +1,16 @@
-import { Prisma } from 'prisma/generated/client';
+import {Prisma} from "prisma/generated/client";
 
 export const FAIR_USE_COUNT_LIMITS: Record<
-  Extract<Prisma.ModelName, 'Refill' | 'Maintenance' | 'Note' | 'Todo' | 'ShoppingListItem' | 'QuickLink' | 'Group'>,
+  Extract<
+    Prisma.ModelName,
+    | "Refill"
+    | "Maintenance"
+    | "Note"
+    | "Todo"
+    | "ShoppingListItem"
+    | "QuickLink"
+    | "Group"
+  >,
   number
 > = {
   Refill: 2000,

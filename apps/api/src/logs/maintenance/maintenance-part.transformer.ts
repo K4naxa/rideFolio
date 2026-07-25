@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { type MaintenancePartDisplay, MaintenancePartInput } from '@repo/validation';
-import { MaintenancePart } from 'prisma/generated/client';
-import { MaintenancePartGetPayload, MaintenancePartInclude } from '../../../prisma/generated/models/MaintenancePart';
+import {Injectable} from "@nestjs/common";
+import {type MaintenancePartDisplay, MaintenancePartInput,} from "@repo/validation";
+import {MaintenancePart} from "prisma/generated/client";
+import {MaintenancePartGetPayload, MaintenancePartInclude,} from "../../../prisma/generated/models/MaintenancePart";
 
-type MaintenancePartDbFormat = Omit<MaintenancePart, 'id'>;
+type MaintenancePartDbFormat = Omit<MaintenancePart, "id">;
 @Injectable()
 export class MaintenancePartTransformer {
   // Used to fetch Maintenance Parts for a given maintenance
@@ -62,7 +62,10 @@ export class MaintenancePartTransformer {
     return Array.from(partGroups.values());
   }
 
-  toDbFormat(maintenanceId: string, inputParts: MaintenancePartInput[]): MaintenancePartDbFormat[] {
+  toDbFormat(
+    maintenanceId: string,
+    inputParts: MaintenancePartInput[],
+  ): MaintenancePartDbFormat[] {
     const dbParts: MaintenancePartDbFormat[] = [];
 
     for (const part of inputParts) {
@@ -98,5 +101,5 @@ export class MaintenancePartTransformer {
 }
 
 export type DB_MaintenancePart = MaintenancePartGetPayload<{
-  include: ReturnType<MaintenancePartTransformer['DB_MaintenancePart_Include']>;
+  include: ReturnType<MaintenancePartTransformer["DB_MaintenancePart_Include"]>;
 }>;

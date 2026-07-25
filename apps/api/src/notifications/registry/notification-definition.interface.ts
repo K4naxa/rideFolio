@@ -1,6 +1,8 @@
-import type { NotificationMetaMap, NotificationType } from '@repo/validation';
+import type {NotificationMetaMap, NotificationType} from "@repo/validation";
 
-export interface NotificationDefinition<TType extends NotificationType = NotificationType> {
+export interface NotificationDefinition<
+  TType extends NotificationType = NotificationType,
+> {
   type: TType;
   requiresAction: boolean;
   defaultTitle: string;
@@ -23,8 +25,8 @@ export interface NotificationDefinition<TType extends NotificationType = Notific
  */
 
 export type AnyNotificationDefinition =
-  | NotificationDefinition<'GROUP_INVITE'>
-  | NotificationDefinition<'GROUP_MEMBER_REMOVED'>
-  | NotificationDefinition<'GROUP_ROLE_UPDATED'>
-  | NotificationDefinition<'GROUP_DISBANDED'>
-  | NotificationDefinition<'GROUP_VEHICLE_REMOVED'>;
+  | NotificationDefinition<"GROUP_INVITE">
+  | NotificationDefinition<"GROUP_MEMBER_REMOVED">
+  | NotificationDefinition<"GROUP_ROLE_UPDATED">
+  | NotificationDefinition<"GROUP_DISBANDED">
+  | NotificationDefinition<"GROUP_VEHICLE_REMOVED">;

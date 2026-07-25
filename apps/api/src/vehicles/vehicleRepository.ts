@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { VehicleAccessPrisma } from '../auth/vehicle-access.prisma';
-import { VehicleTransformerService } from './vehicleTransformer.service';
+import {Injectable} from "@nestjs/common";
+import {PrismaService} from "src/prisma/prisma.service";
+import {VehicleAccessPrisma} from "../auth/vehicle-access.prisma";
+import {VehicleTransformerService} from "./vehicleTransformer.service";
 
 @Injectable()
 export class VehicleRepository {
