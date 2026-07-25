@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { RefillsConsumptionService } from './refills.consumption.service';
-import { RefillsRepository } from './refills.repository.service';
-import { RefillsValidationService } from './refills.validation.service';
+import { RefillsValidationService } from 'src/refill/refills.validation.service';
+import { RefillsConsumptionService } from 'src/refill/refills.consumption.service';
+import { RefillsRepository } from 'src/refill/refills.repository.service';
 
 describe('RefillsConsumptionService', () => {
   let service: RefillsConsumptionService;
