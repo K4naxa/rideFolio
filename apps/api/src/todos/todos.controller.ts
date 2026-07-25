@@ -8,8 +8,9 @@ import {
   Post,
   Put,
 } from "@nestjs/common";
-import { todoSchema, TodoSchemaType } from "@repo/validation";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { todoSchema, type TodoSchemaType } from "@repo/validation";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 
 import { TodosService } from "src/todos/todos.service";

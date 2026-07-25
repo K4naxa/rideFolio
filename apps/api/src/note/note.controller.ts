@@ -7,8 +7,9 @@ import {
   Patch,
   Post,
 } from "@nestjs/common";
-import { Note, NoteSchema, NoteSchemaType } from "@repo/validation";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { Note, NoteSchema, type NoteSchemaType } from "@repo/validation";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import { NoteService } from "src/note/note.service";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";

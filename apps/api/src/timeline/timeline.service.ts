@@ -155,10 +155,9 @@ export class TimelineService {
     const hasMore = items.length > limit;
 
     // Get the next cursor from the last item's timestamp
+    const lastItem = paginatedItems.at(-1);
     const nextCursor =
-      hasMore && paginatedItems.length > 0
-        ? paginatedItems[paginatedItems.length - 1].timestamp.toISOString()
-        : null;
+      hasMore && lastItem ? lastItem.timestamp.toISOString() : null;
 
     return {
       items: paginatedItems,

@@ -9,10 +9,11 @@ import {
 } from "@nestjs/common";
 import {
   ShoppingItem,
-  ShoppingItemValues,
+  type ShoppingItemValues,
   ShoppingListItemSchema,
 } from "@repo/validation";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import { ShoppingListService } from "src/shopping-list/shopping-list.service";
 import z from "zod";

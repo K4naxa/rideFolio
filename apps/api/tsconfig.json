@@ -1,27 +1,36 @@
 {
+  "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "declaration": true,
-    "removeComments": true,
+    // NestJS DI and validation depend on decorator metadata emit.
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
+
+    // Node backend: match lib to target and drop base.json's DOM libs so
+    // browser-only globals can't be referenced by mistake.
     "target": "ES2023",
-    "sourceMap": true,
+    "lib": ["ES2023"],
+
+    // base.json targets publishable libraries; this app never emits its types.
+    "declaration": false,
+    "declarationMap": false,
+
+    // Must be the package root, not ./src: the Prisma 7 `prisma-client`
+    // generator emits .ts sources into ./prisma/generated, so both trees have
+    // to sit under rootDir. Also keeps ts-jest from inferring a per-file root
+    // (TS5011), and yields dist/src/main.js to match `start:prod`.
+    "rootDir": ".",
     "outDir": "./dist",
+    "sourceMap": true,
+    "removeComments": true,
+    "incremental": true,
+    "forceConsistentCasingInFileNames": true,
+
     "paths": {
       "src/*": ["./src/*"],
       "prisma/*": ["./prisma/*"]
     },
-    "types": ["node", "jest"],
-    "incremental": true,
-    "skipLibCheck": true,
-    "strictNullChecks": true,
-    "forceConsistentCasingInFileNames": true,
-    "noImplicitAny": false,
-    "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false,
-  }
+    "types": ["node", "jest"]
+  },
+  "exclude": ["node_modules", "dist"]
 }

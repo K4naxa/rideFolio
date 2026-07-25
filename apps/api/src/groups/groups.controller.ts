@@ -10,14 +10,15 @@ import {
 } from "@nestjs/common";
 
 import {
-  AccessibleGroup,
-  GroupDetails,
+  type AccessibleGroup,
+  type GroupDetails,
   GroupInviteSchema,
-  GroupInviteValues,
+  type GroupInviteValues,
   GroupSchema,
-  GroupSchemaValues,
+  type GroupSchemaValues,
 } from "@repo/validation";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import { GroupMemberRole } from "prisma/generated/client";
 
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";

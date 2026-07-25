@@ -5,7 +5,7 @@ import {
   type ImageAsset,
   type MediaAsset,
 } from "@repo/validation";
-import { Prisma } from "prisma/generated/client";
+import type { Prisma } from "prisma/generated/client";
 
 @Injectable()
 export class FileTransformerService {

@@ -4,7 +4,7 @@ import { AppForbiddenException, AppNotFoundException } from "src/exceptions";
 import { Group, Vehicle } from "prisma/generated/client";
 import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
 import { LimitsService } from "../limits/limits.service";
-import { FAIR_USE_MODEL } from "../limits/limits.constants";
+import type { VEHICLE_SCOPED_MODEL } from "../limits/limits.constants";
 
 @Injectable()
 export class AuthValidationService {
@@ -16,7 +16,7 @@ export class AuthValidationService {
   async canCreateRecord(
     userId: string,
     vehicleId: string,
-    recordModel: FAIR_USE_MODEL,
+    recordModel: VEHICLE_SCOPED_MODEL,
   ) {
     const vehicle = await this.hasAccessToVehicle(userId, vehicleId);
     await this.limitsService.enforceRecordLimit(vehicleId, recordModel);

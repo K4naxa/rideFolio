@@ -8,12 +8,13 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { UsersService } from "src/user/user.service";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import {
   MAX_PROFILE_IMAGE_SIZE,
-  TBasicProfile,
+  type TBasicProfile,
   UpdatePreferenceSchema,
-  UpdatePreferenceValues,
+  type UpdatePreferenceValues,
 } from "@repo/validation";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import { FileInterceptor } from "@nestjs/platform-express";

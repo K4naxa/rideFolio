@@ -2,7 +2,8 @@ import { Controller, Get, Param, Post } from "@nestjs/common";
 import { GrantsService } from "./grants.service";
 import { ZodValidationPipe } from "../pipes/zod-validation.pipe";
 import z from "zod";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import { ClientUserGrant, ClientUserGrants } from "@repo/validation";
 import { Throttle } from "@nestjs/throttler";
 

@@ -16,7 +16,7 @@ import {
   MAX_FEEDBACK_FILE_SIZE,
   MAX_FEEDBACK_FILES,
 } from "@repo/validation";
-import { Roles, Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { Roles, Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import { FeedbackService } from "src/feedback/feedback.service";
 import { cuid2 } from "zod";

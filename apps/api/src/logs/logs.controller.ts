@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post } from "@nestjs/common";
 import {
   MaintenanceCategoryWithParts,
-  MaintenanceInput,
+  type MaintenanceInput,
   MaintenanceSchema,
 } from "@repo/validation";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
@@ -11,7 +11,7 @@ import { MaintenanceService } from "src/logs/maintenance/maintenance.service";
 import {
   AllowAnonymous,
   Session,
-  UserSession,
+  type UserSession,
 } from "@thallesp/nestjs-better-auth";
 import { VehicleType } from "prisma/generated/client";
 

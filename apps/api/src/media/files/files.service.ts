@@ -192,10 +192,11 @@ export class FilesService {
             include: { files: true },
           });
 
-          if (isImage) {
+          const originalFile = asset.files[0];
+          if (isImage && originalFile) {
             pendingAsset = {
               assetId: asset.id,
-              originalFileId: asset.files[0].id,
+              originalFileId: originalFile.id,
               s3Key,
               originalName,
             };
@@ -291,10 +292,11 @@ export class FilesService {
             include: { files: true },
           });
 
-          if (isImage) {
+          const originalFile = asset.files[0];
+          if (isImage && originalFile) {
             pendingAssets.push({
               assetId: asset.id,
-              originalFileId: asset.files[0].id,
+              originalFileId: originalFile.id,
               s3Key,
               originalName,
             });

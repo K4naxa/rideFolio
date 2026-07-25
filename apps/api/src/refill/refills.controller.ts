@@ -8,18 +8,16 @@ import {
   Put,
   Query,
 } from "@nestjs/common";
-import {
-  ConsumptionChartFilterSchema,
-  ConsumptionChartFilterValues,
-  ConsumptionChartValue,
-  RefillSchema,
-  RefillSchemaOutput,
-} from "@repo/validation";
+import { ConsumptionChartFilterSchema, RefillSchema } from "@repo/validation";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
 
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import { RefillsService } from "./refills.service";
+import type { RefillSchemaOutput } from "@repo/validation";
+import type { ConsumptionChartFilterValues } from "@repo/validation";
+import type { ConsumptionChartValue } from "@repo/validation";
 
 @Controller("refills")
 export class RefillsController {

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { Prisma } from "prisma/generated/client";
+import type { Prisma } from "prisma/generated/client";
 import {
   ClientUserGrant,
   ClientUserGrants,

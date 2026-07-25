@@ -13,17 +13,17 @@ import {
 import { VehiclesService } from "src/vehicles/vehicles.service";
 
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
-import {
+import type {
   BasicVehicle,
-  CreateVehicleBodySchema,
   CreateVehicleBodySchemaType,
-  MAX_IMAGE_SIZE,
   TAccessibleVehicle,
   VehicleDetails,
   VehicleType,
 } from "@repo/validation";
+import { CreateVehicleBodySchema, MAX_IMAGE_SIZE } from "@repo/validation";
 import z from "zod";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { FileValidationPipe } from "../pipes/file-validation.pipe";
 
