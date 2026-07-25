@@ -565,6 +565,9 @@ importers:
       concurrently:
         specifier: ^9.2.4
         version: 9.2.4
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
 
 packages:
 

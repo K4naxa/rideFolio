@@ -29,6 +29,7 @@
     "@repo/prettier-config": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "concurrently": "^9.2.4"
+    "concurrently": "^9.2.4",
+    "typescript": "catalog:"
   }
 }
