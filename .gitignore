@@ -44,3 +44,7 @@ yarn-error.log*
 /.claude/
 /.impeccable.md
 /AUDIT.md
+
+# Graphify
+graphify-out/cost.json        # local only
+graphify-out/cache/
