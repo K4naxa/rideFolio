@@ -406,6 +406,25 @@ img {
   @apply border-muted border-t;
 }
 
+/* The design's diagonal hatch — used as log-type thumbnails and swatches in
+   place of per-type colours. Drives AppPatternSwatch, but usable directly on
+   any empty/placeholder surface that wants texture rather than a flat fill.
+
+   The two stops are theme tokens, not the design's literal #2C2B28/#232220, so
+   the same texture reads correctly on the white light-mode card. Override
+   --hatch-angle / --hatch-fg / --hatch-bg inline for a variant. */
+@utility hatch-surface {
+  --hatch-angle: 135deg;
+  --hatch-fg: var(--ui-bg-accented);
+  --hatch-bg: var(--ui-bg-elevated);
+
+  background-image: repeating-linear-gradient(
+    var(--hatch-angle),
+    var(--hatch-fg) 0 5px,
+    var(--hatch-bg) 5px 10px
+  );
+}
+
 /* Layout */
 
 @utility mainContentPadding {
