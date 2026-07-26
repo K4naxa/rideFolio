@@ -15,51 +15,158 @@ export default defineConfig({
   plugins: [
     vue(),
     ui({
-      // Build-time allowlist of color aliases Nuxt UI generates variants for.
-      // Anything not listed here can't be used as a `color` prop on components.
       theme: {
-        colors: ["primary", "secondary", "success", "info", "warning", "error", "refill", "maintenance"],
+        colors: ["primary", "secondary", "success", "info", "warning", "error"],
       },
       ui: {
         colors: {
-          // primary: "#DB9824FF",
-          primary: "amber",
-          neutral: "new" as "neutral",
-          // Maps the `refill` alias to the --color-refill-* palette (main.css).
-          refill: "refill",
-          maintenance: "maintenance",
+          primary: "bone",
+          neutral: "ash" as "neutral",
+          secondary: "olive",
+          success: "sage",
+          warning: "olive",
+          error: "clay",
+          info: "ash",
         },
         container: {
           base: "max-w-370 p-4 sm:p-6 lg:p-8",
         },
-        modal: {
-          slots: {
-            overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
-          },
-        },
+
         formField: {
           slots: {
-            label: "text-muted text-xs font-semibold",
-          },
-        },
-        slideover: {
-          slots: {
-            content: "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
-          },
-        },
-        drawer: {
-          slots: {
-            content: "bottom-safe-area drawer-max-h! ",
-            overlay: "bg-black/50! backdrop-blur-sm fixed",
+            label: "mono-label",
+            description: "text-muted text-xs",
+            help: "text-dimmed text-xs",
+            error: "text-error text-xs",
           },
         },
 
+        badge: {
+          slots: {
+            base: "font-mono uppercase tracking-widest rounded-sm",
+          },
+          defaultVariants: {
+            size: "sm",
+            variant: "soft",
+            color: "neutral",
+          },
+        },
+
+        kbd: {
+          base: "font-mono rounded-sm",
+        },
+
+        button: {
+          slots: {
+            base: "rounded-lg font-semibold",
+          },
+          defaultVariants: {
+            size: "md",
+            color: "neutral",
+            variant: "outline",
+          },
+        },
+
+        fieldGroup: {
+          base: "rounded-lg",
+        },
+
+        link: {
+          base: "font-medium",
+        },
+
+        /* ══ Surfaces ══════════════════════════════════════════════════════════
+           Design card: bg #201F1E (elevated), 1px alpha border, 10px radius.
+           Nuxt UI ships `ring ring-default` on these, so the ring is zeroed
+           rather than layered underneath a border.
+           ═══════════════════════════════════════════════════════════════════ */
+
+        card: {
+          slots: {
+            root: "rounded-lg bg-elevated ring-0 border border-default",
+            header: "px-5 py-4",
+            body: "px-5 py-4",
+            footer: "px-5 py-4",
+          },
+        },
+
+        alert: {
+          slots: {
+            root: "rounded-lg",
+            title: "font-semibold",
+            description: "text-sm",
+          },
+        },
+
+        toast: {
+          slots: {
+            root: "rounded-lg",
+            title: "font-semibold text-sm",
+            description: "text-muted text-xs",
+          },
+        },
+
+        skeleton: {
+          base: "bg-accented rounded-md",
+        },
+
+        separator: {
+          slots: {
+            border: "border-muted",
+            label: "mono-label",
+          },
+        },
+
+        /* ══ Avatars ═══════════════════════════════════════════════════════════
+           The design has NO circular avatars — every one is a squircle at
+           roughly 30% of its size (34px→11px, 40px→13px, 44px→14px, 26px→8px).
+           The only 999px radius in the whole design is a switch knob.
+           ═══════════════════════════════════════════════════════════════════ */
+
+        avatar: {
+          slots: {
+            root: "rounded-[30%]",
+            image: "rounded-[30%]",
+            fallback: "font-mono",
+          },
+        },
+
+        user: {
+          slots: {
+            name: "font-medium text-sm",
+            description: "text-muted text-xs",
+          },
+        },
+
+        chip: {
+          slots: {
+            base: "rounded-full",
+          },
+        },
+
+        /* ══ Form controls ═════════════════════════════════════════════════════
+           Design field: bg #201F1E (elevated), 1px alpha border, 9–10px radius,
+           Space Grotesk 400 13px. Nuxt UI's `outline` variant uses `bg-default`
+           (the PAGE background) plus a ring, which reads as inset rather than
+           raised. The `!` on bg/ring is what overrides the variant classes.
+
+           Caveat: this hits every variant, so a `variant="ghost"` input would
+           also get an elevated fill. Move these into
+           `variants.variant.outline` if that ever bites.
+           ═══════════════════════════════════════════════════════════════════ */
+
         input: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg",
+          },
           defaultVariants: {
             size: "xl",
           },
         },
         inputNumber: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg font-mono tabular-nums",
+          },
           defaultVariants: {
             size: "xl",
           },
@@ -68,13 +175,199 @@ export default defineConfig({
           },
         },
         inputDate: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg",
+          },
+          defaultVariants: {
+            size: "xl",
+          },
+        },
+        inputMenu: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg",
+            content: "rounded-lg border border-default bg-elevated ring-0",
+          },
+          defaultVariants: {
+            size: "xl",
+          },
+        },
+        inputTags: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg",
+          },
+          defaultVariants: {
+            size: "xl",
+          },
+        },
+        pinInput: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg font-mono",
+          },
           defaultVariants: {
             size: "xl",
           },
         },
         textarea: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg",
+          },
           defaultVariants: {
             size: "md",
+          },
+        },
+        select: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg",
+            content: "rounded-lg border border-default bg-elevated ring-0",
+          },
+          defaultVariants: {
+            size: "xl",
+          },
+        },
+        selectMenu: {
+          slots: {
+            base: "bg-elevated! ring-0! border border-default rounded-lg",
+            content: "rounded-lg border border-default bg-elevated ring-0",
+          },
+          defaultVariants: {
+            size: "xl",
+          },
+        },
+
+        // Design checkboxes are 14–18px with a 4–5px radius — never circular.
+        checkbox: {
+          slots: {
+            base: "rounded-sm",
+          },
+          defaultVariants: {
+            size: "md",
+          },
+        },
+        radioGroup: {
+          slots: {
+            label: "text-sm font-medium",
+            description: "text-muted text-xs",
+          },
+        },
+        switch: {
+          slots: {
+            label: "text-sm font-medium",
+            description: "text-muted text-xs",
+          },
+        },
+
+        /* ══ Overlays ══════════════════════════════════════════════════════════ */
+
+        modal: {
+          slots: {
+            overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
+            content: "rounded-2xl border border-default ring-0",
+            title: "text-lg font-semibold tracking-tight",
+            description: "text-muted text-sm",
+          },
+        },
+        slideover: {
+          slots: {
+            content:
+              "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 border-default",
+            title: "text-lg font-semibold tracking-tight",
+            description: "text-muted text-sm",
+          },
+        },
+        drawer: {
+          slots: {
+            content: "bottom-safe-area drawer-max-h! rounded-t-2xl border-t border-default ring-0",
+            overlay: "bg-black/50! backdrop-blur-sm fixed",
+            title: "text-lg font-semibold tracking-tight",
+            description: "text-muted text-sm",
+          },
+        },
+        popover: {
+          slots: {
+            content: "rounded-lg border border-default bg-elevated ring-0",
+          },
+        },
+        tooltip: {
+          slots: {
+            content: "rounded-md border border-default bg-elevated ring-0 text-xs",
+            text: "text-highlighted",
+          },
+        },
+        dropdownMenu: {
+          slots: {
+            content: "rounded-lg border border-default bg-elevated ring-0",
+            item: "rounded-md text-sm",
+            label: "mono-label",
+            separator: "bg-border",
+          },
+        },
+        contextMenu: {
+          slots: {
+            content: "rounded-lg border border-default bg-elevated ring-0",
+            item: "rounded-md text-sm",
+            label: "mono-label",
+          },
+        },
+
+        /* ══ Navigation ════════════════════════════════════════════════════════
+           Design segmented control: pill container, each trigger centred with
+           9px/8px padding, 8px radius, mono 10px at 0.06em tracking.
+
+           `text-2xs` is the 10px step added to the scale in main.css; the
+           canvas's 0.06em rounds to `tracking-wider` (0.05em).
+           ═══════════════════════════════════════════════════════════════════ */
+
+        tabs: {
+          slots: {
+            list: "rounded-lg bg-elevated border border-default p-1",
+            trigger: "rounded-md font-mono text-2xs uppercase tracking-wider",
+            indicator: "rounded-md",
+          },
+        },
+        navigationMenu: {
+          slots: {
+            link: "rounded-lg text-sm font-medium",
+          },
+        },
+        accordion: {
+          slots: {
+            item: "border-muted",
+            trigger: "text-sm font-medium",
+          },
+        },
+        stepper: {
+          slots: {
+            title: "text-sm font-medium",
+            description: "text-muted text-xs",
+          },
+        },
+        pagination: {
+          slots: {
+            item: "rounded-md font-mono",
+          },
+        },
+
+        /* ══ Data display ══════════════════════════════════════════════════════ */
+
+        table: {
+          slots: {
+            th: "mono-label",
+            td: "text-sm",
+            tr: "border-muted",
+          },
+        },
+        progress: {
+          slots: {
+            base: "rounded-full",
+            indicator: "rounded-full",
+            status: "font-mono text-xs tabular-nums",
+          },
+        },
+        timeline: {
+          slots: {
+            title: "text-sm font-medium",
+            description: "text-muted text-xs",
+            date: "mono-label",
           },
         },
 
