@@ -284,7 +284,7 @@ export default defineConfig({
         },
         popover: {
           slots: {
-            content: "rounded-lg border border-default bg-elevated ring-0",
+            content: "rounded-lg bg-elevated border border-default  ring-0",
           },
         },
         tooltip: {
