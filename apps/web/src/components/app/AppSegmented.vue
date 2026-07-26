@@ -20,9 +20,12 @@
  *  - Actions. A segment is a state, not a verb; use UButton.
  *
  * RELATION TO PillTabs
- * `components/ui/PillTabs.vue` is the same control in the old visual language
- * and has one remaining consumer (RefillForm). The interaction logic here is
- * adapted from it. Once RefillForm moves over, PillTabs should be deleted.
+ * `components/ui/PillTabs.vue` exists because Nuxt UI's own tab selection will
+ * not carry boolean values — it needs a middleman to transcribe them. This
+ * component keeps that property: `T` is generic and `defineModel<T>` round-trips
+ * the value untouched, so `true`/`false` work as segment values. The
+ * interaction logic here is adapted from PillTabs; it is the same control in
+ * the new visual language.
  *
  * ACCESSIBILITY
  * Implements the tablist roving-tabindex pattern: only the active trigger is
