@@ -43,6 +43,7 @@ const TABS = computed<NavigationMenuItem[]>(() => {
   <UDashboardToolbar class="-mx-4 sm:-mx-8 hidden md:block">
     <UNavigationMenu
       :items="TABS"
+      color="neutral"
       orientation="horizontal"
       variant="link"
       highlight

@@ -14,14 +14,34 @@
  * mono data — odometer, VIN — moves to a cluster on the right. The complete
  * record still lives in the vehicle details dialog.
  *
- * WHY THIS FILE AVOIDS THEME TOKENS
- * Everything inside the scrim sits on ink in *both* light and dark mode, so
- * the text uses the static ramp (`text-white`, `text-ash-300`, `text-ash-400`)
- * rather than `text-default` / `text-muted`, which flip to near-black in light
- * mode and would disappear against the scrim.
+ * HOW THE SCRIM AND THE TEXT STAY IN STEP
+ * The scrim is not ink — it is `--ui-bg` at varying alpha (see `hero-scrim` in
+ * main.css). Ink on the dark page, paper on the light one. That is the rule
+ * the LightTheme canvas is really following: the veil carries the mode's
+ * ground, so the identity written over it is the mode's ink.
+ *
+ * Which means everything below uses ordinary theme tokens — `text-highlighted`
+ * / `text-toned` / `text-muted` — and lands on the canvas's exact values in
+ * both modes. An earlier revision used the static ramp (`text-white`,
+ * `text-ash-300`) because the scrim was hard-coded ink; with a themed scrim
+ * that ramp is what breaks, washing near-white text onto a paper wash.
+ *
+ * HOW LITTLE OF THE PHOTO THIS COSTS
+ * Legibility is spread across three weak layers rather than one strong one,
+ * because a single layer strong enough to work alone hides the picture:
+ *
+ *   1. `hero-scrim` — eased, bottom-only, invisible for the top half.
+ *   2. `hero-text-glow` — a --ui-bg halo on the identity text, so the scrim
+ *      underneath it does not have to reach full strength.
+ *   3. the controls trigger's own `backdrop-blur` — what fights letterforms is
+ *      detail under them, not average brightness, so blurring the few hundred
+ *      pixels behind that one chip does more for it than darkening the entire
+ *      top of the frame did. It is also why there is no top scrim any more:
+ *      that veil existed to protect a single button, and on mobile — where
+ *      MobileHeader owns the controls and nothing sits over the photo at all —
+ *      it was covering half the image to protect nothing.
  */
 import { computed } from "vue";
-import { RouterLink } from "vue-router";
 
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { formatNumber } from "@/lib/utils.ts";
@@ -33,14 +53,6 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
 
 const vehicleData = computed(() => currentVehicle.value?.vehicleData);
-
-/**
- * Canvas 2a's hero scrim. Literal ink (#11100F) rather than a surface token —
- * it darkens a photograph, so it must not follow the light/dark surface. The
- * middle stop stays near-transparent so the picture is still the subject.
- */
-const SCRIM =
-  "linear-gradient(180deg, rgba(17,16,15,0.55) 0%, rgba(17,16,15,0.05) 40%, rgba(17,16,15,0.95) 100%)";
 
 /**
  * The design's one-line spec: "2018 · Volvo · V60". Missing pieces drop out
@@ -72,34 +84,26 @@ const isMobile = useIsMobile();
       :type="vehicleData?.type.code"
       class="absolute inset-0 rounded-none"
     />
-    <div aria-hidden="true" class="absolute inset-0" :style="{ backgroundImage: SCRIM }" />
+    <div aria-hidden="true" class="hero-scrim absolute inset-0" />
 
     <!--
       Top overlay — desktop only. On mobile MobileHeader already owns the back
       affordance and the controls menu; repeating them here would stack two
       headers over the same photo.
     -->
-    <div class="absolute inset-x-0 top-0 hidden md:block">
+    <div class="absolute inset-x-0 top-0 hidden lg:block">
       <UContainer class="flex items-center justify-between gap-4 py-4!">
-        <nav
-          aria-label="Breadcrumb"
-          class="flex min-w-0 items-center gap-2 font-mono text-xs font-medium tracking-wider uppercase"
-        >
-          <RouterLink
-            to="/dashboard"
-            class="text-ash-300 shrink-0 transition-colors hover:text-white"
-          >
-            Vehicles
-          </RouterLink>
-          <span aria-hidden="true" class="text-ash-400 shrink-0">/</span>
-          <span aria-current="page" class="truncate text-white">
-            {{ vehicleData?.name || "Unnamed Vehicle" }}
-          </span>
-        </nav>
-
+        <!--
+          This chip is the only thing over the top of the photo, so it carries
+          its own legibility instead of a scrim doing it for the whole frame.
+          The blur is the part that adapts: it flattens whatever detail is
+          behind the label, which is what actually makes overlaid text hard to
+          read. The 60% fill is only the floor under it, and it is the page
+          colour in both modes, so `text-highlighted` reads on either.
+        -->
         <VehicleControls
           v-if="isVehicleOwner"
-          trigger-class="bg-ash-950/60 border border-white/15 text-white backdrop-blur-sm hover:bg-ash-950/80"
+          trigger-class="bg-ash-50/60 hover:bg-ash-50/75 dark:bg-ash-950/60 dark:hover:bg-ash-950/75 text-highlighted border-default ml-auto border backdrop-blur-md"
         />
       </UContainer>
     </div>
@@ -122,12 +126,14 @@ const isMobile = useIsMobile();
 
           <h1
             data-testid="vehicle-name"
-            class="truncate text-3xl leading-none font-semibold tracking-tight text-white lg:text-4xl"
+            class="hero-text-glow text-highlighted text-3xl leading-none font-semibold tracking-tight wrap-break-word lg:text-4xl"
           >
             {{ vehicleData?.name || "Unnamed Vehicle" }}
           </h1>
 
-          <p v-if="specLine" class="text-ash-300 truncate text-sm lg:text-base">{{ specLine }}</p>
+          <p v-if="specLine" class="hero-text-glow text-toned text-sm wrap-break-word lg:text-base">
+            {{ specLine }}
+          </p>
         </div>
 
         <!--
@@ -140,19 +146,13 @@ const isMobile = useIsMobile();
         -->
         <dl
           v-if="(odometer || vehicleData?.vin) && !isMobile"
-          class="flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3"
+          class="hero-text-glow flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3"
         >
           <div v-if="odometer" class="flex flex-col gap-1.5">
-            <dt
-              class="text-ash-400 text-2xs font-mono leading-none font-medium tracking-widest uppercase"
-            >
-              Odometer
-            </dt>
-            <dd
-              class="flex items-baseline gap-1.5 font-mono text-lg leading-none font-medium tabular-nums text-white"
-            >
+            <dt class="mono-label text-muted">Odometer</dt>
+            <dd class="mono-data flex items-baseline gap-1.5 text-lg leading-none">
               {{ odometer.value }}
-              <span class="text-ash-300 text-sm">{{ odometer.unit }}</span>
+              <span class="text-muted text-sm">{{ odometer.unit }}</span>
             </dd>
           </div>
         </dl>

@@ -3,11 +3,15 @@ import { useClipboard } from "@vueuse/core";
 import { cn } from "@/lib/utils.ts";
 
 /**
- * `solid` and `glass` are the hero's on-photo chips from canvas 2a: ink on
- * bone for the identity anchor (the plate), translucent white for anything
- * secondary. They use static ramp values rather than theme tokens on purpose —
- * these sit on the hero's ink scrim, which does not change between light and
- * dark mode, so a token-driven colour would invert into the background.
+ * `solid` and `glass` are the hero's on-photo chips: the identity anchor (the
+ * plate) and anything secondary beside it.
+ *
+ * Both flip with the mode, because the scrim they sit on does too (see
+ * `hero-scrim` in main.css). The canvases invert them the same way the rest of
+ * the surface stack inverts — the plate is bone-on-ink where the ground is ink
+ * and ink-on-paper where it is paper, so it stays the strongest mark available
+ * against whatever is behind it. The translucent chip likewise veils with white
+ * on the dark ground and with ink on the light one.
  */
 type Tone = "default" | "solid" | "glass";
 
@@ -30,8 +34,8 @@ const CHIP = "text-2xs px-2 py-1.5 leading-none";
 
 const TONE: Record<Tone, string> = {
   default: "",
-  solid: `${CHIP} bg-bone-300 hover:bg-bone-200 text-ash-950`,
-  glass: `${CHIP} bg-white/10 hover:bg-white/20 text-ash-100`,
+  solid: `${CHIP} bg-ash-900 hover:bg-ash-800 text-ash-50 dark:bg-bone-300 dark:hover:bg-bone-200 dark:text-ash-950`,
+  glass: `${CHIP} text-default bg-ash-950/12 hover:bg-ash-950/20 dark:bg-white/10 dark:hover:bg-white/20`,
 };
 
 // `copied` is scoped to this instance and flips back to false on its own

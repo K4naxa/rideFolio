@@ -57,7 +57,7 @@ const { add, remove, toggleLocation, setLabel } = useMaintenanceParts(formParts)
               v-if="!formParts.length"
               :icon="AppIcons.maintenance"
               variant="naked"
-              class="[&_svg]:text-primary [&_svg]:size-5"
+              class="[&_svg]:text-brand [&_svg]:size-5"
             />
           </Transition>
 

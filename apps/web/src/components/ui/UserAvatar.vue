@@ -16,7 +16,7 @@ const props = defineProps<{
 <template>
   <Avatar class="text-sidebar size-10 rounded-lg" :class="props.class">
     <AvatarImage :src="props.image?.thumbnail.url || ''" :alt="name || 'User Avatar'" />
-    <AvatarFallback class="bg-primary/20 text-primary rounded-lg text-xs" :class="props.classFallback">
+    <AvatarFallback class="bg-primary/20 text-brand rounded-lg text-xs" :class="props.classFallback">
       {{ getInitials(props.name).toUpperCase() }}
     </AvatarFallback>
   </Avatar>

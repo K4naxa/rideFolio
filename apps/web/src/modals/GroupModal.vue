@@ -203,7 +203,7 @@ const onSubmit = handleSubmit(async (values) => {
                   "
                 >
                   <VehicleItem :vehicle="vehicleData" variant="small" />
-                  <Icon name="check" class="text-primary mr-2 ml-auto" v-show="value?.includes(vehicleData.id)" />
+                  <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(vehicleData.id)" />
                 </li>
               </ul>
 
@@ -227,7 +227,7 @@ const onSubmit = handleSubmit(async (values) => {
                   "
                 >
                   <VehicleItem :vehicle="data" variant="small" />
-                  <Icon name="check" class="text-primary mr-2 ml-auto" v-show="value?.includes(data.id)" />
+                  <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(data.id)" />
                 </li>
               </ul>
             </Field>

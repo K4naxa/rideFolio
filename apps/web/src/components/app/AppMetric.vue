@@ -61,7 +61,7 @@ const UNIT_SIZE: Record<Size, string> = {
 
 const TONE: Record<Tone, string> = {
   highlighted: "text-highlighted",
-  primary: "text-primary",
+  primary: "text-brand",
   success: "text-success",
   error: "text-error",
 };

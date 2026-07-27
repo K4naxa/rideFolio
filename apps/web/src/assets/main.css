@@ -64,7 +64,7 @@
   --color-bone-950: #221f12;
 
   /* Neutral — "ash". Every value below appears in the design. */
-  --color-ash-50: #f6f4ee; /* light page bg */
+  --color-ash-50: #f6f4ee; /* on-accent text */
   --color-ash-100: #edeae1; /* light accented */
   --color-ash-200: #e2ded2;
   --color-ash-300: #c9c5bd;
@@ -102,14 +102,18 @@
    Unlayered on purpose so these win over @theme defaults.
 
    Note on light mode: the design is NOT "white page, gray cards" — it is
-   a warm off-white page (#F6F4EE) with pure white cards. So --ui-bg and
+   a warm off-white page (#F2F0EA) with pure white cards. So --ui-bg and
    --ui-bg-elevated are deliberately inverted relative to Nuxt UI's default.
+
+   Light mode also uses two olives: #8C8351 for fills, #6E6535 for text
+   (3.8:1 vs 5.9:1 on white). Dark mode uses #D7D1B0 for both.
    ────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  --ui-primary: var(--color-bone-700); /* readable on white */
+  --ui-primary: var(--color-bone-600); /* #8C8351 — fills, borders, charts */
+  --ui-primary-text: var(--color-bone-700); /* #6E6535 — text, via text-brand */
 
-  --ui-bg: var(--color-ash-50); /* #F6F4EE page */
+  --ui-bg: #f2f0ea; /* the design's paper */
   --ui-bg-muted: var(--color-ash-100);
   --ui-bg-elevated: #ffffff; /* cards */
   --ui-bg-accented: var(--color-ash-100); /* hover / fills */
@@ -131,6 +135,7 @@
 
 .dark {
   --ui-primary: var(--color-bone-300); /* the brand bone */
+  --ui-primary-text: var(--color-bone-300); /* dark does not split */
 
   --ui-bg: var(--color-ash-950); /* #11100F page */
   --ui-bg-muted: var(--color-ash-900);
@@ -146,6 +151,13 @@
   --ui-border: color-mix(in srgb, #ffffff 10%, transparent);
   --ui-border-muted: color-mix(in srgb, #ffffff 7%, transparent);
   --ui-border-accented: color-mix(in srgb, #ffffff 16%, transparent);
+}
+
+/* `text-brand` — accent text. Tailwind resolves text-primary and bg-primary
+   from the same property, so accent text needs its own token. */
+
+@theme {
+  --color-brand: var(--ui-primary-text);
 }
 
 /* ── 4. Sizing, radii, motion ────────────────────────────────────────────────
@@ -216,8 +228,8 @@
   --color-border: var(--ui-border);
   --color-ring: var(--color-primary);
 
-  /* Light primary is dark olive (#6E6535) → near-white text.
-     Dark primary is bone (#D7D1B0) → ink text, per the design. */
+  /* Light primary is olive (#8C8351) → near-white text, per the design.
+     Dark primary is bone (#D7D1B0) → ink text. */
   --color-primary-foreground: var(--color-ash-50);
 
   /* Status — repointed at the design's sage / clay / olive.
@@ -414,9 +426,10 @@ img {
    the same texture reads correctly on the white light-mode card. Override
    --hatch-angle / --hatch-fg / --hatch-bg inline for a variant. */
 @utility hatch-surface {
-  --hatch-angle: 135deg;
-  --hatch-fg: var(--ui-bg-accented);
-  --hatch-bg: var(--ui-bg-elevated);
+  --hatch-angle: 115deg;
+  --hatch-bg: var(--ui-bg);
+  --hatch-fg: var(--ui-bg-muted);
+
   --hatch-size: 5px;
 
   background-image: repeating-linear-gradient(
@@ -426,8 +439,36 @@ img {
   );
 
   @container (min-width: 720px) {
-    --hatch-size: 11px;
+    --hatch-size: 13px;
   }
+
+
+}
+
+/* The hero photo's scrim — the veil that keeps a vehicle's identity legible
+   over an arbitrary user photograph.
+ */
+@utility hero-scrim {
+  background-image: linear-gradient(
+    180deg,
+    transparent 50%,
+    color-mix(in srgb, var(--ui-bg) 3%, transparent) 58%,
+    color-mix(in srgb, var(--ui-bg) 10%, transparent) 66%,
+    color-mix(in srgb, var(--ui-bg) 22%, transparent) 74%,
+    color-mix(in srgb, var(--ui-bg) 36%, transparent) 81%,
+    color-mix(in srgb, var(--ui-bg) 55%, transparent) 88%,
+    color-mix(in srgb, var(--ui-bg) 75%, transparent) 94%,
+    var(--ui-bg) 100%
+  );
+}
+
+
+@utility hero-text-glow {
+  text-shadow:
+    0 1px 4px color-mix(in srgb, var(--ui-bg) 35%, transparent),
+    0 2px 12px color-mix(in srgb, var(--ui-bg) 30%, transparent),
+    0 2px 24px color-mix(in srgb, var(--ui-bg) 20%, transparent),
+    0 3px 40px color-mix(in srgb, var(--ui-bg) 16%, transparent);
 }
 
 

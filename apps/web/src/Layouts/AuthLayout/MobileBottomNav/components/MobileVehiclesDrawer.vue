@@ -103,7 +103,7 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
       <!-- Empty state -->
       <Empty v-else-if="!vehicles || vehicles.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
+          <EmptyMedia variant="icon" class="bg-primary/10 text-brand size-12">
             <Icon name="car" />
           </EmptyMedia>
           <EmptyTitle>No vehicles found</EmptyTitle>

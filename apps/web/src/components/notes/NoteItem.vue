@@ -37,7 +37,7 @@ const selectNote = (note: Note) => {
     <span class="relative flex justify-between gap-4 font-medium">
       {{ props.note.title }}
 
-      <Icon v-if="props.note.pinned" name="pin" class="text-primary absolute top-0 right-0 size-4" />
+      <Icon v-if="props.note.pinned" name="pin" class="text-brand absolute top-0 right-0 size-4" />
     </span>
 
     <!--      Content-->

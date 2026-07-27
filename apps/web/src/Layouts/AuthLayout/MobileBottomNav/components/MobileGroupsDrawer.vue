@@ -45,7 +45,7 @@ defineEmits<{
           <UButton
             variant="subtle"
             size="lg"
-            class="bg-primary/10 text-primary grid shrink-0 place-items-center"
+            class="bg-primary/10 text-brand grid shrink-0 place-items-center"
             aria-label="Create new group"
             @click="handleCreateGroupClick"
             :icon="AppIcons.plus"
@@ -76,7 +76,7 @@ defineEmits<{
       <!-- Empty -->
       <Empty v-else-if="!groups || groups.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
+          <EmptyMedia variant="icon" class="bg-primary/10 text-brand size-12">
             <Icon name="users" />
           </EmptyMedia>
           <EmptyTitle>No groups yet</EmptyTitle>

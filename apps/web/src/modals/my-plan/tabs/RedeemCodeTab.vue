@@ -97,7 +97,7 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
     <template v-else-if="activeWindow === 'success'">
       <div class="flex flex-col items-center justify-center gap-4 text-center" v-if="redeemedGrant">
         <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
-          <Icon name="check" class="text-primary size-8" />
+          <Icon name="check" class="text-brand size-8" />
         </div>
         <div>
           <h3 class="text-foreground text-xl font-semibold">{{ redeemedGrant.name }}</h3>

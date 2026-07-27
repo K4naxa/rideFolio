@@ -60,7 +60,7 @@ const odometerText = computed(() => {
         <button
           type="button"
           @click="openTodoDetails()"
-          class="hover:text-primary block w-fit truncate text-left text-sm font-medium"
+          class="hover:text-brand block w-fit truncate text-left text-sm font-medium"
           :class="cn(todo.isCompleted && 'completed')"
         >
           {{ todo.title }}

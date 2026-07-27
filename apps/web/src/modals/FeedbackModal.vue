@@ -93,7 +93,7 @@ const onSubmit = handleSubmit(async (formValues) => {
     <template v-else-if="activeTab === 'sending'">
       <div class="flex flex-col items-center justify-center gap-4 py-12">
         <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
-          <Spinner class="text-primary size-7" />
+          <Spinner class="text-brand size-7" />
         </div>
         <div class="text-center">
           <p class="text-foreground text-lg font-medium">Sending your feedback</p>

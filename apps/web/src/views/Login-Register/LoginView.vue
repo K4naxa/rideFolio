@@ -114,6 +114,8 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
             class="w-full justify-center"
             size="lg"
             data-testid="submit"
+            color="primary"
+            variant="solid"
           />
         </UForm>
 
@@ -139,10 +141,11 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
 
     <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
-        class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="text-muted-foreground [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
-        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+        <RouterLink to="/terms">Terms of Service</RouterLink> and
+        <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </div>
   </main>
