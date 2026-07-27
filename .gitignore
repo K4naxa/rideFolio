@@ -46,5 +46,4 @@ yarn-error.log*
 /AUDIT.md
 
 # Graphify
-graphify-out/cost.json        # local only
-graphify-out/cache/
+/graphify-out/
