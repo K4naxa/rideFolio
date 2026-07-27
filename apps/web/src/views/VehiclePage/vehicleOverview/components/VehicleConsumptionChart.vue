@@ -24,6 +24,7 @@ const {
   data: chartData,
   isLoading,
   isError,
+  isFetching,
   refetch,
 } = useVehicleConsumptionChart(currentVehicleId, chartFilter);
 
@@ -98,14 +99,17 @@ const countFilter = computed<number | undefined>({
         <ConsumptionChart :chart-data="chartData" />
 
         <Transition name="fade">
-          <div v-if="isLoading" class="bg-card/30 absolute inset-0 z-10 grid place-items-center">
+          <div
+            v-if="isLoading || isFetching"
+            class="bg-card/30 absolute inset-0 z-10 grid place-items-center"
+          >
             <span class="text-muted-foreground animate-pulse"> <Spinner class="size-12" /> </span>
           </div>
           <FetchError
             v-else-if="isError"
             title="Failed to load consumption data"
             :refetch="refetch"
-            :isFetching="isLoading"
+            :isFetching="isFetching"
             class="bg-background/80 absolute inset-0 z-10"
           />
           <Empty

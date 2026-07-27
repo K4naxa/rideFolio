@@ -58,9 +58,13 @@ export function useVehicleConsumptionChart(
   filter: MaybeRef<ConsumptionChartFilterValues>,
 ) {
   return useQuery({
-    queryKey: computed(() => queryKeys.vehicles.consumptionChart(handleEmpty(vehicleId), unref(filter))),
+    queryKey: computed(() =>
+      queryKeys.vehicles.consumptionChart(handleEmpty(vehicleId), unref(filter)),
+    ),
     queryFn: async () => {
-      return await fetchApi<ConsumptionChartValue[]>(`/refills/chart/${unref(vehicleId)}`, { params: unref(filter) });
+      return await fetchApi<ConsumptionChartValue[]>(`/refills/chart/${unref(vehicleId)}`, {
+        params: unref(filter),
+      });
     },
     enabled: computed(() => !!unref(vehicleId) && !!unref(filter)),
     placeholderData: (prev) => prev,
