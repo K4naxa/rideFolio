@@ -90,7 +90,13 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 
         <FormError :message="authError" v-if="authError" />
 
-        <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
+        <UForm
+          ref="form"
+          :schema="refinedSchema"
+          :state="formState"
+          @submit="onSubmitForm"
+          class="w-full space-y-5"
+        >
           <UFormField name="email" label="Email">
             <UInput
               v-model="formState.email"
@@ -134,6 +140,8 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
             type="submit"
             class="w-full justify-center"
             size="lg"
+            variant="solid"
+            color="primary"
             label="Register"
             loading-auto
             data-testid="submit"
@@ -147,7 +155,8 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
         class="text-muted-foreground [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
-        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+        <RouterLink to="/terms">Terms of Service</RouterLink> and
+        <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </div>
   </main>
