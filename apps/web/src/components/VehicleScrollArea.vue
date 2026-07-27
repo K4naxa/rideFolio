@@ -1,12 +1,13 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
+import { useScrollShadow } from "@nuxt/ui/composables";
+
 import { useModalStore } from "@/stores/modal";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import Label from "@/components/ui/label/Label.vue";
 import { cn } from "@/lib/utils.ts";
-import { useTemplateRef } from "vue";
-import { useScrollShadow } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 
 const { data: vehicles } = useVehiclesAll();
 const modalStore = useModalStore();
@@ -23,58 +24,104 @@ const wrapperEL = useTemplateRef("wrapper");
 const { style } = useScrollShadow(wrapperEL, {
   orientation: "horizontal",
 });
+
+function specLine(data: { year?: number | null; make?: string | null; model?: string | null }) {
+  return [data.year, data.make, data.model].filter(Boolean).join(" · ");
+}
+
+const GLASS_CHIP =
+  "bg-ash-50/60 dark:bg-ash-950/60 text-highlighted border-default border backdrop-blur-md";
+
+const { canCreateVehicle } = useCurrentUser();
 </script>
 
 <template>
   <nav
     ref="wrapper"
     v-if="vehicles?.length"
-    class="scrollbar-macos -mx-4 flex gap-4 overflow-x-auto px-4 py-0.5 sm:-mx-6 sm:px-6 md:gap-6"
+    class="scrollbar-macos -mx-4 flex gap-4 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:gap-6"
     :style="style"
   >
+    <!--
+      The card *is* the photo. Everything readable sits on the same scrim the
+      hero uses, which fades to the page colour at the bottom edge — so the name
+      and spec line stay legible over a bright engine bay or a night shot alike,
+      in either theme, without dimming the picture itself.
+    -->
     <RouterLink
       :to="'/vehicles/' + vehicle.vehicleData.id"
       v-for="vehicle in vehicles"
       :key="vehicle.vehicleData.id"
       :class="
         cn(
-          'group bg-background hover:bg-muted/50 focus-visible:ring-ring/50 transition-[size, shadow] flex aspect-4/3 shrink-0 cursor-pointer flex-col overflow-hidden rounded border duration-200 outline-none hover:shadow-md focus-visible:ring-[3px]',
-          props.size === 'sm' && 'w-16',
-          props.size === 'md' && 'w-42',
-          props.size === 'lg' && 'h-48 lg:h-68',
+          'group border-default focus-visible:ring-ring/50 relative flex  shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border transition-shadow duration-200 outline-none hover:shadow-md focus-visible:ring-[3px] aspect-video',
+          props.size === 'sm' && 'w-40',
+          props.size === 'md' && 'w-56',
+          props.size === 'lg' && 'w-64 sm:w-75',
           props.class,
         )
       "
     >
-      <!-- Vehicle image / type icon -->
       <VehicleAvatar
         :image="vehicle.vehicleData.image"
         :type="vehicle.vehicleData.type.code"
         hover-effect
-        class="relative h-3/4 overflow-hidden rounded-b-none"
+        class="absolute inset-0 rounded-none"
       />
+      <div aria-hidden="true" class="hero-scrim absolute inset-0" />
 
-      <!-- text -->
-      <div class="flex h-fit gap-2 p-2 md:p-4">
-        <div class="flex flex-1 flex-col items-center justify-center truncate overflow-hidden">
-          <div class="relative flex w-full items-center justify-between">
-            <Label class="text-foreground block w-full truncate text-base leading-tight">
-              {{ vehicle.vehicleData.name }}
-            </Label>
-          </div>
-          <span
-            v-if="vehicle.vehicleData.make && vehicle.vehicleData.model"
-            class="text-muted-foreground w-full truncate text-sm leading-tight"
-          >
-            {{ vehicle.vehicleData.make }} • {{ vehicle.vehicleData.model }}
-          </span>
-        </div>
-        <div class="flex items-start gap-1">
-          <UBadge v-if="vehicle.isOwnerUser" variant="soft" color="neutral" :icon="AppIcons.user"> Private</UBadge>
-          <UBadge v-else variant="subtle" :icon="AppIcons.users"> {{ vehicle.group?.name }}</UBadge>
-        </div>
+      <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+        <UBadge v-if="vehicle.vehicleData.licensePlate" :class="GLASS_CHIP">
+          {{ vehicle.vehicleData.licensePlate }}
+        </UBadge>
+        <UBadge
+          v-if="vehicle.isOwnerUser"
+          :icon="AppIcons.user"
+          :class="cn('ml-auto', GLASS_CHIP)"
+          aria-label="Private vehicle"
+        />
+        <UBadge v-else :icon="AppIcons.users" :class="cn('ml-auto truncate', GLASS_CHIP)">
+          {{ vehicle.group?.name }}
+        </UBadge>
+      </div>
+
+      <div class="relative flex flex-col gap-1 p-3">
+        <span
+          class="hero-text-glow text-highlighted truncate text-base leading-tight font-semibold"
+        >
+          {{ vehicle.vehicleData.name }}
+        </span>
+        <span
+          v-if="specLine(vehicle.vehicleData)"
+          class="hero-text-glow text-toned truncate font-mono text-xs leading-none"
+        >
+          {{ specLine(vehicle.vehicleData) }}
+        </span>
       </div>
     </RouterLink>
+
+    <!-- Trailing add tile — the scroller's own "one more vehicle" affordance. -->
+    <button
+      type="button"
+      :disabled="!canCreateVehicle"
+      :class="
+        cn(
+          'border-default text-dimmed disabled:cursor-not-allowed hover:border-accented hover:text-default focus-visible:ring-ring/50 flex aspect-3/2 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed transition-colors outline-none focus-visible:ring-[3px]',
+          props.size === 'sm' && 'w-24',
+          props.size === 'md' && 'w-32',
+          props.size === 'lg' && 'w-36',
+        )
+      "
+      @click="openCreateVehicleModal"
+    >
+      <section v-if="canCreateVehicle">
+        <UIcon name="i-lucide-plus" class="size-5" /> <AppMonoLabel>Add</AppMonoLabel>
+      </section>
+      <section v-else>
+        <UIcon name="i-lucide-lock" class="size-5 mx-auto mb-2" />
+        <span class="muted text-sm leading-0.5t">Upgrade to create more vehicles</span>
+      </section>
+    </button>
   </nav>
   <UEmpty
     v-else
