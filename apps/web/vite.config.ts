@@ -29,7 +29,7 @@ export default defineConfig({
           info: "ash",
         },
         container: {
-          base: "max-w-370 p-4 sm:p-6 lg:p-8",
+          base: "max-w-370 w-full mx-auto px-4 sm:px-6 lg:px-6",
         },
 
         formField: {
