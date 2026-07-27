@@ -1,46 +1,4 @@
 <script setup lang="ts">
-/**
- * VehicleHero — the vehicle's identity banner.
- *
- * Follows canvas 2a ("Dossier + full-bleed hero") from the Claude Design
- * project. The photo *is* the hero now: one full-bleed image, an ink scrim,
- * and the vehicle's identity written over the bottom of it. The inset
- * thumbnail that used to overlap the banner is gone — it showed the same
- * picture a second time, smaller.
- *
- * The row of make/model/year/license/VIN badges is gone too. Canvas 2a splits
- * that ledger three ways: the plate becomes the identity anchor (a bone chip
- * above the name), the readable spec collapses into one subtitle line, and the
- * mono data — odometer, VIN — moves to a cluster on the right. The complete
- * record still lives in the vehicle details dialog.
- *
- * HOW THE SCRIM AND THE TEXT STAY IN STEP
- * The scrim is not ink — it is `--ui-bg` at varying alpha (see `hero-scrim` in
- * main.css). Ink on the dark page, paper on the light one. That is the rule
- * the LightTheme canvas is really following: the veil carries the mode's
- * ground, so the identity written over it is the mode's ink.
- *
- * Which means everything below uses ordinary theme tokens — `text-highlighted`
- * / `text-toned` / `text-muted` — and lands on the canvas's exact values in
- * both modes. An earlier revision used the static ramp (`text-white`,
- * `text-ash-300`) because the scrim was hard-coded ink; with a themed scrim
- * that ramp is what breaks, washing near-white text onto a paper wash.
- *
- * HOW LITTLE OF THE PHOTO THIS COSTS
- * Legibility is spread across three weak layers rather than one strong one,
- * because a single layer strong enough to work alone hides the picture:
- *
- *   1. `hero-scrim` — eased, bottom-only, invisible for the top half.
- *   2. `hero-text-glow` — a --ui-bg halo on the identity text, so the scrim
- *      underneath it does not have to reach full strength.
- *   3. the controls trigger's own `backdrop-blur` — what fights letterforms is
- *      detail under them, not average brightness, so blurring the few hundred
- *      pixels behind that one chip does more for it than darkening the entire
- *      top of the frame did. It is also why there is no top scrim any more:
- *      that veil existed to protect a single button, and on mobile — where
- *      MobileHeader owns the controls and nothing sits over the photo at all —
- *      it was covering half the image to protect nothing.
- */
 import { computed } from "vue";
 
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
@@ -54,11 +12,6 @@ const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
 
 const vehicleData = computed(() => currentVehicle.value?.vehicleData);
 
-/**
- * The design's one-line spec: "2018 · Volvo · V60". Missing pieces drop out
- * rather than leaving a dangling separator, so a half-filled vehicle still
- * reads as a sentence instead of a form with holes in it.
- */
 const specLine = computed(() => {
   if (!vehicleData.value) return "";
   const { year, make, model } = vehicleData.value;
