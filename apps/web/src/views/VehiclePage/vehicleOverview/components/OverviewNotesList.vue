@@ -39,6 +39,7 @@ const isMobile = useIsMobile();
       <div class="ml-auto flex items-center gap-2">
         <UButton
           label="All notes"
+          :to="currentVehicleId ? `/vehicles/${currentVehicleId}/notes` : '/notes'"
           :trailing-icon="AppIcons.chevronRight"
           :variant="isMobile ? 'link' : 'outline'"
           class="uppercase font-mono px3.5 rounded-md"
