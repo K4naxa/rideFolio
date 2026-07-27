@@ -44,7 +44,7 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
       </nav>
     </UContainer>
     <!-- Vehicle pages -->
-    <UContainer class="flex flex-1 flex-col">
+    <UContainer class="flex flex-1 flex-col py-4 sm:py-6">
       <RouterView />
     </UContainer>
   </div>

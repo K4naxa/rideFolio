@@ -40,7 +40,7 @@ const TABS = computed<NavigationMenuItem[]>(() => {
     canvas wants it sitting on the row's own hairline at 2px, which is what the
     `after:` overrides below do.
   -->
-  <UDashboardToolbar class="-mx-4 sm:-mx-8 hidden md:block">
+  <UDashboardToolbar class="-mx-4 sm:-mx-6 hidden md:block">
     <UNavigationMenu
       :items="TABS"
       color="neutral"
@@ -64,7 +64,7 @@ const TABS = computed<NavigationMenuItem[]>(() => {
   -->
   <ScrollableNav
     aria-label="Vehicle sections"
-    class="scrollbar-none flex gap-2 overflow-x-auto py-2 md:hidden"
+    class="scrollbar-none flex gap-2 overflow-x-auto pt-4 md:hidden"
   >
     <UButton
       v-for="tab in TABS"
