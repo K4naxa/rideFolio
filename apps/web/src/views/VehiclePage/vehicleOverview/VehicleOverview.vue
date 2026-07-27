@@ -9,12 +9,10 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 const { currentVehicleId } = useCurrentVehicle();
 </script>
 <template>
-  <div class="gaps-lg mb-12 flex w-full flex-col">
+  <div class="gaps-md mb-12 flex w-full flex-col">
     <!-- First row -->
 
-    <div class="flex h-60 min-h-0 w-full md:h-80">
-      <VehicleConsumptionChart />
-    </div>
+    <VehicleConsumptionChart />
 
     <!-- second row -->
     <div class="gaps-lg grid min-h-0 w-full xl:grid-cols-2">
