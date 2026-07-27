@@ -36,10 +36,9 @@ function handleClose() {
       size="xl"
       variant="link"
       color="neutral"
-      class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide"
+      class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-center tracking-wide"
     >
-      <Icon name="user" class="size-6" />
-      <span>Me</span>
+      <AppMonoLabel>Me</AppMonoLabel>
     </UButton>
 
     <template #header>
@@ -67,7 +66,11 @@ function handleClose() {
 
       <!-- Workspace -->
       <div>
-        <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Workspace</p>
+        <p
+          class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase"
+        >
+          Workspace
+        </p>
         <nav class="flex flex-col divide-y rounded border">
           <UButton
             variant="link"
@@ -99,7 +102,11 @@ function handleClose() {
 
       <!-- Account -->
       <div>
-        <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Account</p>
+        <p
+          class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase"
+        >
+          Account
+        </p>
         <nav class="flex flex-col divide-y rounded border">
           <UButton
             variant="link"

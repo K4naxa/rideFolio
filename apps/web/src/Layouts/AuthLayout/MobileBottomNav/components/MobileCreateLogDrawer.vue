@@ -17,7 +17,7 @@ const isOpen = ref(false);
     <DrawerTrigger asChild>
       <button
         aria-label="Create new"
-        class="bg-primary mx-auto flex size-11 items-center justify-center rounded-full shadow-lg transition-transform duration-100 active:scale-95"
+        class="bg-primary mx-auto flex size-12 items-center justify-center rounded-full shadow-lg transition-transform duration-100 active:scale-95"
       >
         <Icon name="plus" class="text-primary-foreground size-6" />
       </button>

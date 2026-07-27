@@ -1,50 +1,52 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { RouteIcon } from "@lucide/vue";
-
 import MobileCreateLogDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileCreateLogDrawer.vue";
 import MobileVehiclesDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileVehiclesDrawer.vue";
 import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
-
-const isMobile = useIsMobile();
 </script>
 
 <template>
-  <section v-if="isMobile">
-    <div class="grid grid-cols-5 items-center border-t px-1 pt-1">
+  <UContainer class="flex gap-4 items-center">
+    <div
+      class="grid grid-cols-4 items-center border backdrop-blur-xl bg-elevated/50 h-fit flex-1 rounded-full px-3 py-2.5"
+    >
       <!-- Dashboard -->
       <UButton
         variant="link"
         color="neutral"
-        activeColor="primary"
+        exact
         to="/dashboard"
-        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
+        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 font-medium tracking-wide transition-colors duration-100"
+        active-class="text-brand"
+        inactive-class="text-dimmed"
       >
-        <Icon name="home" class="size-6" />
-        <span>Dashboard</span>
+        <!--        <Icon name="home" class="size-6" />-->
+        <AppMonoLabel class="text-current">Home</AppMonoLabel>
+      </UButton>
+
+      <UButton
+        variant="link"
+        color="neutral"
+        exact
+        to="/timeline"
+        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 font-medium tracking-wide transition-colors duration-100"
+        active-class="text-brand"
+        inactive-class="text-dimmed"
+      >
+        <!--        <RouteIcon class="size-6" />-->
+        <AppMonoLabel class="text-current">Timeline</AppMonoLabel>
       </UButton>
 
       <!-- Vehicles Drawer -->
       <MobileVehiclesDrawer />
 
       <!-- Create Action Drawer — centre FAB -->
-      <MobileCreateLogDrawer />
 
       <!-- Timeline -->
-      <UButton
-        variant="link"
-        color="neutral"
-        activeColor="primary"
-        to="/timeline"
-        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
-      >
-        <RouteIcon class="size-6" />
-        <span>Timeline</span>
-      </UButton>
 
       <!-- Profile Drawer -->
       <MobileProfileMenuDrawer />
     </div>
-  </section>
+
+    <MobileCreateLogDrawer />
+  </UContainer>
 </template>

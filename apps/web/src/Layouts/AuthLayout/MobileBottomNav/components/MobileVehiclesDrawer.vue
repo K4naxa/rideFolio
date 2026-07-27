@@ -11,7 +11,14 @@ import { useToast } from "@nuxt/ui/composables";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import { cn } from "@/lib/utils.ts";
 import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useRoute } from "vue-router";
@@ -40,7 +47,9 @@ function handleCreateVehicleClick() {
   isOpen.value = false;
 }
 
-const isVehiclePage = computed(() => route.matched.some((route) => route.name === "vehicle-layout"));
+const isVehiclePage = computed(() =>
+  route.matched.some((route) => route.name === "vehicle-layout"),
+);
 </script>
 
 <template>
@@ -53,8 +62,7 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
         :active="isVehiclePage"
         class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
       >
-        <Icon name="carFront" class="size-6" />
-        <span>Vehicles</span>
+        <AppMonoLabel :class="isVehiclePage ? 'text-brand' : ''">Garage</AppMonoLabel>
       </UButton>
     </DrawerTrigger>
     <DrawerContent dismissFromPill>
