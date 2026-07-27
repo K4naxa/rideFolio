@@ -58,16 +58,18 @@ test.describe("Create vehicle", () => {
     const hero = page.locator('[data-testid="vehicle-hero"]');
     await expect(hero).toBeVisible();
 
-    // validate that data survived the round-trip
-    await expect(hero.getByText("Test vehicle")).toBeVisible();
+    // validate that data survived the round-trip.
+    // The name appears twice — in the hero breadcrumb and in the heading.
+    await expect(hero.getByText("Test vehicle").first()).toBeVisible();
     await expect(hero.getByText("Audi")).toBeVisible();
     await expect(hero.getByText("R8")).toBeVisible();
     await expect(hero.getByText("2022")).toBeVisible();
     await expect(hero.getByText("JKAVN2C1XCA049464")).toBeVisible();
     await expect(hero.getByText("8PXZ551")).toBeVisible();
 
-    // vehicle image is visible
-    await expect(hero.getByRole("img", { name: "vehicle-image.jpg" }).nth(1)).toBeVisible();
+    // vehicle image is visible. The hero renders it once, full-bleed — it used
+    // to also repeat as an inset thumbnail, which the design removed.
+    await expect(hero.getByRole("img", { name: "vehicle-image.jpg" }).first()).toBeVisible();
   });
 });
 
@@ -84,7 +86,7 @@ test.describe("Edit vehicle", () => {
 
     // Validate that the vehicle name is correct
     const vehicleHero = page.getByTestId("vehicle-hero");
-    await expect(vehicleHero.getByText(vehicle.name)).toBeVisible();
+    await expect(vehicleHero.getByText(vehicle.name).first()).toBeVisible();
     await expect(vehicleHero.getByText(vehicle.licensePlate!)).toBeVisible();
     await expect(vehicleHero.getByText(vehicle.make!)).toBeVisible();
     await expect(vehicleHero.getByText(vehicle.model!)).toBeVisible();

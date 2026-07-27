@@ -68,7 +68,7 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
 </script>
 
 <template>
-  <USidebar v-if="!isMobile" :ui="{ root: 'w-63' }">
+  <USidebar v-if="!isMobile">
     <template #default>
       <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-2.5">
