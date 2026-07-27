@@ -1,15 +1,12 @@
 <script lang="ts" setup>
-import Icon from "@/components/icons/Icon.vue";
 import NoteItem from "@/components/notes/NoteItem.vue";
-import Button from "@/components/ui/button/Button.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useVehicleNotes } from "@/lib/queries/notes/note-queries";
 import { useModalStore } from "@/stores/modal";
 import type { Note } from "@repo/validation";
-import { RouterLink } from "vue-router";
-import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
+
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
