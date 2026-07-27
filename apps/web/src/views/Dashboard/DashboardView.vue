@@ -12,7 +12,7 @@ import TodoPreviewSection from "@/features/todos/components/TodoPreviewSection.v
 <template>
   <MobileHeader title="Dashboard" show-notifications />
 
-  <UContainer class="gaps-lg flex flex-col">
+  <UContainer class="gaps-md flex flex-col">
     <VehicleScrollArea size="lg" />
 
     <!-- Main 2-col grid -->
