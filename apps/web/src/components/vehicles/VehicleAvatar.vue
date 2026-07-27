@@ -21,7 +21,6 @@ const props = defineProps<{
   /** Drives the glyph shown over the hatch. Pass `null` for bare texture. */
   type: string | null | undefined;
   alt?: string;
-  imgShadow?: boolean;
   class?: string;
   hoverEffect?: boolean;
 }>();
@@ -38,13 +37,19 @@ const imageClass = computed(() =>
   <!-- `bg-muted` is the base *while an image loads* — the <img> fades in from
        opacity 0, so without it a transparent gap shows through. The hatch
        fallback is opaque and covers it whenever there is no image at all. -->
-  <div :class="cn('bg-muted group relative h-full w-full overflow-hidden rounded', props.class)">
+  <div
+    :class="
+      cn('bg-muted group relative h-full w-full overflow-hidden rounded @container', props.class)
+    "
+  >
     <Image :image="props.image" :src="props.src" :alt="props.alt" :class="imageClass">
       <template #fallback>
-        <VehicleTypeIcon v-if="props.type" :type="props.type" class="text-dimmed size-1/2" />
+        <VehicleTypeIcon
+          v-if="props.type"
+          :type="props.type"
+          class="text-dimmed size-1/2 @md:size-1/3"
+        />
       </template>
     </Image>
-
-    <div v-if="props.imgShadow" class="iconBackground absolute inset-x-0 bottom-0 h-1/4" />
   </div>
 </template>
