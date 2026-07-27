@@ -40,19 +40,20 @@ const TABS = computed<NavigationMenuItem[]>(() => {
     canvas wants it sitting on the row's own hairline at 2px, which is what the
     `after:` overrides below do.
   -->
-  <UNavigationMenu
-    :items="TABS"
-    orientation="horizontal"
-    variant="link"
-    highlight
-    highlight-color="primary"
-    class="hidden md:flex"
-    :ui="{
-      root: 'border-default w-full border-b',
-      list: 'gap-1.5',
-      link: '  after:inset-x-0  after:h-0.5 ',
-    }"
-  />
+  <UDashboardToolbar class="-mx-4 sm:-mx-8 hidden md:block">
+    <UNavigationMenu
+      :items="TABS"
+      orientation="horizontal"
+      variant="link"
+      highlight
+      highlight-color="primary"
+      class=""
+      :ui="{
+        list: 'gap-1.5',
+        link: 'after:inset-x-0  after:h-0.5',
+      }"
+    />
+  </UDashboardToolbar>
 
   <!--
     Mobile — scrolling pills. `activeVariant` / `activeColor` let one UButton
