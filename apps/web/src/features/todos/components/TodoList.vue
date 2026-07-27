@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { BaseTodo } from "@repo/validation";
 import { useTemplateRef } from "vue";
-import TodoItem from "@/features/todos/components/TodoItem.vue";
 import { useScrollShadow } from "@nuxt/ui/composables";
 import { useIntersectionObserver } from "@vueuse/core";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { formatDate } from "@/lib/utils.ts";
+import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
+import { useModalStore } from "@/stores/modal.ts";
 
 const props = defineProps<{
   todos: BaseTodo[];
@@ -16,10 +18,18 @@ const props = defineProps<{
 }>();
 const emit = defineEmits(["loadMore"]);
 
+const { mutate: toggleTodo } = useTodoToggle();
+
+const modalStore = useModalStore();
+function openTodoDetails(todoId: string) {
+  modalStore.onOpen("todoDetails", todoId);
+}
+
 const wrapperEl = useTemplateRef("wrapper");
 const { style } = useScrollShadow(wrapperEl);
 
 const sentinelEl = useTemplateRef("sentinel");
+const isMobile = useIsMobile();
 
 useIntersectionObserver(
   sentinelEl,
@@ -33,37 +43,66 @@ useIntersectionObserver(
     root: wrapperEl,
   },
 );
-
-const isMobile = useIsMobile();
 </script>
 
 <template>
-  <div class="flex">
-    <div ref="wrapper" class="scrollbar-thin relative flex flex-1 flex-col overflow-y-auto" :style="style">
-      <Transition name="fade">
-        <ul :key="groupKey" class="divide-border divide-y">
-          <TransitionGroup name="list" :appear="false">
-            <TodoItem
-              v-for="todo in props.todos"
-              :todo="todo"
-              :key="todo.id"
-              :showVehicleName="showVehicleName"
-              collapsible
-            />
-          </TransitionGroup>
-        </ul>
-      </Transition>
+  <!--
+    This element is both the flex child and the scroll container: `min-h-0`
+    defeats the flex `min-height: auto` floor so it can shrink to the parent's
+    height, which is what gives it something to scroll.
 
-      <!-- real element to observe, outside the TransitionGroup -->
-      <div v-if="canLoadMore" ref="sentinel" class="flex justify-center">
-        <UButton
-          variant="link"
-          color="neutral"
-          class="w-full justify-center text-center"
-          label="Show more"
-          @click="emit('loadMore')"
-        />
-      </div>
+    `scrollbar-gutter: stable` reserves the bar's width up front so rows don't
+    jump sideways the moment "Show more" makes the list overflow. The consumer
+    owns the gutter's position — see TodoPreviewSection.
+  -->
+  <div
+    ref="wrapper"
+    class="scrollbar-thin relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]"
+    :style="style"
+  >
+    <Transition name="fade">
+      <ul :key="groupKey" class="space-y-2">
+        <TransitionGroup name="list" :appear="false">
+          <li
+            v-for="todo in props.todos"
+            :key="todo.id"
+            data-testid="todoItem"
+            class="flex gap-2.5 cursor-pointer hover:text-brand group items-center"
+            @click="openTodoDetails(todo.id)"
+          >
+            <UCheckbox
+              @click.stop
+              :default-value="todo.isCompleted"
+              size="xl"
+              class="group-hover:border-brand!"
+              @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"
+            />
+
+            <span class="hover:text-brand text-sm">
+              {{ todo.title }}
+            </span>
+
+            <SectionHeader
+              v-if="todo.dueDate"
+              class="mono-data ml-auto"
+              :class="todo.dueDate.overdue || todo.dueOdometer?.overdue ? 'text-error ' : ''"
+            >
+              {{ formatDate(todo.dueDate.date) }}
+            </SectionHeader>
+          </li>
+        </TransitionGroup>
+      </ul>
+    </Transition>
+
+    <!-- real element to observe, outside the TransitionGroup -->
+    <div v-if="canLoadMore" ref="sentinel" class="flex shrink-0 justify-center">
+      <UButton
+        variant="link"
+        color="neutral"
+        class="w-full justify-center text-center"
+        label="Show more"
+        @click="emit('loadMore')"
+      />
     </div>
   </div>
 </template>

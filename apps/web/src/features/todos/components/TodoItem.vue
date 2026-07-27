@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { BaseTodo } from "@repo/validation";
-import { useTimeAgo } from "@vueuse/core";
 import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { useGetVehicleInfo } from "@/lib/composables/useVehicles.ts";
 import { cn } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import { computed, ref } from "vue";
+import { ref } from "vue";
+import { useTodoDueFormatting } from "@/features/todos/composables/useTodoDueFormatting.ts";
 
 const props = defineProps<{
   todo: BaseTodo;
@@ -24,21 +24,7 @@ function openTodoDetails() {
 
 const { getVehicleName } = useGetVehicleInfo();
 
-const isOverdue = computed(() => {
-  if (props.todo.isCompleted) return false;
-  return Boolean(props.todo.dueDate?.overdue || props.todo.dueOdometer?.overdue);
-});
-
-const dueDateAgo = computed(() => {
-  if (!props.todo.dueDate?.date) return null;
-  return useTimeAgo(new Date(props.todo.dueDate.date));
-});
-
-const odometerText = computed(() => {
-  if (!props.todo.dueOdometer?.value) return null;
-  const { overdue, remaining, unit } = props.todo.dueOdometer;
-  return overdue ? `${remaining ? Math.abs(remaining) : "—"} ${unit} ago` : `in ${remaining} ${unit}`;
-});
+const { isOverdue, dueDateAgo, odometerText } = useTodoDueFormatting(props.todo);
 </script>
 
 <template>
@@ -93,7 +79,9 @@ const odometerText = computed(() => {
           class="min-h-0 overflow-hidden transition-opacity duration-200"
           :class="cn(showDescription ? 'opacity-100' : 'opacity-0')"
         >
-          <p class="text-muted-foreground text-sm" :aria-hidden="!showDescription">{{ todo.description }}</p>
+          <p class="text-muted-foreground text-sm" :aria-hidden="!showDescription">
+            {{ todo.description }}
+          </p>
         </div>
       </div>
 
