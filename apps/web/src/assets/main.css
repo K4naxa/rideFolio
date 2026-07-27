@@ -417,13 +417,20 @@ img {
   --hatch-angle: 135deg;
   --hatch-fg: var(--ui-bg-accented);
   --hatch-bg: var(--ui-bg-elevated);
+  --hatch-size: 5px;
 
   background-image: repeating-linear-gradient(
     var(--hatch-angle),
-    var(--hatch-fg) 0 5px,
-    var(--hatch-bg) 5px 10px
+    var(--hatch-fg) 0 var(--hatch-size),
+    var(--hatch-bg) var(--hatch-size) calc(var(--hatch-size) * 2)
   );
+
+  @container (min-width: 720px) {
+    --hatch-size: 11px;
+  }
 }
+
+
 
 /* Layout */
 
