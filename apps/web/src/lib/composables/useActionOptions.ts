@@ -17,9 +17,9 @@ export function useActionOptions() {
 
   const actionOptions = computed<ActionOption[]>(() => [
     {
-      label: "Refill",
+      label: "Fuel refill",
       description: "Log a fuel refill",
-      icon: "refill",
+      icon: "droplets",
       onClick: () => modalStore.onOpen("createRefill"),
       iconBg: "bg-refill/10",
       iconColor: "text-refill",
