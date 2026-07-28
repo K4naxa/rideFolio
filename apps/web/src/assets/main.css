@@ -524,9 +524,7 @@ img {
 @utility bottom-safe-area {
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
 
-  @media (min-width: 640px) {
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem);
-  }
+
 }
 
 @utility drawer-max-h {
