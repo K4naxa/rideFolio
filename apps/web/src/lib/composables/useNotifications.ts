@@ -10,10 +10,15 @@ export function useNotifications() {
     () => notifications.value?.some((notification) => !notification.isRead) ?? false,
   );
 
+  const unreadNotificationCount = computed(
+    () => notifications.value?.filter((notification) => !notification.isRead) ?? 0,
+  );
+
   return {
     isOpen,
     notifications,
     isLoadingNotifications,
     hasUnreadNotifications,
+    unreadNotificationCount,
   };
 }
