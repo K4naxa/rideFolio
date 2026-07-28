@@ -43,7 +43,7 @@ export default defineConfig({
 
         badge: {
           slots: {
-            base: "font-mono uppercase tracking-widest rounded-sm",
+            base: "font-mono tracking-widest rounded-sm",
           },
           defaultVariants: {
             size: "sm",
@@ -125,9 +125,9 @@ export default defineConfig({
 
         avatar: {
           slots: {
-            root: "rounded-[30%]",
-            image: "rounded-[30%]",
-            fallback: "font-mono",
+            root: "rounded-full overflow-hidden",
+            image: "rounded-full",
+            fallback: "font-mono uppercase font-medium",
           },
         },
 
@@ -276,7 +276,8 @@ export default defineConfig({
         },
         drawer: {
           slots: {
-            content: "bottom-safe-area drawer-max-h! rounded-t-2xl border-t border-default ring-0",
+            container: "bottom-safe-area",
+            content: "drawer-max-h! bg-panel rounded-t-2xl border-t border-default ring-0",
             overlay: "bg-black/50! backdrop-blur-sm fixed",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
