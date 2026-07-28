@@ -185,7 +185,7 @@ export default defineConfig({
         inputMenu: {
           slots: {
             base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-elevated ring-0",
+            content: "rounded-lg border border-default bg-panel ring-0",
           },
           defaultVariants: {
             size: "xl",
@@ -218,7 +218,7 @@ export default defineConfig({
         select: {
           slots: {
             base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-elevated ring-0",
+            content: "rounded-lg border border-default bg-panel ring-0",
           },
           defaultVariants: {
             size: "xl",
@@ -227,7 +227,7 @@ export default defineConfig({
         selectMenu: {
           slots: {
             base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-elevated ring-0",
+            content: "rounded-lg border border-default bg-panel ring-0",
           },
           defaultVariants: {
             size: "xl",
@@ -284,18 +284,18 @@ export default defineConfig({
         },
         popover: {
           slots: {
-            content: "rounded-lg bg-elevated border border-default  ring-0",
+            content: "rounded-lg bg-panel border border-default ring-0",
           },
         },
         tooltip: {
           slots: {
-            content: "rounded-md border border-default bg-elevated ring-0 text-xs",
+            content: "rounded-md border border-default bg-panel ring-0 text-xs",
             text: "text-highlighted",
           },
         },
         dropdownMenu: {
           slots: {
-            content: "rounded-lg border border-default bg-elevated ring-0",
+            content: "rounded-lg border border-default bg-panel ring-0",
             item: "rounded-md text-sm",
             label: "mono-label",
             separator: "bg-border",
@@ -303,7 +303,7 @@ export default defineConfig({
         },
         contextMenu: {
           slots: {
-            content: "rounded-lg border border-default bg-elevated ring-0",
+            content: "rounded-lg border border-default bg-panel ring-0",
             item: "rounded-md text-sm",
             label: "mono-label",
           },

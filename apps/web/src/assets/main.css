@@ -74,6 +74,7 @@
   --color-ash-700: #45423e;
   --color-ash-800: #2a2926; /* dark accented */
   --color-ash-900: #201f1e; /* dark card / elevated */
+  --color-ash-925: #1a1918; /* dark floating panel — between page and card */
   --color-ash-950: #11100f; /* dark page bg */
 
   /* Success — "sage" (#8FA98B in the design) */
@@ -117,6 +118,7 @@
   --ui-bg-muted: var(--color-ash-100);
   --ui-bg-elevated: #ffffff; /* cards */
   --ui-bg-accented: var(--color-ash-100); /* hover / fills */
+  --ui-bg-panel: var(--ui-bg-elevated); /* floating surfaces — same white as cards */
 
   --ui-text-highlighted: #171512;
   --ui-text: #2a2723;
@@ -142,6 +144,12 @@
   --ui-bg-elevated: var(--color-ash-900); /* #201F1E cards */
   --ui-bg-accented: var(--color-ash-800); /* #2A2926 hover */
 
+  /* Dark is the only mode where floating surfaces diverge from cards: Nuxt UI
+     collapses muted/elevated onto one value here, so overlays would either
+     disappear into the page (bg-default) or read as flat cards (bg-elevated).
+     #1A1918 is the design's own step between the two. */
+  --ui-bg-panel: var(--color-ash-925);
+
   --ui-text-highlighted: #f4f2ed;
   --ui-text: #dad7d1;
   --ui-text-toned: #b4b0a9;
@@ -153,11 +161,10 @@
   --ui-border-accented: color-mix(in srgb, #ffffff 16%, transparent);
 }
 
-/* `text-brand` — accent text. Tailwind resolves text-primary and bg-primary
-   from the same property, so accent text needs its own token. */
 
 @theme {
   --color-brand: var(--ui-primary-text);
+  --color-panel: var(--ui-bg-panel);
 }
 
 /* ── 4. Sizing, radii, motion ────────────────────────────────────────────────
