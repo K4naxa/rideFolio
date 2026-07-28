@@ -49,7 +49,7 @@ const greeting = computed(() => {
         <h1>{{ greeting }}</h1>
       </div>
 
-      <div class="min-w-0 flex-col hidden lg:flex">
+      <div class="gap-3 hidden lg:flex">
         <UButton
           :icon="AppIcons.plus"
           v-if="canCreateVehicle"
