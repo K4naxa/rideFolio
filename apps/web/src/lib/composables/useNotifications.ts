@@ -11,7 +11,7 @@ export function useNotifications() {
   );
 
   const unreadNotificationCount = computed(
-    () => notifications.value?.filter((notification) => !notification.isRead) ?? 0,
+    () => notifications.value?.filter((notification) => !notification.isRead).length ?? 0,
   );
 
   return {
