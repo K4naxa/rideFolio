@@ -25,7 +25,15 @@ import { useRoute } from "vue-router";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: vehicles, isLoading, isError } = useVehiclesAll();
-const { canCreateVehicle, entitlements } = useCurrentUser();
+const {
+  user,
+  canCreateVehicle,
+  entitlements,
+  usersOwnVehicles,
+  sharedVehicles,
+  sharedVehiclesCount,
+  ownVehiclesCount,
+} = useCurrentUser();
 
 const route = useRoute();
 const modalStore = useModalStore();
@@ -53,38 +61,29 @@ const isVehiclePage = computed(() =>
 </script>
 
 <template>
-  <Drawer v-model:open="isOpen" placement="bottom">
-    <DrawerTrigger asChild>
-      <UButton
-        variant="link"
-        color="neutral"
-        activeColor="primary"
-        :active="isVehiclePage"
-        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
-      >
-        <AppMonoLabel :class="isVehiclePage ? 'text-brand' : ''">Garage</AppMonoLabel>
-      </UButton>
-    </DrawerTrigger>
-    <DrawerContent dismissFromPill>
-      <DrawerHeader class="flex-row">
-        <div>
-          <DrawerTitle>Your Vehicles</DrawerTitle>
-          <DrawerDescription>Navigate to a vehicle page</DrawerDescription>
-        </div>
-        <div class="ml-auto flex items-center gap-2">
-          <span class="text-muted-foreground text-xs font-medium">
-            {{ entitlements?.usedVehicles }} / {{ entitlements?.maxVehicles }}
-          </span>
-          <UButton
-            variant="subtle"
-            :icon="AppIcons.plus"
-            :class="cn(!canCreateVehicle && 'opacity-50')"
-            @click="handleCreateVehicleClick"
-          />
-        </div>
-      </DrawerHeader>
+  <UDrawer
+    handleOnly
+    v-model:open="isOpen"
+    title="Garage"
+    :ui="{ footer: 'border-t -mx-4 px-4 pt-4' }"
+  >
+    <UButton
+      variant="link"
+      color="neutral"
+      activeColor="primary"
+      :active="isVehiclePage"
+      class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
+    >
+      <AppMonoLabel :class="isVehiclePage ? 'text-brand' : ''">Garage</AppMonoLabel>
+    </UButton>
 
-      <!-- Loading state -->
+    <template #actions>
+      <AppMonoLabel>
+        {{ ownVehiclesCount }} vehicles · {{ sharedVehiclesCount }} shared
+      </AppMonoLabel>
+    </template>
+
+    <template #body>
       <div v-if="isLoading" class="flex flex-col gap-2 px-2 pb-5">
         <div v-for="i in 3" :key="i" class="flex items-center gap-4 rounded p-1">
           <Skeleton class="aspect-video h-16 w-fit shrink-0 rounded-sm" />
@@ -131,25 +130,51 @@ const isVehiclePage = computed(() =>
       </Empty>
 
       <!-- Vehicle list -->
-      <div
-        v-else
-        class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pb-2"
-      >
-        <UButton
-          variant="ghost"
-          activeColor="primary"
-          color="neutral"
-          activeVariant="subtle"
-          v-for="vehicle in vehicles"
-          :key="vehicle.vehicleData.id"
-          :to="`/vehicles/${vehicle.vehicleData.id}`"
-          @click="isOpen = false"
-        >
-          <VehicleItem :vehicle="vehicle.vehicleData" />
-        </UButton>
+      <div v-else>
+        <section v-if="ownVehiclesCount > 0">
+          <section-header>Yours</section-header>
+          <ul>
+            <RouterLink
+              v-for="vehicle in usersOwnVehicles"
+              :key="vehicle.vehicleData.id"
+              :to="`/vehicles/${vehicle.vehicleData.id}`"
+              @click="isOpen = false"
+            >
+              <VehicleItem :vehicle="vehicle.vehicleData" />
+            </RouterLink>
+          </ul>
+        </section>
+
+        <section v-if="sharedVehicles.length > 0" class="mt-6">
+          <section-header>Shared with you</section-header>
+          <RouterLink
+            v-for="vehicle in sharedVehicles"
+            :key="vehicle.vehicleData.id"
+            :to="`/vehicles/${vehicle.vehicleData.id}`"
+            @click="isOpen = false"
+          >
+            <VehicleItem :vehicle="vehicle.vehicleData" />
+          </RouterLink>
+        </section>
       </div>
-    </DrawerContent>
-  </Drawer>
+    </template>
+
+    <template #footer>
+      <UButton
+        variant="solid"
+        :label="canCreateVehicle ? 'Add a vehicle' : 'Vehicle limit reached'"
+        :icon="canCreateVehicle ? 'i-lucide-plus' : 'i-lucide-alert-circle'"
+        :disabled="!canCreateVehicle"
+        class="justify-center"
+        color="primary"
+        size="xl"
+      />
+      <AppMonoLabel class="text-center">
+        {{ user?.subscriptionPlan.name }} · {{ entitlements?.usedVehicles }} of
+        {{ entitlements?.maxVehicles }} own vehicles used
+      </AppMonoLabel>
+    </template>
+  </UDrawer>
 </template>
 
 <style scoped></style>
