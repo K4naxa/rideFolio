@@ -7,7 +7,7 @@ import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/compon
 <template>
   <UContainer class="flex gap-4 items-center">
     <div
-      class="grid grid-cols-4 items-center border backdrop-blur-xl bg-elevated/50 h-fit flex-1 rounded-full px-3 py-2.5"
+      class="grid grid-cols-3 items-center border backdrop-blur-xl bg-elevated/50 h-fit flex-1 rounded-full px-3 py-2.5"
     >
       <!-- Dashboard -->
       <UButton
@@ -38,13 +38,6 @@ import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/compon
 
       <!-- Vehicles Drawer -->
       <MobileVehiclesDrawer />
-
-      <!-- Create Action Drawer — centre FAB -->
-
-      <!-- Timeline -->
-
-      <!-- Profile Drawer -->
-      <MobileProfileMenuDrawer />
     </div>
 
     <MobileCreateLogDrawer />

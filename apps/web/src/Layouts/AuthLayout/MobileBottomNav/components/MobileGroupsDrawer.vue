@@ -2,10 +2,17 @@
 import Icon from "@/components/icons/Icon.vue";
 import Button from "@/components/ui/button/Button.vue";
 import Skeleton from "@/components/ui/skeleton/Skeleton.vue";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { useGroupsAll } from "@/lib/queries/groups/group-queries";
 import { useModalStore } from "@/stores/modal";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: groups, isLoading, isError } = useGroupsAll();
@@ -21,19 +28,31 @@ function handleCreateGroupClick() {
 defineEmits<{
   (e: "navigation"): void;
 }>();
+
+const groupsDescription = computed(() =>
+  groups.value ? groups.value.map((group) => group.name).join(", ") : "Create your first group",
+);
 </script>
 
 <template>
   <Drawer v-model:open="isOpen" title="Your Groups" description="Collaborate with other people">
     <DrawerTrigger asChild>
-      <UButton
-        variant="link"
-        color="neutral"
-        label="Groups"
-        class="rounded-none px-3 py-2.5"
-        :leading-icon="AppIcons.users"
-        size="xl"
-      />
+      <li class="flex gap-4 items-center group py-3">
+        <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
+          <Icon name="users" class="text-toned" />
+        </div>
+        <div class="flex flex-col">
+          <span class="font-medium text-sm">Groups</span>
+          <span class="text-muted text-xs truncate">
+            {{ groupsDescription }}
+          </span>
+        </div>
+
+        <div class="flex gap-2.5 items-center ml-auto">
+          <span class="mono-data font-xs text-muted">{{ groups?.length ?? 0 }}</span>
+          <Icon name="chevronRight" class="text-muted" />
+        </div>
+      </li>
     </DrawerTrigger>
     <DrawerContent>
       <DrawerHeader>

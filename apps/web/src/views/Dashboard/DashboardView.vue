@@ -14,6 +14,7 @@ import { useModalStore } from "@/stores/modal";
 import { formatDate } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
 
 const { session } = useAuth();
 const { data: vehicles } = useVehiclesAll();
@@ -43,7 +44,7 @@ const greeting = computed(() => {
   <!--  <MobileHeader title="Dashboard" show-notifications />-->
 
   <UContainer class="gaps-md flex flex-col py-4 sm:py-6">
-    <header class="flex flex-wrap items-end justify-between gap-4">
+    <header class="flex flex-wrap items-center justify-between gap-4">
       <div class="flex min-w-0 flex-col">
         <AppMonoLabel>{{ today }}</AppMonoLabel>
         <h1>{{ greeting }}</h1>
@@ -63,6 +64,8 @@ const greeting = computed(() => {
 
         <SidebarCreateLogPopover class="w-fit ml-auto text-sm" />
       </div>
+
+      <MobileProfileMenuDrawer class="block lg:hidden" />
     </header>
 
     <div class="flex flex-col gap-2">
