@@ -3,6 +3,14 @@ import { useThemeStore } from "@/stores/theme.ts";
 import { computed } from "vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
+const props = withDefaults(
+  defineProps<{
+    variant: "small" | "big";
+  }>(),
+  {
+    variant: "small",
+  },
+);
 const themeStore = useThemeStore();
 
 const active = computed({
@@ -13,19 +21,42 @@ const active = computed({
 const items = [
   {
     icon: AppIcons.lightMode,
+    label: "light",
     value: "light",
   },
   {
     icon: AppIcons.darkMode,
+    label: "dark",
     value: "dark",
   },
   {
     icon: AppIcons.systemMode,
+    label: "system",
     value: "system",
   },
 ];
 </script>
 
 <template>
-  <UTabs v-model="active" :content="false" size="xs" color="neutral" :items="items" />
+  <UTabs
+    v-if="props.variant === 'small'"
+    v-model="active"
+    :content="false"
+    size="xs"
+    color="neutral"
+    :items="items"
+  />
+  <UTabs
+    v-else
+    v-model="active"
+    :content="false"
+    color="neutral"
+    :items="items"
+    size="sm"
+    :ui="{
+      list: 'justify-around w-full',
+      trigger: 'grow flex-col gap-1 py-1',
+      label: 'text-2xs',
+    }"
+  />
 </template>
