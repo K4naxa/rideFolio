@@ -112,7 +112,7 @@ function handleClose() {
           </div>
 
           <div class="flex gap-2.5 items-center ml-auto">
-            <UBadge v-if="hasUnreadNotifications" class="mono-data font-xs text-muted">
+            <UBadge v-if="hasUnreadNotifications" variant="solid" color="primary">
               {{ unreadNotificationCount }}
             </UBadge>
             <Icon name="chevronRight" class="text-muted" />
