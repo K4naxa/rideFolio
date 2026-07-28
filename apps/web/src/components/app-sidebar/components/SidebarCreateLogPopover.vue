@@ -42,29 +42,28 @@ function choose(onClick: () => void) {
     />
 
     <template #content>
-      <div class="flex w-64 flex-col gap-0.5 p-2">
-        <AppMonoLabel class="px-2 pt-1 pb-2">New activity</AppMonoLabel>
-
-        <button
-          v-for="option in actionOptions"
-          :key="option.label"
-          type="button"
-          :data-cy="option.cypressDataAttr"
-          class="hover:bg-accent group focus-visible:ring-primary/50 flex items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-75 focus:outline-none focus-visible:ring-2"
-          @click="choose(option.onClick)"
-        >
-          <span
-            class="bg-accented group-hover:bg-elevated flex shrink-0 items-center justify-center rounded-md p-2"
+      <div class="flex w-64 flex-col gap-2 p-2">
+        <div class="flex flex-col gap-1">
+          <UButton
+            variant="ghost"
+            v-for="option in actionOptions"
+            :key="option.label"
+            type="button"
+            :data-cy="option.cypressDataAttr"
+            @click="choose(option.onClick)"
+            class="gap-3 h-10 hover:bg-sidebar-accent"
           >
-            <Icon :name="option.icon" class="text-toned size-4" />
-          </span>
-          <span class="flex min-w-0 flex-col gap-0.5">
-            <span class="text-highlighted text-sm leading-tight font-medium">
-              {{ option.label }}
+            <Icon :name="option.icon" class="text-toned size-4 group-hover:text-brand" />
+            <span class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-highlighted text-sm leading-tight font-medium">
+                {{ option.label }}
+              </span>
             </span>
-            <span class="text-dimmed text-sm leading-snug">{{ option.description }}</span>
-          </span>
-        </button>
+          </UButton>
+        </div>
+        <USeparator />
+
+        <AppMonoLabel class="px-2 text-2xs"> esc to close </AppMonoLabel>
       </div>
     </template>
   </UPopover>
