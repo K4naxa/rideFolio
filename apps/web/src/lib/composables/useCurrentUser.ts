@@ -8,12 +8,19 @@ export function useCurrentUser() {
   const { data: entitlements, isLoading: isLoadingEntitlements } = useUserEntitlementsQuery();
   const { data: vehicles } = useVehiclesAll();
 
-  const preferences = computed<TBasicProfile["preferences"] | undefined>(() => user.value?.preferences);
+  const preferences = computed<TBasicProfile["preferences"] | undefined>(
+    () => user.value?.preferences,
+  );
   const currencySymbol = computed(() =>
     preferences.value ? getCurrencySymbol(preferences.value.currency) : undefined,
   );
   const preferredVolumeUnit = computed(() => getVolumeUnit(preferences.value?.volumeUnit));
+
   const usersOwnVehicles = computed(() => vehicles.value?.filter((v) => v.isOwnerUser) || []);
+  const ownVehiclesCount = computed(() => usersOwnVehicles.value?.length || 0);
+
+  const sharedVehicles = computed(() => vehicles.value?.filter((v) => !v.isOwnerUser) || []);
+  const sharedVehiclesCount = computed(() => sharedVehicles.value.length || 0);
 
   const canCreateVehicle = computed(() => {
     if (!entitlements.value) return false;
@@ -29,7 +36,12 @@ export function useCurrentUser() {
     preferences,
     currencySymbol,
     preferredVolumeUnit,
+
     usersOwnVehicles,
+    ownVehiclesCount,
+
+    sharedVehicles,
+    sharedVehiclesCount,
 
     // Limits
     canCreateVehicle,
