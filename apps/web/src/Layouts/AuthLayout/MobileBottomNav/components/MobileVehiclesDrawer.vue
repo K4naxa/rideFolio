@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
-import DrawerHeader from "../../../../components/ui/drawer/DrawerHeader.vue";
 import Icon from "@/components/icons/Icon.vue";
-import DrawerDescription from "../../../../components/ui/drawer/DrawerDescription.vue";
-import DrawerTitle from "../../../../components/ui/drawer/DrawerTitle.vue";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { useModalStore } from "@/stores/modal.ts";
 import { useToast } from "@nuxt/ui/composables";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { cn } from "@/lib/utils.ts";
 import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
 import {
   Empty,

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import MobileCreateLogDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileCreateLogDrawer.vue";
 import MobileVehiclesDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileVehiclesDrawer.vue";
-import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
 </script>
 
 <template>
