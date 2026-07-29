@@ -61,18 +61,13 @@ const isVehiclePage = computed(() =>
 </script>
 
 <template>
-  <UDrawer
-    handleOnly
-    v-model:open="isOpen"
-    title="Garage"
-    :ui="{ footer: 'border-t -mx-4 px-4 pt-4' }"
-  >
+  <UDrawer handleOnly v-model:open="isOpen" title="Garage">
     <UButton
       variant="link"
       color="neutral"
       activeColor="primary"
       :active="isVehiclePage"
-      class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
+      class="flex flex-1 justify-center"
     >
       <AppMonoLabel :class="isVehiclePage ? 'text-brand' : ''">Garage</AppMonoLabel>
     </UButton>
