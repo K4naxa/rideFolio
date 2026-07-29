@@ -1,6 +1,6 @@
 import { useRoute } from "vue-router";
 import { computed } from "vue";
-import { useGroupsAll } from "@/lib/queries/groups/group-queries";
+import { useGroupSummaries } from "@/lib/queries/groups/group-queries";
 
 export function useCurrentGroup() {
   const route = useRoute();
@@ -13,12 +13,12 @@ export function useCurrentGroup() {
   // Check if there's an active vehicle
   const hasCurrentGroup = computed(() => !!currentGroupId.value);
 
-  // Get the full vehicle data from the accessible vehicles list
-  const { data: groups } = useGroupsAll();
+  // Resolve the group from the summaries list the shell already has cached
+  const { data: groups } = useGroupSummaries();
 
   const currentGroup = computed(() => {
     if (!currentGroupId.value || !groups.value) return null;
-    return groups.value.find((p) => p.id === currentGroupId.value);
+    return groups.value.find((group) => group.id === currentGroupId.value);
   });
 
   const currentGroupName = computed(() => currentGroup.value?.name);

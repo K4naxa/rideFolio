@@ -5,8 +5,8 @@ import { computed, ref } from "vue";
 import GroupManagementDropdown from "./components/GroupManagementDropdown.vue";
 import Icon from "@/components/icons/Icon.vue";
 import {
-  getGroupInviteStateNameKey,
-  getGroupMemberRoleNameKey,
+  getGroupInviteStateLabel,
+  getGroupMemberRoleLabel,
   GROUP_MEMBER_ROLES,
   type GroupMember,
   type GroupMemberRoleCode,
@@ -199,7 +199,7 @@ async function handleRemoveMember() {
         </div>
         <div class="flex items-center gap-4">
           <Badge variant="secondary">
-            {{ getGroupMemberRoleNameKey(data.userRole) }}
+            {{ getGroupMemberRoleLabel(data.userRole) }}
           </Badge>
           <GroupManagementDropdown :details="data" />
         </div>
@@ -337,8 +337,8 @@ async function handleRemoveMember() {
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <Badge variant="secondary" class="text-xs">{{ getGroupMemberRoleNameKey(invite.roleToGrant) }}</Badge>
-                <Badge variant="muted" class="text-xs">{{ getGroupInviteStateNameKey(invite.state) }}…</Badge>
+                <Badge variant="secondary" class="text-xs">{{ getGroupMemberRoleLabel(invite.roleToGrant) }}</Badge>
+                <Badge variant="muted" class="text-xs">{{ getGroupInviteStateLabel(invite.state) }}…</Badge>
               </div>
             </li>
 
@@ -430,7 +430,7 @@ async function handleRemoveMember() {
                     />
                   </UDropdownMenu>
                   <span v-else class="text-muted-foreground text-sm">
-                    {{ getGroupMemberRoleNameKey(member.role) }}
+                    {{ getGroupMemberRoleLabel(member.role) }}
                   </span>
                 </div>
 
@@ -478,17 +478,17 @@ async function handleRemoveMember() {
                 <p class="text-muted-foreground text-sm">{{ invite.email }}</p>
 
                 <Badge class="w-fit px-2 text-xs" variant="muted"
-                  >{{ getGroupInviteStateNameKey(invite.state) }}…</Badge
+                  >{{ getGroupInviteStateLabel(invite.state) }}…</Badge
                 >
 
                 <div class="w-36">
                   <Select v-if="canManageGroup" disabled>
                     <SelectTrigger class="w-full">
-                      <SelectValue class="text-sm" :placeholder="getGroupMemberRoleNameKey(invite.roleToGrant)" />
+                      <SelectValue class="text-sm" :placeholder="getGroupMemberRoleLabel(invite.roleToGrant)" />
                     </SelectTrigger>
                   </Select>
                   <Badge v-else variant="outline" class="text-sm">
-                    {{ getGroupMemberRoleNameKey(invite.roleToGrant) }}
+                    {{ getGroupMemberRoleLabel(invite.roleToGrant) }}
                   </Badge>
                 </div>
 

@@ -10,12 +10,13 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { useGroupsAll } from "@/lib/queries/groups/group-queries";
+import Badge from "@/components/ui/badge/Badge.vue";
+import { useGroupSummaries } from "@/lib/queries/groups/group-queries";
 import { useModalStore } from "@/stores/modal";
 import { computed, ref } from "vue";
-import { AppIcons } from "@/assets/AppIcons.ts";
+import { getGroupMemberRoleLabel } from "@repo/validation";
 
-const { data: groups, isLoading, isError } = useGroupsAll();
+const { data: groups, isLoading, isError } = useGroupSummaries();
 const modalStore = useModalStore();
 
 const isOpen = ref(false);
@@ -25,9 +26,14 @@ function handleCreateGroupClick() {
   isOpen.value = false;
 }
 
-defineEmits<{
+const emit = defineEmits<{
   (e: "navigation"): void;
 }>();
+
+function handleGroupClick() {
+  isOpen.value = false;
+  emit("navigation");
+}
 
 const groupsDescription = computed(() =>
   groups.value ? groups.value.map((group) => group.name).join(", ") : "Create your first group",
@@ -35,43 +41,25 @@ const groupsDescription = computed(() =>
 </script>
 
 <template>
-  <Drawer v-model:open="isOpen" title="Your Groups" description="Collaborate with other people">
-    <DrawerTrigger asChild>
-      <li class="flex gap-4 items-center group py-3">
-        <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
-          <Icon name="users" class="text-toned" />
-        </div>
-        <div class="flex flex-col">
-          <span class="font-medium text-sm">Groups</span>
-          <span class="text-muted text-xs truncate">
-            {{ groupsDescription }}
-          </span>
-        </div>
+  <UDrawer v-model:open="isOpen" title="Groups">
+    <li class="flex gap-4 items-center group py-3">
+      <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
+        <Icon name="users" class="text-toned" />
+      </div>
+      <div class="flex flex-col">
+        <span class="font-medium text-sm">Groups</span>
+        <span class="text-muted text-xs truncate">
+          {{ groupsDescription }}
+        </span>
+      </div>
 
-        <div class="flex gap-2.5 items-center ml-auto">
-          <span class="mono-data font-xs text-muted">{{ groups?.length ?? 0 }}</span>
-          <Icon name="chevronRight" class="text-muted" />
-        </div>
-      </li>
-    </DrawerTrigger>
-    <DrawerContent>
-      <DrawerHeader>
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 class="text-foreground text-lg font-semibold">Your Groups</h2>
-            <p class="text-muted-foreground text-sm">Collaborate with other people</p>
-          </div>
-          <UButton
-            variant="subtle"
-            size="lg"
-            class="bg-primary/10 text-brand grid shrink-0 place-items-center"
-            aria-label="Create new group"
-            @click="handleCreateGroupClick"
-            :icon="AppIcons.plus"
-          />
-        </div>
-      </DrawerHeader>
+      <div class="flex gap-2.5 items-center ml-auto">
+        <span class="mono-data font-xs text-muted">{{ groups?.length ?? 0 }}</span>
+        <Icon name="chevronRight" class="text-muted" />
+      </div>
+    </li>
 
+    <template #body>
       <!-- Loading -->
       <div v-if="isLoading" class="flex flex-col gap-2 pb-2">
         <div v-for="i in 3" :key="i" class="flex items-center gap-4 rounded p-2">
@@ -112,31 +100,76 @@ const groupsDescription = computed(() =>
       </Empty>
 
       <!-- Groups list -->
-      <div
+      <ul
         v-else-if="groups.length > 0"
-        class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-2"
+        class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain divide-y"
       >
-        <UButton
-          color="neutral"
+        <RouterLink
           v-for="group in groups"
           :key="group.id"
           :to="`/groups/${group.id}`"
-          variant="link"
-          activeColor="primary"
-          size="xl"
-          :label="group.name"
-          @click="
-            isOpen = false;
-            $emit('navigation');
-          "
-          :trailing-icon="AppIcons.chevronRight"
-          class="[&_svg]:size-5"
+          class="w-full gap-4 text-left flex items-start py-2.5"
+          @click="handleGroupClick"
         >
           <div class="min-w-0 flex-1">
-            <p class="truncate font-medium">{{ group.name }}</p>
+            <div class="flex items-center gap-2">
+              <p class="truncate font-medium">{{ group.name }}</p>
+              <Badge variant="secondary" class="shrink-0 text-2xs ml-auto">
+                {{ getGroupMemberRoleLabel(group.userRole) }}
+              </Badge>
+            </div>
+
+            <p v-if="group.description" class="text-muted mt-0.5 text-xs">
+              {{ group.description }}
+            </p>
+
+            <div class="mt-2 flex items-center gap-3">
+              <UAvatarGroup v-if="group.memberPreview.length" max="4">
+                <UAvatar
+                  v-for="member in group.memberPreview"
+                  :src="member.image?.thumbnail.url"
+                  :key="member.id"
+                  :alt="member.name"
+                  color="primary"
+                  class=""
+                  size="xs"
+                />
+                <UAvatar
+                  :src="undefined"
+                  v-if="group.memberPreview.length < group.memberCount"
+                  :alt="`+ ${group.memberCount - group.memberPreview.length}`"
+                />
+              </UAvatarGroup>
+
+              <div class="flex ml-2">
+                <AppMonoLabel class="text-muted flex items-center gap-1 text-xs">
+                  {{ group.memberCount }}
+                  Members
+                </AppMonoLabel>
+
+                <AppMonoLabel class="text-muted flex items-center gap-1 text-xs beforeDot">
+                  {{ group.vehicleCount }}
+                  Vehicles
+                </AppMonoLabel>
+              </div>
+            </div>
           </div>
-        </UButton>
-      </div>
-    </DrawerContent>
-  </Drawer>
+
+          <Icon name="chevronRight" class="text-muted mt-0.5 size-5 shrink-0" />
+        </RouterLink>
+      </ul>
+    </template>
+
+    <template #footer>
+      <UButton
+        variant="solid"
+        label="+ Create a group"
+        class="justify-center"
+        color="primary"
+        size="xl"
+        @click="handleCreateGroupClick"
+      />
+      <AppMonoLabel class="text-center"> Collaborate with other people </AppMonoLabel>
+    </template>
+  </UDrawer>
 </template>

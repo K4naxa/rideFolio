@@ -6,10 +6,10 @@ import {
 } from "src/exceptions";
 import { Group, GroupMemberRole, Prisma } from "prisma/generated/client";
 import {
-  AccessibleGroup,
   GroupDetails,
   GroupInviteValues,
   GroupSchemaValues,
+  GroupSummary,
 } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
@@ -169,7 +169,7 @@ export class GroupsService {
       return tx.group.update({
         where: { id: groupId },
         data: { ...groupData },
-        include: this.groupTransformer.DB_GroupDetails_Include(),
+        include: this.groupTransformer.DBInclude_GroupDetails(),
       });
     });
 
@@ -200,7 +200,7 @@ export class GroupsService {
 
       return tx.group.findUnique({
         where: { id: groupId },
-        include: this.groupTransformer.DB_GroupDetails_Include(),
+        include: this.groupTransformer.DBInclude_GroupDetails(),
       });
     });
 
@@ -347,20 +347,23 @@ export class GroupsService {
     // TODO: Send notification to the removed user about their removal from the group
   }
 
-  async getAccessibleGroups(currentUserId: string): Promise<AccessibleGroup[]> {
-    return this.prisma.group.findMany({
-      where: {
-        members: {
-          some: {
-            userId: currentUserId,
-          },
-        },
-      },
+  /**
+   * Every group the user is a member of, list-tier. Driven off the user's
+   * GroupMember rows so their role comes back with the group in one query.
+   */
+  async getGroupSummaries(currentUserId: string): Promise<GroupSummary[]> {
+    const memberships = await this.prisma.groupMember.findMany({
+      where: { userId: currentUserId },
       select: {
-        id: true,
-        name: true,
+        role: true,
+        group: { select: this.groupTransformer.DBSelect_GroupSummary() },
       },
+      orderBy: { group: { name: "asc" } },
     });
+
+    return memberships.map((membership) =>
+      this.groupTransformer.toGroupSummary(membership.group, membership.role),
+    );
   }
 
   async getGroupDetails(
@@ -373,7 +376,7 @@ export class GroupsService {
         id: groupId,
         members: { some: { userId: userSession.user.id } },
       },
-      include: this.groupTransformer.DB_GroupDetails_Include(),
+      include: this.groupTransformer.DBInclude_GroupDetails(),
     });
 
     if (!groupDetails) throw new AppNotFoundException();

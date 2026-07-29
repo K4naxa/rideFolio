@@ -10,12 +10,12 @@ import {
 } from "@nestjs/common";
 
 import {
-  type AccessibleGroup,
   type GroupDetails,
   GroupInviteSchema,
   type GroupInviteValues,
   GroupSchema,
   type GroupSchemaValues,
+  type GroupSummary,
 } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
@@ -29,11 +29,11 @@ import z from "zod";
 export class GroupsController {
   constructor(private groupsService: GroupsService) {}
 
-  @Get("accessible")
-  async getAccessibleGroups(
+  @Get("")
+  async getGroupSummaries(
     @Session() userSession: UserSession,
-  ): Promise<AccessibleGroup[]> {
-    return await this.groupsService.getAccessibleGroups(userSession.user.id);
+  ): Promise<GroupSummary[]> {
+    return await this.groupsService.getGroupSummaries(userSession.user.id);
   }
   @Get(":groupId")
   async getGroupDetails(
