@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useFeedbackQueryAll } from "@/lib/queries/feedback/feedback-queries.ts";
+import { useFeedbacks } from "@/lib/queries/feedback/feedback-queries.ts";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
@@ -15,7 +15,7 @@ import FilePdfItem from "@/components/files/FilePdfItem.vue";
 import FileGenericItem from "@/components/files/FileGenericItem.vue";
 import type { FeedbackStatus, FileAsset, ImageAsset, MediaAsset } from "@repo/validation";
 
-const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedbackQueryAll();
+const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedbacks();
 const { mutateAsync: deleteFeedback } = useFeedbackDelete();
 
 const statusConfig: Record<FeedbackStatus, { label: string; class: string }> = {
