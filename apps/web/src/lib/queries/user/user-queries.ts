@@ -16,6 +16,22 @@ export function useUser() {
 }
 
 /**
+ * Cache identity + fetcher for profile counters, split out so prefetching and
+ * cache seeding don't have to go through the composable. Auth and open-state
+ * gating belong to the caller.
+ *
+ * Not built with TanStack's `queryOptions()` helper: in vue-query 5.101 the
+ * object it returns carries a branded query key that fails to typecheck the
+ * moment you spread it to override a field, which is exactly what the `enabled`
+ * gating below needs.
+ */
+export const userStatsQueryOptions = () => ({
+  queryKey: queryKeys.user.stats,
+  queryFn: async () => await fetchApi<TUserStats>("/users/me/stats"),
+  staleTime: 1000 * 60,
+});
+
+/**
  * Profile counters. Gated on `enabled` because the only consumer is a drawer that
  * stays mounted behind its trigger — refetchOnMount never fires, so the open state
  * is what tells us the numbers are actually being looked at.
@@ -23,19 +39,14 @@ export function useUser() {
 export function useUserStats(enabled: MaybeRefOrGetter<boolean> = true) {
   const { isAuthenticated } = useAuth();
   return useQuery({
-    queryKey: queryKeys.user.stats,
-    queryFn: async () => await fetchApi<TUserStats>("/users/me/stats"),
+    ...userStatsQueryOptions(),
     enabled: computed(() => isAuthenticated.value && toValue(enabled)),
-    staleTime: 1000 * 60,
   });
 }
 
-export function useUserEntitlements() {
-  const { isAuthenticated } = useAuth();
-  return useQuery({
-    queryKey: queryKeys.user.entitlements,
-    queryFn: async () => await fetchApi<UserEntitlements>("/entitlements/me"),
-    enabled: isAuthenticated,
-    staleTime: 1000 * 60 * 2,
-  });
-}
+/** Cache identity + fetcher for plan limits. Consumed by `useEntitlements`. */
+export const entitlementsQueryOptions = () => ({
+  queryKey: queryKeys.user.entitlements,
+  queryFn: async () => await fetchApi<UserEntitlements>("/entitlements/me"),
+  staleTime: 1000 * 60 * 2,
+});
