@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { type ModalType, useModalStore } from "@/stores/modal.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUserStatsQuery } from "@/lib/queries/user/user-queries.ts";
 import { useAuth } from "@/lib/authClient.ts";
 import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
 import { capitalize } from "@/lib/utils.ts";
@@ -20,6 +21,11 @@ const {
 } = useNotifications();
 
 const auth = useAuth();
+
+const { data: stats } = useUserStatsQuery(isOpen);
+const memberSinceYear = computed(() =>
+  user.value ? new Date(user.value.createdAt).getFullYear() : undefined,
+);
 
 function handleModalOpen(modal: ModalType) {
   modalStore.onOpen(modal);
@@ -75,7 +81,7 @@ function handleClose() {
         <span class="font-medium text-xl">{{ user?.name }}</span>
         <AppMonoLabel class="text-2xs">{{ user?.email }}</AppMonoLabel>
       </div>
-      <UBadge v-if="user" variant="soft" class="ml-auto" size="md">
+      <UBadge v-if="user" variant="soft" color="primary" class="ml-auto text-brand" size="md">
         {{ capitalize(user?.subscriptionPlan.name.toLowerCase()) }}
       </UBadge>
     </template>
@@ -85,15 +91,15 @@ function handleClose() {
         <dl class="divide-muted grid grid-cols-3 divide-x">
           <div class="flex flex-col items-center px-2 py-1">
             <AppMonoLabel as="dt">Vehicles</AppMonoLabel>
-            <dd class="mono-data">3</dd>
+            <dd class="mono-data">{{ stats?.vehicleCount ?? "—" }}</dd>
           </div>
           <div class="flex flex-col items-center px-2 py-1">
             <AppMonoLabel as="dt">entries</AppMonoLabel>
-            <dd class="mono-data">210</dd>
+            <dd class="mono-data">{{ stats?.entries.total ?? "—" }}</dd>
           </div>
           <div class="flex flex-col items-center px-2 py-1">
             <AppMonoLabel as="dt">since</AppMonoLabel>
-            <dd class="mono-data">2024</dd>
+            <dd class="mono-data">{{ memberSinceYear ?? "—" }}</dd>
           </div>
         </dl>
       </AppCard>

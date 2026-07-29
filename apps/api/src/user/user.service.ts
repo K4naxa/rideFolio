@@ -5,6 +5,7 @@ import { PrismaService } from "src/prisma/prisma.service";
 import {
   CurrencyCode,
   TBasicProfile,
+  TUserStats,
   UpdatePreferenceValues,
 } from "@repo/validation";
 
@@ -68,6 +69,36 @@ export class UsersService {
         code: user.plan.code,
         name: user.plan.name,
         nameKey: user.plan.nameKey,
+      },
+    };
+  }
+
+  async getUserStats(id: string): Promise<TUserStats> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        _count: {
+          select: {
+            ownedVehicles: true,
+            createdRefills: true,
+            createdMaintenances: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new AppNotFoundException();
+    }
+
+    const { ownedVehicles, createdRefills, createdMaintenances } = user._count;
+
+    return {
+      vehicleCount: ownedVehicles,
+      entries: {
+        total: createdRefills + createdMaintenances,
+        refills: createdRefills,
+        maintenances: createdMaintenances,
       },
     };
   }

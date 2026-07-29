@@ -132,13 +132,6 @@ export function getCurrencyName(code: string): string {
   return CURRENCIES[code as CurrencyCode]?.name || code;
 }
 
-export type TSessionUser = {
-  id: string;
-  name?: string | null;
-  email?: string | null;
-  image?: string | null;
-};
-
 export type UserMinimal = {
   id: string;
   name: string;
@@ -163,6 +156,23 @@ export type TBasicProfile = {
     consumptionUnitCode_distance: string;
     consumptionUnitCode_hour: string;
     currency: CurrencyCode;
+  };
+};
+
+/**
+ * Profile display counters. Kept off TBasicProfile because that payload is
+ * patched in place by the preference/image mutations, which have no business
+ * recomputing counts.
+ *
+ * Entry counts are "logged by this user" — they follow the creator, not the
+ * vehicle, so they survive a vehicle being transferred away or unshared.
+ */
+export type TUserStats = {
+  vehicleCount: number;
+  entries: {
+    total: number;
+    refills: number;
+    maintenances: number;
   };
 };
 

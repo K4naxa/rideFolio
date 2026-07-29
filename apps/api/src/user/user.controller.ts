@@ -13,6 +13,7 @@ import { Session } from "@thallesp/nestjs-better-auth";
 import {
   MAX_PROFILE_IMAGE_SIZE,
   type TBasicProfile,
+  type TUserStats,
   UpdatePreferenceSchema,
   type UpdatePreferenceValues,
 } from "@repo/validation";
@@ -27,6 +28,11 @@ export class UsersController {
   @Get("me")
   async getProfile(@Session() session: UserSession) {
     return this.usersService.getBasicProfile(session.user.id);
+  }
+
+  @Get("me/stats")
+  async getStats(@Session() session: UserSession): Promise<TUserStats> {
+    return this.usersService.getUserStats(session.user.id);
   }
 
   @Patch("preferences")
