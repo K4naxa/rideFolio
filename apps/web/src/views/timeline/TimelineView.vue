@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
-import { useTimelineQuery } from "@/lib/queries/timeline/timeline-query.ts";
+import { useTimeline } from "@/lib/queries/timeline/timeline-query.ts";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import type { TimelineEventType, TimelineItem, TimelineQueryInput } from "@repo/validation";
 import { computed, ref } from "vue";
@@ -36,8 +36,7 @@ const tempEndDate = ref<Date | undefined>(undefined);
 
 const { currencySymbol } = useUserPreferences();
 const { getVehicleName } = useVehicleLookup();
-const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-  useTimelineQuery(filters);
+const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useTimeline(filters);
 const { data: vehicles } = useVehicles();
 
 const allItems = computed<TimelineItem[]>(() => data.value?.pages.flatMap((p) => p.items) ?? []);
