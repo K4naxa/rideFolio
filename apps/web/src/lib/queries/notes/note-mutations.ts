@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-export function useCreateNote() {
+export function useNoteCreate() {
   const { syncNewNoteToCache } = useNoteCacheSync();
   return useMutation({
     mutationKey: ["create-note"],
@@ -19,7 +19,7 @@ export function useCreateNote() {
   });
 }
 
-export function useUpdateNote() {
+export function useNoteUpdate() {
   const { syncNoteToCache } = useNoteCacheSync();
   return useMutation({
     mutationKey: ["update-note"],
@@ -33,7 +33,7 @@ export function useUpdateNote() {
   });
 }
 
-export function useDeleteNote() {
+export function useNoteDelete() {
   const { syncDeletedNoteFromCache } = useNoteCacheSync();
   const toast = useToast();
   return useMutation({
@@ -61,7 +61,7 @@ export function useDeleteNote() {
   });
 }
 
-export function useTogglePinNote() {
+export function useNotePinToggle() {
   const { syncNoteToCache } = useNoteCacheSync();
   const toast = useToast();
   return useMutation({

@@ -5,7 +5,12 @@ import { Field, useForm } from "vee-validate";
 import { type Note, NoteSchema, type NoteSchemaType } from "@repo/validation";
 import { computed, type HTMLAttributes, onUnmounted, ref, useSlots, watch } from "vue";
 import { useRouter } from "vue-router";
-import { useCreateNote, useDeleteNote, useTogglePinNote, useUpdateNote } from "@/lib/queries/notes/note-mutations";
+import {
+  useNoteCreate,
+  useNoteDelete,
+  useNotePinToggle,
+  useNoteUpdate,
+} from "@/lib/queries/notes/note-mutations";
 import TipTapEditor from "@/components/notes/textEditor/TipTapEditor.vue";
 import { useNoteAutoSave } from "@/modals/composables/useNoteAutoSave";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
@@ -29,10 +34,10 @@ const slots = useSlots();
 const router = useRouter();
 
 // Queries and mutations
-const { mutateAsync: createNote, isPending: isCreating } = useCreateNote();
-const { mutateAsync: togglePinNote } = useTogglePinNote();
-const { mutateAsync: deleteNote, isPending: isDeleting } = useDeleteNote();
-const { mutateAsync: updateNote, isPending: isUpdating } = useUpdateNote();
+const { mutateAsync: createNote, isPending: isCreating } = useNoteCreate();
+const { mutateAsync: togglePinNote } = useNotePinToggle();
+const { mutateAsync: deleteNote, isPending: isDeleting } = useNoteDelete();
+const { mutateAsync: updateNote, isPending: isUpdating } = useNoteUpdate();
 
 // Component state
 const isNew = computed(() => !props.note?.id);
@@ -119,7 +124,10 @@ async function handleDelete() {
 
 async function handleTogglePin() {
   if (!lastServerState.value) return;
-  lastServerState.value = await togglePinNote({ noteId: lastServerState.value?.id, pinned: !isPinned.value });
+  lastServerState.value = await togglePinNote({
+    noteId: lastServerState.value?.id,
+    pinned: !isPinned.value,
+  });
 }
 
 function handleClose() {
@@ -175,7 +183,10 @@ watch(
 
 <template>
   <div class="mx-auto flex min-h-0 w-full max-w-4xl min-w-0 flex-1 flex-col">
-    <form :class="cn('flex min-h-0 min-w-0 flex-1 flex-col space-y-4', props.classForm)" @submit.prevent>
+    <form
+      :class="cn('flex min-h-0 min-w-0 flex-1 flex-col space-y-4', props.classForm)"
+      @submit.prevent
+    >
       <!-- Header Slot with all controls/status exposed -->
       <slot
         name="header"

@@ -4,7 +4,7 @@ import type { MaintenancePartInput, TAccessibleVehicle } from "@repo/validation"
 import { computed } from "vue";
 
 import MobilePartSelection from "@/modals/Maintenance/components/MobilePartSelection.vue";
-import { useMaintenancePartCategoriesQuery } from "@/lib/queries/maintenances/maintenance-queries";
+import { useMaintenancePartCategories } from "@/lib/queries/maintenances/maintenance-queries";
 
 import MaintenancePartFormItem from "@/modals/Maintenance/components/MaintenancePartFormItem.vue";
 
@@ -18,7 +18,7 @@ const formParts = defineModel<MaintenancePartInput[]>("parts", {
   required: true,
 });
 
-const { data: partCategories, isLoading: partCategoriesLoading } = useMaintenancePartCategoriesQuery(
+const { data: partCategories, isLoading: partCategoriesLoading } = useMaintenancePartCategories(
   computed(() => props.selectedVehicle?.vehicleData.type.code),
 );
 
@@ -40,7 +40,9 @@ const { add, remove, toggleLocation, setLabel } = useMaintenanceParts(formParts)
       size="lg"
       :disabled="!selectedVehicle"
     >
-      <span v-if="!formParts.length" class="flex items-center gap-2"> <Icon name="maintenance" /> Add Parts </span>
+      <span v-if="!formParts.length" class="flex items-center gap-2">
+        <Icon name="maintenance" /> Add Parts
+      </span>
       <span v-else class="flex items-center gap-2">
         <Icon name="maintenance" /> Parts <Badge variant="secondary">{{ formParts.length }}</Badge>
       </span>
@@ -78,7 +80,11 @@ const { add, remove, toggleLocation, setLabel } = useMaintenanceParts(formParts)
     <!-- parts list -->
 
     <template #footer>
-      <MobilePartSelection @addPart="add" :partCategories="partCategories ?? []" :isLoading="partCategoriesLoading" />
+      <MobilePartSelection
+        @addPart="add"
+        :partCategories="partCategories ?? []"
+        :isLoading="partCategoriesLoading"
+      />
     </template>
   </UDrawer>
 </template>

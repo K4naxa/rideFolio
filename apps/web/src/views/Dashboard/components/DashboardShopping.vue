@@ -2,7 +2,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
-import { useShoppingAll } from "@/lib/queries/shopping/shopping-queries";
+import { useShoppingItems } from "@/lib/queries/shopping/shopping-queries";
 import { useShoppingToggle } from "@/lib/queries/shopping/shopping-mutations";
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { computed, ref } from "vue";
@@ -11,13 +11,14 @@ import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 const { currencySymbol } = useUserPreferences();
 const initialRenderTime = ref(Date.now());
 
-const { data: shoppingList, isLoading, isError, isFetching, refetch } = useShoppingAll();
+const { data: shoppingList, isLoading, isError, isFetching, refetch } = useShoppingItems();
 const { mutate: toggleItem } = useShoppingToggle();
 
 const displayedItems = computed(() =>
   shoppingList.value?.filter(
     (item) =>
-      !item.isPurchased || (item?.purchasedAt && new Date(item.purchasedAt).getTime() > initialRenderTime.value),
+      !item.isPurchased ||
+      (item?.purchasedAt && new Date(item.purchasedAt).getTime() > initialRenderTime.value),
   ),
 );
 
@@ -58,7 +59,10 @@ const MAX_ITEMS = 8;
             variant="secondary"
           />
           <div class="flex w-full items-center justify-between gap-4">
-            <span class="shopping-strike" :class="item.isPurchased && 'text-muted-foreground purchased'">
+            <span
+              class="shopping-strike"
+              :class="item.isPurchased && 'text-muted-foreground purchased'"
+            >
               {{ item.name }}
             </span>
             <span class="text-muted-foreground shrink-0 text-sm" v-if="item.price">

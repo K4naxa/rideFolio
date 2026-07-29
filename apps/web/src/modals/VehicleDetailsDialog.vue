@@ -2,8 +2,13 @@
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import { useVehicleDetailsQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
-import { FUEL_TYPES, type FuelTypeCode, getCurrencySymbol, getOdometerUnit } from "@repo/validation";
+import { useVehicleDetails } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import {
+  FUEL_TYPES,
+  type FuelTypeCode,
+  getCurrencySymbol,
+  getOdometerUnit,
+} from "@repo/validation";
 import { computed } from "vue";
 import { useUser } from "@/lib/queries/user/user-queries.ts";
 import { useModalStore } from "@/stores/modal.ts";
@@ -20,7 +25,7 @@ function handleOpenChange(value: boolean | undefined) {
   if (!value) modalStore.onClose();
 }
 
-const { data: details, isLoading } = useVehicleDetailsQuery(vehicleId);
+const { data: details, isLoading } = useVehicleDetails(vehicleId);
 
 const { data: user } = useUser();
 
@@ -91,13 +96,22 @@ const lifeTimeConsumption = computed(() => {
         <div class="flex min-w-0 flex-col gap-1.5">
           <h3 class="truncate text-lg leading-tight font-medium">{{ vehicle?.name }}</h3>
           <div class="flex flex-wrap items-center gap-1.5">
-            <Badge v-if="vehicle?.make" class="bg-muted text-foreground rounded-md text-xs font-normal">
+            <Badge
+              v-if="vehicle?.make"
+              class="bg-muted text-foreground rounded-md text-xs font-normal"
+            >
               {{ vehicle.make }}
             </Badge>
-            <Badge v-if="vehicle?.model" class="bg-muted text-foreground rounded-md text-xs font-normal">
+            <Badge
+              v-if="vehicle?.model"
+              class="bg-muted text-foreground rounded-md text-xs font-normal"
+            >
               {{ vehicle.model }}
             </Badge>
-            <Badge v-if="vehicle?.year" class="bg-muted text-foreground rounded-md text-xs font-normal">
+            <Badge
+              v-if="vehicle?.year"
+              class="bg-muted text-foreground rounded-md text-xs font-normal"
+            >
               {{ vehicle.year }}
             </Badge>
           </div>
@@ -110,8 +124,15 @@ const lifeTimeConsumption = computed(() => {
         <SectionHeader>Information</SectionHeader>
         <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
           <DetailRow label="Type" :value="details.vehicle.type.code" />
-          <DetailRow label="Fuel type" :value="FUEL_TYPES[details.vehicle.fuelType as FuelTypeCode]?.label ?? ''" />
-          <DetailRow v-if="details.vehicle.licensePlate" label="License plate" :value="details.vehicle.licensePlate" />
+          <DetailRow
+            label="Fuel type"
+            :value="FUEL_TYPES[details.vehicle.fuelType as FuelTypeCode]?.label ?? ''"
+          />
+          <DetailRow
+            v-if="details.vehicle.licensePlate"
+            label="License plate"
+            :value="details.vehicle.licensePlate"
+          />
           <DetailRow v-if="details.vehicle.vin" label="VIN" :value="details.vehicle.vin" />
           <DetailRow label="Odometer type" :value="details.vehicle.odometerData.type ?? ''" />
           <DetailRow
@@ -134,7 +155,11 @@ const lifeTimeConsumption = computed(() => {
           <StatCard icon="maintenance" :value="details.counts.maintenances" label="Maintenances" />
           <StatCard icon="todo" :value="details.counts.todos" label="To-dos" />
           <StatCard icon="notes" :value="details.counts.notes" label="Notes" />
-          <StatCard icon="shoppingCart" :value="details.counts.shoppingItems" label="Shopping items" />
+          <StatCard
+            icon="shoppingCart"
+            :value="details.counts.shoppingItems"
+            label="Shopping items"
+          />
           <StatCard icon="stats" :value="totalEntries" label="Total entries" />
         </div>
       </section>

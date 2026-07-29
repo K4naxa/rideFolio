@@ -8,7 +8,7 @@ import type {
 import { computed, ref, watch } from "vue";
 
 import MobilePartSelection from "@/modals/Maintenance/components/MobilePartSelection.vue";
-import { useMaintenancePartCategoriesQuery } from "@/lib/queries/maintenances/maintenance-queries";
+import { useMaintenancePartCategories } from "@/lib/queries/maintenances/maintenance-queries";
 import { usePartCleaner } from "@/modals/Maintenance/composables/usePartCleaner";
 import { Empty } from "@/components/ui/empty";
 import EmptyTitle from "@/components/ui/empty/EmptyTitle.vue";
@@ -28,7 +28,7 @@ const props = defineProps<{
   selectedVehicle: TAccessibleVehicle | undefined;
 }>();
 
-const { data: partCategories, isLoading: partCategoriesLoading } = useMaintenancePartCategoriesQuery(
+const { data: partCategories, isLoading: partCategoriesLoading } = useMaintenancePartCategories(
   computed(() => props.selectedVehicle?.vehicleData.type.code),
 );
 const { cleanupPartsForVehicleType } = usePartCleaner();
@@ -126,7 +126,9 @@ watch(
             />
           </div>
 
-          <UButton type="button" size="lg" @click="createPart" :disabled="!selectedPart">Add</UButton>
+          <UButton type="button" size="lg" @click="createPart" :disabled="!selectedPart"
+            >Add</UButton
+          >
         </div>
       </section>
       <section class="mt-2 lg:hidden">
@@ -146,7 +148,9 @@ watch(
       <Transition name="fade">
         <Empty v-if="formParts.length === 0">
           <EmptyTitle>No parts added yet</EmptyTitle>
-          <EmptyDescription>Add parts using the controls above to track serviced parts.</EmptyDescription>
+          <EmptyDescription
+            >Add parts using the controls above to track serviced parts.</EmptyDescription
+          >
         </Empty>
       </Transition>
       <TransitionGroup name="list" tag="div" class="relative flex max-h-0 min-h-0 flex-col gap-2">

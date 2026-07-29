@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRedeemCodeMutation } from "@/lib/queries/grants/grant-mutations.ts";
+import { useGrantRedeem } from "@/lib/queries/grants/grant-mutations.ts";
 import z from "zod";
 import { type ClientUserGrant, redeemCodeSchema } from "@repo/validation";
 import { useToast } from "@nuxt/ui/composables";
@@ -10,7 +10,7 @@ import Icon from "@/components/icons/Icon.vue";
 import { formatBytes, formatDateTime } from "@/lib/utils.ts";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
-const { mutateAsync: redeemCode } = useRedeemCodeMutation();
+const { mutateAsync: redeemCode } = useGrantRedeem();
 const toast = useToast();
 type tab = "success" | "form";
 const activeWindow = ref<tab>("form");
@@ -49,7 +49,9 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
             formRef.value?.setErrors([{ name: "code", message: "Invalid code" }]);
             return;
           case 429:
-            formRef.value?.setErrors([{ name: "code", message: "Too many retries. Please try again later." }]);
+            formRef.value?.setErrors([
+              { name: "code", message: "Too many retries. Please try again later." },
+            ]);
             return;
           case 409:
             formRef.value?.setErrors([{ name: "code", message: "Code already redeemed" }]);
@@ -87,7 +89,13 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
         data-testid="redeem-code-form"
       >
         <UFormField name="code" label="Promo code">
-          <UInput type="text" v-model="formState.code" placeholder="Enter your code" autofocus class="w-full" />
+          <UInput
+            type="text"
+            v-model="formState.code"
+            placeholder="Enter your code"
+            autofocus
+            class="w-full"
+          />
         </UFormField>
 
         <UButton loadingAuto type="submit" class="w-full justify-center" label="Redeem code" />
@@ -108,7 +116,10 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
 
         <div
           class="bg-muted mt-2 w-full rounded-lg p-4 text-left"
-          v-if="redeemedGrant.grantedValues.extraVehicles || redeemedGrant.grantedValues.extraFileStorageBytes"
+          v-if="
+            redeemedGrant.grantedValues.extraVehicles ||
+            redeemedGrant.grantedValues.extraFileStorageBytes
+          "
         >
           <h4 class="text-foreground mb-3 text-sm font-medium">Rewards unlocked:</h4>
           <ul class="text-muted-foreground space-y-2 text-sm">
@@ -116,9 +127,13 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
               <Icon name="plus" class="size-4" />
               {{ redeemedGrant.grantedValues.extraVehicles }} Extra Vehicles
             </li>
-            <li v-if="redeemedGrant.grantedValues.extraFileStorageBytes" class="flex items-center gap-2">
+            <li
+              v-if="redeemedGrant.grantedValues.extraFileStorageBytes"
+              class="flex items-center gap-2"
+            >
               <Icon name="plus" class="size-4" />
-              {{ formatBytes(redeemedGrant.grantedValues.extraFileStorageBytes) }} Extra File Storage Space
+              {{ formatBytes(redeemedGrant.grantedValues.extraFileStorageBytes) }} Extra File
+              Storage Space
             </li>
           </ul>
           <div class="text-muted-foreground mt-4 flex items-center gap-2 text-sm">

@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed, type MaybeRef, unref } from "vue";
 import { useAuth } from "@/lib/authClient.ts";
 
-export function useShoppingAll() {
+export function useShoppingItems() {
   const auth = useAuth();
   return useQuery({
     queryKey: queryKeys.shoppingList.all,
