@@ -7,6 +7,7 @@ import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
 import CopyableBadge from "@/components/ui/CopyableBadge.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import Icon from "@/components/icons/Icon.vue";
 
 const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
 
@@ -44,8 +45,19 @@ const isMobile = useIsMobile();
       affordance and the controls menu; repeating them here would stack two
       headers over the same photo.
     -->
-    <div class="absolute inset-x-0 top-0 hidden lg:block">
-      <UContainer class="flex items-center justify-between gap-4 py-4!">
+    <div class="absolute inset-x-0 top-0">
+      <UContainer class="flex items-center gap-4 py-4! justify-between">
+        <UButton
+          color="neutral"
+          variant="ghost"
+          to="/dashboard"
+          square
+          class="bg-ash-50/60 hover:bg-ash-50/75 dark:bg-ash-950/60 dark:hover:bg-ash-950/75 text-highlighted border-default border backdrop-blur-md"
+        >
+          <Icon name="chevronLeft" class="h-4 w-4" />
+          <span class="sr-only">Back to dashboard</span>
+        </UButton>
+
         <!--
           This chip is the only thing over the top of the photo, so it carries
           its own legibility instead of a scrim doing it for the whole frame.

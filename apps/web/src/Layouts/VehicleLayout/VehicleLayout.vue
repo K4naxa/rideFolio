@@ -3,15 +3,13 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { RouterView } from "vue-router";
 import { computed } from "vue";
 import VehicleHero from "./components/VehicleHero.vue";
-import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
-import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 import { useVehicleByIdQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { isResourceUnavailableError } from "@/lib/api.ts";
 import VehicleNotFound from "./components/VehicleNotFound.vue";
 import VehicleNav from "@/Layouts/VehicleLayout/components/VehicleNav.vue";
 
-const { currentVehicleId, currentVehicle } = useCurrentVehicle();
+const { currentVehicleId } = useCurrentVehicle();
 
 // Validate that the user has access to the vehicle and the server doesn't reject the id.
 // Pass the ref, not its value — the layout is reused when switching between vehicles.
@@ -20,12 +18,6 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
 </script>
 
 <template>
-  <MobileHeader :title="currentVehicle?.vehicleData.name" show-back back-to="/dashboard">
-    <template #actions v-if="!isVehicleNotFound">
-      <VehicleControls />
-    </template>
-  </MobileHeader>
-
   <!--
          The vehicle is missing or no longer shared with the user. The server returns the same 404 for both
           cases on purpose, so show one calm state instead of the hero and tabs full of failed requests.
@@ -37,9 +29,27 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
   <div v-else class="flex min-w-0 flex-1 flex-col">
     <VehicleHero />
 
-    <UContainer class="py-0!">
+    <!--
+      Sticky lives on the container, not the <nav>: a sticky element only travels inside its
+      own parent's box, so wrapping the nav in a nav-height container gives it nowhere to go.
+      Offset by the fixed mobile header (see AuthLayout) so it parks below it instead of under it.
+    -->
+    <UContainer
+      class="md:bg-background/50 sticky z-20 py-0! md:backdrop-blur-sm"
+      :style="{ top: 'var(--header-height, 0px)' }"
+    >
+      <!--
+        Mobile keeps the backdrop on its own layer so it can fade out at the bottom instead of
+        ending on a hard edge. It has to be a separate element: masking the container would fade
+        the pills with it. The mask (not just a gradient tint) is what feathers the blur too.
+      -->
+      <div
+        aria-hidden="true"
+        class="bg-background/60 mask-b-from-60% pointer-events-none absolute inset-x-0 top-0 -bottom-6 backdrop-blur-sm md:hidden"
+      />
+
       <!-- Vehicle navigation tabs -->
-      <nav class="bg-background/50 sticky top-(--header-height) z-10 backdrop-blur-sm">
+      <nav class="relative">
         <VehicleNav />
       </nav>
     </UContainer>
