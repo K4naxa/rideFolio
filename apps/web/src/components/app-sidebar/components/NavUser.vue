@@ -28,7 +28,12 @@ const isOpen = ref(false);
 <template>
   <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
     <DropdownMenuTrigger asChild>
-      <UButton class="h-fit w-full py-2" color="neutral" variant="ghost" :trailing-icon="AppIcons.dotsVertical">
+      <UButton
+        class="h-fit w-full py-2"
+        color="neutral"
+        variant="ghost"
+        :trailing-icon="AppIcons.dotsVertical"
+      >
         <UserAvatar :name="user?.name" :image="user?.image" />
 
         <div class="grid flex-1 text-left text-sm leading-tight">
@@ -56,7 +61,7 @@ const isOpen = ref(false);
           <Icon name="lightMode" class="size-4.5" />
           Theme
 
-          <ThemeSelectionGroup class="ml-auto" />
+          <ThemeSelectionGroup variant="small" class="ml-auto" />
         </div>
 
         <DropdownMenuItem @click="modalStore.onOpen('my-plan')">

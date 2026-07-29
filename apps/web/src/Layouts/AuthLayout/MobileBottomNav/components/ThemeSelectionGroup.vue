@@ -45,6 +45,7 @@ const items = [
     size="xs"
     color="neutral"
     :items="items"
+    :ui="{ label: 'hidden' }"
   />
   <UTabs
     v-else
