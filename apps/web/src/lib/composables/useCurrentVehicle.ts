@@ -1,6 +1,6 @@
 import { useRoute } from "vue-router";
 import { computed } from "vue";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 
 export function useCurrentVehicle() {
   const route = useRoute();
@@ -14,7 +14,7 @@ export function useCurrentVehicle() {
   const hasCurrentVehicle = computed(() => !!currentVehicleId.value);
 
   // Get the full vehicle data from the accessible vehicles list
-  const { data: vehicles } = useVehiclesAll();
+  const { data: vehicles } = useVehicles();
 
   const currentVehicle = computed(() => {
     if (!currentVehicleId.value || !vehicles.value) return null;

@@ -9,7 +9,7 @@ import QuickLinkSection from "./components/QuickLinkSection.vue";
 import TodoPreviewSection from "@/features/todos/components/TodoPreviewSection.vue";
 
 import { useAuth } from "@/lib/authClient";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
 import { formatDate } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -17,7 +17,7 @@ import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
 
 const { session } = useAuth();
-const { data: vehicles } = useVehiclesAll();
+const { data: vehicles } = useVehicles();
 
 const modalStore = useModalStore();
 const { canCreateVehicle } = useCurrentUser();

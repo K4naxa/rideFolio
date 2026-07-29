@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
-import { useVehicleByIdQuery, useVehiclesAll, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
+import {
+  useVehicleByIdQuery,
+  useVehicles,
+  useVehicleTypes,
+} from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
 import {
   CreateVehicleSchema,
@@ -34,7 +38,7 @@ function handleClose() {
 
 const { mutateAsync: createVehicleAsync } = useVehicleCreate();
 const { mutateAsync: updateVehicleAsync } = useVehicleUpdate();
-const { data: vehicles } = useVehiclesAll();
+const { data: vehicles } = useVehicles();
 const { data: vehicleTypes } = useVehicleTypes({ enabled: isModalOpen });
 
 const clientSchema = CreateVehicleSchema.extend({
@@ -47,7 +51,8 @@ const clientSchema = CreateVehicleSchema.extend({
 
         if (!vehicles) return true;
         return !vehicles.value?.find(
-          ({ vehicleData }) => vehicleData.licensePlate === value && vehicleData.id !== editableVehicle.value?.id,
+          ({ vehicleData }) =>
+            vehicleData.licensePlate === value && vehicleData.id !== editableVehicle.value?.id,
         );
       },
       { message: "License plate already exists" },
@@ -149,7 +154,13 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
     "
     content-class="max-w-3xl"
   >
-    <UForm ref="form" :schema="clientSchema" :state="formState" @submit="onSubmit" class="space-y-8">
+    <UForm
+      ref="form"
+      :schema="clientSchema"
+      :state="formState"
+      @submit="onSubmit"
+      class="space-y-8"
+    >
       <!-- Image Upload -->
       <UFormField name="image" label="Vehicle image">
         <UFileUpload
@@ -295,7 +306,9 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               type="text"
               data-cy="vin"
               autocomplete="off"
-              @update:model-value="(v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)"
+              @update:model-value="
+                (v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)
+              "
             />
           </UFormField>
           <UFormField name="licensePlate" label="License plate">
@@ -306,7 +319,9 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               toUpperCase
               type="text"
               autocomplete="off"
-              @update:model-value="(v) => (formState.licensePlate = typeof v === 'string' ? v.toUpperCase() : v)"
+              @update:model-value="
+                (v) => (formState.licensePlate = typeof v === 'string' ? v.toUpperCase() : v)
+              "
               data-cy="license-plate"
               :maxLength="10"
             />

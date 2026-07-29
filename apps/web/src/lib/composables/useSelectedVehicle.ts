@@ -1,9 +1,9 @@
 import type { IconProps } from "@/components/icons/Icon.vue";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import { computed, type MaybeRef, unref } from "vue";
 
 export function useSelectedVehicle(vehicleId: MaybeRef<string | undefined>) {
-  const { data: vehicles } = useVehiclesAll();
+  const { data: vehicles } = useVehicles();
 
   const hasSelectedVehicle = computed(() => !!unref(vehicleId));
   const selectedVehicle = computed(() => {
@@ -12,7 +12,9 @@ export function useSelectedVehicle(vehicleId: MaybeRef<string | undefined>) {
   });
 
   const selectedVehicleIcon = computed(
-    () => (selectedVehicle.value?.vehicleData.type.code as IconProps["name"]) || ("" as IconProps["name"]),
+    () =>
+      (selectedVehicle.value?.vehicleData.type.code as IconProps["name"]) ||
+      ("" as IconProps["name"]),
   );
 
   const selectedVehicleOdometerUnit = computed(() => {

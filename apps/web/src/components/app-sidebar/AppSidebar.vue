@@ -3,7 +3,7 @@ import { computed, type Component } from "vue";
 import { useModalStore } from "@/stores/modal.ts";
 import AppLogo from "../icons/AppLogo.vue";
 import { useGroupSummaries } from "@/lib/queries/groups/group-queries.ts";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils.ts";
 const { isAdmin } = useAuth();
 const toast = useToast();
 
-const { data: vehicles } = useVehiclesAll();
+const { data: vehicles } = useVehicles();
 const { data: groups } = useGroupSummaries();
 const { canCreateVehicle } = useCurrentUser();
 

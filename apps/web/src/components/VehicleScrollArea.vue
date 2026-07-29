@@ -3,13 +3,13 @@ import { useTemplateRef } from "vue";
 import { useScrollShadow } from "@nuxt/ui/composables";
 
 import { useModalStore } from "@/stores/modal";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { cn } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
 
-const { data: vehicles } = useVehiclesAll();
+const { data: vehicles } = useVehicles();
 const modalStore = useModalStore();
 const openCreateVehicleModal = () => {
   modalStore.onOpen("createVehicle");

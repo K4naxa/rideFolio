@@ -15,11 +15,11 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useRoute } from "vue-router";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-const { data: vehicles, isLoading, isError } = useVehiclesAll();
+const { data: vehicles, isLoading, isError } = useVehicles();
 const {
   user,
   canCreateVehicle,

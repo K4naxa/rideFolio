@@ -1,4 +1,4 @@
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import type { TAccessibleVehicle } from "@repo/validation";
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
 
@@ -6,7 +6,7 @@ const findVehicle = (vehicles: TAccessibleVehicle[] | undefined, id: string | un
   id ? vehicles?.find((v) => v.vehicleData.id === id) : undefined;
 
 export const useVehicleInfoById = (vehicleId: MaybeRefOrGetter<string | undefined>) => {
-  const { data: vehicles } = useVehiclesAll();
+  const { data: vehicles } = useVehicles();
 
   const vehicle = computed(() => findVehicle(vehicles.value, toValue(vehicleId)));
   const url = computed(() => {
@@ -16,7 +16,9 @@ export const useVehicleInfoById = (vehicleId: MaybeRefOrGetter<string | undefine
 
   const make = computed(() => vehicle.value?.vehicleData.make);
   const model = computed(() => vehicle.value?.vehicleData.model);
-  const subtitle = computed(() => [make.value, model.value].filter(Boolean).join(" · ") || undefined);
+  const subtitle = computed(
+    () => [make.value, model.value].filter(Boolean).join(" · ") || undefined,
+  );
 
   return {
     vehicle,
@@ -36,7 +38,7 @@ export const useVehicleInfoById = (vehicleId: MaybeRefOrGetter<string | undefine
 };
 
 export const useGetVehicleInfo = () => {
-  const { data: vehicles } = useVehiclesAll();
+  const { data: vehicles } = useVehicles();
   const get = (vehicleId: string) => findVehicle(vehicles.value, vehicleId);
 
   return {

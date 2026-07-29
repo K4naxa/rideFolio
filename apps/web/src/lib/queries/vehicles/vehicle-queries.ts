@@ -13,7 +13,7 @@ import {
 import { useQuery } from "@tanstack/vue-query";
 import { computed, type MaybeRef, unref } from "vue";
 
-export function useVehiclesAll() {
+export function useVehicles() {
   const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: ["vehicles"],

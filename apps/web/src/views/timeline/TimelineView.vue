@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
 import { useTimelineQuery } from "@/lib/queries/timeline/timeline-query.ts";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import type { TimelineEventType, TimelineItem, TimelineQueryInput } from "@repo/validation";
 import { computed, ref } from "vue";
 import { useTimeAgoIntl } from "@vueuse/core";
@@ -36,8 +36,9 @@ const tempEndDate = ref<Date | undefined>(undefined);
 
 const { currencySymbol } = useCurrentUser();
 const { getVehicleName } = useGetVehicleInfo();
-const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useTimelineQuery(filters);
-const { data: vehicles } = useVehiclesAll();
+const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+  useTimelineQuery(filters);
+const { data: vehicles } = useVehicles();
 
 const allItems = computed<TimelineItem[]>(() => data.value?.pages.flatMap((p) => p.items) ?? []);
 
@@ -49,7 +50,9 @@ const typeFilters = [
   { type: "todo" as TimelineEventType, label: "Completed Tasks", icon: "circleCheck" as const },
 ] as const;
 
-const allTypesActive = computed(() => !filters.value.eventTypes || filters.value.eventTypes.length === 0);
+const allTypesActive = computed(
+  () => !filters.value.eventTypes || filters.value.eventTypes.length === 0,
+);
 
 const isTypeActive = (type: TimelineEventType) =>
   !allTypesActive.value && (filters.value.eventTypes ?? []).includes(type);
@@ -95,15 +98,25 @@ const clearAdvancedFilters = (close: () => void) => {
 };
 
 const clearAllFilters = () => {
-  filters.value = { vehicleId: undefined, limit: 20, eventTypes: [], startDate: null, endDate: null };
+  filters.value = {
+    vehicleId: undefined,
+    limit: 20,
+    eventTypes: [],
+    startDate: null,
+    endDate: null,
+  };
 };
 
-const activeFilterCount = computed(() => advancedFilterCount.value + (filters.value.eventTypes?.length ?? 0));
+const activeFilterCount = computed(
+  () => advancedFilterCount.value + (filters.value.eventTypes?.length ?? 0),
+);
 
 // ─── Vehicle name helper ─────────────────────────────────────────────────────
 
 const selectedVehicleName = computed(
-  () => vehicles.value?.find((v) => v.vehicleData.id === filters.value.vehicleId)?.vehicleData.name ?? null,
+  () =>
+    vehicles.value?.find((v) => v.vehicleData.id === filters.value.vehicleId)?.vehicleData.name ??
+    null,
 );
 
 // ─── Per-type display config ─────────────────────────────────────────────────
@@ -254,7 +267,10 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
           @click="clearAllFilters"
         />
 
-        <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
+        <ResponsivePopover
+          title="Filters"
+          description="Select custom filters for the timeline view."
+        >
           <template #trigger>
             <UChip :show="advancedFilterCount > 0" :text="advancedFilterCount" size="3xl">
               <UButton
@@ -303,7 +319,9 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
       v-if="selectedVehicleName || filters.startDate || filters.endDate"
       class="mb-4 flex flex-wrap items-center gap-2"
     >
-      <span class="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Filtered by</span>
+      <span class="text-muted-foreground text-xs font-semibold tracking-wider uppercase"
+        >Filtered by</span
+      >
 
       <Badge v-if="selectedVehicleName" variant="secondary" class="gap-1">
         <Icon name="car" size="sm" />
@@ -394,36 +412,67 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
                     {{ item.raw.data.fuelVolume.unit }}
                   </span>
                 </span>
-                <span v-if="item.raw.data.costTotal != null" class="bg-border h-4 w-px" aria-hidden="true" />
-                <span v-if="item.raw.data.costTotal != null" class="text-foreground/80 text-sm font-medium">
+                <span
+                  v-if="item.raw.data.costTotal != null"
+                  class="bg-border h-4 w-px"
+                  aria-hidden="true"
+                />
+                <span
+                  v-if="item.raw.data.costTotal != null"
+                  class="text-foreground/80 text-sm font-medium"
+                >
                   {{ item.raw.data.costTotal.toFixed(2) }} {{ currencySymbol }}
                 </span>
 
-                <UTooltip v-if="item.raw.data.fullRefill" :delayDuration="200" text="Tank was fully refilled">
-                  <UBadge v-if="item.raw.data.fullRefill" variant="subtle" color="success" label="Full" />
+                <UTooltip
+                  v-if="item.raw.data.fullRefill"
+                  :delayDuration="200"
+                  text="Tank was fully refilled"
+                >
+                  <UBadge
+                    v-if="item.raw.data.fullRefill"
+                    variant="subtle"
+                    color="success"
+                    label="Full"
+                  />
                 </UTooltip>
                 <UTooltip v-else :delayDuration="200" text="Tank was partially refilled">
                   <UBadge variant="subtle" color="neutral" label="Partial" />
                 </UTooltip>
 
-                <UTooltip v-if="item.raw.data.skippedRefill" :delayDuration="200" text="Previous refill was not logged">
+                <UTooltip
+                  v-if="item.raw.data.skippedRefill"
+                  :delayDuration="200"
+                  text="Previous refill was not logged"
+                >
                   <UBadge variant="subtle" label="Missed prior" color="warning" />
                 </UTooltip>
               </div>
 
-              <div class="text-foreground/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
+              <div
+                class="text-foreground/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]"
+              >
                 <span class="inline-flex items-center gap-1.5">
                   <Icon name="odoDistance" size="sm" class="text-muted-foreground" />
-                  <span class="font-medium">{{ item.raw.data.odometer.value?.toLocaleString() ?? "N/A" }}</span>
+                  <span class="font-medium">{{
+                    item.raw.data.odometer.value?.toLocaleString() ?? "N/A"
+                  }}</span>
                   <span class="text-muted-foreground">{{ item.raw.data.odometer.unit }}</span>
                 </span>
                 <span v-if="item.raw.data.consumption" class="inline-flex items-center gap-1.5">
                   <Icon name="droplets" size="sm" class="text-muted-foreground" />
-                  <span class="font-medium">{{ item.raw.data.consumption.value?.toFixed(2) ?? "N/A" }}</span>
+                  <span class="font-medium">{{
+                    item.raw.data.consumption.value?.toFixed(2) ?? "N/A"
+                  }}</span>
                   <span class="text-muted-foreground">{{ item.raw.data.consumption.unit }}</span>
                 </span>
-                <span v-if="item.raw.data.pricePerUnit != null" class="inline-flex items-center gap-1">
-                  <span class="font-medium">{{ item.raw.data.pricePerUnit.toFixed(3) }} {{ currencySymbol }}</span>
+                <span
+                  v-if="item.raw.data.pricePerUnit != null"
+                  class="inline-flex items-center gap-1"
+                >
+                  <span class="font-medium"
+                    >{{ item.raw.data.pricePerUnit.toFixed(3) }} {{ currencySymbol }}</span
+                  >
                   <span class="text-muted-foreground">/{{ item.raw.data.fuelVolume.unit }}</span>
                 </span>
               </div>
@@ -442,19 +491,28 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
                 {{ item.raw.data.title }}
               </p>
 
-              <div class="text-foreground/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
+              <div
+                class="text-foreground/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]"
+              >
                 <span v-if="item.raw.data.serviceProvider" class="inline-flex items-center gap-1.5">
                   <Icon name="location" size="sm" class="text-muted-foreground" />
                   <span>{{ item.raw.data.serviceProvider }}</span>
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                   <Icon name="odoDistance" size="sm" class="text-muted-foreground" />
-                  <span class="font-medium">{{ item.raw.data.odometerData.value?.toLocaleString() ?? "N/A" }}</span>
+                  <span class="font-medium">{{
+                    item.raw.data.odometerData.value?.toLocaleString() ?? "N/A"
+                  }}</span>
                   <span class="text-muted-foreground">{{ item.raw.data.odometerData.unit }}</span>
                 </span>
-                <span v-if="item.raw.data.costTotal != null" class="inline-flex items-center gap-1.5">
+                <span
+                  v-if="item.raw.data.costTotal != null"
+                  class="inline-flex items-center gap-1.5"
+                >
                   <Icon name="billing" size="sm" class="text-muted-foreground" />
-                  <span class="font-medium">{{ item.raw.data.costTotal.toFixed(2) }} {{ currencySymbol }}</span>
+                  <span class="font-medium"
+                    >{{ item.raw.data.costTotal.toFixed(2) }} {{ currencySymbol }}</span
+                  >
                 </span>
               </div>
 
@@ -486,7 +544,9 @@ function handleSelect(_event: Event, item: { raw: TimelineItem }) {
                 >
                   <Icon name="check" class="size-3" />
                 </span>
-                <span class="text-foreground decoration-muted-foreground/50 text-sm font-medium line-through">
+                <span
+                  class="text-foreground decoration-muted-foreground/50 text-sm font-medium line-through"
+                >
                   {{ item.raw.data.title }}
                 </span>
               </div>

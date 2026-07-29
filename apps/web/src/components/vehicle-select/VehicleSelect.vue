@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes, ref } from "vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import VehicleSelectContent from "@/components/vehicle-select/VehicleSelectContent.vue";
 import VehicleSelectTrigger from "@/components/vehicle-select/VehicleSelectTrigger.vue";
 import { cn } from "@/lib/utils.ts";
@@ -23,9 +23,11 @@ const emit = defineEmits<{
 const isMobile = useIsMobile();
 const isOpen = ref(false);
 
-const { data: vehicles, isLoading, isError } = useVehiclesAll();
+const { data: vehicles, isLoading, isError } = useVehicles();
 
-const selectedVehicle = computed(() => vehicles?.value?.find((vehicle) => vehicle.vehicleData.id === props.value));
+const selectedVehicle = computed(() =>
+  vehicles?.value?.find((vehicle) => vehicle.vehicleData.id === props.value),
+);
 
 function handleSelect(value: string) {
   emit("valueChange", value);
@@ -47,7 +49,13 @@ function handleSelect(value: string) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent :class="contentClass" same-width align="start">
-        <VehicleSelectContent :vehicles :isLoading :isError :selectedVehicle @select="handleSelect" />
+        <VehicleSelectContent
+          :vehicles
+          :isLoading
+          :isError
+          :selectedVehicle
+          @select="handleSelect"
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   </template>

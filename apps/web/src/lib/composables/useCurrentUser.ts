@@ -1,12 +1,12 @@
 import { useUserEntitlementsQuery, useUserQuery } from "@/lib/queries/user/user-queries";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import { getCurrencySymbol, getVolumeUnit, type TBasicProfile } from "@repo/validation";
 import { computed } from "vue";
 
 export function useCurrentUser() {
   const { data: user, isLoading: isLoadingUser } = useUserQuery();
   const { data: entitlements, isLoading: isLoadingEntitlements } = useUserEntitlementsQuery();
-  const { data: vehicles } = useVehiclesAll();
+  const { data: vehicles } = useVehicles();
 
   const preferences = computed<TBasicProfile["preferences"] | undefined>(
     () => user.value?.preferences,
