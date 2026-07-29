@@ -119,7 +119,7 @@ const { canCreateVehicle } = useCurrentUser();
       </section>
       <section v-else>
         <UIcon name="i-lucide-lock" class="size-5 mx-auto mb-2" />
-        <span class="muted text-sm leading-0.5t">Upgrade to create more vehicles</span>
+        <span class="muted text-sm leading-0.5">Upgrade to create more vehicles</span>
       </section>
     </button>
   </nav>
