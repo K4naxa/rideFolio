@@ -125,9 +125,13 @@ export default defineConfig({
 
         avatar: {
           slots: {
-            root: "rounded-full overflow-hidden",
-            image: "rounded-full",
             fallback: "font-mono uppercase font-medium",
+          },
+        },
+
+        toaster: {
+          slots: {
+            base: "bg-panel",
           },
         },
 
@@ -276,11 +280,12 @@ export default defineConfig({
         },
         drawer: {
           slots: {
-            container: "bottom-safe-area",
+            container: "bottom-safe-area pt-2",
             content: "drawer-max-h! bg-panel rounded-t-2xl border-t border-default ring-0",
             overlay: "bg-black/50! backdrop-blur-sm fixed",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
+            footer: "border-t -mx-4 px-4 pt-4",
           },
         },
         popover: {
