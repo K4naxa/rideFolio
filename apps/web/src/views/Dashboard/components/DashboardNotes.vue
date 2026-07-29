@@ -2,14 +2,14 @@
 import NoteItem from "@/components/notes/NoteItem.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
-import { useAllNotes } from "@/lib/queries/notes/note-queries";
+import { useNotes } from "@/lib/queries/notes/note-queries";
 import { useModalStore } from "@/stores/modal";
 import type { Note } from "@repo/validation";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
 const modalStore = useModalStore();
-const { data: notes, isLoading, isError, isFetching, refetch } = useAllNotes();
+const { data: notes, isLoading, isError, isFetching, refetch } = useNotes();
 
 function handleNoteClick(note: Note) {
   modalStore.onOpen("createNote", note.id);

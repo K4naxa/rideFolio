@@ -5,7 +5,7 @@ import { fetchApi } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { handleEmpty } from "@/lib/queries/util";
 
-export const useAllNotes = () => {
+export const useNotes = () => {
   return useQuery({
     queryKey: queryKeys.notes.all,
     queryFn: async () => {
@@ -22,7 +22,7 @@ export const useVehicleNotes = (vehicleId: MaybeRef<string | undefined>) => {
   });
 };
 
-export const useNoteByIdQuery = (noteId: MaybeRef<string | undefined>) => {
+export const useNote = (noteId: MaybeRef<string | undefined>) => {
   return useQuery({
     queryKey: computed(() => queryKeys.notes.editable(handleEmpty(noteId))),
     queryFn: async () => await fetchApi<Note>(`/notes/by-id/${unref(noteId)}`),

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import NotesList from "@/components/notes/NotesList.vue";
-import { useAllNotes } from "@/lib/queries/notes/note-queries.ts";
+import { useNotes } from "@/lib/queries/notes/note-queries.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { computed } from "vue";
 
@@ -14,7 +14,7 @@ import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { Spinner } from "@/components/ui/spinner";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-const { data: notes, isLoading } = useAllNotes();
+const { data: notes, isLoading } = useNotes();
 
 const { ownedVehicles } = useVehicleAccess();
 
@@ -46,14 +46,18 @@ const filteredNotes = computed(() => {
 
     if (searchQuery.value) {
       const qr = searchQuery.value.toLowerCase();
-      if (!note.title?.toLowerCase().includes(qr) && !note.content?.toLowerCase().includes(qr)) return false;
+      if (!note.title?.toLowerCase().includes(qr) && !note.content?.toLowerCase().includes(qr))
+        return false;
     }
 
     // Type filters
     if (activeTypes.value.length > 0) {
       const types = activeTypes.value;
       if (types.includes("pinned") && !note.pinned) return false;
-      if (types.includes("own") && !ownedVehicles.value.some((v) => v.vehicleData.id === note.vehicle.id))
+      if (
+        types.includes("own") &&
+        !ownedVehicles.value.some((v) => v.vehicleData.id === note.vehicle.id)
+      )
         return false;
     }
 
@@ -93,7 +97,12 @@ const filteredNotes = computed(() => {
         </template>
       </ResponsivePopover>
 
-      <UButton variant="outline" :leading-icon="AppIcons.plus" square @click="modalStore.onOpen('createNote')" />
+      <UButton
+        variant="outline"
+        :leading-icon="AppIcons.plus"
+        square
+        @click="modalStore.onOpen('createNote')"
+      />
     </template>
   </MobileHeader>
 
@@ -198,7 +207,9 @@ const filteredNotes = computed(() => {
         class="mt-6"
         title="No notes found"
         :description="
-          hasActiveFilters ? 'Try adjusting your filters or search query.' : 'Get started by creating a new note'
+          hasActiveFilters
+            ? 'Try adjusting your filters or search query.'
+            : 'Get started by creating a new note'
         "
         :actions="[
           hasActiveFilters
@@ -208,7 +219,11 @@ const filteredNotes = computed(() => {
                 color: 'neutral',
                 variant: 'subtle',
               }
-            : { label: 'Create your first note', variant: 'subtle', onClick: () => modalStore.onOpen('createNote') },
+            : {
+                label: 'Create your first note',
+                variant: 'subtle',
+                onClick: () => modalStore.onOpen('createNote'),
+              },
         ]"
       />
 
