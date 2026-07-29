@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
-import {
-  useVehicleByIdQuery,
-  useVehicles,
-  useVehicleTypes,
-} from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicle, useVehicles, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
 import {
   CreateVehicleSchema,
@@ -28,7 +24,7 @@ const toast = useToast();
 // Modal logic
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createVehicle");
-const { data: editableVehicle } = useVehicleByIdQuery(
+const { data: editableVehicle } = useVehicle(
   computed(() => (isModalOpen.value ? modalStore.itemId : undefined)),
 );
 const isCreatingNew = computed(() => !modalStore.itemId);

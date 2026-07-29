@@ -4,7 +4,7 @@ import { RouterView } from "vue-router";
 import { computed } from "vue";
 import VehicleHero from "./components/VehicleHero.vue";
 
-import { useVehicleByIdQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useVehicle } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { isResourceUnavailableError } from "@/lib/api.ts";
 import VehicleNotFound from "./components/VehicleNotFound.vue";
 import VehicleNav from "@/Layouts/VehicleLayout/components/VehicleNav.vue";
@@ -13,7 +13,7 @@ const { currentVehicleId } = useCurrentVehicle();
 
 // Validate that the user has access to the vehicle and the server doesn't reject the id.
 // Pass the ref, not its value — the layout is reused when switching between vehicles.
-const { error } = useVehicleByIdQuery(currentVehicleId);
+const { error } = useVehicle(currentVehicleId);
 const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value));
 </script>
 

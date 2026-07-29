@@ -24,7 +24,7 @@ export function useVehicles() {
   });
 }
 
-export function useVehicleByIdQuery(vehicleId: MaybeRef<string | undefined>) {
+export function useVehicle(vehicleId: MaybeRef<string | undefined>) {
   return useQuery({
     queryKey: computed(() => queryKeys.vehicles.byId(handleEmpty(vehicleId))),
     queryFn: async () => await fetchApi<BasicVehicle>(`vehicles/by-id/${unref(vehicleId)}`),
