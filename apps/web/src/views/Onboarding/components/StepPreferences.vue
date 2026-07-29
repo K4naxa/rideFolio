@@ -4,7 +4,7 @@ import { computed } from "vue";
 import Label from "@/components/ui/label/Label.vue";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { useUserPreferenceUpdate } from "@/lib/queries/user/user-mutations";
 
 import {
@@ -18,7 +18,7 @@ import {
   VOLUME_UNITS,
 } from "@repo/validation";
 
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 
 const volumeUnits = computed(() =>

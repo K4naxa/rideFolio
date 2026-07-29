@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { useModalStore } from "@/stores/modal";
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
@@ -49,7 +49,7 @@ const settingTabs: SettingTab[] = [
 ] as const;
 
 const isMobile = useIsMobile();
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const modalStore = useModalStore();
 
 const isOpen = computed({

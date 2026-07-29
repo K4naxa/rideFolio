@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
 import { useModalStore } from "@/stores/modal.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { useMaintenanceByIdQuery } from "@/lib/queries/maintenances/maintenance-queries.ts";
 import { computed } from "vue";
 import { getInitials } from "@/lib/utils.ts";
@@ -19,7 +19,7 @@ function handleOpenChange(value: boolean | undefined) {
 
 const { data: maintenance, isLoading } = useMaintenanceByIdQuery(maintenanceId);
 
-const { currencySymbol } = useCurrentUser();
+const { currencySymbol } = useUserPreferences();
 
 // function handleEdit() {
 //   if (!maintenance.value) return;

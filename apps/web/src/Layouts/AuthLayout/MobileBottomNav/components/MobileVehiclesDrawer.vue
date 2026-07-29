@@ -4,7 +4,9 @@ import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { useModalStore } from "@/stores/modal.ts";
 import { useToast } from "@nuxt/ui/composables";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
+import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
+import { useUser } from "@/lib/queries/user/user-queries";
 import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
 import {
   Empty,
@@ -20,15 +22,10 @@ import { useRoute } from "vue-router";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: vehicles, isLoading, isError } = useVehicles();
-const {
-  user,
-  canCreateVehicle,
-  entitlements,
-  usersOwnVehicles,
-  sharedVehicles,
-  sharedVehiclesCount,
-  ownVehiclesCount,
-} = useCurrentUser();
+const { data: user } = useUser();
+const { canCreateVehicle, entitlements } = useEntitlements();
+const { ownedVehicles, sharedVehicles, ownedVehiclesCount, sharedVehiclesCount } =
+  useVehicleAccess();
 
 const route = useRoute();
 const modalStore = useModalStore();
@@ -69,7 +66,7 @@ const isVehiclePage = computed(() =>
 
     <template #actions>
       <AppMonoLabel>
-        {{ ownVehiclesCount }} vehicles · {{ sharedVehiclesCount }} shared
+        {{ ownedVehiclesCount }} vehicles · {{ sharedVehiclesCount }} shared
       </AppMonoLabel>
     </template>
 
@@ -121,11 +118,11 @@ const isVehiclePage = computed(() =>
 
       <!-- Vehicle list -->
       <div v-else>
-        <section v-if="ownVehiclesCount > 0">
+        <section v-if="ownedVehiclesCount > 0">
           <section-header>Yours</section-header>
           <ul>
             <RouterLink
-              v-for="vehicle in usersOwnVehicles"
+              v-for="vehicle in ownedVehicles"
               :key="vehicle.vehicleData.id"
               :to="`/vehicles/${vehicle.vehicleData.id}`"
               @click="isOpen = false"

@@ -16,7 +16,7 @@ import Label from "@/components/ui/label/Label.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Textarea from "@/components/ui/textarea/Textarea.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useGroupCreate, useGroupUpdate } from "@/lib/queries/groups/group-mutations";
 import { useGroupDetails } from "@/lib/queries/groups/group-queries";
 import { useModalStore } from "@/stores/modal";
@@ -49,7 +49,7 @@ const handleClose = () => {
   modalStore.onClose();
 };
 
-const { usersOwnVehicles } = useCurrentUser();
+const { ownedVehicles } = useVehicleAccess();
 
 watch([isModalOpen, group], ([open, groupData]) => {
   if (!open) return;
@@ -173,7 +173,7 @@ const onSubmit = handleSubmit(async (values) => {
           </header>
 
           <div class="">
-            <Empty v-if="usersOwnVehicles.length < 1 && !isEditing" class="h-24">
+            <Empty v-if="ownedVehicles.length < 1 && !isEditing" class="h-24">
               <EmptyTitle>No vehicles available</EmptyTitle>
               <EmptyDescription>
                 You don't have any vehicles to add to this group. Create a vehicle first to add it to the group.
@@ -186,7 +186,7 @@ const onSubmit = handleSubmit(async (values) => {
               <!-- Add own vehicles if creating -->
               <ul v-if="!isEditing" class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3">
                 <li
-                  v-for="{ vehicleData } in usersOwnVehicles"
+                  v-for="{ vehicleData } in ownedVehicles"
                   :key="vehicleData.id"
                   @click="
                     handleChange(

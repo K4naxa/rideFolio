@@ -7,7 +7,7 @@ import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { cn } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
 
 const { data: vehicles } = useVehicles();
 const modalStore = useModalStore();
@@ -32,7 +32,7 @@ function specLine(data: { year?: number | null; make?: string | null; model?: st
 const GLASS_CHIP =
   "bg-ash-50/60 dark:bg-ash-950/60 text-highlighted border-default border backdrop-blur-md";
 
-const { canCreateVehicle } = useCurrentUser();
+const { canCreateVehicle } = useEntitlements();
 </script>
 
 <template>

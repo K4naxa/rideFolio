@@ -8,7 +8,7 @@ import DropdownMenuLabel from "../../ui/dropdown-menu/DropdownMenuLabel.vue";
 import DropdownMenuSeparator from "../../ui/dropdown-menu/DropdownMenuSeparator.vue";
 import DropdownMenuTrigger from "../../ui/dropdown-menu/DropdownMenuTrigger.vue";
 import { useAuth } from "@/lib/authClient.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { ref } from "vue";
@@ -17,7 +17,7 @@ import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const isMobile = useIsMobile();
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const modalStore = useModalStore();
 
 const auth = useAuth();

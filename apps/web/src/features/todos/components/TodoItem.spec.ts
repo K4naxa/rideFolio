@@ -141,7 +141,7 @@ describe("TodoItem", () => {
   });
 
   describe("vehicle name", () => {
-    // No mock of useGetVehicleInfo — we seed the cache its query reads from, so
+    // No mock of useVehicleLookup — we seed the cache its query reads from, so
     // the real composable resolves the name.
     test("shows the vehicle name when showVehicleName is set", async () => {
       const { screen, todo } = renderTodo({}, { showVehicleName: true });

@@ -5,7 +5,7 @@ import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useVehicleDetailsQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { FUEL_TYPES, type FuelTypeCode, getCurrencySymbol, getOdometerUnit } from "@repo/validation";
 import { computed } from "vue";
-import { useUserQuery } from "@/lib/queries/user/user-queries.ts";
+import { useUser } from "@/lib/queries/user/user-queries.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import StatCard from "@/components/ui/StatCard.vue";
 import DetailRow from "@/components/ui/DetailRow.vue";
@@ -22,7 +22,7 @@ function handleOpenChange(value: boolean | undefined) {
 
 const { data: details, isLoading } = useVehicleDetailsQuery(vehicleId);
 
-const { data: user } = useUserQuery();
+const { data: user } = useUser();
 
 const currencySymbol = computed(() => getCurrencySymbol(user.value?.preferences.currency ?? "EUR"));
 

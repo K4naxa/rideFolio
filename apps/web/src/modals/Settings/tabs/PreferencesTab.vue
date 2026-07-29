@@ -2,7 +2,7 @@
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import Label from "@/components/ui/label/Label.vue";
 
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { useUserPreferenceUpdate } from "@/lib/queries/user/user-mutations";
 
 import {
@@ -18,7 +18,7 @@ import {
 import { computed } from "vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 
 const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 

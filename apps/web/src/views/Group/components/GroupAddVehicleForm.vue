@@ -6,7 +6,7 @@ import EmptyDescription from "@/components/ui/empty/EmptyDescription.vue";
 import FormInput from "@/components/forms/FormInput.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useGroupAddVehicles } from "@/lib/queries/groups/group-mutations";
 import type { GroupDetails } from "@repo/validation";
 import { ErrorMessage, Field, useForm } from "vee-validate";
@@ -21,11 +21,11 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ (e: "update:open", value: boolean): void }>();
 
-const { usersOwnVehicles } = useCurrentUser();
+const { ownedVehicles } = useVehicleAccess();
 const { mutateAsync: addVehiclesToGroup } = useGroupAddVehicles();
 
 const filteredVehicles = computed(() =>
-  usersOwnVehicles.value.filter(
+  ownedVehicles.value.filter(
     (vehicle) => !props.group.vehicles.some(({ data }) => data.id === vehicle.vehicleData.id),
   ),
 );

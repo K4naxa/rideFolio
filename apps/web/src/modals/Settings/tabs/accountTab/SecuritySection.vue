@@ -2,7 +2,7 @@
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Label from "../../../../components/ui/label/Label.vue";
 import { authClient } from "@/lib/authClient.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { passwordUpdateSchema, type PasswordUpdateValues } from "@repo/validation";
 import { reactive, ref, unref, useTemplateRef } from "vue";
 import { useToast } from "@nuxt/ui/composables";
@@ -11,7 +11,7 @@ import z from "zod";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const toast = useToast();
 const redirectUrl = import.meta.env.VITE_FRONTEND_URL + "/dashboard";
 

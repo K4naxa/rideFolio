@@ -2,7 +2,7 @@
 import type { BaseTodo } from "@repo/validation";
 import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
 import { useModalStore } from "@/stores/modal.ts";
-import { useGetVehicleInfo } from "@/lib/composables/useVehicles.ts";
+import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
 import { cn } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { ref } from "vue";
@@ -22,7 +22,7 @@ function openTodoDetails() {
   modalStore.onOpen("todoDetails", props.todo.id);
 }
 
-const { getVehicleName } = useGetVehicleInfo();
+const { getVehicleName } = useVehicleLookup();
 
 const { isOverdue, dueDateAgo, odometerText } = useTodoDueFormatting(props.todo);
 </script>

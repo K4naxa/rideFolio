@@ -9,7 +9,7 @@ import CopyableBadge from "@/components/ui/CopyableBadge.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import Icon from "@/components/icons/Icon.vue";
 
-const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
+const { currentVehicle, isOwner } = useCurrentVehicle();
 
 const vehicleData = computed(() => currentVehicle.value?.vehicleData);
 
@@ -67,7 +67,7 @@ const isMobile = useIsMobile();
           colour in both modes, so `text-highlighted` reads on either.
         -->
         <VehicleControls
-          v-if="isVehicleOwner"
+          v-if="isOwner"
           trigger-class="bg-ash-50/60 hover:bg-ash-50/75 dark:bg-ash-950/60 dark:hover:bg-ash-950/75 text-highlighted border-default ml-auto border backdrop-blur-md"
         />
       </UContainer>

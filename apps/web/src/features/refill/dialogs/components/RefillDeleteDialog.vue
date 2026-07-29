@@ -2,8 +2,8 @@
 import { useRefillDelete } from "@/features/refill/queries/refill-mutations.ts";
 import { formatDateTime, formatNumber } from "@/lib/utils.ts";
 import type { TRefillForClient } from "@repo/validation";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import { useUserPreferences } from "@/lib/composables/useUserPreferences";
+import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 
 const props = defineProps<{
   refill: TRefillForClient;
@@ -16,8 +16,8 @@ const emit = defineEmits<{
 const isOpen = defineModel<boolean>("open", { required: true });
 
 const { mutateAsync: deleteRefill } = useRefillDelete();
-const { preferredVolumeUnit } = useCurrentUser();
-const { odometerUnit } = useVehicleInfoById(props.refill.vehicleId);
+const { preferredVolumeUnit } = useUserPreferences();
+const { odometerUnit } = useVehicleDisplay(props.refill.vehicleId);
 
 async function handleConfirmDelete() {
   await deleteRefill(props.refill);

@@ -8,7 +8,7 @@ import Button from "../../components/ui/button/Button.vue";
 
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useFilters } from "@/lib/composables/useFilters.ts";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { Spinner } from "@/components/ui/spinner";
@@ -16,7 +16,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: notes, isLoading } = useAllNotes();
 
-const { usersOwnVehicles } = useCurrentUser();
+const { ownedVehicles } = useVehicleAccess();
 
 const modalStore = useModalStore();
 
@@ -53,7 +53,7 @@ const filteredNotes = computed(() => {
     if (activeTypes.value.length > 0) {
       const types = activeTypes.value;
       if (types.includes("pinned") && !note.pinned) return false;
-      if (types.includes("own") && !usersOwnVehicles.value.some((v) => v.vehicleData.id === note.vehicle.id))
+      if (types.includes("own") && !ownedVehicles.value.some((v) => v.vehicleData.id === note.vehicle.id))
         return false;
     }
 

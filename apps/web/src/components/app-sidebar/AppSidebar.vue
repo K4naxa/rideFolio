@@ -6,7 +6,7 @@ import { useGroupSummaries } from "@/lib/queries/groups/group-queries.ts";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
 import NavUser from "@/components/app-sidebar/components/NavUser.vue";
 import SidebarNavItem from "@/components/app-sidebar/components/SidebarNavItem.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
@@ -22,7 +22,7 @@ const toast = useToast();
 
 const { data: vehicles } = useVehicles();
 const { data: groups } = useGroupSummaries();
-const { canCreateVehicle } = useCurrentUser();
+const { canCreateVehicle } = useEntitlements();
 
 const isMobile = useIsMobile();
 const modalStore = useModalStore();

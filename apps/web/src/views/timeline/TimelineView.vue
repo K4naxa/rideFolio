@@ -10,12 +10,12 @@ import DateInput from "@/components/forms/DateInput.vue";
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { useModalStore } from "@/stores/modal.ts";
 import { Spinner } from "@/components/ui/spinner";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { formatDateTime } from "@/lib/utils.ts";
-import { useGetVehicleInfo } from "@/lib/composables/useVehicles.ts";
+import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 // ─── Filters state ──────────────────────────────────────────────────────────
@@ -34,8 +34,8 @@ const tempEndDate = ref<Date | undefined>(undefined);
 
 // ─── Query ───────────────────────────────────────────────────────────────────
 
-const { currencySymbol } = useCurrentUser();
-const { getVehicleName } = useGetVehicleInfo();
+const { currencySymbol } = useUserPreferences();
+const { getVehicleName } = useVehicleLookup();
 const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
   useTimelineQuery(filters);
 const { data: vehicles } = useVehicles();

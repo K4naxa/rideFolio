@@ -20,7 +20,7 @@ const modalStore = useModalStore();
 const router = useRouter();
 
 const { mutateAsync: deleteVehicle } = useVehicleDelete();
-const { currentVehicle, currentVehicleId, isVehicleOwner } = useCurrentVehicle();
+const { currentVehicle, currentVehicleId, isOwner } = useCurrentVehicle();
 
 function handleDeleteClick() {
   isDeleteModalOpen.value = true;
@@ -49,13 +49,13 @@ async function handleConfirmDelete() {
         label: 'Edit',
         action: () => modalStore.onOpen('createVehicle', currentVehicleId),
         icon: 'edit',
-        disabled: !isVehicleOwner,
+        disabled: !isOwner,
       },
       {
         label: 'Delete',
         action: handleDeleteClick,
         icon: 'trash',
-        disabled: !isVehicleOwner,
+        disabled: !isOwner,
       },
     ]"
   >

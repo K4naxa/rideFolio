@@ -7,7 +7,8 @@ import StepVehicleBasics from "./components/StepVehicleBasics.vue";
 import StepVehicleDetails from "./components/StepVehicleDetails.vue";
 
 import { useAuth } from "@/lib/authClient.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { useVehicleCreate } from "@/lib/queries/vehicles/vehicle-mutations";
 
@@ -27,7 +28,8 @@ const toast = useToast();
 const router = useRouter();
 const auth = useAuth();
 const isMobile = useIsMobile();
-const { canCreateVehicle, isLoadingUser, entitlements } = useCurrentUser();
+const { isLoading: isLoadingUser } = useUser();
+const { canCreateVehicle, entitlements } = useEntitlements();
 const { mutateAsync: createVehicleAsync } = useVehicleCreate();
 
 const step = ref<1 | 2 | 3>(1);

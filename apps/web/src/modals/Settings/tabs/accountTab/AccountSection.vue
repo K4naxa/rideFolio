@@ -2,7 +2,7 @@
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Label from "../../../../components/ui/label/Label.vue";
 import { authClient } from "@/lib/authClient.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { nameSchema, type NameSchemaInput } from "@repo/validation";
 import { useQueryClient } from "@tanstack/vue-query";
@@ -13,7 +13,7 @@ import SectionHeader from "@/components/ui/SectionHeader.vue";
 import AccountTabChangeAvatar from "@/modals/Settings/tabs/accountTab/components/accountTabChangeAvatar.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const queryClient = useQueryClient();
 const toast = useToast();
 const showUsernameChangeDialog = ref(false);

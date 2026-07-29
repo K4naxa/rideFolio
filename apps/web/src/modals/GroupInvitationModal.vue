@@ -15,7 +15,7 @@ import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Icon from "@/components/icons/Icon.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { userNotificationMarkAsRead } from "@/lib/queries/notifications/notification-mutations";
 import { useGroupAddVehicles, useGroupInviteAccept, useGroupInviteDeny } from "@/lib/queries/groups/group-mutations";
 import type { Notification } from "@repo/validation";
@@ -42,12 +42,12 @@ const { mutateAsync: denyInvite, isPending: isDenying } = useGroupInviteDeny();
 const { mutateAsync: addVehiclesToGroup, isPending: isAddingVehicles } = useGroupAddVehicles();
 
 const { mutate: markAsRead } = userNotificationMarkAsRead();
-const { usersOwnVehicles } = useCurrentUser();
+const { ownedVehicles } = useVehicleAccess();
 
 type Stage = "invite" | "vehicles";
 const stage = ref<Stage>("invite");
 
-const hasOwnVehicles = computed(() => usersOwnVehicles.value && usersOwnVehicles.value.length > 0);
+const hasOwnVehicles = computed(() => ownedVehicles.value && ownedVehicles.value.length > 0);
 const isBusy = computed(() => isAccepting.value || isDenying.value);
 
 // Track whether the invite was accepted so we can mark it read on close
@@ -251,7 +251,7 @@ watch(
               aria-label="Your vehicles"
             >
               <li
-                v-for="{ vehicleData } in usersOwnVehicles"
+                v-for="{ vehicleData } in ownedVehicles"
                 :key="vehicleData.id"
                 role="option"
                 :aria-selected="values.vehicleIds?.includes(vehicleData.id)"
@@ -405,7 +405,7 @@ watch(
                 aria-label="Your vehicles"
               >
                 <li
-                  v-for="{ vehicleData } in usersOwnVehicles"
+                  v-for="{ vehicleData } in ownedVehicles"
                   :key="vehicleData.id"
                   role="option"
                   :aria-selected="values.vehicleIds?.includes(vehicleData.id)"

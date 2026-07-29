@@ -5,7 +5,7 @@ import { useModalStore } from "@/stores/modal.ts";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useTodoById } from "@/features/todos/queries/todo-queries.ts";
 import { todoSchema, type TodoSchemaType } from "@repo/validation";
-import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useToast } from "@nuxt/ui/composables";
@@ -39,7 +39,7 @@ const initialState = (): TodoSchemaType => ({
 const formState = reactive<TodoSchemaType>(initialState());
 const formRef = useTemplateRef("form");
 
-const { odometerUnit, odometer } = useVehicleInfoById(computed(() => formState.vehicleId));
+const { odometerUnit, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 watch([isModalOpen, editableTodo], ([open, todo]) => {
   if (!open) return;

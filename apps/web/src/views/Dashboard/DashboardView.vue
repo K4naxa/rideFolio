@@ -13,14 +13,14 @@ import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
 import { formatDate } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
 import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
 
 const { session } = useAuth();
 const { data: vehicles } = useVehicles();
 
 const modalStore = useModalStore();
-const { canCreateVehicle } = useCurrentUser();
+const { canCreateVehicle } = useEntitlements();
 
 // `dateStyle: undefined` clears formatDate's default — Intl rejects a preset
 // and individual components together.

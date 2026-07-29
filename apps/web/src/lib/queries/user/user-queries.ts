@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
 
-export function useUserQuery() {
+export function useUser() {
   const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: queryKeys.user.basicProfile,
@@ -20,7 +20,7 @@ export function useUserQuery() {
  * stays mounted behind its trigger — refetchOnMount never fires, so the open state
  * is what tells us the numbers are actually being looked at.
  */
-export function useUserStatsQuery(enabled: MaybeRefOrGetter<boolean> = true) {
+export function useUserStats(enabled: MaybeRefOrGetter<boolean> = true) {
   const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: queryKeys.user.stats,
@@ -30,7 +30,7 @@ export function useUserStatsQuery(enabled: MaybeRefOrGetter<boolean> = true) {
   });
 }
 
-export function useUserEntitlementsQuery() {
+export function useUserEntitlements() {
   const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: queryKeys.user.entitlements,

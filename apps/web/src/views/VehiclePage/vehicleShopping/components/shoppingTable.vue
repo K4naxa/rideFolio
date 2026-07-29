@@ -14,14 +14,14 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import Icon from "@/components/icons/Icon.vue";
 import Checkbox from "@/components/ui/checkbox/Checkbox.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 
 interface ShoppingTableProps {
   hidePurchased?: boolean;
   size?: "sm" | "md";
 }
 const props = defineProps<ShoppingTableProps>();
-const { currencySymbol } = useCurrentUser();
+const { currencySymbol } = useUserPreferences();
 const { currentVehicleId } = useCurrentVehicle();
 
 const { data: vehicleShoppingList, isLoading } = useVehicleShopping(currentVehicleId);

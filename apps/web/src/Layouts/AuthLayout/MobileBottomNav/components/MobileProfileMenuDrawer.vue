@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { type ModalType, useModalStore } from "@/stores/modal.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { useUserStatsQuery } from "@/lib/queries/user/user-queries.ts";
+import { useUser, useUserStats } from "@/lib/queries/user/user-queries.ts";
 import { useAuth } from "@/lib/authClient.ts";
 import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
 import { capitalize } from "@/lib/utils.ts";
@@ -13,7 +12,7 @@ import MobileGroupsDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/
 const isOpen = ref(false);
 
 const modalStore = useModalStore();
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const {
   hasUnreadNotifications,
   unreadNotificationCount,
@@ -22,7 +21,7 @@ const {
 
 const auth = useAuth();
 
-const { data: stats } = useUserStatsQuery(isOpen);
+const { data: stats } = useUserStats(isOpen);
 const memberSinceYear = computed(() =>
   user.value ? new Date(user.value.createdAt).getFullYear() : undefined,
 );

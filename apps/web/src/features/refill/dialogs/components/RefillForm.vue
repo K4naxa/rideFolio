@@ -8,8 +8,8 @@ import { type RefillMode, useRefillPreferencesStore } from "@/features/refill/st
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
+import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { applyServerError } from "@/lib/api.ts";
 import { useRefillCreate, useRefillEdit } from "@/features/refill/queries/refill-mutations.ts";
@@ -34,8 +34,8 @@ const preferenceStore = useRefillPreferencesStore();
 const tripValue = ref<number | undefined>(undefined);
 
 // Selected Vehicle info
-const { currencySymbol, preferredVolumeUnit } = useCurrentUser();
-const { lastRefillOdometer, odometerUnit } = useVehicleInfoById(computed(() => formState.vehicleId));
+const { currencySymbol, preferredVolumeUnit } = useUserPreferences();
+const { lastRefillOdometer, odometerUnit } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 //  Map initial values dynamically
 const buildInitialValues = (refill?: TRefillForClient): RefillFormValues => ({

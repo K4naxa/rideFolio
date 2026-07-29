@@ -5,7 +5,12 @@ import { computed, type MaybeRefOrGetter, toValue } from "vue";
 const findVehicle = (vehicles: TAccessibleVehicle[] | undefined, id: string | undefined) =>
   id ? vehicles?.find((v) => v.vehicleData.id === id) : undefined;
 
-export const useVehicleInfoById = (vehicleId: MaybeRefOrGetter<string | undefined>) => {
+/**
+ * Reactive projection of one vehicle out of the cached accessible-vehicles list.
+ * Flattens `vehicleData` so templates bind to `name`/`odometer` rather than
+ * reaching through two levels of nesting.
+ */
+export const useVehicleDisplay = (vehicleId: MaybeRefOrGetter<string | undefined>) => {
   const { data: vehicles } = useVehicles();
 
   const vehicle = computed(() => findVehicle(vehicles.value, toValue(vehicleId)));
@@ -37,7 +42,12 @@ export const useVehicleInfoById = (vehicleId: MaybeRefOrGetter<string | undefine
   };
 };
 
-export const useGetVehicleInfo = () => {
+/**
+ * Imperative sibling of `useVehicleDisplay`, for call sites that need to look a
+ * vehicle up by id inside a `v-for` or an event handler, where calling a
+ * composable per row isn't an option.
+ */
+export const useVehicleLookup = () => {
   const { data: vehicles } = useVehicles();
   const get = (vehicleId: string) => findVehicle(vehicles.value, vehicleId);
 

@@ -16,7 +16,7 @@ import MobilePartsView from "@/modals/Maintenance/components/MobilePartsView.vue
 import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
-import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
 // Modal store
@@ -25,7 +25,7 @@ const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "cre
 
 // Vehicle info
 const { currentVehicleId } = useCurrentVehicle();
-// const { currencySymbol } = useCurrentUser();
+// const { currencySymbol } = useUserPreferences();
 
 // Maintenance queries
 const { mutateAsync: createMaintenanceAsync } = useMaintenanceCreate();
@@ -48,7 +48,7 @@ const initialValues = (): CreateMaintenanceFormState => ({
 const formState = reactive<CreateMaintenanceFormState>(initialValues());
 const formEl = useTemplateRef("formEl");
 
-const { vehicle, odometer } = useVehicleInfoById(computed(() => formState.vehicleId));
+const { vehicle, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 function handleClose() {
   Object.assign(formState, initialValues());

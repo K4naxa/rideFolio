@@ -4,11 +4,11 @@ import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { useShoppingAll } from "@/lib/queries/shopping/shopping-queries";
 import { useShoppingToggle } from "@/lib/queries/shopping/shopping-mutations";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { computed, ref } from "vue";
 import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
-const { currencySymbol } = useCurrentUser();
+const { currencySymbol } = useUserPreferences();
 const initialRenderTime = ref(Date.now());
 
 const { data: shoppingList, isLoading, isError, isFetching, refetch } = useShoppingAll();
