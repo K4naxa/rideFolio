@@ -105,12 +105,6 @@ const router = createRouter({
               component: () => import("@/views/VehiclePage/VehicleTodos/VehicleTodosView.vue"),
             },
             {
-              path: "shopping-list",
-              name: "Shopping list",
-              meta: { requiresAuth: true },
-              component: () => import("@/views/VehiclePage/vehicleShopping/VehicleShoppingView.vue"),
-            },
-            {
               path: "notes",
               name: "Vehicle Notes",
               meta: { requiresAuth: true },

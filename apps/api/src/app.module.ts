@@ -11,7 +11,6 @@ import { LogsModule } from "./logs/logs.module";
 import { AppService } from "src/app.service";
 import { TodosModule } from "./todos/todos.module";
 import { NoteModule } from "./note/note.module";
-import { ShoppingListModule } from "./shopping-list/shopping-list.module";
 import { AuthGuard, AuthModule } from "@thallesp/nestjs-better-auth";
 import { createAuth } from "./auth/auth"; // Better Auth instance
 import { APP_GUARD } from "@nestjs/core";
@@ -108,7 +107,6 @@ import { RefillsModule } from "./refill/refills.module";
     LogsModule,
     TodosModule,
     NoteModule,
-    ShoppingListModule,
     EmailModule,
     QuicklinksModule,
     FeedbackModule,

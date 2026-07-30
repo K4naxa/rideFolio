@@ -210,7 +210,6 @@ export class VehiclesService {
             maintenances: true,
             todos: true,
             notes: true,
-            shoppingListItems: true,
           },
         },
       },
@@ -257,7 +256,6 @@ export class VehiclesService {
         maintenances: vehicle._count.maintenances,
         todos: vehicle._count.todos,
         notes: vehicle._count.notes,
-        shoppingItems: vehicle._count.shoppingListItems,
       },
     };
   }

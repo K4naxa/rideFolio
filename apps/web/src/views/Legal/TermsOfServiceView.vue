@@ -93,7 +93,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           <ul class="list-disc space-y-1 pl-6">
             <li>Notes and their contents</li>
             <li>Uploaded files, images, and attachments</li>
-            <li>To-do items and shopping lists</li>
+            <li>To-do items</li>
             <li>Feedback messages</li>
             <li>Vehicle identification details (VIN, license plate)</li>
           </ul>

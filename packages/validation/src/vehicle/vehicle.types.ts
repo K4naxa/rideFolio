@@ -82,6 +82,5 @@ export type VehicleDetails = {
     maintenances: number;
     todos: number;
     notes: number;
-    shoppingItems: number;
   };
 };

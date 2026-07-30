@@ -75,7 +75,6 @@ import { AppIcons } from "@/assets/AppIcons.ts";
               <strong>To-do items</strong> — title, description, due date, due odometer reading, and completion status
             </li>
             <li><strong>Notes</strong> — title, content, and pinned status</li>
-            <li><strong>Shopping list items</strong> — item name, price, and purchase status</li>
           </ul>
 
           <h3 class="text-foreground mt-4 text-base font-medium">2.4 Groups & Collaboration</h3>
@@ -169,7 +168,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <ul class="mt-1 list-disc space-y-1 pl-6">
               <li>Notes and their contents</li>
               <li>Uploaded files, images, and attachments</li>
-              <li>To-do items and shopping lists</li>
+              <li>To-do items</li>
               <li>Feedback messages</li>
               <li>Vehicle identification details (VIN, license plate)</li>
               <li>Account information (email, name, password)</li>

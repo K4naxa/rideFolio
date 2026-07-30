@@ -27,7 +27,6 @@ const TABS = computed<NavigationMenuItem[]>(() => {
     { label: "Overview", to: base, exact: true },
     { label: "To-dos", to: `${base}/todos` },
     { label: "Notes", to: `${base}/notes` },
-    { label: "Shopping list", to: `${base}/shopping-list` },
   ];
 });
 </script>

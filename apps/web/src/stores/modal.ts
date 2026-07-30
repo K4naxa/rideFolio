@@ -11,7 +11,6 @@ export type ModalType =
   | "group"
   | "settings"
   | "quicklink"
-  | "createShoppingItem"
   | "vehicleDetails"
   | "refillDetails"
   | "maintenanceDetails"

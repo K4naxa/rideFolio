@@ -69,8 +69,6 @@ import {
   ShieldCheckIcon,
   ShieldIcon,
   Ship,
-  ShoppingBasketIcon,
-  ShoppingCart,
   Sparkle,
   SquareCheckBig,
   StickyNote,
@@ -125,7 +123,6 @@ type IconName =
   | "maintenance"
   | "notes"
   | "todo"
-  | "shoppingCart"
   | "user"
   | "users"
   | "userLock"
@@ -174,7 +171,6 @@ type IconName =
   | "database"
   | "help"
   | "timeline"
-  | "shopping"
   | "paperclip"
   | "location"
   | "receipt"
@@ -230,7 +226,6 @@ const iconMap: Record<IconName, LucideIcon> = {
   consumption: GaugeIcon,
   notes: StickyNote,
   todo: SquareCheckBig,
-  shoppingCart: ShoppingCart,
   user: User,
   users: Users,
   userLock: UserLock,
@@ -247,7 +242,6 @@ const iconMap: Record<IconName, LucideIcon> = {
   files: Files,
   mail: Mail,
   logout: LogOut,
-  shopping: ShoppingBasketIcon,
   cake: CakeSlice,
   plus: Plus,
   minus: Minus,

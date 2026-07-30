@@ -55,12 +55,6 @@ export const queryKeys = {
     types: () => ["maintenances", "types"] as const,
   },
 
-  // ============ SHOPPING LIST DOMAIN ============
-  shoppingList: {
-    all: ["shopping-list"] as const,
-    byVehicle: (vehicleId: string) => ["shopping-list", "vehicle", vehicleId] as const,
-  },
-
   notification: {
     all: ["notifications"] as const,
   },

@@ -7,7 +7,6 @@ export const FAIR_USE_COUNT_LIMITS: Record<
     | "Maintenance"
     | "Note"
     | "Todo"
-    | "ShoppingListItem"
     | "QuickLink"
     | "Group"
   >,
@@ -17,7 +16,6 @@ export const FAIR_USE_COUNT_LIMITS: Record<
   Maintenance: 1000,
   Note: 500,
   Todo: 200,
-  ShoppingListItem: 200,
   QuickLink: 100,
   Group: 100,
 } as const;

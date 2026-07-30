@@ -8,7 +8,7 @@
  * leading → content → trailing.
  *
  * USE IT FOR
- *  - Timeline entries, vehicle lists, shopping items, group members
+ *  - Timeline entries, vehicle lists, notes, group members
  *  - Anything that repeats and can be tapped through to a detail view
  *
  * DO NOT USE IT FOR

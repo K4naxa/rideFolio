@@ -8,7 +8,6 @@ import GroupModal from "./modals/GroupModal.vue";
 import QuickLinkModal from "@/modals/QuickLinkModal.vue";
 import CreateMaintenanceModal from "@/modals/Maintenance/createMaintenanceModal.vue";
 import SettingsModal from "@/modals/Settings/SettingsModal.vue";
-import ShoppingItemModal from "@/modals/ShoppingItemModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
@@ -66,7 +65,6 @@ const isMobile = useIsMobile();
     <GroupModal />
     <QuickLinkModal />
     <SettingsModal />
-    <ShoppingItemModal />
     <VehicleDetailsDialog />
     <RefillDetailsDialog />
     <MaintenanceDetailsDialog />

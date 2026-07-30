@@ -46,7 +46,7 @@ const formattedDate = computed(() => {
 const totalEntries = computed(() => {
   if (!details.value) return 0;
   const c = details.value.counts;
-  return c.refills + c.maintenances + c.todos + c.notes + c.shoppingItems;
+  return c.refills + c.maintenances + c.todos + c.notes;
 });
 
 // Lifetime stats:
@@ -157,11 +157,6 @@ const lifeTimeConsumption = computed(() => {
           <StatCard icon="maintenance" :value="details.counts.maintenances" label="Maintenances" />
           <StatCard icon="todo" :value="details.counts.todos" label="To-dos" />
           <StatCard icon="notes" :value="details.counts.notes" label="Notes" />
-          <StatCard
-            icon="shoppingCart"
-            :value="details.counts.shoppingItems"
-            label="Shopping items"
-          />
           <StatCard icon="stats" :value="totalEntries" label="Total entries" />
         </div>
       </section>

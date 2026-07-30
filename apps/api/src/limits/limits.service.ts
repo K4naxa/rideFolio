@@ -60,8 +60,6 @@ export class LimitsService {
         return this.prisma.note.count({ where });
       case "Todo":
         return this.prisma.todo.count({ where });
-      case "ShoppingListItem":
-        return this.prisma.shoppingListItem.count({ where });
     }
   }
 
