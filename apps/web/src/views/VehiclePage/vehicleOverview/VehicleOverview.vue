@@ -9,7 +9,7 @@ import DashboardReminders from "@/views/Dashboard/components/DashboardReminders.
 const { currentVehicleId } = useCurrentVehicle();
 </script>
 <template>
-  <div class="gaps-md mb-12 flex w-full flex-col">
+  <UContainer class="gaps-md mb-12 flex w-full flex-col py-4 sm:py-6">
     <!-- First row -->
 
     <VehicleConsumptionChart />
@@ -24,5 +24,5 @@ const { currentVehicleId } = useCurrentVehicle();
         <OverviewNotesList />
       </div>
     </div>
-  </div>
+  </UContainer>
 </template>

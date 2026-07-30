@@ -39,7 +39,7 @@ const TABS = computed<NavigationMenuItem[]>(() => {
     canvas wants it sitting on the row's own hairline at 2px, which is what the
     `after:` overrides below do.
   -->
-  <UDashboardToolbar class="-mx-4 sm:-mx-6 hidden lg:block">
+  <UDashboardToolbar class="hidden lg:block">
     <UNavigationMenu
       :items="TABS"
       color="neutral"
@@ -47,7 +47,7 @@ const TABS = computed<NavigationMenuItem[]>(() => {
       variant="link"
       highlight
       highlight-color="primary"
-      class=""
+      class="max-w-wide mx-auto"
       :ui="{
         list: 'gap-1.5',
         link: 'after:inset-x-0  after:h-0.5',
@@ -80,3 +80,9 @@ const TABS = computed<NavigationMenuItem[]>(() => {
     />
   </ScrollableNav>
 </template>
+
+<style>
+:root {
+  --vehicle-nav-height: 3rem;
+}
+</style>

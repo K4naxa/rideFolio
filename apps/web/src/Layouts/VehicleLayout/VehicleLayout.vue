@@ -33,9 +33,12 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
       Sticky lives on the container, not the <nav>: a sticky element only travels inside its
       own parent's box, so wrapping the nav in a nav-height container gives it nowhere to go.
       Offset by the fixed mobile header (see AuthLayout) so it parks below it instead of under it.
+      The padding is load-bearing: ScrollableNav bleeds itself out with -mx-4/-6 and re-adds the
+      same padding inside, so without it here the tab strip overflows the viewport on mobile.
+      Dropped at lg, where that strip is hidden and the desktop toolbar wants to run full width.
     -->
-    <UContainer
-      class="md:bg-background/50 sticky z-20 py-0! md:backdrop-blur-sm"
+    <div
+      class="md:bg-background/50 sticky z-20 px-4 py-0! sm:px-6 md:backdrop-blur-sm lg:px-0"
       :style="{ top: 'var(--header-height, 0px)' }"
     >
       <!--
@@ -52,10 +55,10 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
       <nav class="relative">
         <VehicleNav />
       </nav>
-    </UContainer>
+    </div>
     <!-- Vehicle pages -->
-    <UContainer class="flex flex-1 flex-col py-4 sm:py-6">
+    <div class="flex flex-1 flex-col">
       <RouterView />
-    </UContainer>
+    </div>
   </div>
 </template>

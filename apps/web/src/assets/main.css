@@ -133,6 +133,11 @@
 
   --ui-radius: 0.5rem;
   --ui-header-height: 3.5rem;
+
+  /* Nuxt UI parks this in @layer theme, so it has to be set unlayered like the
+     rest of this block to win. UContainer takes `max-w-wide` directly, but
+     other Nuxt UI components read this variable — keep the two in agreement. */
+  --ui-container: var(--container-wide);
 }
 
 .dark {
@@ -183,6 +188,10 @@
   --transition-property-width: width;
   --transition-property-height: height;
   --transition-property-size: width, height;
+
+  --container-page: 80rem; /* 1280 — document pages */
+  --container-wide: 92.5rem; /* 1480 — data-dense default */
+  --container-prose: 66ch; /* the measure — inner cap only */
 }
 
 /* ── 5. LEGACY compat layer ──────────────────────────────────────────────────
