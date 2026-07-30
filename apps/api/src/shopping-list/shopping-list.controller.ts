@@ -9,8 +9,8 @@ import {
 } from "@nestjs/common";
 import {
   ShoppingItem,
-  type ShoppingItemValues,
-  ShoppingListItemSchema,
+  type ShoppingItemInput,
+  shoppingListItemSchema,
 } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
@@ -25,8 +25,8 @@ export class ShoppingListController {
   @Post()
   async createItem(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(ShoppingListItemSchema))
-    itemDto: ShoppingItemValues,
+    @Body(new ZodValidationPipe(shoppingListItemSchema))
+    itemDto: ShoppingItemInput,
   ): Promise<ShoppingItem> {
     return await this.shoppingListService.createItem(userSession, itemDto);
   }

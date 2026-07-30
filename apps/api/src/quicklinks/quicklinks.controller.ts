@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Post } from "@nestjs/common";
 import {
   Quicklink,
-  QuicklinkSchema,
-  type QuicklinkSchemaType,
+  quicklinkSchema,
+  type QuicklinkInput,
 } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
@@ -24,8 +24,8 @@ export class QuicklinksController {
   @Post()
   createQuicklink(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(QuicklinkSchema))
-    quickLinkDto: QuicklinkSchemaType,
+    @Body(new ZodValidationPipe(quicklinkSchema))
+    quickLinkDto: QuicklinkInput,
   ): Promise<Quicklink> {
     return this.quicklinksService.createQuickLink(userSession, quickLinkDto);
   }

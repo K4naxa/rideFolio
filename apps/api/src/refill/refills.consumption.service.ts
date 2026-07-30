@@ -1,9 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { RefillSchemaOutput } from "@repo/validation";
-import { Prisma, Refill } from "prisma/generated/client";
+import { RefillOutput } from "@repo/validation";
+import { Prisma } from "prisma/generated/client";
 import { RefillsRepository } from "./refills.repository.service";
 
-type ConsumptionResult = Pick<Refill, "validUnits" | "validFuelVolume">;
+type ConsumptionResult = Pick<
+  Prisma.RefillModel,
+  "validUnits" | "validFuelVolume"
+>;
 
 @Injectable()
 export class RefillsConsumptionService {
@@ -25,7 +28,7 @@ export class RefillsConsumptionService {
    * @param tx
    */
   async calculateRefillConsumption(
-    refill: RefillSchemaOutput | Refill,
+    refill: RefillOutput | Prisma.RefillModel,
     odometerValue: number,
     fuelLiters: number,
     tx?: Prisma.TransactionClient,
@@ -104,7 +107,7 @@ export class RefillsConsumptionService {
   }
 
   async syncAffectedFullRefills(
-    newRefill: Refill,
+    newRefill: Prisma.RefillModel,
     tx: Prisma.TransactionClient,
   ) {
     const nextFullRefillOrNull =

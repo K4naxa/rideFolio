@@ -10,12 +10,12 @@ import FetchError from "@/components/ui/FetchError.vue";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
 
 import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
-import { type ConsumptionChartFilterValues } from "@repo/validation";
+import { type ConsumptionChartFilterInput } from "@repo/validation";
 import type { TabsItem } from "@nuxt/ui/components/Tabs.d.vue.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 
-const chartFilter = ref<ConsumptionChartFilterValues>({
+const chartFilter = ref<ConsumptionChartFilterInput>({
   mode: "count",
   count: 30,
 });

@@ -1,17 +1,15 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
-import { PrismaService } from "../../prisma/prisma.service";
+import { PrismaService } from "src/prisma/prisma.service";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import {
-  MediaAccessScope,
-  MediaAsset,
-  MediaFile,
-  MediaParentType,
+  type MediaAccessScope,
+  type MediaParentType,
   Prisma,
 } from "prisma/generated/client";
 import { Readable } from "stream";
-import { AppNotFoundException } from "../../exceptions";
+import { AppNotFoundException } from "src/exceptions";
 import { S3Service } from "../s3/s3.service";
 import { FileTransformerService } from "./file-transformer.service";
 import { FileAccessService } from "./file-access.service";
@@ -255,7 +253,7 @@ export class FilesService {
       await this.prisma.$transaction(async (tx) => {
         const entityRef = await fn({ tx });
 
-        // Create MediaAsset + MediaFile records for each uploaded file
+        // Create Prisma.MediaAssetModel + Prisma.MediaFileModel records for each uploaded file
         for (const upload of uploads) {
           const {
             assetType,
@@ -336,7 +334,10 @@ export class FilesService {
    * encrypt and upload them, and update the DB atomically.
    * Called by the BullMQ processor.
    */
-  async processAndFinalizeImage(asset: MediaAsset, originalFile: MediaFile) {
+  async processAndFinalizeImage(
+    asset: Prisma.MediaAssetModel,
+    originalFile: Prisma.MediaFileModel,
+  ) {
     const start = performance.now();
 
     // Download and decrypt the original
@@ -364,7 +365,7 @@ export class FilesService {
 
     try {
       await this.prisma.$transaction([
-        // Create variant MediaFile rows under the same asset
+        // Create variant Prisma.MediaFileModel rows under the same asset
         ...uploadedVariants.map((variant) =>
           this.prisma.mediaFile.create({
             data: {
@@ -385,7 +386,7 @@ export class FilesService {
 
       // The asset (or its parent) may have been deleted between the processor's
       // initial existence check and the moment this transaction committed. When
-      // that happens, Postgres rejects the MediaFile inserts with a foreign-key
+      // that happens, Postgres rejects the Prisma.MediaFileModel inserts with a foreign-key
       // violation (Prisma error code "P2003").
 
       if (error instanceof Prisma.PrismaClientKnownRequestError) {

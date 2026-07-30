@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useRefillDelete } from "@/features/refill/queries/refill-mutations.ts";
 import { formatDateTime, formatNumber } from "@/lib/utils.ts";
-import type { TRefillForClient } from "@repo/validation";
+import type { Refill } from "@repo/validation";
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 
 const props = defineProps<{
-  refill: TRefillForClient;
+  refill: Refill;
 }>();
 
 const emit = defineEmits<{

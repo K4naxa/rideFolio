@@ -1,4 +1,4 @@
-import type { ConsumptionChartFilterValues } from "@repo/validation";
+import type { ConsumptionChartFilterInput } from "@repo/validation";
 
 export const queryKeys = {
   // ============ VEHICLES DOMAIN ============
@@ -12,7 +12,7 @@ export const queryKeys = {
     maintenances: (vehicleId: string) => ["vehicles", "details", vehicleId, "maintenances"] as const,
 
     consumptionCharts: (vehicleId: string) => ["vehicles", "details", vehicleId, "consumption-chart"] as const,
-    consumptionChart: (vehicleId: string, filter: ConsumptionChartFilterValues) =>
+    consumptionChart: (vehicleId: string, filter: ConsumptionChartFilterInput) =>
       ["vehicles", "details", vehicleId, "consumption-chart", { filter }] as const,
   },
 

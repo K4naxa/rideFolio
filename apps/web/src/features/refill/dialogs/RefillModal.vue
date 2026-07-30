@@ -2,7 +2,7 @@
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 
 import { useModalStore } from "@/stores/modal.ts";
-import { type TRefillForClient } from "@repo/validation";
+import { type Refill } from "@repo/validation";
 
 import { computed, ref, useTemplateRef, watch } from "vue";
 
@@ -29,8 +29,8 @@ const { data: editableRefill } = useRefillByIdQuery(
 
 const refillFormRef = useTemplateRef("refillFormRef");
 
-const successData = ref<TRefillForClient | null>(null);
-function handleFormSuccess(data: TRefillForClient) {
+const successData = ref<Refill | null>(null);
+function handleFormSuccess(data: Refill) {
   successData.value = data;
 }
 

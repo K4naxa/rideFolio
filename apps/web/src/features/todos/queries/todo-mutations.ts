@@ -1,6 +1,6 @@
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
-import { type BaseTodo, type TodoSchemaType } from "@repo/validation";
+import { type Todo, type TodoInput } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -9,8 +9,8 @@ export function useTodoCreate() {
   const queryClient = useQueryClient();
   const toast = useToast();
   return useMutation({
-    mutationFn: async (data: TodoSchemaType) => {
-      const response = await api.post<BaseTodo>("/todos", data);
+    mutationFn: async (data: TodoInput) => {
+      const response = await api.post<Todo>("/todos", data);
       return response.data;
     },
     onSuccess: () => {
@@ -33,21 +33,21 @@ export function useTodoUpdate() {
   const queryClient = useQueryClient();
   const toast = useToast();
   return useMutation({
-    mutationFn: async ({ todoId, data }: { todoId: string; data: TodoSchemaType }) => {
-      const response = await api.put<BaseTodo>(`/todos/${todoId}`, data);
+    mutationFn: async ({ todoId, data }: { todoId: string; data: TodoInput }) => {
+      const response = await api.put<Todo>(`/todos/${todoId}`, data);
       return response.data;
     },
     onSuccess: (updatedTodo) => {
       if (updatedTodo.isCompleted) {
         queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
         // Replace old with new one in completed todos cache
-        queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.completed, (old) => {
+        queryClient.setQueryData<Todo[]>(queryKeys.todos.completed, (old) => {
           if (!old) return old;
           return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
         });
       } else {
         // Replace old with new one in active todos cache
-        queryClient.setQueryData<BaseTodo[]>(queryKeys.todos.active, (old) => {
+        queryClient.setQueryData<Todo[]>(queryKeys.todos.active, (old) => {
           if (!old) return old;
           return old.map((todo) => (todo.id === updatedTodo.id ? updatedTodo : todo));
         });
@@ -72,7 +72,7 @@ export function useTodoToggle() {
   const toast = useToast();
   return useMutation({
     mutationFn: async ({ todoId, complete }: { todoId: string; complete: boolean }) => {
-      const response = await api.patch<BaseTodo>(`/todos/${todoId}/toggle`, { complete });
+      const response = await api.patch<Todo>(`/todos/${todoId}/toggle`, { complete });
       return response.data;
     },
     onSuccess: (updatedTodo) => {

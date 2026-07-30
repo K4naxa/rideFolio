@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { BaseTodo } from "@repo/validation";
+import type { Todo } from "@repo/validation";
 import { useTemplateRef } from "vue";
 import { useScrollShadow } from "@nuxt/ui/composables";
 import { useIntersectionObserver } from "@vueuse/core";
@@ -9,7 +9,7 @@ import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
 import { useModalStore } from "@/stores/modal.ts";
 
 const props = defineProps<{
-  todos: BaseTodo[];
+  todos: Todo[];
   canLoadMore: boolean;
   showVehicleName?: boolean;
   // Identity of the list's source (e.g. vehicleId). When it changes the whole

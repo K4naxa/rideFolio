@@ -11,10 +11,10 @@ import {
 
 import {
   type GroupDetails,
-  GroupInviteSchema,
-  type GroupInviteValues,
-  GroupSchema,
-  type GroupSchemaValues,
+  groupInviteSchema,
+  type GroupInviteInput,
+  groupSchema,
+  type GroupInput,
   type GroupSummary,
 } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
@@ -46,7 +46,7 @@ export class GroupsController {
   @Post("")
   async createNewGroup(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(GroupSchema)) newGroupDto: GroupSchemaValues,
+    @Body(new ZodValidationPipe(groupSchema)) newGroupDto: GroupInput,
   ) {
     return await this.groupsService.createNewGroup(userSession, newGroupDto);
   }
@@ -55,7 +55,7 @@ export class GroupsController {
   async updateGroup(
     @Session() userSession: UserSession,
     @Param("groupId", new ZodValidationPipe(z.cuid2())) groupId: string,
-    @Body(new ZodValidationPipe(GroupSchema)) updateData: GroupSchemaValues,
+    @Body(new ZodValidationPipe(groupSchema)) updateData: GroupInput,
   ) {
     return await this.groupsService.updateGroup(
       userSession,
@@ -140,8 +140,8 @@ export class GroupsController {
   @Post(":groupId/invites")
   async inviteToGroup(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(GroupInviteSchema))
-    inviteData: GroupInviteValues,
+    @Body(new ZodValidationPipe(groupInviteSchema))
+    inviteData: GroupInviteInput,
   ) {
     return await this.groupsService.sendGroupInvite(userSession, inviteData);
   }

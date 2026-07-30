@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { AppNotFoundException } from "src/exceptions";
-import { BaseTodo, TodoSchemaType } from "@repo/validation";
+import { Todo, TodoInput } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
@@ -19,8 +19,8 @@ export class TodosService {
 
   async createTodo(
     userSession: UserSession,
-    todoDto: TodoSchemaType,
-  ): Promise<BaseTodo> {
+    todoDto: TodoInput,
+  ): Promise<Todo> {
     // validate and enforce access
     const vehicle = await this.authValidation.canCreateRecord(
       userSession.user.id,
@@ -51,7 +51,7 @@ export class TodosService {
     return this.todoFormatter.toBaseTodo(newTodo);
   }
 
-  async getActiveTodos(userSession: UserSession): Promise<BaseTodo[]> {
+  async getActiveTodos(userSession: UserSession): Promise<Todo[]> {
     const todos = await this.prisma.todo.findMany({
       where: {
         ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
@@ -81,7 +81,7 @@ export class TodosService {
     });
   }
 
-  async getCompletedTodos(userSession: UserSession): Promise<BaseTodo[]> {
+  async getCompletedTodos(userSession: UserSession): Promise<Todo[]> {
     const todos = await this.prisma.todo.findMany({
       where: {
         ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
@@ -95,10 +95,7 @@ export class TodosService {
 
     return todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
   }
-  async getTodoById(
-    userSession: UserSession,
-    todoId: string,
-  ): Promise<BaseTodo> {
+  async getTodoById(userSession: UserSession, todoId: string): Promise<Todo> {
     const todo = await this.prisma.todo.findUnique({
       where: {
         id: todoId,
@@ -115,7 +112,7 @@ export class TodosService {
   async getVehicleTodos(
     userSession: UserSession,
     vehicleId: string,
-  ): Promise<BaseTodo[]> {
+  ): Promise<Todo[]> {
     // Validate vehicle access
     await this.authValidation.hasAccessToVehicle(
       userSession.user.id,
@@ -139,7 +136,7 @@ export class TodosService {
     userSession: UserSession,
     todoId: string,
     complete: boolean,
-  ): Promise<BaseTodo> {
+  ): Promise<Todo> {
     // Find the vehicle and validate access
     const vehicle = await this.prisma.todo
       .findUniqueOrThrow({
@@ -191,8 +188,8 @@ export class TodosService {
   async updateTodo(
     userSession: UserSession,
     todoId: string,
-    todoDto: TodoSchemaType,
-  ): Promise<BaseTodo> {
+    todoDto: TodoInput,
+  ): Promise<Todo> {
     const vehicle = await this.prisma.todo
       .findFirstOrThrow({
         where: {

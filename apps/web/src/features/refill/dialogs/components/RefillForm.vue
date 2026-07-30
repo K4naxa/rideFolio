@@ -2,7 +2,7 @@
 import FormError from "@/components/forms/FormError.vue";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
-import { type RefillFormValues, RefillSchema, type RefillSchemaOutput, type TRefillForClient } from "@repo/validation";
+import { type RefillFormValues, refillSchema, type RefillOutput, type Refill } from "@repo/validation";
 import { useRefillCostCalculations } from "@/features/refill/composables/useRefillCostCalculations.ts";
 import { type RefillMode, useRefillPreferencesStore } from "@/features/refill/stores/refillPreferences.ts";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
@@ -17,12 +17,12 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 import AppNumberInput from "@/components/forms/AppNumberInput.vue";
 
 const props = defineProps<{
-  initialRefill?: TRefillForClient;
+  initialRefill?: Refill;
   mode: "create" | "edit";
 }>();
 
 const emit = defineEmits<{
-  (e: "success", data: TRefillForClient): void;
+  (e: "success", data: Refill): void;
 }>();
 
 const { mutateAsync: createRefill } = useRefillCreate();
@@ -38,7 +38,7 @@ const { currencySymbol, preferredVolumeUnit } = useUserPreferences();
 const { lastRefillOdometer, odometerUnit } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 //  Map initial values dynamically
-const buildInitialValues = (refill?: TRefillForClient): RefillFormValues => ({
+const buildInitialValues = (refill?: Refill): RefillFormValues => ({
   fullRefill: refill?.fullRefill ?? true,
   skippedRefill: refill?.skippedRefill ?? false,
   fuelAmount: refill?.fuelVolume?.value ?? undefined,
@@ -54,7 +54,7 @@ const formEl = useTemplateRef("form");
 const formState = reactive<RefillFormValues>(buildInitialValues(props.initialRefill));
 const formError = ref<string | null>(null);
 
-async function onSubmit(event: FormSubmitEvent<RefillSchemaOutput>) {
+async function onSubmit(event: FormSubmitEvent<RefillOutput>) {
   formError.value = null;
   try {
     const successData =
@@ -116,7 +116,7 @@ defineExpose({
 <template>
   <UForm
     ref="form"
-    :schema="RefillSchema"
+    :schema="refillSchema"
     :state="formState"
     @submit="onSubmit"
     data-cy="refill-form"

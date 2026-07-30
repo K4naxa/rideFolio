@@ -1,12 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
-  MediaAccessScope,
-  MediaAsset,
-  MediaParentType,
+  Prisma,
+  type MediaAccessScope,
+  type MediaParentType,
 } from "prisma/generated/client";
 import { UserSession } from "@thallesp/nestjs-better-auth";
-import { PrismaService } from "../../prisma/prisma.service";
-import { VehicleAccessPrisma } from "../../auth/vehicle-access.prisma";
+import { PrismaService } from "src/prisma/prisma.service";
+import { VehicleAccessPrisma } from "src/auth/vehicle-access.prisma";
 import { Cache, CACHE_MANAGER } from "@nestjs/cache-manager";
 
 @Injectable()
@@ -17,7 +17,7 @@ export class FileAccessService {
   ) {}
 
   async hasAccess(
-    asset: MediaAsset,
+    asset: Prisma.MediaAssetModel,
     userSession: UserSession,
   ): Promise<boolean> {
     if (asset.accessScope === "ADMIN_ONLY") {
@@ -90,7 +90,7 @@ export class FileAccessService {
       }
       case "USER": {
         if (parentId === userId) return true;
-        // User is in a group with this person (both must be members or invitees)
+        // Prisma.UserModel is in a group with this person (both must be members or invitees)
         const group = await this.prisma.group.findFirst({
           where: {
             OR: [

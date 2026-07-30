@@ -6,13 +6,13 @@ import { useUser } from "@/lib/queries/user/user-queries";
 import { useUserPreferenceUpdate } from "@/lib/queries/user/user-mutations";
 
 import {
-  consumptionUnits_distance,
-  consumptionUnits_hour,
+  distanceConsumptionUnits,
+  hourConsumptionUnits,
   CURRENCIES,
-  getConsumptionUnitNamekey,
+  getConsumptionUnitSymbol,
   getCurrencyName,
   getCurrencySymbol,
-  getVolumeUnitNamekey,
+  getVolumeUnitLabel,
   VOLUME_UNITS,
 } from "@repo/validation";
 import { computed } from "vue";
@@ -25,7 +25,7 @@ const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 const volumeUnitsArray = computed(() =>
   Object.values(VOLUME_UNITS).map((unit) => ({
     value: unit.code,
-    label: getVolumeUnitNamekey(unit.code),
+    label: getVolumeUnitLabel(unit.code),
   })),
 );
 const currencyOptionsArray = computed(() =>
@@ -35,17 +35,17 @@ const currencyOptionsArray = computed(() =>
     symbol: getCurrencySymbol(currency.code),
   })),
 );
-const consumptionUnitsDistance = consumptionUnits_distance.map((unit) => {
+const consumptionUnitsDistance = distanceConsumptionUnits.map((unit) => {
   return {
     value: unit.code,
-    label: getConsumptionUnitNamekey(unit.code),
+    label: getConsumptionUnitSymbol(unit.code),
   };
 });
 
-const consumptionUnitsHour = consumptionUnits_hour.map((unit) => {
+const consumptionUnitsHour = hourConsumptionUnits.map((unit) => {
   return {
     value: unit.code,
-    label: getConsumptionUnitNamekey(unit.code),
+    label: getConsumptionUnitSymbol(unit.code),
   };
 });
 </script>

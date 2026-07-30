@@ -7,12 +7,3 @@ export interface ShoppingItem {
   purchasedAt: Date | null;
   createdAt: Date;
 }
-export const ShoppingListDB_Select = {
-  id: true,
-  vehicleId: true,
-  name: true,
-  price: true,
-  isPurchased: true,
-  purchasedAt: true,
-  createdAt: true,
-};

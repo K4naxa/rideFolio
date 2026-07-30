@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import type { ShoppingItem, ShoppingItemValues } from "@repo/validation";
+import type { ShoppingItem, ShoppingItemInput } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -18,7 +18,7 @@ export function useShoppingCreate() {
 
   return useMutation({
     mutationKey: ["shopping-create-item"],
-    mutationFn: async (data: ShoppingItemValues) => {
+    mutationFn: async (data: ShoppingItemInput) => {
       const response = await api.post("/shopping-list", data);
       return response.data;
     },

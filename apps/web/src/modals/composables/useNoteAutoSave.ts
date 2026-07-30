@@ -2,31 +2,31 @@ import { ref, type Ref, watch } from "vue";
 import { useDebounceFn } from "@vueuse/core";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import type { Note, NoteSchemaType } from "@repo/validation";
+import type { Note, NoteInput } from "@repo/validation";
 import { isHtmlEmpty } from "@/lib/utils/html";
 
 interface AutoSaveOptions {
-  formValues: Ref<NoteSchemaType>;
+  formValues: Ref<NoteInput>;
   serverState: Ref<Note | undefined>;
   isFormDirty: Ref<boolean>;
-  onSave: (noteId: string | undefined, data: NoteSchemaType) => Promise<Note>;
+  onSave: (noteId: string | undefined, data: NoteInput) => Promise<Note>;
 }
 
 export function useNoteAutoSave(options: AutoSaveOptions) {
   const { formValues, serverState, isFormDirty, onSave } = options;
   const toast = useToast();
 
-  const pendingSaves = ref(new Map<string | undefined, NoteSchemaType>());
+  const pendingSaves = ref(new Map<string | undefined, NoteInput>());
   const isSaving = ref(false);
 
   // Check if the note has actual changes worth saving
-  function hasContentChanged(initial: Note | undefined, current: NoteSchemaType): boolean {
+  function hasContentChanged(initial: Note | undefined, current: NoteInput): boolean {
     if (!initial) return true;
     return current.title !== initial.title || current.content !== initial.content;
   }
 
   // Check if the note has minimum required content
-  function hasMinimumContent(note: NoteSchemaType): boolean {
+  function hasMinimumContent(note: NoteInput): boolean {
     // Vehicle Id always required
     if (!note.vehicleId) return false;
     const hasTitle = note.title && note.title.trim().length > 0;

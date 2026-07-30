@@ -2,9 +2,9 @@ import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import {
   type GroupDetails,
-  type GroupInviteValues,
+  type GroupInviteInput,
   type GroupMemberRoleCode,
-  type GroupSchemaValues,
+  type GroupInput,
   type GroupSummary,
 } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
@@ -16,7 +16,7 @@ export function useGroupCreate() {
 
   return useMutation({
     mutationKey: ["group-create"],
-    mutationFn: async (data: GroupSchemaValues) => {
+    mutationFn: async (data: GroupInput) => {
       const response = await api.post<{ newGroupId: string }>("/groups", data);
       return response.data;
     },
@@ -32,7 +32,7 @@ export function useGroupUpdate() {
   const toast = useToast();
   return useMutation({
     mutationKey: ["group", "update"],
-    mutationFn: async ({ groupId, values }: { groupId: string; values: GroupSchemaValues }) => {
+    mutationFn: async ({ groupId, values }: { groupId: string; values: GroupInput }) => {
       const response = await api.put<GroupDetails>(`/groups/${groupId}`, values);
       return response.data;
     },
@@ -89,7 +89,7 @@ export function useGroupRemoveVehicle() {
         if (!oldData) return oldData;
         return {
           ...oldData,
-          vehicles: oldData.vehicles.filter((vehicle) => vehicle.data.id !== variables.vehicleId),
+          vehicles: oldData.vehicles.filter(({ vehicle }) => vehicle.id !== variables.vehicleId),
         };
       });
 
@@ -182,7 +182,7 @@ export function useGroupInviteUser() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["group-invite-user"],
-    mutationFn: async (data: GroupInviteValues) => {
+    mutationFn: async (data: GroupInviteInput) => {
       return await api.post("/groups/" + data.groupId + "/invites", data);
     },
     onError: (error) => {

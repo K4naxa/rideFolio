@@ -56,7 +56,7 @@ const filteredNotes = computed(() => {
       if (types.includes("pinned") && !note.pinned) return false;
       if (
         types.includes("own") &&
-        !ownedVehicles.value.some((v) => v.vehicleData.id === note.vehicle.id)
+        !ownedVehicles.value.some((v) => v.id === note.vehicle.id)
       )
         return false;
     }

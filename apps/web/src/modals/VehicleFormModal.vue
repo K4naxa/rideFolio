@@ -4,8 +4,8 @@ import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehic
 import { useVehicle, useVehicles, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
 import {
-  CreateVehicleSchema,
-  type CreateVehicleSchemaType,
+  vehicleCreateSchema,
+  type VehicleCreateInput,
   FUEL_TYPES,
   getOdometerUnit,
   ODOMETER_TYPES,
@@ -37,7 +37,7 @@ const { mutateAsync: updateVehicleAsync } = useVehicleUpdate();
 const { data: vehicles } = useVehicles();
 const { data: vehicleTypes } = useVehicleTypes({ enabled: isModalOpen });
 
-const clientSchema = CreateVehicleSchema.extend({
+const clientSchema = vehicleCreateSchema.extend({
   licensePlate: z
     .string()
     .optional()
@@ -47,15 +47,15 @@ const clientSchema = CreateVehicleSchema.extend({
 
         if (!vehicles) return true;
         return !vehicles.value?.find(
-          ({ vehicleData }) =>
-            vehicleData.licensePlate === value && vehicleData.id !== editableVehicle.value?.id,
+          (vehicle) =>
+            vehicle.licensePlate === value && vehicle.id !== editableVehicle.value?.id,
         );
       },
       { message: "License plate already exists" },
     ),
 });
 
-const initialState = (): CreateVehicleSchemaType => ({
+const initialState = (): VehicleCreateInput => ({
   image: undefined,
   name: "",
   type: "",
@@ -69,9 +69,9 @@ const initialState = (): CreateVehicleSchemaType => ({
   fuelType: "GASOLINE",
 });
 
-const formState = reactive<CreateVehicleSchemaType>(initialState());
+const formState = reactive<VehicleCreateInput>(initialState());
 
-async function onSubmit(values: FormSubmitEvent<CreateVehicleSchemaType>) {
+async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
   if (isCreatingNew.value) {
     await createVehicleAsync(values.data, {
       onSuccess: (data) => {

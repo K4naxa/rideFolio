@@ -44,7 +44,7 @@ export class GroupsTransformerService {
     } satisfies Prisma.GroupSelect;
   }
 
-  DBInclude_GroupDetails() {
+  DBInclude_GroupDetails(currentUserId: string) {
     return {
       members: {
         select: {
@@ -64,15 +64,7 @@ export class GroupsTransformerService {
         select: {
           addedAt: true,
           vehicle: {
-            include: {
-              ...this.vehicleTransformer.DBInclude_BasicVehicle,
-              owner: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
-            },
+            include: this.vehicleTransformer.DBInclude_Vehicle(currentUserId),
           },
         },
       },
@@ -162,9 +154,7 @@ export class GroupsTransformerService {
       },
       vehicles: group.vehicles.map((v) => ({
         addedAt: v.addedAt,
-        isCurrentUserOwner: v.vehicle.owner.id === currentUserId,
-        data: this.vehicleTransformer.toBasicVehicle(v.vehicle),
-        owner: v.vehicle.owner,
+        vehicle: this.vehicleTransformer.toVehicle(v.vehicle),
       })),
 
       invites: userCanManageGroup ? groupInvites : undefined,

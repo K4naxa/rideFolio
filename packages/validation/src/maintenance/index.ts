@@ -1,2 +1,2 @@
-export * from "./maintenance.schema";
+export * from "./maintenance.schemas";
 export * from "./maintenance.types";

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TimelineEventTypes } from "./timeline.types";
 
-export const TimelineQuerySchema = z.object({
+export const timelineQuerySchema = z.object({
   vehicleId: z.cuid2("Invalid vehicle ID").optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().min(1).max(100).default(20),
@@ -13,4 +13,4 @@ export const TimelineQuerySchema = z.object({
   endDate: z.coerce.date().optional().nullable(),
 });
 
-export type TimelineQueryInput = z.infer<typeof TimelineQuerySchema>;
+export type TimelineQueryInput = z.infer<typeof timelineQuerySchema>;

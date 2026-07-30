@@ -2,7 +2,7 @@
 import FormVehicleSelect from "@/components/forms/FormVehicleSelect.vue";
 
 import { Field, useForm } from "vee-validate";
-import { type Note, NoteSchema, type NoteSchemaType } from "@repo/validation";
+import { type Note, noteSchema, type NoteInput } from "@repo/validation";
 import { computed, type HTMLAttributes, onUnmounted, ref, useSlots, watch } from "vue";
 import { useRouter } from "vue-router";
 import {
@@ -50,8 +50,8 @@ const lastServerState = ref<Note | undefined>(props.note);
 const isPinned = computed(() => lastServerState.value?.pinned || false);
 
 // Form setup
-const { values, errors, meta, setFieldValue, resetForm } = useForm<NoteSchemaType>({
-  validationSchema: NoteSchema,
+const { values, errors, meta, setFieldValue, resetForm } = useForm<NoteInput>({
+  validationSchema: noteSchema,
   initialValues: {
     title: props.note?.title || "",
     content: props.note?.content || "",
@@ -60,7 +60,7 @@ const { values, errors, meta, setFieldValue, resetForm } = useForm<NoteSchemaTyp
 });
 
 // Save handler for auto-save
-async function handleSave(noteId: string | undefined, data: NoteSchemaType): Promise<Note> {
+async function handleSave(noteId: string | undefined, data: NoteInput): Promise<Note> {
   let savedNote: Note;
 
   // We have no previous server state, so this must be a new note - create it

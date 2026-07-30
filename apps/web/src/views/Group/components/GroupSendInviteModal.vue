@@ -6,8 +6,8 @@ import { useGroupInviteUser } from "@/lib/queries/groups/group-mutations";
 import {
   GROUP_MEMBER_ROLES,
   type GroupDetails,
-  GroupInviteSchema,
-  type GroupInviteValues,
+  groupInviteSchema,
+  type GroupInviteInput,
   type GroupMemberRoleCode,
 } from "@repo/validation";
 import { isAxiosError } from "axios";
@@ -31,7 +31,7 @@ const { mutateAsync: sendGroupInvite } = useGroupInviteUser();
 
 //  Custom validation that extends the base Group invite schema,
 //  Validate that the user is not already a member of the group or an invitation has already been sent to this email,
-const validationSchema = GroupInviteSchema.refine(
+const validationSchema = groupInviteSchema.refine(
   (data) => !props.group?.members.some((member) => member.user.email === data.email),
   {
     message: "This user is already a member of this group.",
@@ -44,14 +44,14 @@ const validationSchema = GroupInviteSchema.refine(
 
 // Form variables
 const formEl = useTemplateRef("form");
-const initialValues = (): GroupInviteValues => ({
+const initialValues = (): GroupInviteInput => ({
   groupId: props.group?.id ?? "",
   email: "",
   roleToGrant: "MEMBER",
 });
-const formState = reactive<GroupInviteValues>(initialValues());
+const formState = reactive<GroupInviteInput>(initialValues());
 
-async function onSubmit(values: FormSubmitEvent<GroupInviteValues>) {
+async function onSubmit(values: FormSubmitEvent<GroupInviteInput>) {
   const toast = useToast();
   try {
     await sendGroupInvite(values.data);

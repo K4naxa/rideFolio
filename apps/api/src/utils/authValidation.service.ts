@@ -1,7 +1,7 @@
 import { PrismaService } from "src/prisma/prisma.service";
 import { Injectable, Logger } from "@nestjs/common";
 import { AppForbiddenException, AppNotFoundException } from "src/exceptions";
-import { Group, Vehicle } from "prisma/generated/client";
+import { Prisma } from "prisma/generated/client";
 import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
 import { LimitsService } from "../limits/limits.service";
 import type { VEHICLE_SCOPED_MODEL } from "../limits/limits.constants";
@@ -28,12 +28,15 @@ export class AuthValidationService {
     await this.limitsService.enforceVehicleLimit(userId);
   }
 
-  async canAddVehiclesToGroup(userId: string, groupId: string): Promise<Group> {
+  async canAddVehiclesToGroup(
+    userId: string,
+    groupId: string,
+  ): Promise<Prisma.GroupModel> {
     const group = await this.prisma.group.findUnique({
       where: {
         id: groupId,
         OR: [
-          // User is an owner or admin of the group
+          // Prisma.UserModel is an owner or admin of the group
           {
             members: {
               some: { userId, OR: [{ role: "OWNER" }, { role: "ADMIN" }] },
@@ -63,7 +66,7 @@ export class AuthValidationService {
   async hasAccessToVehicle(
     userId: string,
     vehicleId: string,
-  ): Promise<Vehicle> {
+  ): Promise<Prisma.VehicleModel> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: { id: vehicleId, ...VehicleAccessPrisma.forUser(userId) },
     });

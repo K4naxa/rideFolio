@@ -1,6 +1,6 @@
 import { fetchApi } from "@/lib/api";
 import { useAuth } from "@/lib/authClient";
-import { type TBasicProfile, type TUserStats, type UserEntitlements } from "@repo/validation";
+import { type UserProfile, type UserStats, type UserEntitlements } from "@repo/validation";
 import { useQuery } from "@tanstack/vue-query";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
@@ -9,7 +9,7 @@ export function useUser() {
   const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: queryKeys.user.basicProfile,
-    queryFn: async () => await fetchApi<TBasicProfile>("/users/me"),
+    queryFn: async () => await fetchApi<UserProfile>("/users/me"),
     enabled: isAuthenticated,
     staleTime: 1000 * 60 * 60,
   });
@@ -27,7 +27,7 @@ export function useUser() {
  */
 export const userStatsQueryOptions = () => ({
   queryKey: queryKeys.user.stats,
-  queryFn: async () => await fetchApi<TUserStats>("/users/me/stats"),
+  queryFn: async () => await fetchApi<UserStats>("/users/me/stats"),
   staleTime: 1000 * 60,
 });
 

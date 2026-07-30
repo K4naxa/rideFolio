@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
-import type { CreateVehicleSchemaType } from "@repo/validation";
+import type { VehicleCreateInput } from "@repo/validation";
 import { FUEL_TYPES, getOdometerUnit, ODOMETER_TYPES } from "@repo/validation";
 
 const props = defineProps<{ odometerType?: string }>();
-const formState = defineModel<Partial<CreateVehicleSchemaType>>("formState", {
+const formState = defineModel<Partial<VehicleCreateInput>>("formState", {
   required: true,
 });
 </script>

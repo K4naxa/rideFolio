@@ -114,7 +114,7 @@ const activeFilterCount = computed(
 
 const selectedVehicleName = computed(
   () =>
-    vehicles.value?.find((v) => v.vehicleData.id === filters.value.vehicleId)?.vehicleData.name ??
+    vehicles.value?.find((v) => v.id === filters.value.vehicleId)?.name ??
     null,
 );
 

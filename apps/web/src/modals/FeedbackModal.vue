@@ -6,7 +6,7 @@ import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Icon from "@/components/icons/Icon.vue";
 import { useModalStore } from "@/stores/modal";
 import { useFeedbackCreate } from "@/lib/queries/feedback/feedback-mutations";
-import { CreateFeedbackSchema, MAX_FEEDBACK_FILE_SIZE } from "@repo/validation";
+import { createFeedbackSchema, MAX_FEEDBACK_FILE_SIZE } from "@repo/validation";
 import { useForm } from "vee-validate";
 import { computed, ref, watch } from "vue";
 import { useToast } from "@nuxt/ui/composables";
@@ -23,7 +23,7 @@ const toast = useToast();
 const activeTab = ref<"form" | "sending" | "success">("form");
 
 const { handleSubmit, resetForm } = useForm({
-  validationSchema: CreateFeedbackSchema,
+  validationSchema: createFeedbackSchema,
   name: "feedbackForm",
   initialValues: {
     message: "",

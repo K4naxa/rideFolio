@@ -1,4 +1,4 @@
-import type { TRefillForClient } from "@repo/validation";
+import type { Refill } from "@repo/validation";
 import { Page } from "@playwright/test";
 
 export type SeedRefillPayload = {
@@ -17,7 +17,7 @@ export type SeedRefillPayload = {
  * Seeds a refill straight through the API — used by read/edit/delete tests so
  * they don't depend on the create-via-UI flow passing first.
  */
-export async function createRefill(page: Page, payload: SeedRefillPayload): Promise<TRefillForClient> {
+export async function createRefill(page: Page, payload: SeedRefillPayload): Promise<Refill> {
   const { vehicleId, date, odometer, fuelAmount, ...rest } = payload;
 
   const res = await page.request.post("/api/refills", {
@@ -37,5 +37,5 @@ export async function createRefill(page: Page, payload: SeedRefillPayload): Prom
     throw new Error(`Failed to seed test refill (status: ${res.status()}): ${body}`);
   }
 
-  return (await res.json()) as TRefillForClient;
+  return (await res.json()) as Refill;
 }

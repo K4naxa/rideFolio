@@ -1,7 +1,7 @@
 import * as z from "zod";
 import { groupMemberRoleCodes } from "./group.types";
 
-export const GroupSchema = z.object({
+export const groupSchema = z.object({
   name: z.string().min(1, "Required").max(50, "50 Character limit passed"),
   description: z
     .string()
@@ -15,11 +15,11 @@ export const GroupSchema = z.object({
   ),
 });
 
-export type GroupSchemaValues = z.infer<typeof GroupSchema>;
+export type GroupInput = z.infer<typeof groupSchema>;
 
-export const GroupInviteSchema = z.object({
+export const groupInviteSchema = z.object({
   email: z.email("Invalid email address"),
   roleToGrant: z.enum(groupMemberRoleCodes, { message: "Role is required" }),
   groupId: z.cuid2("Invalid group ID"),
 });
-export type GroupInviteValues = z.infer<typeof GroupInviteSchema>;
+export type GroupInviteInput = z.infer<typeof groupInviteSchema>;

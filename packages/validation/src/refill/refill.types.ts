@@ -1,23 +1,23 @@
-import type { TConversionResult } from "../vehicle";
-import type { UserMinimal } from "../user";
+import type { Measurement } from "../core";
+import type { UserSummary } from "../user";
 
-export interface TRefillForClient {
+export interface Refill {
   id: string;
 
   date: Date;
-  odometer: TConversionResult;
+  odometer: Measurement;
   fullRefill: boolean;
   skippedRefill: boolean;
   vehicleId: string;
-  fuelVolume: TConversionResult;
+  fuelVolume: Measurement;
   pricePerUnit: number | null;
   costTotal: number | null;
   notes: string | null;
-  consumption: TConversionResult | null;
-  creator: UserMinimal | null;
+  consumption: Measurement | null;
+  creator: UserSummary | null;
 }
 
 export type ConsumptionChartValue = {
   date: Date;
-  consumption: TConversionResult;
+  consumption: Measurement;
 };

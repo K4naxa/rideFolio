@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ShoppingListItemSchema = z.object({
+export const shoppingListItemSchema = z.object({
   vehicleId: z.string().min(1, "Invalid vehicle").trim(),
   // Mandatory Name
   name: z
@@ -18,4 +18,4 @@ export const ShoppingListItemSchema = z.object({
     .optional(),
 });
 
-export type ShoppingItemValues = z.infer<typeof ShoppingListItemSchema>;
+export type ShoppingItemInput = z.infer<typeof shoppingListItemSchema>;

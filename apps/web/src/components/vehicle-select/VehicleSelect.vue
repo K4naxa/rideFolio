@@ -26,7 +26,7 @@ const isOpen = ref(false);
 const { data: vehicles, isLoading, isError } = useVehicles();
 
 const selectedVehicle = computed(() =>
-  vehicles?.value?.find((vehicle) => vehicle.vehicleData.id === props.value),
+  vehicles?.value?.find((vehicle) => vehicle.id === props.value),
 );
 
 function handleSelect(value: string) {

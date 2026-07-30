@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
-import type { MaintenancePartInput, TAccessibleVehicle } from "@repo/validation";
+import type { MaintenancePartInput, Vehicle } from "@repo/validation";
 import { computed } from "vue";
 
 import MobilePartSelection from "@/modals/Maintenance/components/MobilePartSelection.vue";
@@ -13,13 +13,13 @@ import { Badge } from "@/components/ui/badge";
 import { useMaintenanceParts } from "@/modals/Maintenance/composables/useMaintenanceParts.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-const props = defineProps<{ selectedVehicle: TAccessibleVehicle | undefined }>();
+const props = defineProps<{ selectedVehicle: Vehicle | undefined }>();
 const formParts = defineModel<MaintenancePartInput[]>("parts", {
   required: true,
 });
 
 const { data: partCategories, isLoading: partCategoriesLoading } = useMaintenancePartCategories(
-  computed(() => props.selectedVehicle?.vehicleData.type.code),
+  computed(() => props.selectedVehicle?.type.code),
 );
 
 const { add, remove, toggleLocation, setLabel } = useMaintenanceParts(formParts);

@@ -3,16 +3,16 @@ import {
   type MaintenancePartDisplay,
   MaintenancePartInput,
 } from "@repo/validation";
-import { MaintenancePart } from "prisma/generated/client";
+import type { Prisma } from "prisma/generated/client";
 import {
   MaintenancePartGetPayload,
   MaintenancePartInclude,
 } from "../../../prisma/generated/models/MaintenancePart";
 
-type MaintenancePartDbFormat = Omit<MaintenancePart, "id">;
+type MaintenancePartDbFormat = Omit<Prisma.MaintenancePartModel, "id">;
 @Injectable()
 export class MaintenancePartTransformer {
-  // Used to fetch Maintenance Parts for a given maintenance
+  // Used to fetch Prisma.MaintenanceModel Parts for a given maintenance
   DB_MaintenancePart_Include() {
     return {
       part: {

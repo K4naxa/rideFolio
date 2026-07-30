@@ -1,17 +1,17 @@
 import { type BrowserContext, test as baseTest } from "@playwright/test";
-import type { CreateVehicleSchemaType } from "@repo/validation";
+import type { VehicleCreateInput } from "@repo/validation";
 
 import { completeOnboarding } from "../helpers/onboarding";
 import { deleteTestUser, registerAndVerify } from "../helpers/auth-api";
-import { createVehicle, deleteVehicle, getVehicles } from "../helpers/vehicle";
+import { createVehicle, deleteVehicle, getOwnedVehicles } from "../helpers/vehicle";
 import { FRONTEND_URL } from "../../playwright.config";
 
 type StorageState = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
-type CreatedVehicle = CreateVehicleSchemaType & { id?: string };
+type CreatedVehicle = VehicleCreateInput & { id?: string };
 
 type VehicleFactory = {
-  create: (overrides?: Partial<CreateVehicleSchemaType>) => Promise<CreatedVehicle>;
+  create: (overrides?: Partial<VehicleCreateInput>) => Promise<CreatedVehicle>;
   delete: (vehicleId: string) => Promise<void>;
 };
 
@@ -53,11 +53,9 @@ export const test = baseTest.extend<{ vehicles: VehicleFactory }, { workerStorag
 
       await use(factory);
 
-      const vehicles = await getVehicles(page);
-      for (const vehicle of vehicles) {
-        if (vehicle.isOwnerUser) {
-          await deleteVehicle(page, vehicle.vehicleData.id);
-        }
+      const ownedVehicles = await getOwnedVehicles(page);
+      for (const vehicle of ownedVehicles) {
+        await deleteVehicle(page, vehicle.id);
       }
     },
     { auto: true },

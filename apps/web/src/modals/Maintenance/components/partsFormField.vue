@@ -3,7 +3,7 @@ import type {
   MaintenanceCategoryPart,
   MaintenanceCategoryWithParts,
   MaintenancePartInput,
-  TAccessibleVehicle,
+  Vehicle,
 } from "@repo/validation";
 import { computed, ref, watch } from "vue";
 
@@ -25,11 +25,11 @@ const formParts = defineModel<MaintenancePartInput[]>("parts", {
   default: () => [],
 });
 const props = defineProps<{
-  selectedVehicle: TAccessibleVehicle | undefined;
+  selectedVehicle: Vehicle | undefined;
 }>();
 
 const { data: partCategories, isLoading: partCategoriesLoading } = useMaintenancePartCategories(
-  computed(() => props.selectedVehicle?.vehicleData.type.code),
+  computed(() => props.selectedVehicle?.type.code),
 );
 const { cleanupPartsForVehicleType } = usePartCleaner();
 

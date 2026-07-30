@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { UnitConversionService } from "../utils/unit-conversion.service";
 import { RefillSelect } from "../../prisma/generated/models/Refill";
-import { Prisma, Refill, User, Vehicle } from "../../prisma/generated/client";
+import type { Prisma } from "../../prisma/generated/client";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
-import { ConsumptionChartValue, TRefillForClient } from "@repo/validation";
+import { ConsumptionChartValue, Refill } from "@repo/validation";
 
 @Injectable()
 export class RefillsTransformerService {
@@ -31,10 +31,13 @@ export class RefillsTransformerService {
   }
 
   toConsumptionChartValues(
-    refills: Pick<Refill, "date" | "validFuelVolume" | "validUnits">[],
-    odometerType: Vehicle["odometerType"],
+    refills: Pick<
+      Prisma.RefillModel,
+      "date" | "validFuelVolume" | "validUnits"
+    >[],
+    odometerType: Prisma.VehicleModel["odometerType"],
     user: Pick<
-      User,
+      Prisma.UserModel,
       "volumeUnit" | "consumptionUnitCode_distance" | "consumptionUnitCode_hour"
     >,
   ): ConsumptionChartValue[] {
@@ -57,10 +60,10 @@ export class RefillsTransformerService {
   toClientRefill(
     refill: DB_ClientRefill,
     user: Pick<
-      User,
+      Prisma.UserModel,
       "volumeUnit" | "consumptionUnitCode_distance" | "consumptionUnitCode_hour"
     >,
-  ): TRefillForClient {
+  ): Refill {
     const isVehicleHourly = refill.vehicle.odometerType === "HOUR";
     const userConsumptionUnit = isVehicleHourly
       ? user.consumptionUnitCode_hour

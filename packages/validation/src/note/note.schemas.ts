@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const NoteSchema = z
+export const noteSchema = z
   .object({
     vehicleId: z.string().min(1, "Invalid Vehicle").trim(),
     title: z
@@ -31,4 +31,4 @@ export const NoteSchema = z
     },
   );
 
-export type NoteSchemaType = z.infer<typeof NoteSchema>;
+export type NoteInput = z.infer<typeof noteSchema>;

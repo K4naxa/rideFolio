@@ -1,11 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "prisma/generated/client";
 
-import {
-  BasicVehicle,
-  TAccessibleVehicle,
-  VehicleMinimal,
-} from "@repo/validation";
+import { Vehicle } from "@repo/validation";
 import { OdometerService } from "src/utils/odometer.service";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 
@@ -16,7 +12,12 @@ export class VehicleTransformerService {
     private fileTransformer: FileTransformerService,
   ) {}
 
-  get DBInclude_BasicVehicle() {
+  /**
+   * Viewer-scoped on purpose: `Vehicle.sharedVia` names the group the vehicle
+   * reaches *this* user through, so the group filter needs their id. Taking it
+   * as a parameter keeps a `Vehicle` from ever being built without it.
+   */
+  DBInclude_Vehicle(userId: string) {
     return {
       vehicleType: {
         select: {
@@ -28,12 +29,13 @@ export class VehicleTransformerService {
       imageAsset: {
         select: this.fileTransformer.DBSelect_AssetWithFiles(),
       },
-    } satisfies Prisma.VehicleInclude;
-  }
-
-  DBInclude_BasicVehicleWithGroups(userId: string) {
-    return {
-      ...this.DBInclude_BasicVehicle,
+      owner: {
+        select: {
+          id: true,
+          name: true,
+          ...this.fileTransformer.DBSelect_UserImage(),
+        },
+      },
       groups: {
         where: {
           group: {
@@ -52,26 +54,16 @@ export class VehicleTransformerService {
     } satisfies Prisma.VehicleInclude;
   }
 
-  private toImage(rawVehicle: DB_BasicVehicle) {
+  private toImage(rawVehicle: DB_Vehicle) {
     if (!rawVehicle.imageAsset) return null;
     const assets = this.fileTransformer.toMediaAssets([rawVehicle.imageAsset]);
     const image = assets[0];
     return image?.assetType === "IMAGE" ? image : null;
   }
 
-  toMinimalVehicle(rawVehicle: DB_BasicVehicle): VehicleMinimal {
-    return {
-      id: rawVehicle.id,
-      name: rawVehicle.name,
-      make: rawVehicle.make,
-      model: rawVehicle.model,
-      type: rawVehicle.vehicleType.code,
-      image: this.toImage(rawVehicle),
-    };
-  }
+  toVehicle(rawVehicle: DB_Vehicle): Vehicle {
+    const groupAccess = rawVehicle.groups?.[0];
 
-  // Transform raw vehicle to TBasicVehicle
-  toBasicVehicle(rawVehicle: DB_BasicVehicle): BasicVehicle {
     return {
       id: rawVehicle.id,
       name: rawVehicle.name,
@@ -88,35 +80,22 @@ export class VehicleTransformerService {
       licensePlate: rawVehicle.licensePlate,
       fuelType: rawVehicle.fuelType,
       odometerData: this.odometerService.getOdometerValues(rawVehicle),
-    };
-  }
 
-  // Transform raw vehicle with groups to TAccessibleVehicle
-  toAccessibleVehicle(
-    rawVehicle: DB_BasicVehicleWithGroups,
-    userId: string,
-  ): TAccessibleVehicle {
-    const isOwnerUser = rawVehicle.ownerId === userId;
-    const groupAccess = rawVehicle.groups?.[0];
-
-    return {
-      isOwnerUser,
-      group: groupAccess
+      owner: {
+        id: rawVehicle.owner.id,
+        name: rawVehicle.owner.name,
+        image: this.fileTransformer.resolveUserImage(rawVehicle.owner),
+      },
+      sharedVia: groupAccess
         ? {
             id: groupAccess.group.id,
             name: groupAccess.group.name,
           }
         : null,
-      vehicleData: this.toBasicVehicle(rawVehicle),
     };
   }
 }
 
-export type DB_BasicVehicle = Prisma.VehicleGetPayload<{
-  include: VehicleTransformerService["DBInclude_BasicVehicle"];
-}>;
-export type DB_BasicVehicleWithGroups = Prisma.VehicleGetPayload<{
-  include: ReturnType<
-    VehicleTransformerService["DBInclude_BasicVehicleWithGroups"]
-  >;
+export type DB_Vehicle = Prisma.VehicleGetPayload<{
+  include: ReturnType<VehicleTransformerService["DBInclude_Vehicle"]>;
 }>;

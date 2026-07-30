@@ -4,11 +4,11 @@ import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { useModalStore } from "@/stores/modal";
 import TodoItem from "./TodoItem.vue";
-import type { BaseTodo, TAccessibleVehicle, TodoDueOdometer } from "@repo/validation";
+import type { Todo, Vehicle, TodoDueOdometer } from "@repo/validation";
 
 afterEach(() => vi.restoreAllMocks());
 
-function createTodo(values?: Partial<BaseTodo>): BaseTodo {
+function createTodo(values?: Partial<Todo>): Todo {
   return {
     id: crypto.randomUUID(),
     title: values?.title ?? "todo title",
@@ -23,7 +23,7 @@ function createTodo(values?: Partial<BaseTodo>): BaseTodo {
 }
 
 // Returns the todo (tests assert against its id) and the queryClient (to seed reads). `screen` carries both the locators and `.queryClient`.
-function renderTodo(values?: Partial<BaseTodo>, extraProps: Record<string, unknown> = {}) {
+function renderTodo(values?: Partial<Todo>, extraProps: Record<string, unknown> = {}) {
   const todo = createTodo(values);
   const screen = renderWithApp(TodoItem, { props: { todo, ...extraProps } });
   return { screen, todo };
@@ -146,7 +146,7 @@ describe("TodoItem", () => {
     test("shows the vehicle name when showVehicleName is set", async () => {
       const { screen, todo } = renderTodo({}, { showVehicleName: true });
 
-      const vehicle = { vehicleData: { id: todo.vehicleId, name: "My Tractor" } } as unknown as TAccessibleVehicle;
+      const vehicle = { id: todo.vehicleId, name: "My Tractor" } as unknown as Vehicle;
       screen.queryClient.setQueryData(queryKeys.vehicles.all, [vehicle]);
 
       await expect.element(screen.getByText("My Tractor")).toBeVisible();

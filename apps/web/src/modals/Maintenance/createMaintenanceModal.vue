@@ -2,10 +2,10 @@
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useModalStore } from "@/stores/modal";
 import {
-  type MaintenanceFormOutput,
+  type MaintenanceOutput,
   type MaintenanceInput,
   type MaintenancePartInput,
-  MaintenanceSchema,
+  maintenanceSchema,
 } from "@repo/validation";
 import { computed, reactive, useTemplateRef, watch } from "vue";
 import PartsFormField from "./components/partsFormField.vue";
@@ -55,7 +55,7 @@ function handleClose() {
   modalStore.onClose();
 }
 
-async function onSubmit(event: FormSubmitEvent<MaintenanceFormOutput>) {
+async function onSubmit(event: FormSubmitEvent<MaintenanceOutput>) {
   try {
     await createMaintenanceAsync(event.data);
   } catch (error) {
@@ -89,7 +89,7 @@ const isMobile = useIsMobile();
     content-class="max-w-7xl"
   >
     <UForm
-      :schema="MaintenanceSchema"
+      :schema="maintenanceSchema"
       :state="formState"
       @submit="onSubmit"
       ref="formEl"

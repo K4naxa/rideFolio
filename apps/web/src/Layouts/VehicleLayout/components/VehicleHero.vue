@@ -11,16 +11,16 @@ import Icon from "@/components/icons/Icon.vue";
 
 const { currentVehicle, isOwner } = useCurrentVehicle();
 
-const vehicleData = computed(() => currentVehicle.value?.vehicleData);
+const vehicle = computed(() => currentVehicle.value);
 
 const specLine = computed(() => {
-  if (!vehicleData.value) return "";
-  const { year, make, model } = vehicleData.value;
+  if (!vehicle.value) return "";
+  const { year, make, model } = vehicle.value;
   return [year, make, model].filter(Boolean).join(" · ");
 });
 
 const odometer = computed(() => {
-  const data = vehicleData.value?.odometerData;
+  const data = vehicle.value?.odometerData;
   if (!data || data.value == null) return null;
   return { value: formatNumber(data.value, { maximumFractionDigits: 0 }), unit: data.unit };
 });
@@ -34,8 +34,8 @@ const isMobile = useIsMobile();
     class="relative flex min-h-75 flex-col justify-end overflow-hidden lg:min-h-82.5"
   >
     <VehicleAvatar
-      :image="vehicleData?.image"
-      :type="vehicleData?.type.code"
+      :image="vehicle?.image"
+      :type="vehicle?.type.code"
       class="absolute inset-0 rounded-none"
     />
     <div aria-hidden="true" class="hero-scrim absolute inset-0" />
@@ -83,17 +83,17 @@ const isMobile = useIsMobile();
       <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
         <div class="flex min-w-0 flex-col items-start gap-2.5">
           <CopyableBadge
-            v-if="vehicleData?.licensePlate"
+            v-if="vehicle?.licensePlate"
             tone="solid"
             label="License plate"
-            :value="vehicleData.licensePlate"
+            :value="vehicle.licensePlate"
           />
 
           <h1
             data-testid="vehicle-name"
             class="hero-text-glow text-highlighted text-3xl leading-none font-semibold tracking-tight wrap-break-word lg:text-4xl"
           >
-            {{ vehicleData?.name || "Unnamed Vehicle" }}
+            {{ vehicle?.name || "Unnamed Vehicle" }}
           </h1>
 
           <p v-if="specLine" class="hero-text-glow text-toned text-sm wrap-break-word lg:text-base">
@@ -110,7 +110,7 @@ const isMobile = useIsMobile();
 
         -->
         <dl
-          v-if="(odometer || vehicleData?.vin) && !isMobile"
+          v-if="(odometer || vehicle?.vin) && !isMobile"
           class="hero-text-glow flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3"
         >
           <div v-if="odometer" class="flex flex-col gap-1.5">

@@ -15,4 +15,4 @@ export const todoSchema = z.object({
   dueOdometer: z.coerce.number().optional(),
 });
 
-export type TodoSchemaType = z.infer<typeof todoSchema>;
+export type TodoInput = z.infer<typeof todoSchema>;

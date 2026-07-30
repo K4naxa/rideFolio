@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const QuicklinkSchema = z.object({
+export const quicklinkSchema = z.object({
   name: z
     .string()
     .min(1, "Name is required")
@@ -18,4 +18,4 @@ export const QuicklinkSchema = z.object({
   description: z.string().max(200, "200 Character limit passed").optional(),
 });
 
-export type QuicklinkSchemaType = z.infer<typeof QuicklinkSchema>;
+export type QuicklinkInput = z.infer<typeof quicklinkSchema>;

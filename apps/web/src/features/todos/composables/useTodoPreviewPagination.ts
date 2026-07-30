@@ -1,7 +1,7 @@
 import { computed, ref, type Ref } from "vue";
-import type { BaseTodo } from "@repo/validation";
+import type { Todo } from "@repo/validation";
 
-export const useTodoPreviewPagination = (todos: Ref<BaseTodo[] | undefined>) => {
+export const useTodoPreviewPagination = (todos: Ref<Todo[] | undefined>) => {
   const dueTodoCount = computed(
     () => todos.value?.filter((t) => t.dueDate?.overdue || t.dueOdometer?.overdue).length ?? 0,
   );

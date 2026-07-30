@@ -1,7 +1,7 @@
-import { type TConversionResult } from "../vehicle";
-import { type UserMinimal } from "../user";
+import { type Measurement } from "../core";
+import { type UserSummary } from "../user";
 
-export type TodoDueOdometer = TConversionResult & {
+export type TodoDueOdometer = Measurement & {
   overdue: boolean;
   remaining: number | null;
 };
@@ -11,7 +11,7 @@ export type TodoDueDate = {
   overdue: boolean;
 };
 
-export type BaseTodo = {
+export type Todo = {
   id: string;
   title: string;
   description: string | null;
@@ -20,12 +20,12 @@ export type BaseTodo = {
   dueDate: TodoDueDate | null;
   dueOdometer: TodoDueOdometer | null;
   createdData: {
-    user: UserMinimal | null;
+    user: UserSummary | null;
     date: Date;
   };
   completedData: {
-    user: UserMinimal | null;
-    odometer: TConversionResult;
+    user: UserSummary | null;
+    odometer: Measurement;
     date: Date | null;
   } | null;
 };

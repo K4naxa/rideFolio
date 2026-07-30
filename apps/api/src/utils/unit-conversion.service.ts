@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { Refill, User, Vehicle } from "prisma/generated/client";
-import { ConsumptionUnitCode, TConversionResult } from "@repo/validation";
+import type { Prisma } from "prisma/generated/client";
+import { ConsumptionUnitCode, Measurement } from "@repo/validation";
 
 const CONVERSION_FACTORS = {
   KM_PER_MILE: 1.60934,
@@ -28,10 +28,16 @@ export class UnitConversionService {
     return (liters ?? 0) / CONVERSION_FACTORS.LITERS_PER_GALLON;
   }
 
-  normalizeFuelAmount(fuelAmount: number, type: User["volumeUnit"]): number {
+  normalizeFuelAmount(
+    fuelAmount: number,
+    type: Prisma.UserModel["volumeUnit"],
+  ): number {
     return type === "GALLON" ? this.gallonsToLiters(fuelAmount) : fuelAmount;
   }
-  normalizeOdometer(odometer: number, type: Vehicle["odometerType"]): number {
+  normalizeOdometer(
+    odometer: number,
+    type: Prisma.VehicleModel["odometerType"],
+  ): number {
     return type === "MILE" ? this.milesToKm(odometer) : odometer;
   }
 
@@ -43,11 +49,11 @@ export class UnitConversionService {
    */
   getVolumeDataByType(
     volume_L: number | null,
-    volumeUnitType: User["volumeUnit"],
-  ): TConversionResult {
+    volumeUnitType: Prisma.UserModel["volumeUnit"],
+  ): Measurement {
     const val = volume_L ?? 0;
 
-    const strategies: Record<User["volumeUnit"], TConversionResult> = {
+    const strategies: Record<Prisma.UserModel["volumeUnit"], Measurement> = {
       LITER: { value: this.formatValue(val), unit: "L", type: "LITER" },
       GALLON: {
         value: this.formatValue(this.litersToGallons(val)),
@@ -69,23 +75,24 @@ export class UnitConversionService {
    */
   getOdometerDataByType(
     baseValue: number | null,
-    odometerType: Vehicle["odometerType"],
-  ): TConversionResult {
+    odometerType: Prisma.VehicleModel["odometerType"],
+  ): Measurement {
     const val = baseValue ?? 0;
 
-    const strategies: Record<Vehicle["odometerType"], TConversionResult> = {
-      HOUR: { value: this.formatValue(val), unit: "h", type: "HOUR" },
-      MILE: {
-        value: this.formatValue(this.kmToMiles(val)),
-        unit: "mi",
-        type: "MILE",
-      },
-      KILOMETER: {
-        value: this.formatValue(val),
-        unit: "km",
-        type: "KILOMETER",
-      },
-    };
+    const strategies: Record<Prisma.VehicleModel["odometerType"], Measurement> =
+      {
+        HOUR: { value: this.formatValue(val), unit: "h", type: "HOUR" },
+        MILE: {
+          value: this.formatValue(this.kmToMiles(val)),
+          unit: "mi",
+          type: "MILE",
+        },
+        KILOMETER: {
+          value: this.formatValue(val),
+          unit: "km",
+          type: "KILOMETER",
+        },
+      };
 
     const result = strategies[odometerType];
     if (!result)
@@ -99,9 +106,12 @@ export class UnitConversionService {
    * @param preferredUnit
    */
   getConsumptionData(
-    consumptionValues: Pick<Refill, "validUnits" | "validFuelVolume">,
+    consumptionValues: Pick<
+      Prisma.RefillModel,
+      "validUnits" | "validFuelVolume"
+    >,
     preferredUnit: ConsumptionUnitCode,
-  ): TConversionResult {
+  ): Measurement {
     const units = consumptionValues.validUnits ?? 0;
     const liters = consumptionValues.validFuelVolume ?? 0;
 

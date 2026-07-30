@@ -110,9 +110,9 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
 
         <RouterLink
           v-for="vehicle in vehicles ?? []"
-          :key="vehicle.vehicleData.id"
+          :key="vehicle.id"
           v-slot="{ href, isActive, navigate }"
-          :to="`/vehicles/${vehicle.vehicleData.id}`"
+          :to="`/vehicles/${vehicle.id}`"
           custom
         >
           <a
@@ -121,8 +121,8 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
             @click="navigate"
           >
             <VehicleAvatar
-              :image="vehicle.vehicleData.image"
-              :type="vehicle.vehicleData.type.code"
+              :image="vehicle.image"
+              :type="vehicle.type.code"
               class="h-7 w-9 aspect-video shrink-0 rounded-sm"
             />
 
@@ -131,13 +131,13 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
                 class="truncate font-medium"
                 :class="isActive ? 'text-highlighted' : 'text-toned'"
               >
-                {{ vehicle.vehicleData.name }}
+                {{ vehicle.name }}
               </span>
               <span
-                v-if="vehicle.vehicleData.licensePlate"
+                v-if="vehicle.licensePlate"
                 class="text-muted truncate font-mono text-xs"
               >
-                {{ vehicle.vehicleData.licensePlate }}
+                {{ vehicle.licensePlate }}
               </span>
             </span>
           </a>

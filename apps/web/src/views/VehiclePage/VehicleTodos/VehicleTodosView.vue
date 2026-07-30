@@ -9,7 +9,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Spinner } from "@/components/ui/spinner";
 import { useActiveTodos, useCompletedTodos } from "@/features/todos/queries/todo-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import type { BaseTodo } from "@repo/validation";
+import type { Todo } from "@repo/validation";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { data: activeTodos, isLoading } = useActiveTodos({ vehicleId: () => currentVehicleId.value });
@@ -20,7 +20,7 @@ const activeTab = ref<"active" | "completed">("active");
 const searchQuery = ref("");
 
 const filteredTodos = computed(() => {
-  let todos: BaseTodo[] = [];
+  let todos: Todo[] = [];
   if (activeTab.value === "active") todos = activeTodos.value ?? [];
   else if (activeTab.value === "completed") todos = completedTodos.value ?? [];
 

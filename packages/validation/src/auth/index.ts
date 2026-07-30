@@ -1,1 +1,1 @@
-export * from "./auth.types";
+export * from "./auth.schemas.js";

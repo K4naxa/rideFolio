@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { type CreateFeedbackBodyType, Feedback } from "@repo/validation";
+import { type FeedbackBodyInput, Feedback } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { FilesService } from "../media/files/files.service";
@@ -17,7 +17,7 @@ export class FeedbackService {
 
   async createFeedback(
     userSession: UserSession,
-    dto: CreateFeedbackBodyType,
+    dto: FeedbackBodyInput,
     files: Express.Multer.File[],
   ) {
     await this.files.withFileUpload(files, async ({ tx }) => {
@@ -47,7 +47,7 @@ export class FeedbackService {
       },
     });
 
-    // Group assets by feedbackId
+    // Prisma.GroupModel assets by feedbackId
     const assetsByFeedbackId = new Map<string, typeof assets>();
     for (const asset of assets) {
       const existing = assetsByFeedbackId.get(asset.parentId) ?? [];

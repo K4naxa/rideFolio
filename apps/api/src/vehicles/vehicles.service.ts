@@ -4,16 +4,16 @@ import { VehicleRepository } from "./vehicleRepository";
 import { Injectable, Logger } from "@nestjs/common";
 import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
 import {
-  BasicVehicle,
-  CreateVehicleBodySchemaType,
-  TAccessibleVehicle,
+  Vehicle,
+  VehicleCreateBodyInput,
   VehicleDetails,
-  VehicleType,
+  VehicleCategory,
 } from "@repo/validation";
 import { PrismaService } from "src/prisma/prisma.service";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
 import { FilesService } from "src/media/files/files.service";
+import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { AuthValidationService } from "../utils/authValidation.service";
 import { VehicleStatsService } from "./vehicle.stats.service";
 import { UserRepository } from "../user/user.repository.service";
@@ -27,6 +27,7 @@ export class VehiclesService {
     private vehicleRepository: VehicleRepository,
     private vehicleTransformer: VehicleTransformerService,
     private filesService: FilesService,
+    private fileTransformer: FileTransformerService,
     private readonly authValidation: AuthValidationService,
     private userRepo: UserRepository,
     private readonly vehicleStats: VehicleStatsService,
@@ -36,7 +37,7 @@ export class VehiclesService {
 
   async create(
     userSession: UserSession,
-    vehicleData: CreateVehicleBodySchemaType,
+    vehicleData: VehicleCreateBodyInput,
     image?: Express.Multer.File,
   ): Promise<{ newVehicleId: string }> {
     try {
@@ -99,7 +100,7 @@ export class VehiclesService {
   async update(
     userSession: UserSession,
     vehicleId: string,
-    vehicleData: CreateVehicleBodySchemaType,
+    vehicleData: VehicleCreateBodyInput,
     image?: Express.Multer.File,
   ) {
     try {
@@ -202,8 +203,7 @@ export class VehiclesService {
         ...VehicleAccessPrisma.forUser(userSession.user.id),
       },
       include: {
-        ...this.vehicleTransformer.DBInclude_BasicVehicle,
-        owner: { select: { id: true, name: true } },
+        ...this.vehicleTransformer.DBInclude_Vehicle(userSession.user.id),
         _count: {
           select: {
             refills: true,
@@ -228,8 +228,7 @@ export class VehiclesService {
     const isHourly = vehicle.odometerType === "HOUR";
 
     return {
-      vehicle: this.vehicleTransformer.toBasicVehicle(vehicle),
-      owner: { id: vehicle.owner.id, name: vehicle.owner.name },
+      vehicle: this.vehicleTransformer.toVehicle(vehicle),
       createdAt: vehicle.createdAt.toISOString(),
 
       lifetimeStats: {
@@ -264,7 +263,7 @@ export class VehiclesService {
   }
 
   // ***       FETCH       ***
-  async getVehicleTypes(): Promise<VehicleType[]> {
+  async getVehicleTypes(): Promise<VehicleCategory[]> {
     try {
       return await this.prisma.vehicleType.findMany({
         where: { isActive: true },
@@ -282,21 +281,14 @@ export class VehiclesService {
     }
   }
 
-  async getAccessibleVehicles(
-    userSession: UserSession,
-  ): Promise<TAccessibleVehicle[]> {
+  async getVehicles(userSession: UserSession): Promise<Vehicle[]> {
     try {
       // 1. Fetch vehicles with groups where the user is a member or owner
-      const rawVehicles = await this.vehicleRepository.findAccessibleVehicles(
+      const rawVehicles = await this.vehicleRepository.findVehicles(
         userSession.user.id,
       );
 
-      return rawVehicles.map((v) => {
-        return this.vehicleTransformer.toAccessibleVehicle(
-          v,
-          userSession.user.id,
-        );
-      });
+      return rawVehicles.map((v) => this.vehicleTransformer.toVehicle(v));
     } catch (error) {
       console.error("Error fetching accessible vehicles:", error);
       throw AppBadRequestException.formError("Failed to fetch vehicles.");
@@ -306,20 +298,18 @@ export class VehiclesService {
   async getVehicleById(
     userSession: UserSession,
     vehicleId: string,
-  ): Promise<BasicVehicle> {
+  ): Promise<Vehicle> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: {
         id: vehicleId,
         ...VehicleAccessPrisma.forUser(userSession.user.id),
       },
-      include: this.vehicleTransformer.DBInclude_BasicVehicleWithGroups(
-        userSession.user.id,
-      ),
+      include: this.vehicleTransformer.DBInclude_Vehicle(userSession.user.id),
     });
 
     if (!vehicle) throw new AppNotFoundException();
 
-    return this.vehicleTransformer.toBasicVehicle(vehicle);
+    return this.vehicleTransformer.toVehicle(vehicle);
   }
 
   private async validateVehicleType(typeCode: string): Promise<void> {

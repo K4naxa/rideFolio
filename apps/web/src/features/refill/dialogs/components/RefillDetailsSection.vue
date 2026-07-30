@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { TRefillForClient } from "@repo/validation";
+import type { Refill } from "@repo/validation";
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { computed, onMounted, ref } from "vue";
 import NumberFlow from "@number-flow/vue";
 import Icon from "@/components/icons/Icon.vue";
 
 const props = defineProps<{
-  refill: TRefillForClient;
+  refill: Refill;
   animateNumber?: boolean;
 }>();
 const { currencySymbol } = useUserPreferences();

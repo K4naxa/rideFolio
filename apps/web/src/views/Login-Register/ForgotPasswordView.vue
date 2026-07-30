@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive } from "vue";
-import { emailSchema, type EmailSchemaValues } from "@repo/validation";
+import { userEmailSchema, type UserEmailInput } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { authClient } from "@/lib/authClient.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -8,7 +8,7 @@ import { useToast } from "@nuxt/ui/composables";
 import { useCountdown } from "@vueuse/core";
 
 const toast = useToast();
-const formState = reactive<EmailSchemaValues>({
+const formState = reactive<UserEmailInput>({
   email: "",
 });
 
@@ -19,7 +19,7 @@ const {
   isActive: countdownIsActive,
 } = useCountdown(COOLDOWN_TIME);
 
-async function onSubmit(event: FormSubmitEvent<EmailSchemaValues>) {
+async function onSubmit(event: FormSubmitEvent<UserEmailInput>) {
   console.log(event.data);
 
   try {
@@ -61,7 +61,7 @@ async function onSubmit(event: FormSubmitEvent<EmailSchemaValues>) {
           <h1>Forgot Password?</h1>
           <p class="text-muted-foreground">Enter your email address to reset your password.</p>
         </header>
-        <UForm :state="formState" :schema="emailSchema" @submit="onSubmit" class="space-y-4">
+        <UForm :state="formState" :schema="userEmailSchema" @submit="onSubmit" class="space-y-4">
           <UFormField name="email" label="Email">
             <UInput v-model="formState.email" placeholder="Enter your email" class="w-full" />
           </UFormField>

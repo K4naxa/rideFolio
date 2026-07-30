@@ -1,2 +1,2 @@
-export * from "./quicklink.schema";
+export * from "./quicklink.schemas";
 export * from "./quicklink.types";

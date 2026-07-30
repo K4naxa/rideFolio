@@ -271,30 +271,30 @@ watch(
               aria-label="Your vehicles"
             >
               <li
-                v-for="{ vehicleData } in ownedVehicles"
-                :key="vehicleData.id"
+                v-for="vehicle in ownedVehicles"
+                :key="vehicle.id"
                 role="option"
-                :aria-selected="values.vehicleIds?.includes(vehicleData.id)"
+                :aria-selected="values.vehicleIds?.includes(vehicle.id)"
                 tabindex="0"
-                @click="toggleVehicle(vehicleData.id)"
-                @keydown.enter.prevent="toggleVehicle(vehicleData.id)"
-                @keydown.space.prevent="toggleVehicle(vehicleData.id)"
+                @click="toggleVehicle(vehicle.id)"
+                @keydown.enter.prevent="toggleVehicle(vehicle.id)"
+                @keydown.space.prevent="toggleVehicle(vehicle.id)"
                 :class="
                   cn(
                     'listHover flex cursor-pointer items-center gap-3 rounded-lg border p-2',
-                    values.vehicleIds?.includes(vehicleData.id)
+                    values.vehicleIds?.includes(vehicle.id)
                       ? 'border-primary bg-primary/5'
                       : 'border-border',
                   )
                 "
               >
                 <Checkbox
-                  :model-value="values.vehicleIds?.includes(vehicleData.id)"
+                  :model-value="values.vehicleIds?.includes(vehicle.id)"
                   class="pointer-events-none ml-1 shrink-0"
                   tabindex="-1"
                   aria-hidden="true"
                 />
-                <VehicleItem :vehicle="vehicleData" variant="small" />
+                <VehicleItem :vehicle="vehicle" variant="small" />
               </li>
             </ul>
 
@@ -439,30 +439,30 @@ watch(
                 aria-label="Your vehicles"
               >
                 <li
-                  v-for="{ vehicleData } in ownedVehicles"
-                  :key="vehicleData.id"
+                  v-for="vehicle in ownedVehicles"
+                  :key="vehicle.id"
                   role="option"
-                  :aria-selected="values.vehicleIds?.includes(vehicleData.id)"
+                  :aria-selected="values.vehicleIds?.includes(vehicle.id)"
                   tabindex="0"
-                  @click="toggleVehicle(vehicleData.id)"
-                  @keydown.enter.prevent="toggleVehicle(vehicleData.id)"
-                  @keydown.space.prevent="toggleVehicle(vehicleData.id)"
+                  @click="toggleVehicle(vehicle.id)"
+                  @keydown.enter.prevent="toggleVehicle(vehicle.id)"
+                  @keydown.space.prevent="toggleVehicle(vehicle.id)"
                   :class="
                     cn(
                       'listHover flex cursor-pointer items-center gap-3 rounded-lg border p-2',
-                      values.vehicleIds?.includes(vehicleData.id)
+                      values.vehicleIds?.includes(vehicle.id)
                         ? 'border-primary bg-primary/5'
                         : 'border-border',
                     )
                   "
                 >
                   <Checkbox
-                    :model-value="values.vehicleIds?.includes(vehicleData.id)"
+                    :model-value="values.vehicleIds?.includes(vehicle.id)"
                     class="pointer-events-none ml-1 shrink-0"
                     tabindex="-1"
                     aria-hidden="true"
                   />
-                  <VehicleItem :vehicle="vehicleData" variant="small" />
+                  <VehicleItem :vehicle="vehicle" variant="small" />
                 </li>
               </ul>
 

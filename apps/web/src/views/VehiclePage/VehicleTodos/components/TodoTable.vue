@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { BaseTodo } from "@repo/validation";
+import type { Todo } from "@repo/validation";
 
 import TodoItem from "../../../../features/todos/components/TodoItem.vue";
 
 interface TodoTableProps {
-  todos: BaseTodo[];
+  todos: Todo[];
   showVehicle?: boolean;
 }
 const props = defineProps<TodoTableProps>();

@@ -1,14 +1,21 @@
 import { Injectable } from "@nestjs/common";
+import type { Prisma } from "prisma/generated/client";
 import { AppNotFoundException } from "src/exceptions";
-import {
-  ShoppingItem,
-  ShoppingItemValues,
-  ShoppingListDB_Select,
-} from "@repo/validation";
+import { ShoppingItem, ShoppingItemInput } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
 import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
+
+const ShoppingListDB_Select = {
+  id: true,
+  vehicleId: true,
+  name: true,
+  price: true,
+  isPurchased: true,
+  purchasedAt: true,
+  createdAt: true,
+} satisfies Prisma.ShoppingListItemSelect;
 
 @Injectable()
 export class ShoppingListService {
@@ -19,7 +26,7 @@ export class ShoppingListService {
 
   async createItem(
     userSession: UserSession,
-    itemDto: ShoppingItemValues,
+    itemDto: ShoppingItemInput,
   ): Promise<ShoppingItem> {
     await this.authValidation.canCreateRecord(
       userSession.user.id,

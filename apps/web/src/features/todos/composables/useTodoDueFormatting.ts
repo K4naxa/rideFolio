@@ -1,8 +1,8 @@
 import { computed } from "vue";
-import type { BaseTodo } from "@repo/validation";
+import type { Todo } from "@repo/validation";
 import { useTimeAgo } from "@vueuse/core";
 
-export const useTodoDueFormatting = (todo: BaseTodo) => {
+export const useTodoDueFormatting = (todo: Todo) => {
   const isOverdue = computed(() => {
     if (todo.isCompleted) return false;
     return Boolean(todo.dueDate?.overdue || todo.dueOdometer?.overdue);

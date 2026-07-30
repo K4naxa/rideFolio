@@ -3,11 +3,11 @@ import { renderWithApp } from "@/test/renderWithApp";
 import { api } from "@/lib/api";
 import { useModalStore } from "@/stores/modal";
 import VehicleTodosView from "./VehicleTodosView.vue";
-import type { BaseTodo } from "@repo/validation";
+import type { Todo } from "@repo/validation";
 
 afterEach(() => vi.restoreAllMocks());
 
-function makeTodo(values?: Partial<BaseTodo>): BaseTodo {
+function makeTodo(values?: Partial<Todo>): Todo {
   return {
     id: crypto.randomUUID(),
     title: values?.title ?? "todo title",
@@ -25,7 +25,7 @@ function makeTodo(values?: Partial<BaseTodo>): BaseTodo {
 // `/todos/active` and `/todos/completed`; we answer each by URL so the REAL
 // query composables resolve our data. fetchApi returns `response.data`, so the
 // resolved shape mirrors an axios response.
-function mockTodos({ active = [], completed = [] }: { active?: BaseTodo[]; completed?: BaseTodo[] } = {}) {
+function mockTodos({ active = [], completed = [] }: { active?: Todo[]; completed?: Todo[] } = {}) {
   vi.spyOn(api, "get").mockImplementation((url: string) => {
     if (url === "/todos/active") return Promise.resolve({ data: active });
     if (url === "/todos/completed") return Promise.resolve({ data: completed });

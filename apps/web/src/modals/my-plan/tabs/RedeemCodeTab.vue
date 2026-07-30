@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { useGrantRedeem } from "@/lib/queries/grants/grant-mutations.ts";
 import z from "zod";
-import { type ClientUserGrant, redeemCodeSchema } from "@repo/validation";
+import { type UserGrant, formatBytes, redeemCodeSchema } from "@repo/validation";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { reactive, ref, useTemplateRef } from "vue";
 import { isAxiosError } from "axios";
 import Icon from "@/components/icons/Icon.vue";
-import { formatBytes, formatDateTime } from "@/lib/utils.ts";
+import { formatDateTime } from "@/lib/utils.ts";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
 const { mutateAsync: redeemCode } = useGrantRedeem();
@@ -26,7 +26,7 @@ const formState = reactive<CodeValidationValues>({
   code: "",
 });
 
-const redeemedGrant = ref<ClientUserGrant | null>(null);
+const redeemedGrant = ref<UserGrant | null>(null);
 
 async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
   console.log("submitting code", event.data.code);

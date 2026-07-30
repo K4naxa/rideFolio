@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-export const RefillSchema = z.object({
+export const refillSchema = z.object({
   vehicleId: z.cuid2("Invalid Vehicle"),
   date: z.coerce.date("Select a date").refine((date) => date <= new Date(), {
     message: "Date cant be in the future",
@@ -31,8 +31,8 @@ export const RefillSchema = z.object({
   notes: z.string().optional(),
 });
 
-export type RefillSchemaInput = z.infer<typeof RefillSchema>;
-export type RefillSchemaOutput = z.output<typeof RefillSchema>;
+export type RefillInput = z.infer<typeof refillSchema>;
+export type RefillOutput = z.output<typeof refillSchema>;
 
 // Form-state shape: required fields stay required after submit, but start empty
 // in the UI. `z.coerce` widens `z.input` to `unknown`, which is unusable for
@@ -49,7 +49,7 @@ export type RefillFormValues = {
   notes: string | undefined;
 };
 
-export const ConsumptionChartFilterSchema = z.discriminatedUnion("mode", [
+export const consumptionChartFilterSchema = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("count"),
     count: z.coerce.number().int().positive().max(500),
@@ -65,6 +65,6 @@ export const ConsumptionChartFilterSchema = z.discriminatedUnion("mode", [
       "Start date must be before end date",
     ),
 ]);
-export type ConsumptionChartFilterValues = z.infer<
-  typeof ConsumptionChartFilterSchema
+export type ConsumptionChartFilterInput = z.infer<
+  typeof consumptionChartFilterSchema
 >;

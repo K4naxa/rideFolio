@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
-import { passwordSchema } from "@repo/validation";
+import { userPasswordSchema } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { authClient } from "@/lib/authClient.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -11,8 +11,8 @@ import FormError from "@/components/forms/FormError.vue";
 
 const passwordResetSchema = z
   .object({
-    newPassword: passwordSchema.shape.password,
-    newPasswordConfirmation: passwordSchema.shape.password,
+    newPassword: userPasswordSchema.shape.password,
+    newPasswordConfirmation: userPasswordSchema.shape.password,
     token: z.string(),
   })
   .refine((data) => data.newPassword === data.newPasswordConfirmation, {

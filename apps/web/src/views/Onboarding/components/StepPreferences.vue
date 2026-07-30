@@ -8,13 +8,13 @@ import { useUser } from "@/lib/queries/user/user-queries";
 import { useUserPreferenceUpdate } from "@/lib/queries/user/user-mutations";
 
 import {
-  consumptionUnits_distance,
-  consumptionUnits_hour,
+  distanceConsumptionUnits,
+  hourConsumptionUnits,
   CURRENCIES,
-  getConsumptionUnitNamekey,
+  getConsumptionUnitSymbol,
   getCurrencyName,
   getCurrencySymbol,
-  getVolumeUnitNamekey,
+  getVolumeUnitLabel,
   VOLUME_UNITS,
 } from "@repo/validation";
 
@@ -24,7 +24,7 @@ const { mutateAsync: updatePreference } = useUserPreferenceUpdate();
 const volumeUnits = computed(() =>
   Object.values(VOLUME_UNITS).map((unit) => ({
     value: unit.code,
-    label: getVolumeUnitNamekey(unit.code),
+    label: getVolumeUnitLabel(unit.code),
   })),
 );
 const currencies = computed(() =>
@@ -33,13 +33,13 @@ const currencies = computed(() =>
     label: `${getCurrencyName(currency.code)} (${getCurrencySymbol(currency.code)})`,
   })),
 );
-const distanceConsumptionUnits = consumptionUnits_distance.map((unit) => ({
+const distanceConsumptionOptions = distanceConsumptionUnits.map((unit) => ({
   value: unit.code,
-  label: getConsumptionUnitNamekey(unit.code),
+  label: getConsumptionUnitSymbol(unit.code),
 }));
-const hourlyConsumptionUnits = consumptionUnits_hour.map((unit) => ({
+const hourlyConsumptionOptions = hourConsumptionUnits.map((unit) => ({
   value: unit.code,
-  label: getConsumptionUnitNamekey(unit.code),
+  label: getConsumptionUnitSymbol(unit.code),
 }));
 
 function handleChange(key: string, value: string | undefined) {
@@ -98,7 +98,7 @@ function handleChange(key: string, value: string | undefined) {
             <span class="text-muted-foreground text-sm"> Preferred units for distance consumption. </span>
           </div>
           <ResponsiveSelect
-            :items="distanceConsumptionUnits"
+            :items="distanceConsumptionOptions"
             value-key="value"
             :modelValue="user?.preferences.consumptionUnitCode_distance"
             placeholder="Select unit"
@@ -115,7 +115,7 @@ function handleChange(key: string, value: string | undefined) {
             <span class="text-muted-foreground text-sm"> Preferred units for hourly consumption. </span>
           </div>
           <ResponsiveSelect
-            :items="hourlyConsumptionUnits"
+            :items="hourlyConsumptionOptions"
             value-key="value"
             :modelValue="user?.preferences.consumptionUnitCode_hour"
             placeholder="Select unit"

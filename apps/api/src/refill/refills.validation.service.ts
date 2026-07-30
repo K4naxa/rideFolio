@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { AppBadRequestException } from "../exceptions";
-import { Refill } from "prisma/generated/client";
+import type { Prisma } from "prisma/generated/client";
 
 @Injectable()
 export class RefillsValidationService {
@@ -14,8 +14,8 @@ export class RefillsValidationService {
    */
   validateOdometerValue(
     normalizedOdometer: number,
-    previousRefill: Refill | null,
-    nextRefill: Refill | null,
+    previousRefill: Prisma.RefillModel | null,
+    nextRefill: Prisma.RefillModel | null,
   ): void {
     if (!previousRefill && !nextRefill) return;
 

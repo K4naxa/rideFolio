@@ -64,7 +64,6 @@ test.describe("Create vehicle", () => {
     await expect(hero.getByText("Audi")).toBeVisible();
     await expect(hero.getByText("R8")).toBeVisible();
     await expect(hero.getByText("2022")).toBeVisible();
-    await expect(hero.getByText("JKAVN2C1XCA049464")).toBeVisible();
     await expect(hero.getByText("8PXZ551")).toBeVisible();
 
     // vehicle image is visible. The hero renders it once, full-bleed — it used
@@ -99,7 +98,9 @@ test.describe("Edit vehicle", () => {
 
     // Validate that the modal is open and contains the correct data
     await expect(page.getByRole("textbox", { name: "Vehicle name*" })).toHaveValue(vehicle.name);
-    await expect(page.getByRole("textbox", { name: "License plate" })).toHaveValue(vehicle.licensePlate!);
+    await expect(page.getByRole("textbox", { name: "License plate" })).toHaveValue(
+      vehicle.licensePlate!,
+    );
     await page.getByRole("textbox", { name: "Vehicle name*" }).fill("Edit Completed");
     await page.getByRole("textbox", { name: "Make" }).fill("make edit");
     await page.getByRole("textbox", { name: "Model" }).fill("model edit");

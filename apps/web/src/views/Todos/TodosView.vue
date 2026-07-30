@@ -10,7 +10,7 @@ import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { Spinner } from "@/components/ui/spinner";
 import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import type { BaseTodo } from "@repo/validation";
+import type { Todo } from "@repo/validation";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import Icon from "@/components/icons/Icon.vue";
 
@@ -25,7 +25,7 @@ const vehicleIdFilter = ref<string | undefined>(undefined);
 const tempVehicleIdFilter = ref<string | undefined>(undefined);
 
 const filteredTodos = computed(() => {
-  let todos: BaseTodo[] = [];
+  let todos: Todo[] = [];
   if (activeTab.value === "active") todos = activeTodos.value ?? [];
   else if (activeTab.value === "completed") todos = completedTodos.value ?? [];
 

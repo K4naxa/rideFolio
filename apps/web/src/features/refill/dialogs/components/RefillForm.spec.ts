@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { type Component, defineComponent, h, ref } from "vue";
-import type { TAccessibleVehicle } from "@repo/validation";
+import type { Vehicle } from "@repo/validation";
 import { renderWithApp } from "@/test/renderWithApp.ts";
 import { buildAccessibleVehicle, buildClientRefill } from "@/test/refill-factories.ts";
 import { api } from "@/lib/api.ts";
@@ -39,7 +39,7 @@ const FormHarness = defineComponent({
  */
 function renderForm(
   props: Record<string, unknown> = {},
-  vehicles: TAccessibleVehicle[] = [buildAccessibleVehicle()],
+  vehicles: Vehicle[] = [buildAccessibleVehicle()],
 ) {
   const screen = renderWithApp(FormHarness, { props: { mode: "create", ...props } });
   screen.queryClient.setQueryData(queryKeys.vehicles.all, vehicles);
@@ -107,7 +107,7 @@ describe("RefillForm", () => {
 
     test("locks the vehicle while editing — a refill cannot be moved to another vehicle", async () => {
       const vehicle = buildAccessibleVehicle({ name: "Old Tractor" });
-      const initialRefill = buildClientRefill({ vehicleId: vehicle.vehicleData.id });
+      const initialRefill = buildClientRefill({ vehicleId: vehicle.id });
       const { screen } = renderForm({ mode: "edit", initialRefill }, [vehicle]);
 
       await expect.element(screen.getByRole("button", { name: "Old Tractor" })).toBeDisabled();
@@ -226,7 +226,7 @@ describe("RefillForm", () => {
         expect(post).toHaveBeenCalledWith(
           "/refills",
           expect.objectContaining({
-            vehicleId: vehicle.vehicleData.id,
+            vehicleId: vehicle.id,
             odometer: 12_500,
             fuelAmount: 40,
             fullRefill: true,

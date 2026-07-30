@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-export const MaintenancePartSchema = z.object({
+export const maintenancePartSchema = z.object({
   partId: z.cuid2(),
   partCode: z.string(),
   partName: z.string(),
@@ -18,9 +18,9 @@ export const MaintenancePartSchema = z.object({
     }),
   ),
 });
-export type MaintenancePartInput = z.infer<typeof MaintenancePartSchema>;
+export type MaintenancePartInput = z.infer<typeof maintenancePartSchema>;
 
-export const MaintenanceSchema = z.object({
+export const maintenanceSchema = z.object({
   vehicleId: z.cuid2("Select a vehicle"),
   date: z.coerce.date("Select a date"),
   odometer: z.coerce
@@ -28,9 +28,9 @@ export const MaintenanceSchema = z.object({
     .min(0, "Odometer cannot be negative"),
   title: z.string("Give a title").max(100, "Max length 100 characters"),
   serviceProvider: z.string().max(255, "Max length 255 characters"),
-  parts: z.array(MaintenancePartSchema),
+  parts: z.array(maintenancePartSchema),
   totalCost: z.coerce.number(),
   notes: z.string().max(1000, "Max length 1000 characters"),
 });
-export type MaintenanceInput = z.infer<typeof MaintenanceSchema>;
-export type MaintenanceFormOutput = z.output<typeof MaintenanceSchema>;
+export type MaintenanceInput = z.infer<typeof maintenanceSchema>;
+export type MaintenanceOutput = z.output<typeof maintenanceSchema>;

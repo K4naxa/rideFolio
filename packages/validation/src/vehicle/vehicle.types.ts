@@ -1,7 +1,10 @@
 import type { ImageAsset } from "../file";
+import type { UserSummary } from "../user";
+import type { Measurement, OdometerTypeCode, OdometerUnit } from "../core";
+import { defineRegistry } from "../core";
 
 // Vehicle Fuel Types
-export const FUEL_TYPES = {
+const fuel = defineRegistry({
   GASOLINE: {
     code: "GASOLINE",
     label: "Gasoline",
@@ -17,74 +20,30 @@ export const FUEL_TYPES = {
     label: "Hybrid",
     nameKey: "vehicle.fuelTypes.hybrid",
   },
-} as const;
-export type FuelTypeCode = keyof typeof FUEL_TYPES;
-export const fuelTypeCodes = Object.keys(FUEL_TYPES) as FuelTypeCode[];
+});
 
-// Vehicle Odometer Types
-export const ODOMETER_TYPES = {
-  KILOMETER: {
-    code: "KILOMETER",
-    unit: "km",
-    label: "Kilometer",
-    nameKey: "vehicle.odometerTypes.kilometer",
-  },
-  MILE: {
-    code: "MILE",
-    unit: "mi",
-    label: "Mile",
-    nameKey: "vehicle.odometerTypes.mile",
-  },
-  HOUR: {
-    code: "HOUR",
-    unit: "h",
-    label: "Hour",
-    nameKey: "vehicle.odometerTypes.hour",
-  },
-} as const;
-export type OdometerTypeCode = keyof typeof ODOMETER_TYPES;
-export type TOdometerTypeShort =
-  (typeof ODOMETER_TYPES)[OdometerTypeCode]["unit"];
-export const odometerTypeCodes = Object.keys(
-  ODOMETER_TYPES,
-) as OdometerTypeCode[];
+export const FUEL_TYPES = fuel.entries;
+export const fuelTypeCodes = fuel.codes;
+export type FuelTypeCode = (typeof fuelTypeCodes)[number];
 
-export function getOdometerUnit(code: string | undefined): string {
-  if (!code) return "";
-  return ODOMETER_TYPES[code as OdometerTypeCode]?.unit;
-}
-
-export type VehicleType = {
+export type VehicleCategory = {
   code: string;
   nameKey: string;
   icon: string | null;
 };
-export type TConversionResult = {
-  value: number | null;
-  unit: string;
-  type?: string;
-};
-export type TOdometerData = {
+
+export type OdometerReading = {
   value: number | null;
   lastRefillValue: number | null;
-  unit: TOdometerTypeShort;
+  unit: OdometerUnit;
   type: OdometerTypeCode;
 };
 
-export type VehicleMinimal = {
-  id: string;
-  name: string;
-  make: string | null;
-  model: string | null;
-  type: string;
-  image: ImageAsset | null;
-};
-
-export type BasicVehicle = {
+export type Vehicle = {
   id: string;
   name: string;
 
-  type: VehicleType;
+  type: VehicleCategory;
   image: ImageAsset | null;
 
   make: string | null;
@@ -94,27 +53,26 @@ export type BasicVehicle = {
   year: number | null;
 
   fuelType: FuelTypeCode;
-  odometerData: TOdometerData;
+  odometerData: OdometerReading;
+
+  owner: UserSummary;
+  /**
+   * The group this vehicle reaches the current viewer through, or null when
+   * they own it directly. Computed per-viewer, so it is only meaningful on a
+   * payload fetched for a specific user.
+   */
+  sharedVia: { id: string; name: string } | null;
 };
 
-export type TAccessibleVehicle = {
-  isOwnerUser: boolean;
-  group: { id: string; name: string } | null;
-
-  vehicleData: BasicVehicle;
-};
-
-export type TVehicleOwner = { id: string; name: string };
 export type VehicleLifetimeStats = {
-  totalFuelConsumed: TConversionResult;
+  totalFuelConsumed: Measurement;
   totalCost: number | null;
-  totalTrackedOdometer: TConversionResult;
-  consumption: TConversionResult;
+  totalTrackedOdometer: Measurement;
+  consumption: Measurement;
 };
 
 export type VehicleDetails = {
-  vehicle: BasicVehicle;
-  owner: TVehicleOwner;
+  vehicle: Vehicle;
   createdAt: string;
 
   lifetimeStats: VehicleLifetimeStats;

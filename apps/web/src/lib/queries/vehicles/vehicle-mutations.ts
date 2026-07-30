@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { type CreateVehicleSchemaType } from "@repo/validation";
+import { type VehicleCreateInput } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -9,7 +9,7 @@ export function useVehicleCreate() {
   const queryClient = useQueryClient();
   const toast = useToast();
   return useMutation({
-    mutationFn: async (data: CreateVehicleSchemaType) => {
+    mutationFn: async (data: VehicleCreateInput) => {
       const response = await api.postForm<{ newVehicleId: string }>("/vehicles", data);
       return response.data;
     },
@@ -34,7 +34,7 @@ export function useVehicleUpdate() {
   const toast = useToast();
   return useMutation({
     mutationKey: ["updateVehicle"],
-    mutationFn: async ({ vehicleId, data }: { vehicleId: string; data: CreateVehicleSchemaType }) => {
+    mutationFn: async ({ vehicleId, data }: { vehicleId: string; data: VehicleCreateInput }) => {
       const response = await api.putForm(`/vehicles/${vehicleId}`, data);
       return response.data;
     },

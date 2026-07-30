@@ -26,7 +26,8 @@ const { mutateAsync: addVehiclesToGroup } = useGroupAddVehicles();
 
 const filteredVehicles = computed(() =>
   ownedVehicles.value.filter(
-    (vehicle) => !props.group.vehicles.some(({ data }) => data.id === vehicle.vehicleData.id),
+    (candidate) =>
+      !props.group.vehicles.some(({ vehicle }) => vehicle.id === candidate.id),
   ),
 );
 
@@ -78,24 +79,24 @@ function handleClose(value: boolean | undefined) {
           <ErrorMessage name="vehicleIds" class="text-destructive mt-1 ml-2 text-sm" />
           <ul class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3">
             <li
-              v-for="{ vehicleData } in filteredVehicles"
-              :key="vehicleData.id"
+              v-for="vehicle in filteredVehicles"
+              :key="vehicle.id"
               @click="
                 handleChange(
-                  value?.includes(vehicleData.id)
-                    ? value.filter((id: string) => id !== vehicleData.id)
-                    : [...(value || []), vehicleData.id],
+                  value?.includes(vehicle.id)
+                    ? value.filter((id: string) => id !== vehicle.id)
+                    : [...(value || []), vehicle.id],
                 )
               "
               :class="
                 cn(
                   'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
-                  value?.includes(vehicleData.id) ? 'border-primary!' : 'border-border',
+                  value?.includes(vehicle.id) ? 'border-primary!' : 'border-border',
                 )
               "
             >
-              <VehicleItem :vehicle="vehicleData" variant="small" />
-              <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(vehicleData.id)" />
+              <VehicleItem :vehicle="vehicle" variant="small" />
+              <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(vehicle.id)" />
             </li>
           </ul>
         </Field>

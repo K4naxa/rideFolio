@@ -123,11 +123,11 @@ const isVehiclePage = computed(() =>
           <ul>
             <RouterLink
               v-for="vehicle in ownedVehicles"
-              :key="vehicle.vehicleData.id"
-              :to="`/vehicles/${vehicle.vehicleData.id}`"
+              :key="vehicle.id"
+              :to="`/vehicles/${vehicle.id}`"
               @click="isOpen = false"
             >
-              <VehicleItem :vehicle="vehicle.vehicleData" />
+              <VehicleItem :vehicle="vehicle" />
             </RouterLink>
           </ul>
         </section>
@@ -136,11 +136,11 @@ const isVehiclePage = computed(() =>
           <section-header>Shared with you</section-header>
           <RouterLink
             v-for="vehicle in sharedVehicles"
-            :key="vehicle.vehicleData.id"
-            :to="`/vehicles/${vehicle.vehicleData.id}`"
+            :key="vehicle.id"
+            :to="`/vehicles/${vehicle.id}`"
             @click="isOpen = false"
           >
-            <VehicleItem :vehicle="vehicle.vehicleData" />
+            <VehicleItem :vehicle="vehicle" />
           </RouterLink>
         </section>
       </div>

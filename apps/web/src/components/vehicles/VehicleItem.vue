@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import type { BasicVehicle } from "@repo/validation";
+import type { Vehicle } from "@repo/validation";
 import { cn } from "@/lib/utils.ts";
 
 const props = withDefaults(
   defineProps<{
-    vehicle: BasicVehicle | null | undefined;
+    vehicle: Vehicle | null | undefined;
     variant?: "default" | "small";
   }>(),
   {

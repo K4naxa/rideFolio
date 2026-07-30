@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { BaseTodo } from "@repo/validation";
+import type { Todo } from "@repo/validation";
 import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
@@ -9,7 +9,7 @@ import { ref } from "vue";
 import { useTodoDueFormatting } from "@/features/todos/composables/useTodoDueFormatting.ts";
 
 const props = defineProps<{
-  todo: BaseTodo;
+  todo: Todo;
   showVehicleName?: boolean;
   collapsible?: boolean;
 }>();

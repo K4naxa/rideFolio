@@ -1,9 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
-import {
-  type AssetType,
-  type FileAsset,
-  type ImageAsset,
-  type MediaAsset,
+import type {
+  AssetType,
+  FileAsset,
+  ImageAsset,
+  MediaAsset,
 } from "@repo/validation";
 import type { Prisma } from "prisma/generated/client";
 
@@ -11,7 +11,7 @@ import type { Prisma } from "prisma/generated/client";
 export class FileTransformerService {
   logger = new Logger(FileTransformerService.name);
 
-  // Select public metadata from MediaAsset + nested MediaFile
+  // Select public metadata from Prisma.MediaAssetModel + nested Prisma.MediaFileModel
   DBSelect_AssetWithFiles() {
     return {
       id: true,
@@ -34,7 +34,7 @@ export class FileTransformerService {
     } satisfies Prisma.MediaAssetSelect;
   }
 
-  // Convert DB MediaAsset rows into client-ready MediaAsset objects
+  // Convert DB Prisma.MediaAssetModel rows into client-ready Prisma.MediaAssetModel objects
   toMediaAssets(assets: DB_AssetWithFiles[]): MediaAsset[] {
     const attachments: MediaAsset[] = [];
 

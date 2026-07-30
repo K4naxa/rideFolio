@@ -3,12 +3,11 @@ import { useAuth } from "@/lib/authClient";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { handleEmpty } from "@/lib/queries/util";
 import {
-  type BasicVehicle,
-  type ConsumptionChartFilterValues,
+  type Vehicle,
+  type ConsumptionChartFilterInput,
   type ConsumptionChartValue,
-  type TAccessibleVehicle,
   type VehicleDetails,
-  type VehicleType,
+  type VehicleCategory,
 } from "@repo/validation";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, type MaybeRef, unref } from "vue";
@@ -17,7 +16,7 @@ export function useVehicles() {
   const { isAuthenticated } = useAuth();
   return useQuery({
     queryKey: ["vehicles"],
-    queryFn: async () => await fetchApi<TAccessibleVehicle[]>("vehicles/accessible"),
+    queryFn: async () => await fetchApi<Vehicle[]>("vehicles"),
     placeholderData: [],
     staleTime: 1000 * 60 * 30,
     enabled: isAuthenticated,
@@ -27,7 +26,7 @@ export function useVehicles() {
 export function useVehicle(vehicleId: MaybeRef<string | undefined>) {
   return useQuery({
     queryKey: computed(() => queryKeys.vehicles.byId(handleEmpty(vehicleId))),
-    queryFn: async () => await fetchApi<BasicVehicle>(`vehicles/by-id/${unref(vehicleId)}`),
+    queryFn: async () => await fetchApi<Vehicle>(`vehicles/by-id/${unref(vehicleId)}`),
     enabled: computed(() => !!unref(vehicleId)),
     // A missing/unshared vehicle or a malformed id won't fix itself — retrying would only keep
     // VehicleLayout in a loading state for seconds before it can show the not-found view.
@@ -38,7 +37,7 @@ export function useVehicle(vehicleId: MaybeRef<string | undefined>) {
 export function useVehicleTypes(options?: { enabled?: MaybeRef<boolean> }) {
   return useQuery({
     queryKey: ["vehicleTypes"],
-    queryFn: async () => await fetchApi<VehicleType[]>("vehicles/types"),
+    queryFn: async () => await fetchApi<VehicleCategory[]>("vehicles/types"),
     staleTime: 1000 * 60 * 60,
     enabled: options?.enabled ?? true,
     refetchOnMount: true,
@@ -55,7 +54,7 @@ export function useVehicleDetails(vehicleId: MaybeRef<string | undefined>) {
 
 export function useVehicleConsumptionChart(
   vehicleId: MaybeRef<string | undefined>,
-  filter: MaybeRef<ConsumptionChartFilterValues>,
+  filter: MaybeRef<ConsumptionChartFilterInput>,
 ) {
   return useQuery({
     queryKey: computed(() =>

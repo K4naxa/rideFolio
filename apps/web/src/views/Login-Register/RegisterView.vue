@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { authClient } from "@/lib/authClient";
-import { RegisterSchema } from "@repo/validation";
+import { userRegisterSchema } from "@repo/validation";
 import { reactive, ref, useTemplateRef } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { useToast } from "@nuxt/ui/composables";
@@ -9,7 +9,7 @@ import type { FormSubmitEvent } from "@nuxt/ui";
 import FormError from "@/components/forms/FormError.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-const refinedSchema = RegisterSchema.safeExtend({
+const refinedSchema = userRegisterSchema.safeExtend({
   password: z.string("required").min(8, "Password must be at least 8 characters long"),
   confirmPassword: z.string("required").min(8, "Password must be at least 8 characters long"),
 }).refine((data) => data.password === data.confirmPassword, {

@@ -60,7 +60,7 @@ async function handleConfirmDelete() {
     ]"
   >
     <template #header>
-      <VehicleItem :vehicle="currentVehicle?.vehicleData" />
+      <VehicleItem :vehicle="currentVehicle" />
     </template>
   </ResponsiveDropdown>
 
@@ -71,8 +71,8 @@ async function handleConfirmDelete() {
     confirmText="Delete"
     confirmColor="error"
   >
-    <p v-if="currentVehicle?.vehicleData.name">
-      Are you sure you want to delete <strong> {{ currentVehicle.vehicleData.name }} </strong>?
+    <p v-if="currentVehicle?.name">
+      Are you sure you want to delete <strong> {{ currentVehicle.name }} </strong>?
       <br />
       This action cannot be undone.
     </p>

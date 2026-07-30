@@ -4,11 +4,11 @@ import {
   AppForbiddenException,
   AppNotFoundException,
 } from "src/exceptions";
-import { Group, GroupMemberRole, Prisma } from "prisma/generated/client";
+import { type GroupMemberRole, Prisma } from "prisma/generated/client";
 import {
   GroupDetails,
-  GroupInviteValues,
-  GroupSchemaValues,
+  GroupInviteInput,
+  GroupInput,
   GroupSummary,
 } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
@@ -35,7 +35,7 @@ export class GroupsService {
 
   async createNewGroup(
     userSession: UserSession,
-    newGroupDto: GroupSchemaValues,
+    newGroupDto: GroupInput,
   ): Promise<{ newGroupId: string }> {
     // validate that user can create a new group
     const count = await this.prisma.group.count({
@@ -51,7 +51,7 @@ export class GroupsService {
       });
 
     const { vehicleIds, ...groupData } = newGroupDto;
-    let createdGroup: Group | undefined;
+    let createdGroup: Prisma.GroupModel | undefined;
 
     try {
       createdGroup = await this.prisma.$transaction(async (prisma) => {
@@ -99,7 +99,7 @@ export class GroupsService {
   async updateGroup(
     userSession: UserSession,
     groupId: string,
-    updateDate: GroupSchemaValues,
+    updateDate: GroupInput,
   ): Promise<GroupDetails> {
     const { vehicleIds, ...groupData } = updateDate;
 
@@ -169,7 +169,9 @@ export class GroupsService {
       return tx.group.update({
         where: { id: groupId },
         data: { ...groupData },
-        include: this.groupTransformer.DBInclude_GroupDetails(),
+        include: this.groupTransformer.DBInclude_GroupDetails(
+          userSession.user.id,
+        ),
       });
     });
 
@@ -200,7 +202,9 @@ export class GroupsService {
 
       return tx.group.findUnique({
         where: { id: groupId },
-        include: this.groupTransformer.DBInclude_GroupDetails(),
+        include: this.groupTransformer.DBInclude_GroupDetails(
+          userSession.user.id,
+        ),
       });
     });
 
@@ -226,7 +230,7 @@ export class GroupsService {
       where: {
         id: groupId,
         OR: [
-          // User is an admin or owner of the group
+          // Prisma.UserModel is an admin or owner of the group
           {
             members: {
               some: {
@@ -235,7 +239,7 @@ export class GroupsService {
               },
             },
           },
-          // Vehicle belongs to the user
+          // Prisma.VehicleModel belongs to the user
           {
             vehicles: {
               some: { vehicleId, vehicle: { ownerId: userSession.user.id } },
@@ -376,7 +380,9 @@ export class GroupsService {
         id: groupId,
         members: { some: { userId: userSession.user.id } },
       },
-      include: this.groupTransformer.DBInclude_GroupDetails(),
+      include: this.groupTransformer.DBInclude_GroupDetails(
+        userSession.user.id,
+      ),
     });
 
     if (!groupDetails) throw new AppNotFoundException();
@@ -514,7 +520,7 @@ export class GroupsService {
   // Invite handling
   async sendGroupInvite(
     userSession: UserSession,
-    inviteData: GroupInviteValues,
+    inviteData: GroupInviteInput,
   ) {
     // 1. Validate that the current user has permission to invite to the group
     await this.canUserManageGroup(userSession, inviteData.groupId);

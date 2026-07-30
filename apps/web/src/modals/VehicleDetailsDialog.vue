@@ -115,7 +115,9 @@ const lifeTimeConsumption = computed(() => {
               {{ vehicle.year }}
             </Badge>
           </div>
-          <span class="text-muted-foreground text-xs"> Owned by {{ details.owner.name }} </span>
+          <span class="text-muted-foreground text-xs">
+            Owned by {{ details.vehicle.owner.name }}
+          </span>
         </div>
       </div>
 

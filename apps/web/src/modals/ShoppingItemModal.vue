@@ -3,7 +3,7 @@ import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import { useShoppingCreate } from "@/lib/queries/shopping/shopping-mutations";
 import { useModalStore } from "@/stores/modal";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { type ShoppingItemValues, ShoppingListItemSchema } from "@repo/validation";
+import { type ShoppingItemInput, shoppingListItemSchema } from "@repo/validation";
 import { computed, reactive, useTemplateRef, watch } from "vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
@@ -16,16 +16,16 @@ const { mutateAsync: createItem } = useShoppingCreate();
 
 const formRef = useTemplateRef("form");
 
-const initialState = (): ShoppingItemValues => ({
+const initialState = (): ShoppingItemInput => ({
   vehicleId: currentVehicleId.value ?? "",
   name: "",
   price: undefined,
   isPurchased: false,
 });
 
-const formState = reactive<ShoppingItemValues>(initialState());
+const formState = reactive<ShoppingItemInput>(initialState());
 
-async function onSubmit(event: FormSubmitEvent<ShoppingItemValues>) {
+async function onSubmit(event: FormSubmitEvent<ShoppingItemInput>) {
   await createItem(event.data, {
     onSuccess: () => {
       handleClose();
@@ -50,7 +50,7 @@ watch(isModalOpen, (open) => {
   >
     <UForm
       ref="form"
-      :schema="ShoppingListItemSchema"
+      :schema="shoppingListItemSchema"
       :state="formState"
       @submit="onSubmit"
       class="flex flex-col gap-4"

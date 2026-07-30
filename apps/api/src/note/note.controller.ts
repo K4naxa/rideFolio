@@ -7,7 +7,7 @@ import {
   Patch,
   Post,
 } from "@nestjs/common";
-import { Note, NoteSchema, type NoteSchemaType } from "@repo/validation";
+import { Note, noteSchema, type NoteInput } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
 import { NoteService } from "src/note/note.service";
@@ -21,7 +21,7 @@ export class NoteController {
   @Post()
   async createNote(
     @Session() session: UserSession,
-    @Body(new ZodValidationPipe(NoteSchema)) noteDto: NoteSchemaType,
+    @Body(new ZodValidationPipe(noteSchema)) noteDto: NoteInput,
   ): Promise<Note> {
     return await this.noteService.createNote(session, noteDto);
   }
@@ -52,7 +52,7 @@ export class NoteController {
   async updateNote(
     @Session() session: UserSession,
     @Param("noteId", new ZodValidationPipe(z.cuid2())) noteId: string,
-    @Body(new ZodValidationPipe(NoteSchema)) noteDto: NoteSchemaType,
+    @Body(new ZodValidationPipe(noteSchema)) noteDto: NoteInput,
   ): Promise<Note> {
     return await this.noteService.updateNote(session, noteId, noteDto);
   }

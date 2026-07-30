@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { BaseTodo } from "@repo/validation";
-import { Todo, Vehicle } from "prisma/generated/client";
+import { Todo } from "@repo/validation";
+import type { Prisma } from "prisma/generated/client";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { UnitConversionService } from "src/utils/unit-conversion.service";
 import {
@@ -40,7 +40,7 @@ export class TodoFormatterService {
     } satisfies TodoInclude;
   }
 
-  toBaseTodo(baseTodo: DB_baseTodo): BaseTodo {
+  toBaseTodo(baseTodo: DB_baseTodo): Todo {
     return {
       id: baseTodo.id,
       title: baseTodo.title,
@@ -54,7 +54,7 @@ export class TodoFormatterService {
     };
   }
 
-  private formatCompletedData(todo: DB_baseTodo): BaseTodo["completedData"] {
+  private formatCompletedData(todo: DB_baseTodo): Todo["completedData"] {
     if (!todo.isCompleted) {
       return null;
     }
@@ -75,7 +75,7 @@ export class TodoFormatterService {
     };
   }
 
-  private formatCreatedData(todo: DB_baseTodo): BaseTodo["createdData"] {
+  private formatCreatedData(todo: DB_baseTodo): Todo["createdData"] {
     return {
       user: todo.createdBy
         ? {
@@ -88,7 +88,7 @@ export class TodoFormatterService {
     };
   }
 
-  formatDueDate(dueDate: Date | null): BaseTodo["dueDate"] {
+  formatDueDate(dueDate: Date | null): Todo["dueDate"] {
     if (!dueDate) return null;
 
     return {
@@ -98,9 +98,9 @@ export class TodoFormatterService {
   }
 
   formatDueOdometer(
-    todo: Todo,
+    todo: Pick<DB_baseTodo, "dueOdometer">,
     vehicle: OdometerVehicle,
-  ): BaseTodo["dueOdometer"] {
+  ): Todo["dueOdometer"] {
     // Check if todo has any odometer value set
     if (!todo.dueOdometer) {
       return null;
@@ -124,4 +124,4 @@ export type DB_baseTodo = TodoGetPayload<{
   include: ReturnType<TodoFormatterService["DB_include_baseTodo"]>;
 }>;
 
-type OdometerVehicle = Pick<Vehicle, "odometerType" | "odometer">;
+type OdometerVehicle = Pick<Prisma.VehicleModel, "odometerType" | "odometer">;

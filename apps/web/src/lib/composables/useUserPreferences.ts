@@ -1,12 +1,12 @@
 import { useUser } from "@/lib/queries/user/user-queries";
-import { getCurrencySymbol, getVolumeUnit, type TBasicProfile } from "@repo/validation";
+import { getCurrencySymbol, getVolumeUnit, type UserProfile } from "@repo/validation";
 import { computed } from "vue";
 
 /** Display-formatting preferences off the current user's profile. */
 export function useUserPreferences() {
   const { data: user } = useUser();
 
-  const preferences = computed<TBasicProfile["preferences"] | undefined>(
+  const preferences = computed<UserProfile["preferences"] | undefined>(
     () => user.value?.preferences,
   );
   const currencySymbol = computed(() =>

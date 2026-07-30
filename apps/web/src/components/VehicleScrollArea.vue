@@ -8,8 +8,10 @@ import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { cn } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useEntitlements } from "@/lib/composables/useEntitlements";
+import { useVehicleOwnership } from "@/lib/composables/useVehicleOwnership";
 
 const { data: vehicles } = useVehicles();
+const { isOwnedByCurrentUser } = useVehicleOwnership();
 const modalStore = useModalStore();
 const openCreateVehicleModal = () => {
   modalStore.onOpen("createVehicle");
@@ -49,9 +51,9 @@ const { canCreateVehicle } = useEntitlements();
       in either theme, without dimming the picture itself.
     -->
     <RouterLink
-      :to="'/vehicles/' + vehicle.vehicleData.id"
+      :to="'/vehicles/' + vehicle.id"
       v-for="vehicle in vehicles"
-      :key="vehicle.vehicleData.id"
+      :key="vehicle.id"
       :class="
         cn(
           'group border-default focus-visible:ring-ring/50 relative flex  shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border transition-shadow duration-200 outline-none hover:shadow-md focus-visible:ring-[3px] aspect-video',
@@ -63,25 +65,25 @@ const { canCreateVehicle } = useEntitlements();
       "
     >
       <VehicleAvatar
-        :image="vehicle.vehicleData.image"
-        :type="vehicle.vehicleData.type.code"
+        :image="vehicle.image"
+        :type="vehicle.type.code"
         hover-effect
         class="absolute inset-0 rounded-none"
       />
       <div aria-hidden="true" class="hero-scrim absolute inset-0" />
 
       <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-        <UBadge v-if="vehicle.vehicleData.licensePlate" :class="GLASS_CHIP">
-          {{ vehicle.vehicleData.licensePlate }}
+        <UBadge v-if="vehicle.licensePlate" :class="GLASS_CHIP">
+          {{ vehicle.licensePlate }}
         </UBadge>
         <UBadge
-          v-if="vehicle.isOwnerUser"
+          v-if="isOwnedByCurrentUser(vehicle)"
           :icon="AppIcons.user"
           :class="cn('ml-auto', GLASS_CHIP)"
           aria-label="Private vehicle"
         />
         <UBadge v-else :icon="AppIcons.users" :class="cn('ml-auto truncate', GLASS_CHIP)">
-          {{ vehicle.group?.name }}
+          {{ vehicle.sharedVia?.name }}
         </UBadge>
       </div>
 
@@ -89,13 +91,13 @@ const { canCreateVehicle } = useEntitlements();
         <span
           class="hero-text-glow text-highlighted truncate text-base leading-tight font-semibold"
         >
-          {{ vehicle.vehicleData.name }}
+          {{ vehicle.name }}
         </span>
         <span
-          v-if="specLine(vehicle.vehicleData)"
+          v-if="specLine(vehicle)"
           class="hero-text-glow text-toned truncate font-mono text-xs leading-none"
         >
-          {{ specLine(vehicle.vehicleData) }}
+          {{ specLine(vehicle) }}
         </span>
       </div>
     </RouterLink>
