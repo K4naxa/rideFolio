@@ -12,8 +12,10 @@
  *  - Any read-only "key: value" list inside a card
  *
  * DO NOT USE IT FOR
- *  - List entries you can open — that is AppListRow. AppDetailRow has no
- *    surface of its own and is meant to sit inside AppCard or UCard.
+ *  - List entries you can open. This row is a *fact about a thing*, laid out
+ *    label-left/value-right; an entry you can tap through to is a *thing*, and
+ *    wants its own leading/trailing structure — write it as a `row-divider`
+ *    button inside a `padding="none"` AppCard.
  *  - Editable fields. Use UFormField, which already renders its label in the
  *    same mono treatment.
  *
@@ -47,7 +49,11 @@ const props = withDefaults(
 <template>
   <div
     :class="
-      cn('flex items-baseline justify-between gap-4 py-2.5', props.divider && 'row-divider', props.class)
+      cn(
+        'flex items-baseline justify-between gap-4 py-2.5',
+        props.divider && 'row-divider',
+        props.class,
+      )
     "
   >
     <AppMonoLabel class="shrink-0">

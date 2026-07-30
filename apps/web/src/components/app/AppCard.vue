@@ -20,10 +20,11 @@
  * more than you need, which is most one-off panels.
  *
  * DO NOT USE IT FOR
- *  - Rows in a list — that is AppListRow, which is tighter and has its own
- *    leading/trailing structure.
  *  - Nesting a card inside a card. The design never does; use `row-divider`
  *    to separate regions within one surface instead.
+ *  - One card per entry in a list. A run of separate surfaces reads as clutter
+ *    and, inside a panel, as nested cards. Use one `padding="none"` card and
+ *    separate the entries with `row-divider`.
  */
 import { type HTMLAttributes } from "vue";
 import { cn } from "@/lib/utils.ts";
