@@ -379,12 +379,13 @@ export default defineConfig({
 
         empty: {
           defaultVariants: {
-            variant: "soft",
+            variant: "naked",
           },
           variants: {
             variant: {
-              soft: {
-                title: "text-toned",
+              naked: {
+                avatar: "bg-primary/10 text-toned rounded [&_svg]:size-4.5",
+                title: "text-normal",
                 description: "text-muted",
               },
             },
