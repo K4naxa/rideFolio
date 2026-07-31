@@ -29,3 +29,12 @@ export type Todo = {
     date: Date | null;
   } | null;
 };
+
+/**
+ * `total` counts every completed todo in scope, ignoring `range` — it is what the
+ * "Show all" affordance advertises, so it must not shrink with the preview window.
+ */
+export type CompletedTodos = {
+  items: Todo[];
+  total: number;
+};

@@ -17,6 +17,14 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
 
+    // TEMP — internal component gallery. Remove with the view when the UI
+    // overhaul lands.
+    {
+      path: "/dev/components",
+      name: "Component Gallery",
+      component: () => import("@/views/dev/ComponentGalleryView.vue"),
+    },
+
     {
       path: "/privacy",
       name: "Privacy Policy",

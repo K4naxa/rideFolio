@@ -16,12 +16,16 @@ import Icon from "@/components/icons/Icon.vue";
 
 const modalStore = useModalStore();
 
-const { data: activeTodos, isLoading: isLoadingActive } = useActiveTodos();
-const { data: completedTodos, isLoading: isLoadingCompleted } = useCompletedTodos();
-
 const activeTab = ref<"active" | "completed">("active");
 const searchQuery = ref("");
 const vehicleIdFilter = ref<string | undefined>(undefined);
+
+const { data: activeTodos, isLoading: isLoadingActive } = useActiveTodos();
+// This is the full-history page, so it opts out of the 3-month preview window.
+const { data: completedTodos, isLoading: isLoadingCompleted } = useCompletedTodos({
+  vehicleId: () => vehicleIdFilter.value,
+  range: () => "all",
+});
 const tempVehicleIdFilter = ref<string | undefined>(undefined);
 
 const filteredTodos = computed(() => {
@@ -204,7 +208,7 @@ function clearAllFilters() {
             <EmptyDescription> "Get started by creating a new todo!" </EmptyDescription>
           </EmptyHeader>
         </Empty>
-        <TodoTable v-else :todos="filteredTodos" showVehicle />
+        <TodoTable v-else :todos="filteredTodos" variant="normal" showVehicle />
       </template>
 
       <template v-if="activeTab === 'completed'">
@@ -222,7 +226,7 @@ function clearAllFilters() {
           </EmptyHeader>
         </Empty>
 
-        <TodoTable v-else :todos="filteredTodos" />
+        <TodoTable v-else :todos="filteredTodos" variant="minimal" />
       </template>
     </div>
   </UContainer>

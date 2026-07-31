@@ -3,7 +3,7 @@ import { renderWithApp } from "@/test/renderWithApp";
 import { api } from "@/lib/api";
 import { useModalStore } from "@/stores/modal";
 import VehicleTodosView from "./VehicleTodosView.vue";
-import type { Todo } from "@repo/validation";
+import type { CompletedTodoQuery, Todo } from "@repo/validation";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -25,10 +25,27 @@ function makeTodo(values?: Partial<Todo>): Todo {
 // `/todos/active` and `/todos/completed`; we answer each by URL so the REAL
 // query composables resolve our data. fetchApi returns `response.data`, so the
 // resolved shape mirrors an axios response.
-function mockTodos({ active = [], completed = [] }: { active?: Todo[]; completed?: Todo[] } = {}) {
-  vi.spyOn(api, "get").mockImplementation((url: string) => {
+//
+// `/todos/completed` is server-filtered, so the stub honours the `range` param the
+// way the API does: `recent` returns the preview window, `all` the full history.
+// `total` always counts the full history — that is what the "Show all" button reads.
+function mockTodos({
+  active = [],
+  completedRecent = [],
+  completedAll,
+}: {
+  active?: Todo[];
+  completedRecent?: Todo[];
+  completedAll?: Todo[];
+} = {}) {
+  const history = completedAll ?? completedRecent;
+
+  vi.spyOn(api, "get").mockImplementation((url: string, config?: { params?: CompletedTodoQuery }) => {
     if (url === "/todos/active") return Promise.resolve({ data: active });
-    if (url === "/todos/completed") return Promise.resolve({ data: completed });
+    if (url === "/todos/completed") {
+      const items = config?.params?.range === "all" ? history : completedRecent;
+      return Promise.resolve({ data: { items, total: history.length } });
+    }
     return Promise.resolve({ data: [] });
   });
 }
@@ -54,32 +71,51 @@ describe("VehicleTodosView", () => {
       await expect.element(screen.getByText("No todos found")).toBeVisible();
     });
 
-    test("renders the active todos by default", async () => {
+    test("renders the open todos", async () => {
       mockTodos({
         active: [makeTodo({ title: "Change oil" }), makeTodo({ title: "Check brakes" })],
-        completed: [makeTodo({ title: "Replaced wipers", isCompleted: true })],
       });
       const screen = renderView();
 
       await expect.element(screen.getByText("Change oil")).toBeVisible();
       await expect.element(screen.getByText("Check brakes")).toBeVisible();
-      // A completed item should not appear on the active tab.
-      await expect.element(screen.getByText("Replaced wipers")).not.toBeInTheDocument();
     });
   });
 
-  describe("tabs", () => {
-    test("switching to the Completed tab shows completed todos", async () => {
+  describe("completed section", () => {
+    test("shows recently completed todos alongside the open ones", async () => {
       mockTodos({
         active: [makeTodo({ title: "Change oil" })],
-        completed: [makeTodo({ title: "Replaced wipers", isCompleted: true })],
+        completedRecent: [makeTodo({ title: "Replaced wipers", isCompleted: true })],
       });
       const screen = renderView();
 
-      await screen.getByRole("button", { name: "Completed" }).click();
-
+      await expect.element(screen.getByText("Change oil")).toBeVisible();
       await expect.element(screen.getByText("Replaced wipers")).toBeVisible();
-      await expect.element(screen.getByText("Change oil")).not.toBeInTheDocument();
+    });
+
+    test("is hidden when nothing has been completed", async () => {
+      mockTodos({ active: [makeTodo({ title: "Change oil" })] });
+      const screen = renderView();
+
+      await expect.element(screen.getByText("Change oil")).toBeVisible();
+      await expect.element(screen.getByText(/^Completed/)).not.toBeInTheDocument();
+    });
+
+    test("Show all reveals history older than the preview window", async () => {
+      const recent = makeTodo({ title: "Replaced wipers", isCompleted: true });
+      mockTodos({
+        active: [makeTodo({ title: "Change oil" })],
+        completedRecent: [recent],
+        completedAll: [recent, makeTodo({ title: "Old brake job", isCompleted: true })],
+      });
+      const screen = renderView();
+
+      // The button advertises the full history count, not the preview length.
+      await screen.getByRole("button", { name: "Show all 2" }).click();
+
+      await expect.element(screen.getByText("Old brake job")).toBeVisible();
+      await expect.element(screen.getByText("Replaced wipers")).toBeVisible();
     });
   });
 

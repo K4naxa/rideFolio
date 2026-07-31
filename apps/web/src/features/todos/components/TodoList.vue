@@ -72,7 +72,7 @@ useIntersectionObserver(
           >
             <UCheckbox
               @click.stop
-              :default-value="todo.isCompleted"
+              :model-value="todo.isCompleted"
               size="xl"
               class="group-hover:border-brand!"
               @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"

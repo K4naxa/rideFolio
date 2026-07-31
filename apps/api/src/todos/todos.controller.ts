@@ -7,8 +7,14 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from "@nestjs/common";
-import { todoSchema, type TodoInput } from "@repo/validation";
+import {
+  completedTodoQuerySchema,
+  todoSchema,
+  type CompletedTodoQuery,
+  type TodoInput,
+} from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
@@ -34,8 +40,12 @@ export class TodosController {
   }
 
   @Get("completed")
-  async getCompletedTodos(@Session() userSession: UserSession) {
-    return await this.todoservice.getCompletedTodos(userSession);
+  async getCompletedTodos(
+    @Session() userSession: UserSession,
+    @Query(new ZodValidationPipe(completedTodoQuerySchema))
+    query: CompletedTodoQuery,
+  ) {
+    return await this.todoservice.getCompletedTodos(userSession, query);
   }
 
   @Get(":todoId")
