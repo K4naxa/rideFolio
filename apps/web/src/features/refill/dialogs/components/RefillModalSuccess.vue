@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { TRefillForClient } from "@repo/validation";
+import type { Refill } from "@repo/validation";
 import Icon from "@/components/icons/Icon.vue";
 import { useModalStore } from "@/stores/modal.ts";
 import RefillDetailsSection from "@/features/refill/dialogs/components/RefillDetailsSection.vue";
 
 const props = defineProps<{
   isEditing: boolean;
-  refill: TRefillForClient;
+  refill: Refill;
 }>();
 
 const modalStore = useModalStore();

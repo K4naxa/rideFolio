@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useNotificationsQuery } from "@/lib/queries/notifications/notification-queries.ts";
+import { useNotifications } from "@/lib/composables/useNotifications.ts";
 import GroupInvitationModal from "@/modals/GroupInvitationModal.vue";
-import { userNotificationMarkAsRead } from "@/lib/queries/notifications/notification-mutations.ts";
+import { useNotificationMarkAsRead } from "@/lib/queries/notifications/notification-mutations.ts";
 import { ref } from "vue";
 import type { Notification } from "@repo/validation";
 import { isNotificationType } from "@repo/validation";
 
-const { data: notifications } = useNotificationsQuery();
-const { mutate: markAsRead } = userNotificationMarkAsRead();
+const { notifications } = useNotifications();
+const { mutate: markAsRead } = useNotificationMarkAsRead();
 
 const showGroupInviteModal = ref(false);
 const groupInviteModalData = ref<Notification<"GROUP_INVITE"> | null>(null);
@@ -47,7 +47,9 @@ function handleNotificationClick(notification: Notification) {
         <p class="text-muted-foreground text-sm">{{ notification.message }}</p>
       </div>
       <span v-if="!notification.isRead" class="relative flex size-3">
-        <span class="bg-primary absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" />
+        <span
+          class="bg-primary absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
+        />
         <span class="bg-primary/90 relative inline-flex size-3 rounded-full" />
       </span>
     </li>

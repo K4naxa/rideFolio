@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { AppNotFoundException } from "src/exceptions";
-import { Note, NoteSchemaType } from "@repo/validation";
+import { Note, NoteInput } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import type { Prisma } from "prisma/generated/client";
 import { PrismaService } from "src/prisma/prisma.service";
@@ -14,10 +14,7 @@ export class NoteService {
     private prisma: PrismaService,
   ) {}
 
-  async createNote(
-    userSession: UserSession,
-    data: NoteSchemaType,
-  ): Promise<Note> {
+  async createNote(userSession: UserSession, data: NoteInput): Promise<Note> {
     await this.validation.canCreateRecord(
       userSession.user.id,
       data.vehicleId,
@@ -40,7 +37,7 @@ export class NoteService {
   async updateNote(
     userSession: UserSession,
     noteId: string,
-    data: NoteSchemaType,
+    data: NoteInput,
   ): Promise<Note> {
     const updatedNote = await this.prisma.note.update({
       where: {

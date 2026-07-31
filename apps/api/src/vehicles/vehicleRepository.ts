@@ -20,10 +20,10 @@ export class VehicleRepository {
     return vehicles.map((v) => v.id);
   }
 
-  async findAccessibleVehicles(userId: string) {
+  async findVehicles(userId: string) {
     return this.prisma.vehicle.findMany({
       where: { ...VehicleAccessPrisma.forUser(userId) },
-      include: this.transformer.DBInclude_BasicVehicleWithGroups(userId),
+      include: this.transformer.DBInclude_Vehicle(userId),
     });
   }
 }

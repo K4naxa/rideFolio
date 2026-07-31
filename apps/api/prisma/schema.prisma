@@ -95,12 +95,11 @@ model User {
 
   notifications Notification[]
 
-  createdTodos      Todo[]             @relation("CreatedBy")
-  completedTodos    Todo[]             @relation("CompletedBy")
-  notes             Note[]             @relation("CreatedBy")
-  shoppingListItems ShoppingListItem[] @relation("ShoppingListCreatedBy")
-  quickLinks        QuickLink[]
-  feedbacks         Feedback[]
+  createdTodos   Todo[]      @relation("CreatedBy")
+  completedTodos Todo[]      @relation("CompletedBy")
+  notes          Note[]      @relation("CreatedBy")
+  quickLinks     QuickLink[]
+  feedbacks      Feedback[]
 
   // OAuth and Session relations
   accounts      Account[]
@@ -177,12 +176,11 @@ model Vehicle {
   updatedAt DateTime @updatedAt
 
   // A single vehicle can be linked to multiple groups via GroupVehicle.
-  groups            GroupVehicle[]
-  refills           Refill[]
-  maintenances      Maintenance[]
-  todos             Todo[]
-  notes             Note[]
-  shoppingListItems ShoppingListItem[]
+  groups       GroupVehicle[]
+  refills      Refill[]
+  maintenances Maintenance[]
+  todos        Todo[]
+  notes        Note[]
 
   @@index([ownerId])
 }
@@ -315,26 +313,6 @@ model Note {
 
   @@index([vehicleId])
   @@index([createdById])
-}
-
-model ShoppingListItem {
-  id        String  @id @default(cuid())
-  vehicleId String
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  name        String
-  price       Float?
-  isPurchased Boolean @default(false)
-
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  purchasedAt DateTime?
-
-  createdById String?
-  createdBy   User?   @relation("ShoppingListCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-
-  @@index([vehicleId])
-  @@index([isPurchased])
 }
 
 model Refill {

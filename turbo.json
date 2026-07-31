@@ -3,7 +3,7 @@
   "ui": "tui",
   "tasks": {
     "generate": {
-      "outputs": ["prisma/generated/client/**"]
+      "outputs": ["prisma/generated/**"]
     },
     "build": {
       "dependsOn": ["^build", "generate"],
@@ -11,22 +11,29 @@
       "outputs": ["dist/**"]
     },
     "test": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["generate"],
+      "outputs": []
     },
     "test:watch": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["generate"],
+      "cache": false,
+      "persistent": true
     },
     "test:e2e": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["generate"],
+      "outputs": []
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint"],
+      "cache": false
     },
     "lint:ci": {
-      "dependsOn": ["^lint:ci"]
+      "dependsOn": ["^lint:ci"],
+      "outputs": []
     },
     "check-types": {
-      "dependsOn": ["^check-types", "generate"]
+      "dependsOn": ["^check-types", "generate"],
+      "outputs": []
     },
     "dev": {
       "dependsOn": ["generate"],

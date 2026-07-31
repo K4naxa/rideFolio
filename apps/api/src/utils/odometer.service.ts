@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
-import { Vehicle } from "prisma/generated/client";
-import { TOdometerData } from "@repo/validation";
+import type { Prisma } from "prisma/generated/client";
+import { OdometerReading } from "@repo/validation";
 import { UnitConversionService } from "src/utils/unit-conversion.service";
 
 @Injectable()
 export class OdometerService {
   constructor(private unitConversion: UnitConversionService) {}
 
-  getOdometerValues(vehicle: Vehicle): TOdometerData {
+  getOdometerValues(vehicle: Prisma.VehicleModel): OdometerReading {
     switch (vehicle.odometerType) {
       case "HOUR":
         return {

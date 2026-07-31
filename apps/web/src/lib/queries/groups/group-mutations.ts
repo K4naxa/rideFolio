@@ -1,11 +1,11 @@
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import {
-  type AccessibleGroup,
   type GroupDetails,
-  type GroupInviteValues,
+  type GroupInviteInput,
   type GroupMemberRoleCode,
-  type GroupSchemaValues,
+  type GroupInput,
+  type GroupSummary,
 } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import axios, { AxiosError } from "axios";
@@ -16,21 +16,13 @@ export function useGroupCreate() {
 
   return useMutation({
     mutationKey: ["group-create"],
-    mutationFn: async (data: GroupSchemaValues) => {
+    mutationFn: async (data: GroupInput) => {
       const response = await api.post<{ newGroupId: string }>("/groups", data);
       return response.data;
     },
-    onSuccess: (data, variables) => {
-      queryClient.setQueryData<AccessibleGroup[]>(queryKeys.groups.all, (oldData) => {
-        if (!oldData) return oldData;
-
-        const newGroup = {
-          name: variables.name,
-          id: data.newGroupId,
-        };
-
-        return [...oldData, newGroup];
-      });
+    onSuccess: () => {
+      // Summary carries server-derived counts and a member preview, so refetch rather than guess
+      queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
     },
   });
 }
@@ -40,7 +32,7 @@ export function useGroupUpdate() {
   const toast = useToast();
   return useMutation({
     mutationKey: ["group", "update"],
-    mutationFn: async ({ groupId, values }: { groupId: string; values: GroupSchemaValues }) => {
+    mutationFn: async ({ groupId, values }: { groupId: string; values: GroupInput }) => {
       const response = await api.put<GroupDetails>(`/groups/${groupId}`, values);
       return response.data;
     },
@@ -50,10 +42,11 @@ export function useGroupUpdate() {
         return data;
       });
 
-      queryClient.setQueryData<AccessibleGroup[]>(queryKeys.groups.all, (oldData) => {
+      queryClient.setQueryData<GroupSummary[]>(queryKeys.groups.all, (oldData) => {
         if (!oldData) return oldData;
-        const otherGroups = oldData.filter((group) => group.id !== data.id);
-        return [...otherGroups, data];
+        return oldData.map((group) =>
+          group.id === data.id ? { ...group, name: data.name, description: data.description } : group,
+        );
       });
       toast.add({
         title: "Group details updated successfully!",
@@ -76,6 +69,8 @@ export function useGroupAddVehicles() {
         if (!oldData) return oldData;
         return data;
       });
+      // vehicleCount on the summary changed
+      queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
     },
   });
@@ -94,10 +89,12 @@ export function useGroupRemoveVehicle() {
         if (!oldData) return oldData;
         return {
           ...oldData,
-          vehicles: oldData.vehicles.filter((vehicle) => vehicle.data.id !== variables.vehicleId),
+          vehicles: oldData.vehicles.filter(({ vehicle }) => vehicle.id !== variables.vehicleId),
         };
       });
 
+      // vehicleCount on the summary changed
+      queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
       // Vehicle can be accessible from other groups, so invalidate entire vehicles list to ensure all data is up to date
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
     },
@@ -174,6 +171,8 @@ export function useGroupMemberRemove() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.groups.detail(variables.groupId) });
+      // memberCount / memberPreview / vehicleCount on the summary changed
+      queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
     },
   });
@@ -183,7 +182,7 @@ export function useGroupInviteUser() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["group-invite-user"],
-    mutationFn: async (data: GroupInviteValues) => {
+    mutationFn: async (data: GroupInviteInput) => {
       return await api.post("/groups/" + data.groupId + "/invites", data);
     },
     onError: (error) => {

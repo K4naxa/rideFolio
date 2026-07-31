@@ -4,8 +4,8 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useTodoById } from "@/features/todos/queries/todo-queries.ts";
-import { todoSchema, type TodoSchemaType } from "@repo/validation";
-import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import { todoSchema, type TodoInput } from "@repo/validation";
+import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useToast } from "@nuxt/ui/composables";
@@ -28,18 +28,18 @@ const toast = useToast();
 
 const showDueOptions = ref(false);
 
-const initialState = (): TodoSchemaType => ({
-  vehicleId: currentVehicle.value?.vehicleData.id || "",
+const initialState = (): TodoInput => ({
+  vehicleId: currentVehicle.value?.id || "",
   title: "",
   description: "",
   dueDate: undefined,
   dueOdometer: undefined,
 });
 
-const formState = reactive<TodoSchemaType>(initialState());
+const formState = reactive<TodoInput>(initialState());
 const formRef = useTemplateRef("form");
 
-const { odometerUnit, odometer } = useVehicleInfoById(computed(() => formState.vehicleId));
+const { odometerUnit, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 watch([isModalOpen, editableTodo], ([open, todo]) => {
   if (!open) return;
@@ -59,7 +59,7 @@ watch([isModalOpen, editableTodo], ([open, todo]) => {
   formRef.value?.clear();
 });
 
-async function onSubmit(event: FormSubmitEvent<TodoSchemaType>) {
+async function onSubmit(event: FormSubmitEvent<TodoInput>) {
   switch (creatingNew.value) {
     case true:
       await createNewTodo(event.data);
@@ -70,7 +70,7 @@ async function onSubmit(event: FormSubmitEvent<TodoSchemaType>) {
   }
 }
 
-async function createNewTodo(data: TodoSchemaType) {
+async function createNewTodo(data: TodoInput) {
   await createTodo(data, {
     onSuccess: () => {
       toast.add({
@@ -90,7 +90,7 @@ async function createNewTodo(data: TodoSchemaType) {
   });
 }
 
-async function updateTodoData(data: TodoSchemaType) {
+async function updateTodoData(data: TodoInput) {
   if (!editableTodo.value?.id) return;
 
   await updateTodo(

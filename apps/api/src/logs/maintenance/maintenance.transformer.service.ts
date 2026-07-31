@@ -5,7 +5,7 @@ import {
 } from "../../../prisma/generated/models/Maintenance";
 import { UnitConversionService } from "../../utils/unit-conversion.service";
 import { MaintenancePartTransformer } from "./maintenance-part.transformer";
-import { ClientMaintenance } from "@repo/validation";
+import { Maintenance } from "@repo/validation";
 import { FileTransformerService } from "../../media/files/file-transformer.service";
 
 @Injectable()
@@ -35,7 +35,7 @@ export class MaintenanceTransformerService {
     } satisfies MaintenanceInclude;
   }
 
-  toClientFormat(maintenance: DB_clientMaintenance): ClientMaintenance {
+  toClientFormat(maintenance: DB_clientMaintenance): Maintenance {
     const odometerType = maintenance.vehicle.odometerType;
     const odometerData = this.unitConversion.getOdometerDataByType(
       maintenance.odometer,

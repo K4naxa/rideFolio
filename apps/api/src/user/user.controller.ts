@@ -12,9 +12,10 @@ import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
 import {
   MAX_PROFILE_IMAGE_SIZE,
-  type TBasicProfile,
-  UpdatePreferenceSchema,
-  type UpdatePreferenceValues,
+  type UserProfile,
+  type UserStats,
+  userPreferenceUpdateSchema,
+  type UserPreferenceUpdateInput,
 } from "@repo/validation";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import { FileInterceptor } from "@nestjs/platform-express";
@@ -29,12 +30,17 @@ export class UsersController {
     return this.usersService.getBasicProfile(session.user.id);
   }
 
+  @Get("me/stats")
+  async getStats(@Session() session: UserSession): Promise<UserStats> {
+    return this.usersService.getUserStats(session.user.id);
+  }
+
   @Patch("preferences")
   async updatePreferences(
     @Session() session: UserSession,
-    @Body(new ZodValidationPipe(UpdatePreferenceSchema))
-    data: UpdatePreferenceValues,
-  ): Promise<TBasicProfile> {
+    @Body(new ZodValidationPipe(userPreferenceUpdateSchema))
+    data: UserPreferenceUpdateInput,
+  ): Promise<UserProfile> {
     return this.usersService.updatePreferences(session.user.id, data);
   }
 
@@ -48,7 +54,7 @@ export class UsersController {
     @Session() userSession: UserSession,
     @UploadedFile(new FileValidationPipe("images", { required: true }))
     image: Express.Multer.File,
-  ): Promise<TBasicProfile> {
+  ): Promise<UserProfile> {
     return await this.usersService.updateUserImage(image, userSession);
   }
 

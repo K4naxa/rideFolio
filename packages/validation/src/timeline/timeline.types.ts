@@ -1,6 +1,6 @@
-import type { TRefillForClient } from "../refill";
-import type { ClientMaintenance } from "../maintenance";
-import type { BaseTodo } from "../todo";
+import type { Refill } from "../refill";
+import type { Maintenance } from "../maintenance";
+import type { Todo } from "../todo";
 
 export const TimelineEventTypes = ["refill", "maintenance", "todo"] as const;
 export type TimelineEventType = (typeof TimelineEventTypes)[number];
@@ -9,19 +9,19 @@ export type TimelineEventType = (typeof TimelineEventTypes)[number];
 export interface TimelineRefillItem {
   type: "refill";
   timestamp: Date;
-  data: TRefillForClient;
+  data: Refill;
 }
 
 export interface TimelineMaintenanceItem {
   type: "maintenance";
   timestamp: Date;
-  data: ClientMaintenance;
+  data: Maintenance;
 }
 
 export interface TimelineTodoCompletedItem {
   type: "todo";
   timestamp: Date;
-  data: BaseTodo;
+  data: Todo;
 }
 
 export type TimelineItem =

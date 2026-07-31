@@ -5,8 +5,8 @@ import { computed, ref } from "vue";
 import GroupManagementDropdown from "./components/GroupManagementDropdown.vue";
 import Icon from "@/components/icons/Icon.vue";
 import {
-  getGroupInviteStateNameKey,
-  getGroupMemberRoleNameKey,
+  getGroupInviteStateLabel,
+  getGroupMemberRoleLabel,
   GROUP_MEMBER_ROLES,
   type GroupMember,
   type GroupMemberRoleCode,
@@ -199,7 +199,7 @@ async function handleRemoveMember() {
         </div>
         <div class="flex items-center gap-4">
           <Badge variant="secondary">
-            {{ getGroupMemberRoleNameKey(data.userRole) }}
+            {{ getGroupMemberRoleLabel(data.userRole) }}
           </Badge>
           <GroupManagementDropdown :details="data" />
         </div>
@@ -337,8 +337,8 @@ async function handleRemoveMember() {
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <Badge variant="secondary" class="text-xs">{{ getGroupMemberRoleNameKey(invite.roleToGrant) }}</Badge>
-                <Badge variant="muted" class="text-xs">{{ getGroupInviteStateNameKey(invite.state) }}…</Badge>
+                <Badge variant="secondary" class="text-xs">{{ getGroupMemberRoleLabel(invite.roleToGrant) }}</Badge>
+                <Badge variant="muted" class="text-xs">{{ getGroupInviteStateLabel(invite.state) }}…</Badge>
               </div>
             </li>
 
@@ -430,7 +430,7 @@ async function handleRemoveMember() {
                     />
                   </UDropdownMenu>
                   <span v-else class="text-muted-foreground text-sm">
-                    {{ getGroupMemberRoleNameKey(member.role) }}
+                    {{ getGroupMemberRoleLabel(member.role) }}
                   </span>
                 </div>
 
@@ -478,17 +478,17 @@ async function handleRemoveMember() {
                 <p class="text-muted-foreground text-sm">{{ invite.email }}</p>
 
                 <Badge class="w-fit px-2 text-xs" variant="muted"
-                  >{{ getGroupInviteStateNameKey(invite.state) }}…</Badge
+                  >{{ getGroupInviteStateLabel(invite.state) }}…</Badge
                 >
 
                 <div class="w-36">
                   <Select v-if="canManageGroup" disabled>
                     <SelectTrigger class="w-full">
-                      <SelectValue class="text-sm" :placeholder="getGroupMemberRoleNameKey(invite.roleToGrant)" />
+                      <SelectValue class="text-sm" :placeholder="getGroupMemberRoleLabel(invite.roleToGrant)" />
                     </SelectTrigger>
                   </Select>
                   <Badge v-else variant="outline" class="text-sm">
-                    {{ getGroupMemberRoleNameKey(invite.roleToGrant) }}
+                    {{ getGroupMemberRoleLabel(invite.roleToGrant) }}
                   </Badge>
                 </div>
 
@@ -540,11 +540,11 @@ async function handleRemoveMember() {
           <!-- Vehicle list -->
           <ul v-if="data?.vehicles?.length" class="card flex flex-col divide-y overflow-hidden">
             <li
-              v-for="vehicle in data?.vehicles"
-              :key="vehicle.data.id"
+              v-for="{ vehicle } in data?.vehicles"
+              :key="vehicle.id"
               class="group listHover flex items-center justify-between gap-4 px-3 py-2.5"
             >
-              <VehicleItem :vehicle="vehicle.data" variant="small" />
+              <VehicleItem :vehicle="vehicle" variant="small" />
               <Button
                 class="shrink-0 opacity-100 transition-opacity duration-150 md:opacity-0 md:group-hover:opacity-100"
                 v-if="canManageGroup || data?.rules.membersCanAddVehicles"
@@ -552,7 +552,7 @@ async function handleRemoveMember() {
                 size="icon"
                 @click="
                   showRemoveVehicleAlert = true;
-                  pendingVehicleRemoval = { groupId: data.id, vehicleId: vehicle.data.id };
+                  pendingVehicleRemoval = { groupId: data.id, vehicleId: vehicle.id };
                 "
               >
                 <Icon name="trash" class="text-muted-foreground size-4" />
@@ -619,16 +619,22 @@ async function handleRemoveMember() {
       </div>
 
       <div
-        v-if="data?.vehicles.some((vehicle) => vehicle.owner.id === pendingMemberRemoval?.member.user.id)"
+        v-if="
+          data?.vehicles.some(
+            ({ vehicle }) => vehicle.owner.id === pendingMemberRemoval?.member.user.id,
+          )
+        "
         class="space-y-2"
       >
         <p>Removing the member will also remove their vehicles:</p>
         <ul class="max-h-48 space-y-2 overflow-y-auto rounded border">
           <li
-            v-for="vehicle in data?.vehicles.filter((v) => v.owner.id === pendingMemberRemoval?.member.user.id)"
-            :key="vehicle.data.id"
+            v-for="{ vehicle } in data?.vehicles.filter(
+              (v) => v.vehicle.owner.id === pendingMemberRemoval?.member.user.id,
+            )"
+            :key="vehicle.id"
           >
-            <VehicleItem :vehicle="vehicle.data" variant="small" />
+            <VehicleItem :vehicle="vehicle" variant="small" />
           </li>
         </ul>
       </div>

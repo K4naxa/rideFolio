@@ -93,7 +93,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           <ul class="list-disc space-y-1 pl-6">
             <li>Notes and their contents</li>
             <li>Uploaded files, images, and attachments</li>
-            <li>To-do items and shopping lists</li>
+            <li>To-do items</li>
             <li>Feedback messages</li>
             <li>Vehicle identification details (VIN, license plate)</li>
           </ul>
@@ -101,7 +101,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             This content is <strong>always private to you</strong> (and anyone you explicitly share with via groups). We
             will never access, analyze, sell, share, or use your private content for any purpose other than storing and
             displaying it back to you. All uploaded files are encrypted at rest (see our
-            <RouterLink to="/privacy" class="text-primary hover:text-primary/80 underline underline-offset-4"
+            <RouterLink to="/privacy" class="text-brand hover:text-brand/80 underline underline-offset-4"
               >Privacy Policy</RouterLink
             >
             for details).
@@ -329,7 +329,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             at
             <a
               href="mailto:support@ridefolio.app"
-              class="text-primary hover:text-primary/80 underline underline-offset-4"
+              class="text-brand hover:text-brand/80 underline underline-offset-4"
               >support@ridefolio.app</a
             >.
           </p>
@@ -339,7 +339,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
       <div class="border-border mt-12 border-t py-4 text-center">
         <p class="text-muted-foreground text-xs">
           See also:
-          <RouterLink to="/privacy" class="text-primary hover:text-primary/80 underline underline-offset-4"
+          <RouterLink to="/privacy" class="text-brand hover:text-brand/80 underline underline-offset-4"
             >Privacy Policy</RouterLink
           >
         </p>

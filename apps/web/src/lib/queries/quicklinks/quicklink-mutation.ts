@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { Quicklink, QuicklinkSchemaType } from "@repo/validation";
+import type { Quicklink, QuicklinkInput } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -8,12 +8,12 @@ export function useQuicklinkCreate() {
   const queryClient = useQueryClient();
   const toast = useToast();
   return useMutation({
-    mutationFn: async (data: QuicklinkSchemaType) => {
+    mutationFn: async (data: QuicklinkInput) => {
       const response = await api.post("/quicklinks", data);
       return response.data;
     },
     onSuccess: (newLink) => {
-      queryClient.setQueryData(["quicklinks"], (old: QuicklinkSchemaType[] | undefined) => {
+      queryClient.setQueryData(["quicklinks"], (old: QuicklinkInput[] | undefined) => {
         if (!old) return undefined;
         return [newLink, ...old];
       });

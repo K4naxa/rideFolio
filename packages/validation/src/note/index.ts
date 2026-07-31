@@ -1,2 +1,2 @@
-export * from "./note.shemas";
+export * from "./note.schemas";
 export * from "./note.types";

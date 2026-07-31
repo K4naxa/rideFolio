@@ -1,8 +1,9 @@
-import type { ImageAsset } from "../file";
-import type { BasicVehicle, TVehicleOwner } from "../vehicle";
+import type { UserSummary } from "../user";
+import type { Vehicle } from "../vehicle";
+import { defineRegistry } from "../core";
 
 // Group member roles
-export const GROUP_MEMBER_ROLES = {
+const memberRoles = defineRegistry({
   OWNER: {
     code: "OWNER",
     label: "Owner",
@@ -24,18 +25,16 @@ export const GROUP_MEMBER_ROLES = {
     descriptionKey: "group.memberRoles.memberDescription",
     description: "Can add and edit logs and vehicles",
   },
-};
-export type GroupMemberRoleCode = keyof typeof GROUP_MEMBER_ROLES;
-export const groupMemberRoleCodes = Object.keys(
-  GROUP_MEMBER_ROLES,
-) as GroupMemberRoleCode[];
-export function getGroupMemberRoleNameKey(
-  roleCode: GroupMemberRoleCode,
-): string {
-  return GROUP_MEMBER_ROLES[roleCode]?.label || "group.memberRoles.unknown";
+});
+
+export const GROUP_MEMBER_ROLES = memberRoles.entries;
+export const groupMemberRoleCodes = memberRoles.codes;
+export type GroupMemberRoleCode = (typeof groupMemberRoleCodes)[number];
+export function getGroupMemberRoleLabel(roleCode: GroupMemberRoleCode): string {
+  return memberRoles.get(roleCode)?.label || "group.memberRoles.unknown";
 }
 
-export const GROUP_INVITE_STATES = {
+const inviteStates = defineRegistry({
   PENDING: {
     code: "PENDING",
     label: "Pending",
@@ -51,38 +50,54 @@ export const GROUP_INVITE_STATES = {
     label: "Declined",
     nameKey: "group.inviteStates.declined",
   },
-};
-export type GroupInviteStateCode = keyof typeof GROUP_INVITE_STATES;
-export const groupInviteStateCodes = Object.keys(
-  GROUP_INVITE_STATES,
-) as GroupInviteStateCode[];
-export function getGroupInviteStateNameKey(
+});
+
+export const GROUP_INVITE_STATES = inviteStates.entries;
+export const groupInviteStateCodes = inviteStates.codes;
+export type GroupInviteStateCode = (typeof groupInviteStateCodes)[number];
+export function getGroupInviteStateLabel(
   stateCode: GroupInviteStateCode,
 ): string {
-  return GROUP_INVITE_STATES[stateCode]?.label || "group.inviteStates.unknown";
+  return inviteStates.get(stateCode)?.label || "group.inviteStates.unknown";
 }
 
 // Data types
 
-export type AccessibleGroup = { id: string; name: string };
+/** How many members a `GroupSummary` carries for its avatar group. */
+export const GROUP_MEMBER_PREVIEW_LIMIT = 4;
 
-export type GroupDetails = {
+/**
+ * List-tier group payload: everything needed to render a group in a list
+ * without loading its members, invites or vehicles.
+ */
+export type GroupSummary = {
   id: string;
   name: string;
   description: string | null;
-  createdAt: Date;
   userRole: GroupMemberRoleCode;
+  memberCount: number;
+  vehicleCount: number;
+  /** Capped at GROUP_MEMBER_PREVIEW_LIMIT — never the full member list. */
+  memberPreview: UserSummary[];
+};
+
+/**
+ * Detail-tier group payload. Structurally a superset of `GroupSummary`, so
+ * anything that renders a summary also accepts a `GroupDetails`.
+ */
+export type GroupDetails = GroupSummary & {
+  createdAt: Date;
 
   rules: {
     membersCanAddVehicles: boolean;
   };
 
   members: GroupMember[];
-  invites?: GroupInvites[];
+  invites?: GroupInvite[];
   vehicles: GroupVehicle[];
 };
 
-export type GroupInvites = {
+export type GroupInvite = {
   id: string;
   email: string;
   roleToGrant: GroupMemberRoleCode;
@@ -93,12 +108,12 @@ export type GroupInvites = {
 export type GroupMember = {
   role: GroupMemberRoleCode;
   createdAt: Date;
-  user: { id: string; name: string; email?: string; image: ImageAsset | null };
+  /** Email is only exposed to members who can manage the group. */
+  user: UserSummary & { email?: string };
 };
 
 export type GroupVehicle = {
   addedAt: Date;
-  isCurrentUserOwner: boolean;
-  data: BasicVehicle;
-  owner: TVehicleOwner;
+  /** Owner and ownership both come off `vehicle.owner`. */
+  vehicle: Vehicle;
 };

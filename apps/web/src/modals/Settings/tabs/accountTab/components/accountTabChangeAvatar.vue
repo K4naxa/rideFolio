@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { computed, ref } from "vue";
 import { useUserImageDelete, useUserImageUpdate } from "@/lib/queries/user/user-mutations.ts";
 import { useToast } from "@nuxt/ui/composables";
@@ -9,7 +9,7 @@ import Label from "../../../../../components/ui/label/Label.vue";
 import { safeParse, treeifyError } from "zod";
 import { profileImageSchema } from "@repo/validation";
 
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const toast = useToast();
 const hasAvatar = computed(() => !!user.value?.image);
 const fileInputRef = ref<HTMLInputElement | null>(null);

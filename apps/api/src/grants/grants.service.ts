@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { UserSession } from "@thallesp/nestjs-better-auth";
-import { BenefitCampaign, Prisma } from "prisma/generated/client";
+import { Prisma } from "prisma/generated/client";
 import { InputJsonValue } from "@prisma/client/runtime/client";
 import { GrantsTransformerService } from "./grants.transformer.service";
-import { ClientUserGrant, ClientUserGrants } from "@repo/validation";
+import { UserGrant } from "@repo/validation";
 
 @Injectable()
 export class GrantsService {
@@ -18,7 +18,7 @@ export class GrantsService {
     private transformer: GrantsTransformerService,
   ) {}
 
-  async getUserGrants(userId: string): Promise<ClientUserGrants> {
+  async getUserGrants(userId: string): Promise<UserGrant[]> {
     const grantsRaw = await this.prisma.userBenefitGrant.findMany({
       where: { userId },
       include: this.transformer.DBInclude_ClientGrants(),
@@ -30,7 +30,7 @@ export class GrantsService {
   async validateRedemptionCode(
     redemptionCode: string,
     session: UserSession,
-  ): Promise<ClientUserGrant> {
+  ): Promise<UserGrant> {
     const campaign = await this.prisma.benefitCampaign.findFirst({
       where: {
         isActive: true,
@@ -60,9 +60,9 @@ export class GrantsService {
   }
 
   async createUserBenefitGrant(
-    campaign: BenefitCampaign,
+    campaign: Prisma.BenefitCampaignModel,
     userId: string,
-  ): Promise<ClientUserGrant> {
+  ): Promise<UserGrant> {
     let expiresAt: Date | null = null;
 
     if (campaign.grantDurationDays) {

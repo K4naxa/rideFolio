@@ -1,11 +1,13 @@
 <script lang="ts" setup>
 import Icon from "@/components/icons/Icon.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { useModalStore } from "@/stores/modal";
 import { cn } from "@/lib/utils.ts";
 
-const { user, isLoadingUser, entitlements } = useCurrentUser();
+const { data: user, isLoading: isLoadingUser } = useUser();
+const { entitlements } = useEntitlements();
 const modalStore = useModalStore();
 </script>
 <template>

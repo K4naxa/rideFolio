@@ -1,2 +1,2 @@
-export * from "./feedback.schema";
+export * from "./feedback.schemas";
 export * from "./feedback.types";

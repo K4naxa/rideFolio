@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "prisma/generated/client";
-import {
-  ClientUserGrant,
-  ClientUserGrants,
-  GrantValues,
-} from "@repo/validation";
+import { UserGrant, GrantValues } from "@repo/validation";
 
 @Injectable()
 export class GrantsTransformerService {
@@ -19,10 +15,10 @@ export class GrantsTransformerService {
     } satisfies Prisma.UserBenefitGrantInclude;
   }
 
-  toClientGrants(userBenefitGrant: DB_ClientGrant[]): ClientUserGrants {
+  toClientGrants(userBenefitGrant: DB_ClientGrant[]): UserGrant[] {
     return userBenefitGrant.map((grant) => this.toClientGrant(grant));
   }
-  toClientGrant(grant: DB_ClientGrant): ClientUserGrant {
+  toClientGrant(grant: DB_ClientGrant): UserGrant {
     return {
       name: grant.campaign.displayName,
       description: grant.campaign.displayDescription,

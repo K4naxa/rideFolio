@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { cn } from "@/lib/utils.ts";
-import type { TAccessibleVehicle } from "@repo/validation";
+import type { Vehicle } from "@repo/validation";
 
 const props = defineProps<{
-  selectedVehicle: TAccessibleVehicle | undefined;
+  selectedVehicle: Vehicle | undefined;
   placeholder?: string;
 }>();
 </script>
@@ -18,7 +18,7 @@ const props = defineProps<{
     "
   >
     <template v-if="props.selectedVehicle">
-      <VehicleItem :vehicle="props.selectedVehicle.vehicleData" variant="small" />
+      <VehicleItem :vehicle="props.selectedVehicle" variant="small" />
     </template>
     <template v-else>
       <span class="text-muted-foreground py-2">{{ props.placeholder }}</span>

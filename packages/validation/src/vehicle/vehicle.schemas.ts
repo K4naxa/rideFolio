@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { fuelTypeCodes, odometerTypeCodes } from "./vehicle.types";
+import { fuelTypeCodes } from "./vehicle.types";
+import { odometerTypeCodes } from "../core";
 import { imageSchema } from "../file";
 
-export const CreateVehicleBodySchema = z.object({
+export const vehicleCreateBodySchema = z.object({
   name: z
     .string()
     .min(1, "Vehicle name is required")
@@ -57,11 +58,11 @@ export const CreateVehicleBodySchema = z.object({
   }),
 });
 
-export const CreateVehicleSchema = CreateVehicleBodySchema.extend({
+export const vehicleCreateSchema = vehicleCreateBodySchema.extend({
   image: imageSchema.optional(),
 });
 
-export type CreateVehicleSchemaType = z.infer<typeof CreateVehicleSchema>;
-export type CreateVehicleBodySchemaType = z.infer<
-  typeof CreateVehicleBodySchema
+export type VehicleCreateInput = z.infer<typeof vehicleCreateSchema>;
+export type VehicleCreateBodyInput = z.infer<
+  typeof vehicleCreateBodySchema
 >;

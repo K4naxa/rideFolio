@@ -166,7 +166,7 @@ describe("RefillsConsumptionService", () => {
   });
 
   // =====================================================================
-  // 2. Recalculating Next Full Refill (recalculateNextFullRefill)
+  // 2. Recalculating Next Full Prisma.RefillModel (recalculateNextFullRefill)
   //    (Simulates what happens during Edit or Delete)
   // =====================================================================
   describe("recalculateNextFullRefill", () => {

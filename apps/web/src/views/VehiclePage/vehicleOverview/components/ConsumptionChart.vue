@@ -67,7 +67,7 @@ const chartOptions = computed((): EChartsOption => {
         animationDurationUpdate: 200,
         animationEasingUpdate: "cubicOut",
         lineStyle: {
-          color: themeStore.colors.mutedForeground,
+          color: themeStore.colors.textMuted,
           width: 1,
           type: "dashed",
           opacity: 0.3,
@@ -81,7 +81,7 @@ const chartOptions = computed((): EChartsOption => {
       data: xAxisData,
       axisLabel: {
         show: false,
-        color: themeStore.colors.mutedForeground,
+        color: themeStore.colors.textMuted,
         fontSize: 10,
         margin: 12,
         opacity: 0.8,
@@ -110,14 +110,14 @@ const chartOptions = computed((): EChartsOption => {
         axisLabel: {
           show: !isMobile.value,
           inside: true,
-          color: themeStore.colors.mutedForeground,
+          color: themeStore.colors.textMuted,
           opacity: 0.7,
           fontSize: 12,
           verticalAlign: "bottom",
         },
         splitLine: {
           lineStyle: {
-            color: themeStore.colors.mutedForeground,
+            color: themeStore.colors.textDimmed,
             opacity: 0.1,
           },
         },

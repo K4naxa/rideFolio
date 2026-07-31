@@ -1,19 +1,29 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
-
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { type ModalType, useModalStore } from "@/stores/modal.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUser, useUserStats } from "@/lib/queries/user/user-queries.ts";
 import { useAuth } from "@/lib/authClient.ts";
 import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
+import { capitalize } from "@/lib/utils.ts";
+import { useNotifications } from "@/lib/composables/useNotifications.ts";
 import MobileGroupsDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileGroupsDrawer.vue";
-import { AppIcons } from "@/assets/AppIcons.ts";
 
 const isOpen = ref(false);
 
 const modalStore = useModalStore();
-const { user } = useCurrentUser();
+const { data: user } = useUser();
+const {
+  hasUnreadNotifications,
+  unreadNotificationCount,
+  isOpen: notificationsIsOpen,
+} = useNotifications();
+
 const auth = useAuth();
+
+const { data: stats } = useUserStats(isOpen);
+const memberSinceYear = computed(() =>
+  user.value ? new Date(user.value.createdAt).getFullYear() : undefined,
+);
 
 function handleModalOpen(modal: ModalType) {
   modalStore.onOpen(modal);
@@ -25,132 +35,119 @@ function handleLogout() {
   isOpen.value = false;
 }
 
+function handleNotificationsOpen() {
+  isOpen.value = false;
+  notificationsIsOpen.value = true;
+}
+
 function handleClose() {
   isOpen.value = false;
 }
 </script>
 
 <template>
-  <UDrawer v-model:open="isOpen" handleOnly :ui="{ body: 'flex flex-col gap-4' }">
-    <UButton
-      size="xl"
-      variant="link"
-      color="neutral"
-      class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide"
-    >
-      <Icon name="user" class="size-6" />
-      <span>Me</span>
+  <UDrawer
+    v-model:open="isOpen"
+    handleOnly
+    :ui="{ body: 'flex flex-col gap-4', footer: 'border-t -mx-4 px-4 pt-4' }"
+  >
+    <UButton size="xl" variant="link" color="neutral" class="">
+      <UChip :show="hasUnreadNotifications" inset :ui="{ base: 'bg-success size-2.5' }">
+        <UAvatar
+          class="size-11 rounded-full border-brand text-brand bg-primary/15"
+          :alt="user?.name"
+          :src="user?.image?.thumbnail.url"
+          :ui="{
+            fallback: 'text-brand uppercase',
+            root: ' rounded-full overflow-hidden bg-primary/5',
+          }"
+        />
+      </UChip>
     </UButton>
 
     <template #header>
-      <div class="flex items-center justify-between gap-4">
-        <h2>Me</h2>
+      <UAvatar
+        class="size-13 rounded-full border-brand text-brand"
+        :alt="user?.name"
+        :src="user?.image?.thumbnail.url"
+        :ui="{
+          fallback: 'text-brand uppercase',
+          root: ' rounded-full overflow-hidden bg-primary/10',
+        }"
+      />
+      <div class="flex flex-col ml-3">
+        <span class="font-medium text-xl">{{ user?.name }}</span>
+        <AppMonoLabel class="text-2xs">{{ user?.email }}</AppMonoLabel>
+      </div>
+      <UBadge v-if="user" variant="soft" color="primary" class="ml-auto text-brand" size="md">
+        {{ capitalize(user?.subscriptionPlan.name.toLowerCase()) }}
+      </UBadge>
+    </template>
 
-        <UButton color="neutral" variant="ghost" :icon="AppIcons.close" @click="isOpen = false" />
+    <template #body>
+      <AppCard class="px-2 py-1">
+        <dl class="divide-muted grid grid-cols-3 divide-x">
+          <div class="flex flex-col items-center px-2 py-1">
+            <AppMonoLabel as="dt">Vehicles</AppMonoLabel>
+            <dd class="mono-data">{{ stats?.vehicleCount ?? "—" }}</dd>
+          </div>
+          <div class="flex flex-col items-center px-2 py-1">
+            <AppMonoLabel as="dt">entries</AppMonoLabel>
+            <dd class="mono-data">{{ stats?.entries.total ?? "—" }}</dd>
+          </div>
+          <div class="flex flex-col items-center px-2 py-1">
+            <AppMonoLabel as="dt">since</AppMonoLabel>
+            <dd class="mono-data">{{ memberSinceYear ?? "—" }}</dd>
+          </div>
+        </dl>
+      </AppCard>
+
+      <AppMenuList>
+        <MobileGroupsDrawer @navigation="handleClose" />
+
+        <AppMenuRow label="Notifications" icon="bell" @click="handleNotificationsOpen">
+          <template #trailing>
+            <UBadge v-if="hasUnreadNotifications" variant="solid" color="primary">
+              {{ unreadNotificationCount }}
+            </UBadge>
+          </template>
+        </AppMenuRow>
+
+        <AppMenuRow
+          label="My plan"
+          description="Manage your subscription plan"
+          icon="users"
+          @click="handleModalOpen('my-plan')"
+        />
+
+        <AppMenuRow
+          label="Settings"
+          description="Manage account and preferences"
+          icon="settings"
+          @click="handleModalOpen('settings')"
+        />
+
+        <AppMenuRow
+          label="Send Feedback"
+          description="Ideas, praise or a bug report"
+          icon="feedback"
+          @click="handleModalOpen('feedback')"
+        />
+      </AppMenuList>
+
+      <div class="flex flex-col gap-1.5">
+        <AppMonoLabel>appearance</AppMonoLabel>
+        <ThemeSelectionGroup variant="big" />
       </div>
     </template>
-    <template #body>
-      <!-- User identity card -->
-      <div class="flex items-center gap-4 rounded">
-        <UAvatar class="size-12 rounded-lg" :alt="user?.name" :src="user?.image?.thumbnail.url" />
 
-        <div class="w-full">
-          <div class="flex w-full items-center justify-between gap-4">
-            <p class="text-foreground truncate text-lg leading-tight font-semibold">
-              {{ user?.name }}
-            </p>
-            <UBadge variant="soft">{{ user?.subscriptionPlan.name }}</UBadge>
-          </div>
-          <p class="text-muted-foreground truncate text-sm">{{ user?.email }}</p>
-        </div>
-      </div>
-
-      <!-- Workspace -->
-      <div>
-        <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Workspace</p>
-        <nav class="flex flex-col divide-y rounded border">
-          <UButton
-            variant="link"
-            active-color="primary"
-            size="xl"
-            class="rounded-none px-3 py-2.5"
-            color="neutral"
-            to="/notes"
-            @click="isOpen = false"
-            :icon="AppIcons.notes"
-            label="Notes"
-          />
-
-          <UButton
-            variant="link"
-            size="xl"
-            to="/todos"
-            active-color="primary"
-            class="rounded-none px-3 py-2.5"
-            color="neutral"
-            @click="isOpen = false"
-            :icon="AppIcons.todo"
-            label="To-dos"
-          />
-
-          <MobileGroupsDrawer @navigation="handleClose()" />
-        </nav>
-      </div>
-
-      <!-- Account -->
-      <div>
-        <p class="text-muted-foreground pt-1 pb-1 text-[0.65rem] font-semibold tracking-wider uppercase">Account</p>
-        <nav class="flex flex-col divide-y rounded border">
-          <UButton
-            variant="link"
-            size="xl"
-            class="rounded-none px-3 py-2.5"
-            color="neutral"
-            @click="handleModalOpen('my-plan')"
-          >
-            <Icon name="billing" />
-            <span>My Plan</span>
-          </UButton>
-          <UButton
-            variant="link"
-            size="xl"
-            class="rounded-none px-3 py-2.5"
-            color="neutral"
-            @click="handleModalOpen('settings')"
-          >
-            <Icon name="settings" />
-            <span>Settings</span>
-          </UButton>
-          <UButton
-            variant="link"
-            size="xl"
-            class="rounded-none px-3 py-2.5"
-            color="neutral"
-            @click="handleModalOpen('feedback')"
-          >
-            <Icon name="feedback" />
-            <span>Send Feedback</span>
-          </UButton>
-
-          <!-- Appearance -->
-          <div class="text-muted flex items-center justify-between gap-2.5 px-3 py-1.5 font-medium">
-            <span class="flex items-center gap-2.5">
-              <Icon name="lightMode" />
-              Display Theme
-            </span>
-            <ThemeSelectionGroup />
-          </div>
-        </nav>
-      </div>
-
+    <template #footer>
       <UButton
-        variant="subtle"
-        class="w-full"
-        size="lg"
-        color="error"
-        :icon="AppIcons.logout"
-        label="Log out"
+        label="Log Out"
         @click="handleLogout"
+        size="xl"
+        variant="subtle"
+        class="justify-center"
       />
     </template>
   </UDrawer>

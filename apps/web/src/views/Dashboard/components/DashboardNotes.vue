@@ -2,38 +2,45 @@
 import NoteItem from "@/components/notes/NoteItem.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
-import { useAllNotes } from "@/lib/queries/notes/note-queries";
+import { useNotes } from "@/lib/queries/notes/note-queries";
 import { useModalStore } from "@/stores/modal";
 import type { Note } from "@repo/validation";
-import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
 const modalStore = useModalStore();
-const { data: notes, isLoading, isError, isFetching, refetch } = useAllNotes();
+const { data: notes, isLoading, isError, isFetching, refetch } = useNotes();
 
 function handleNoteClick(note: Note) {
   modalStore.onOpen("createNote", note.id);
 }
 
-const MAX_ITEMS = 4;
+const isMobile = useIsMobile();
 </script>
 
 <template>
   <section class="flex min-h-0 flex-col">
-    <header class="mb-1 flex items-center justify-between gap-2">
-      <h2 class="mb-1 flex items-center gap-2">
-        <LogTypeIcon type="notes" size="default" icon="notes" />
+    <header class="flex shrink-0 items-center gap-2 pb-2">
+      <h3>
+        <!--        <LogTypeIcon type="notes" size="default" icon="notes" />-->
         Notes
-      </h2>
-      <div class="flex items-center gap-1">
-        <UButton to="/notes" color="neutral" :trailing-icon="AppIcons.chevronRight" size="sm" variant="link">
-          View all
-        </UButton>
+      </h3>
+      <span class="mono-data text-xs text-muted">{{ notes?.length || 0 }}</span>
+
+      <div class="ml-auto flex items-center gap-2">
+        <UButton
+          label="All notes"
+          :trailing-icon="AppIcons.chevronRight"
+          :variant="isMobile ? 'link' : 'outline'"
+          class="uppercase font-mono px3.5 rounded-md"
+          color="info"
+          size="md"
+        />
       </div>
     </header>
 
-    <div v-if="isLoading" class="grid h-32 place-items-center">
-      <Spinner class="text-muted-foreground size-8" />
+    <div v-if="isLoading" class="grid flex-1 place-items-center">
+      <Spinner class="text-muted-foreground size-10" />
     </div>
     <FetchError v-else-if="isError" title="Failed to load notes" :refetch :isFetching />
 
@@ -42,8 +49,13 @@ const MAX_ITEMS = 4;
       title="No notes yet"
       description="Jot down something about your vehicles."
     />
-    <ul v-else class="gaps-md grid grid-cols-1 md:grid-cols-2">
-      <NoteItem v-for="note in notes.slice(0, MAX_ITEMS)" :key="note.id" :note="note" @note-click="handleNoteClick" />
+    <ul class="gaps-md grid w-full md:grid-cols-2 lg:grid-cols-3">
+      <NoteItem
+        v-for="note in notes?.slice(0, 3)"
+        :key="note.id"
+        :note="note"
+        @note-click="handleNoteClick"
+      />
     </ul>
   </section>
 </template>

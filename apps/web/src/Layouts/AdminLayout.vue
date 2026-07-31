@@ -30,7 +30,7 @@ const ADMIN_TABS = computed<AdminTab[]>(() => [
         :to="tab.to"
         draggable="false"
         class="flex h-full items-center gap-2 px-2"
-        exactActiveClass="border-b-2 border-primary text-primary border-b"
+        exactActiveClass="border-b-2 border-primary text-brand border-b"
       >
         <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
         <span class="">{{ tab.label }}</span>

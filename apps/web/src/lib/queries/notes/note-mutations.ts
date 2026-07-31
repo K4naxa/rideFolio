@@ -1,15 +1,15 @@
 import { api } from "@/lib/api";
 import { useNoteCacheSync } from "@/lib/queries/notes/useNoteCacheSync";
-import type { Note, NoteSchemaType } from "@repo/validation";
+import type { Note, NoteInput } from "@repo/validation";
 import { useMutation } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-export function useCreateNote() {
+export function useNoteCreate() {
   const { syncNewNoteToCache } = useNoteCacheSync();
   return useMutation({
     mutationKey: ["create-note"],
-    mutationFn: async (data: NoteSchemaType) => {
+    mutationFn: async (data: NoteInput) => {
       const response = await api.post<Note>("/notes", data);
       return response.data;
     },
@@ -19,11 +19,11 @@ export function useCreateNote() {
   });
 }
 
-export function useUpdateNote() {
+export function useNoteUpdate() {
   const { syncNoteToCache } = useNoteCacheSync();
   return useMutation({
     mutationKey: ["update-note"],
-    mutationFn: async ({ noteId, data }: { noteId: Note["id"]; data: NoteSchemaType }) => {
+    mutationFn: async ({ noteId, data }: { noteId: Note["id"]; data: NoteInput }) => {
       const response = await api.patch<Note>(`/notes/${noteId}`, data);
       return response.data;
     },
@@ -33,7 +33,7 @@ export function useUpdateNote() {
   });
 }
 
-export function useDeleteNote() {
+export function useNoteDelete() {
   const { syncDeletedNoteFromCache } = useNoteCacheSync();
   const toast = useToast();
   return useMutation({
@@ -61,7 +61,7 @@ export function useDeleteNote() {
   });
 }
 
-export function useTogglePinNote() {
+export function useNotePinToggle() {
   const { syncNoteToCache } = useNoteCacheSync();
   const toast = useToast();
   return useMutation({

@@ -2,8 +2,8 @@
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Label from "../../../../components/ui/label/Label.vue";
 import { authClient } from "@/lib/authClient.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { passwordUpdateSchema, type PasswordUpdateValues } from "@repo/validation";
+import { useUser } from "@/lib/queries/user/user-queries";
+import { userPasswordUpdateSchema, type UserPasswordUpdateInput } from "@repo/validation";
 import { reactive, ref, unref, useTemplateRef } from "vue";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -11,7 +11,7 @@ import z from "zod";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const toast = useToast();
 const redirectUrl = import.meta.env.VITE_FRONTEND_URL + "/dashboard";
 
@@ -21,7 +21,7 @@ const passwordFormRef = useTemplateRef("passwordForm");
 const showEmailChangeDialog = ref(false);
 const emailFormRef = useTemplateRef("emailForm");
 const emailFormState = reactive<EmailUpdateValues>({ newEmail: "" });
-const emailSchema = z.object({ newEmail: z.email("Invalid email address") }).refine(
+const userEmailSchema = z.object({ newEmail: z.email("Invalid email address") }).refine(
   (data) => {
     const currentEmail = unref(user)?.email?.trim().toLowerCase();
     if (!currentEmail) return true;
@@ -33,16 +33,16 @@ const emailSchema = z.object({ newEmail: z.email("Invalid email address") }).ref
   },
 );
 
-type EmailUpdateValues = z.infer<typeof emailSchema>;
+type EmailUpdateValues = z.infer<typeof userEmailSchema>;
 
-const passwordState = reactive<PasswordUpdateValues>({
+const passwordState = reactive<UserPasswordUpdateInput>({
   currentPassword: "",
   newPassword: "",
   newPasswordConfirmation: "",
   revokeOtherSessions: true,
 });
 
-async function onPasswordSubmit(event: FormSubmitEvent<PasswordUpdateValues>) {
+async function onPasswordSubmit(event: FormSubmitEvent<UserPasswordUpdateInput>) {
   await authClient.changePassword(
     { ...event.data },
     {
@@ -127,7 +127,7 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
       description="We'll send a confirmation email to the email address you provide to confirm that it's really you"
     >
       <UForm
-        :schema="emailSchema"
+        :schema="userEmailSchema"
         ref="emailForm"
         :state="emailFormState"
         @submit="onEmailSubmit"
@@ -151,7 +151,7 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
       description="Update your account password. Make sure it's strong and secure."
     >
       <UForm
-        :schema="passwordUpdateSchema"
+        :schema="userPasswordUpdateSchema"
         :state="passwordState"
         ref="passwordForm"
         @submit="onPasswordSubmit"

@@ -45,8 +45,12 @@ const isMobile = useIsMobile();
     <ResponsiveNotification />
 
     <!-- Fixed header — `#page-header-mobile` is a teleport target so child views can inject their own header content. -->
-    <div ref="header" v-if="isMobile" class="bg-background/50 fixed top-0 z-30 w-full border-b backdrop-blur-sm">
-      <div class="safe-top pb-2">
+    <div
+      ref="header"
+      v-if="isMobile"
+      class="bg-background/50 fixed top-0 z-30 w-full border-b backdrop-blur-sm"
+    >
+      <div class="">
         <div id="page-header-mobile" />
       </div>
     </div>
@@ -57,17 +61,17 @@ const isMobile = useIsMobile();
       so the content only needs to clear the visible header surface.
     -->
     <main
-      class="relative flex h-fit w-full min-w-0 flex-col"
-      :style="{ paddingTop: `calc(${headerHeight} - env(safe-area-inset-top, 0px))`, paddingBottom: bottomNavHeight }"
+      class="relative flex w-full min-w-0 flex-col"
+      :style="{
+        paddingTop: `calc(${headerHeight} - env(safe-area-inset-top, 0px))`,
+        paddingBottom: bottomNavHeight,
+      }"
     >
       <RouterView />
     </main>
 
     <!-- Fixed bottom nav — pads for the home-indicator safe area on iOS. -->
-    <div
-      ref="bottomNav"
-      class="bg-background/50 fixed bottom-0 w-full pb-[env(safe-area-inset-bottom)] backdrop-blur-sm"
-    >
+    <div ref="bottomNav" class="fixed bottom-0 w-full bottom-safe-area flex" v-if="isMobile">
       <MobileBottomNav />
     </div>
   </div>

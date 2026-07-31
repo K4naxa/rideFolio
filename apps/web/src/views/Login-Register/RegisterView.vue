@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { authClient } from "@/lib/authClient";
-import { RegisterSchema } from "@repo/validation";
+import { userRegisterSchema } from "@repo/validation";
 import { reactive, ref, useTemplateRef } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { useToast } from "@nuxt/ui/composables";
@@ -9,7 +9,7 @@ import type { FormSubmitEvent } from "@nuxt/ui";
 import FormError from "@/components/forms/FormError.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-const refinedSchema = RegisterSchema.safeExtend({
+const refinedSchema = userRegisterSchema.safeExtend({
   password: z.string("required").min(8, "Password must be at least 8 characters long"),
   confirmPassword: z.string("required").min(8, "Password must be at least 8 characters long"),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -90,7 +90,13 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 
         <FormError :message="authError" v-if="authError" />
 
-        <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
+        <UForm
+          ref="form"
+          :schema="refinedSchema"
+          :state="formState"
+          @submit="onSubmitForm"
+          class="w-full space-y-5"
+        >
           <UFormField name="email" label="Email">
             <UInput
               v-model="formState.email"
@@ -134,6 +140,8 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
             type="submit"
             class="w-full justify-center"
             size="lg"
+            variant="solid"
+            color="primary"
             label="Register"
             loading-auto
             data-testid="submit"
@@ -144,10 +152,11 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 
     <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
-        class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="text-muted-foreground [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
-        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+        <RouterLink to="/terms">Terms of Service</RouterLink> and
+        <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </div>
   </main>

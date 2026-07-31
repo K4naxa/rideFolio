@@ -1,4 +1,4 @@
-import type { ConsumptionChartFilterValues } from "@repo/validation";
+import type { CompletedTodoQuery, ConsumptionChartFilterInput } from "@repo/validation";
 
 export const queryKeys = {
   // ============ VEHICLES DOMAIN ============
@@ -9,10 +9,12 @@ export const queryKeys = {
 
     // Vehicle sub-resources (nested under vehicle entity)
     refills: (vehicleId: string) => ["vehicles", "details", vehicleId, "refills"] as const,
-    maintenances: (vehicleId: string) => ["vehicles", "details", vehicleId, "maintenances"] as const,
+    maintenances: (vehicleId: string) =>
+      ["vehicles", "details", vehicleId, "maintenances"] as const,
 
-    consumptionCharts: (vehicleId: string) => ["vehicles", "details", vehicleId, "consumption-chart"] as const,
-    consumptionChart: (vehicleId: string, filter: ConsumptionChartFilterValues) =>
+    consumptionCharts: (vehicleId: string) =>
+      ["vehicles", "details", vehicleId, "consumption-chart"] as const,
+    consumptionChart: (vehicleId: string, filter: ConsumptionChartFilterInput) =>
       ["vehicles", "details", vehicleId, "consumption-chart", { filter }] as const,
   },
 
@@ -37,7 +39,9 @@ export const queryKeys = {
   todos: {
     all: ["todos"] as const,
     active: ["todos", "active"] as const,
-    completed: ["todos", "completed"] as const,
+    // `completed` is a prefix, not a key — invalidating it covers every filtered variant.
+    completedPrefix: ["todos", "completed"] as const,
+    completedFiltered: (query: CompletedTodoQuery) => ["todos", "completed", query] as const,
     byId: (todoId: string) => ["todos", "id", todoId] as const,
   },
 
@@ -51,14 +55,9 @@ export const queryKeys = {
 
   // ============ MAINTENANCE DOMAIN ============
   maintenances: {
-    partCategories: (vehicleType?: string) => ["maintenances", "part-categories", { vehicleType }] as const,
+    partCategories: (vehicleType?: string) =>
+      ["maintenances", "part-categories", { vehicleType }] as const,
     types: () => ["maintenances", "types"] as const,
-  },
-
-  // ============ SHOPPING LIST DOMAIN ============
-  shoppingList: {
-    all: ["shopping-list"] as const,
-    byVehicle: (vehicleId: string) => ["shopping-list", "vehicle", vehicleId] as const,
   },
 
   notification: {
@@ -67,6 +66,7 @@ export const queryKeys = {
 
   user: {
     basicProfile: ["user", "basic-profile"] as const,
+    stats: ["user", "stats"] as const,
     entitlements: ["user", "entitlements"] as const,
     grants: ["user", "grants"] as const,
     upcomingActivity: ["user", "upcoming-activity"] as const,

@@ -75,7 +75,6 @@ import { AppIcons } from "@/assets/AppIcons.ts";
               <strong>To-do items</strong> — title, description, due date, due odometer reading, and completion status
             </li>
             <li><strong>Notes</strong> — title, content, and pinned status</li>
-            <li><strong>Shopping list items</strong> — item name, price, and purchase status</li>
           </ul>
 
           <h3 class="text-foreground mt-4 text-base font-medium">2.4 Groups & Collaboration</h3>
@@ -169,7 +168,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <ul class="mt-1 list-disc space-y-1 pl-6">
               <li>Notes and their contents</li>
               <li>Uploaded files, images, and attachments</li>
-              <li>To-do items and shopping lists</li>
+              <li>To-do items</li>
               <li>Feedback messages</li>
               <li>Vehicle identification details (VIN, license plate)</li>
               <li>Account information (email, name, password)</li>
@@ -189,7 +188,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <strong>stripped of all personally identifiable information</strong> — to improve the Service, generate
             benchmarks, conduct research, or create aggregated datasets. This data can never be traced back to you or
             your account. See our
-            <RouterLink to="/terms" class="text-primary hover:text-primary/80 underline underline-offset-4"
+            <RouterLink to="/terms" class="text-brand hover:text-brand/80 underline underline-offset-4"
               >Terms of Service</RouterLink
             >
             (Section 5.2) for the full license terms.
@@ -378,7 +377,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             through the in-app feedback feature or by email at
             <a
               href="mailto:privacy@ridefolio.app"
-              class="text-primary hover:text-primary/80 underline underline-offset-4"
+              class="text-brand hover:text-brand/80 underline underline-offset-4"
               >privacy@ridefolio.app</a
             >.
           </p>
@@ -388,7 +387,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
       <div class="border-border mt-12 border-t py-4 text-center">
         <p class="text-muted-foreground text-xs">
           See also:
-          <RouterLink to="/terms" class="text-primary hover:text-primary/80 underline underline-offset-4"
+          <RouterLink to="/terms" class="text-brand hover:text-brand/80 underline underline-offset-4"
             >Terms of Service</RouterLink
           >
         </p>

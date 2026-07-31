@@ -3,7 +3,7 @@ export type GrantValues = {
   extraFileStorageBytes: number;
 };
 
-export type ClientUserGrant = {
+export type UserGrant = {
   name: string;
   description: string | null;
 
@@ -12,5 +12,3 @@ export type ClientUserGrant = {
 
   grantedValues: GrantValues;
 };
-
-export type ClientUserGrants = ClientUserGrant[];

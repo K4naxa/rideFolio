@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { type Component, defineComponent, h, ref } from "vue";
-import type { TAccessibleVehicle } from "@repo/validation";
+import type { Vehicle } from "@repo/validation";
 import { renderWithApp } from "@/test/renderWithApp.ts";
 import { buildAccessibleVehicle, buildClientRefill } from "@/test/refill-factories.ts";
 import { api } from "@/lib/api.ts";
@@ -34,16 +34,22 @@ const FormHarness = defineComponent({
 });
 
 /**
- * Renders the form, then seeds the vehicle list the real `useVehiclesAll` reads from —
+ * Renders the form, then seeds the vehicle list the real `useVehicles` reads from —
  * same trick as TodoItem.spec: no composable is mocked, only the cache is filled.
  */
-function renderForm(props: Record<string, unknown> = {}, vehicles: TAccessibleVehicle[] = [buildAccessibleVehicle()]) {
+function renderForm(
+  props: Record<string, unknown> = {},
+  vehicles: Vehicle[] = [buildAccessibleVehicle()],
+) {
   const screen = renderWithApp(FormHarness, { props: { mode: "create", ...props } });
   screen.queryClient.setQueryData(queryKeys.vehicles.all, vehicles);
   return { screen, vehicles };
 }
 
-const selectVehicle = async (screen: ReturnType<typeof renderForm>["screen"], name = "Test Car") => {
+const selectVehicle = async (
+  screen: ReturnType<typeof renderForm>["screen"],
+  name = "Test Car",
+) => {
   await screen.getByRole("button", { name: "Select a vehicle" }).click();
   await screen.getByText(name).click();
 };
@@ -66,8 +72,12 @@ describe("RefillForm", () => {
     test("defaults a new refill to a full refill that did not miss the previous one", async () => {
       const { screen } = renderForm();
 
-      await expect.element(screen.getByRole("tab", { name: "Full" })).toHaveAttribute("aria-selected", "true");
-      await expect.element(screen.getByRole("switch", { name: "Missed previous refill" })).not.toBeChecked();
+      await expect
+        .element(screen.getByRole("tab", { name: "Full" }))
+        .toHaveAttribute("aria-selected", "true");
+      await expect
+        .element(screen.getByRole("switch", { name: "Missed previous refill" }))
+        .not.toBeChecked();
     });
 
     test("prefills the fields from the refill being edited", async () => {
@@ -84,14 +94,20 @@ describe("RefillForm", () => {
       await expect.element(screen.getByRole("textbox", { name: "Odometer" })).toHaveValue("12345");
       await expect.element(screen.getByRole("textbox", { name: "Amount" })).toHaveValue("45.5");
       await expect.element(screen.getByRole("textbox", { name: "Unit price" })).toHaveValue("1.85");
-      await expect.element(screen.getByRole("textbox", { name: "Total cost" })).toHaveValue("84.18");
-      await expect.element(screen.getByRole("textbox", { name: "Notes" })).toHaveValue("Shell V-Power");
-      await expect.element(screen.getByRole("tab", { name: "Partial" })).toHaveAttribute("aria-selected", "true");
+      await expect
+        .element(screen.getByRole("textbox", { name: "Total cost" }))
+        .toHaveValue("84.18");
+      await expect
+        .element(screen.getByRole("textbox", { name: "Notes" }))
+        .toHaveValue("Shell V-Power");
+      await expect
+        .element(screen.getByRole("tab", { name: "Partial" }))
+        .toHaveAttribute("aria-selected", "true");
     });
 
     test("locks the vehicle while editing — a refill cannot be moved to another vehicle", async () => {
       const vehicle = buildAccessibleVehicle({ name: "Old Tractor" });
-      const initialRefill = buildClientRefill({ vehicleId: vehicle.vehicleData.id });
+      const initialRefill = buildClientRefill({ vehicleId: vehicle.id });
       const { screen } = renderForm({ mode: "edit", initialRefill }, [vehicle]);
 
       await expect.element(screen.getByRole("button", { name: "Old Tractor" })).toBeDisabled();
@@ -210,7 +226,7 @@ describe("RefillForm", () => {
         expect(post).toHaveBeenCalledWith(
           "/refills",
           expect.objectContaining({
-            vehicleId: vehicle.vehicleData.id,
+            vehicleId: vehicle.id,
             odometer: 12_500,
             fuelAmount: 40,
             fullRefill: true,
@@ -233,7 +249,10 @@ describe("RefillForm", () => {
       await screen.getByRole("button", { name: "Submit refill" }).click();
 
       await vi.waitFor(() =>
-        expect(post).toHaveBeenCalledWith("/refills", expect.objectContaining({ fullRefill: false })),
+        expect(post).toHaveBeenCalledWith(
+          "/refills",
+          expect.objectContaining({ fullRefill: false }),
+        ),
       );
     });
 
@@ -248,7 +267,10 @@ describe("RefillForm", () => {
       await screen.getByRole("button", { name: "Submit refill" }).click();
 
       await vi.waitFor(() =>
-        expect(post).toHaveBeenCalledWith("/refills", expect.objectContaining({ skippedRefill: true })),
+        expect(post).toHaveBeenCalledWith(
+          "/refills",
+          expect.objectContaining({ skippedRefill: true }),
+        ),
       );
     });
 
@@ -264,7 +286,10 @@ describe("RefillForm", () => {
       await screen.getByRole("button", { name: "Submit refill" }).click();
 
       await vi.waitFor(() =>
-        expect(post).toHaveBeenCalledWith("/refills", expect.objectContaining({ odometer: 10_250 })),
+        expect(post).toHaveBeenCalledWith(
+          "/refills",
+          expect.objectContaining({ odometer: 10_250 }),
+        ),
       );
     });
 
@@ -312,12 +337,16 @@ describe("RefillForm", () => {
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await screen.getByRole("button", { name: "Submit refill" }).click();
 
-      await expect.element(screen.getByTestId("form-error")).toHaveTextContent("This refill overlaps an existing one");
+      await expect
+        .element(screen.getByTestId("form-error"))
+        .toHaveTextContent("This refill overlaps an existing one");
     });
 
     test("attaches the error to the field the server names", async () => {
       vi.spyOn(api, "post").mockRejectedValue({
-        response: { data: { field: "odometer", message: "Odometer is lower than the previous refill" } },
+        response: {
+          data: { field: "odometer", message: "Odometer is lower than the previous refill" },
+        },
       });
       const { screen } = renderForm();
 
@@ -326,7 +355,9 @@ describe("RefillForm", () => {
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await screen.getByRole("button", { name: "Submit refill" }).click();
 
-      await expect.element(screen.getByText("Odometer is lower than the previous refill")).toBeVisible();
+      await expect
+        .element(screen.getByText("Odometer is lower than the previous refill"))
+        .toBeVisible();
       await expect.element(screen.getByTestId("form-error")).not.toBeInTheDocument();
     });
   });

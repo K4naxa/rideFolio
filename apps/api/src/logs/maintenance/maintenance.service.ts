@@ -4,9 +4,9 @@ import {
   AppForbiddenException,
   AppNotFoundException,
 } from "src/exceptions";
-import { VehicleType } from "prisma/generated/client";
+import type { Prisma } from "prisma/generated/client";
 import {
-  ClientMaintenance,
+  Maintenance,
   MaintenanceCategoryWithParts,
   MaintenanceInput,
 } from "@repo/validation";
@@ -31,7 +31,7 @@ export class MaintenanceService {
   async getMaintenanceById(
     userSession: UserSession,
     maintenanceId: string,
-  ): Promise<ClientMaintenance> {
+  ): Promise<Maintenance> {
     const maintenance = await this.prisma.maintenance.findUnique({
       where: {
         id: maintenanceId,
@@ -46,7 +46,7 @@ export class MaintenanceService {
   }
 
   async getCategoriesWithParts(
-    vehicleType: VehicleType["code"],
+    vehicleType: Prisma.VehicleTypeModel["code"],
   ): Promise<MaintenanceCategoryWithParts[]> {
     const vehicleType_id = await this.prisma.vehicleType.findUnique({
       where: { code: vehicleType },

@@ -4,8 +4,9 @@ import { FileTransformerService } from "src/media/files/file-transformer.service
 import { PrismaService } from "src/prisma/prisma.service";
 import {
   CurrencyCode,
-  TBasicProfile,
-  UpdatePreferenceValues,
+  UserProfile,
+  UserStats,
+  UserPreferenceUpdateInput,
 } from "@repo/validation";
 
 import { UserSession } from "@thallesp/nestjs-better-auth";
@@ -24,7 +25,7 @@ export class UsersService {
   // ==  GET USER PROFILE DATA ==
   // =================================================================
 
-  async getBasicProfile(id: string): Promise<TBasicProfile> {
+  async getBasicProfile(id: string): Promise<UserProfile> {
     const user = await this.prisma.user.findUnique({
       where: { id },
       select: {
@@ -72,10 +73,40 @@ export class UsersService {
     };
   }
 
+  async getUserStats(id: string): Promise<UserStats> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        _count: {
+          select: {
+            ownedVehicles: true,
+            createdRefills: true,
+            createdMaintenances: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new AppNotFoundException();
+    }
+
+    const { ownedVehicles, createdRefills, createdMaintenances } = user._count;
+
+    return {
+      vehicleCount: ownedVehicles,
+      entries: {
+        total: createdRefills + createdMaintenances,
+        refills: createdRefills,
+        maintenances: createdMaintenances,
+      },
+    };
+  }
+
   async updatePreferences(
     userId: string,
-    data: UpdatePreferenceValues,
-  ): Promise<TBasicProfile> {
+    data: UserPreferenceUpdateInput,
+  ): Promise<UserProfile> {
     await this.prisma.user.update({
       where: { id: userId },
       data: {

@@ -1,229 +1,84 @@
 <script lang="ts" setup>
-import Button from "@/components/ui/button/Button.vue";
-
-import { useActiveTodos, useCompletedTodos } from "../../features/todos/queries/todo-queries";
+import { ref } from "vue";
 import { useModalStore } from "@/stores/modal";
-import TodoTable from "@/views/VehiclePage/VehicleTodos/components/TodoTable.vue";
-import { computed, ref } from "vue";
-import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
-import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
-import { Spinner } from "@/components/ui/spinner";
-import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import type { BaseTodo } from "@repo/validation";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import Icon from "@/components/icons/Icon.vue";
+
+import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
+import TodoRail from "@/features/todos/components/TodoRail.vue";
+import TodoSections from "@/features/todos/components/TodoSections.vue";
+import { useTodoFilters } from "@/features/todos/composables/useTodoFilters.ts";
+import TodoFilterDrawer from "@/features/todos/components/TodoFilterDrawer.vue";
 
 const modalStore = useModalStore();
 
-const { data: activeTodos, isLoading: isLoadingActive } = useActiveTodos();
-const { data: completedTodos, isLoading: isLoadingCompleted } = useCompletedTodos();
-
-const activeTab = ref<"active" | "completed">("active");
 const searchQuery = ref("");
+// Undefined means "every vehicle" — the only thing this page adds over the
+// per-vehicle one, so it is the only filter it has to own.
 const vehicleIdFilter = ref<string | undefined>(undefined);
-const tempVehicleIdFilter = ref<string | undefined>(undefined);
 
-const filteredTodos = computed(() => {
-  let todos: BaseTodo[] = [];
-  if (activeTab.value === "active") todos = activeTodos.value ?? [];
-  else if (activeTab.value === "completed") todos = completedTodos.value ?? [];
-
-  return todos.filter((todo) => {
-    if (searchQuery.value) {
-      const qr = searchQuery.value.toLowerCase();
-      if (!todo.title?.toLowerCase().includes(qr) && !todo.description?.toLowerCase().includes(qr)) return false;
-    }
-
-    if (vehicleIdFilter.value) {
-      if (todo.vehicleId !== vehicleIdFilter.value) return false;
-    }
-
-    return true;
-  });
-});
-
-function clearAllFilters() {
-  vehicleIdFilter.value = undefined;
-  tempVehicleIdFilter.value = undefined;
-  searchQuery.value = "";
-}
+// One instance for the page: the rail, the mobile drawer and the list all read it.
+const filters = useTodoFilters();
 </script>
+
 <template>
-  <MobileHeader title="Your Todos">
-    <template #actions>
-      <ResponsivePopover title="Filters">
-        <template #trigger>
-          <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
-            <UButton
-              color="neutral"
-              active-color="primary"
-              :active="!!vehicleIdFilter"
-              size="lg"
-              variant="outline"
-              square
-              :icon="AppIcons.filter"
-            />
-          </UChip>
-        </template>
+  <!--  Main wrapper that creates main container and a desktop rail to the right -->
+  <div class="grid grid-cols-1 lg:grid-cols-[minMax(0,1fr)_20rem] max-w-wide mx-auto w-full">
+    <!--    Main container-->
+    <UContainer class="py-4 sm:py-6">
+      <header class="mb-4 hidden justify-between gap-4 md:flex">
+        <h1>Your Todos</h1>
+      </header>
 
-        <template #content>
-          <div class="gaps-sm flex flex-col md:w-sm">
-            <VehicleSelect
-              placeholder="Filter by vehicle"
-              :value="vehicleIdFilter"
-              @value-change="(value: string) => (vehicleIdFilter = value)"
-            />
-          </div>
-        </template>
-
-        <template #footer="{ close }">
-          <Button
-            variant="outline"
-            @click="
-              clearAllFilters();
-              close();
-            "
-          >
-            Clear filters
-          </Button>
-        </template>
-      </ResponsivePopover>
-
-      <UButton
-        variant="outline"
-        :leading-icon="AppIcons.plus"
-        size="lg"
-        square
-        @click="modalStore.onOpen('createTodo')"
-      />
-    </template>
-  </MobileHeader>
-
-  <UContainer class="pt-4 sm:pt-6">
-    <!-- Header -->
-    <header class="mb-4 hidden justify-between gap-4 md:flex">
-      <h1>Your Todos</h1>
-
-      <UButton :icon="AppIcons.plus" label="Create To-do" @click="modalStore.onOpen('createTodo')" />
-    </header>
-
-    <!-- controls -->
-    <div class="mb-4 flex w-full flex-col justify-between gap-4 md:flex-row">
-      <!--      Type filters-->
-      <div class="flex items-center gap-2">
-        <UButton
-          class="rounded-full"
-          variant="outline"
-          activeVariant="solid"
-          color="neutral"
-          activeColor="primary"
-          :active="activeTab === 'active'"
-          @click="activeTab = 'active'"
-        >
-          Active
-        </UButton>
-        <UButton
-          class="rounded-full"
-          variant="outline"
-          activeVariant="solid"
-          color="neutral"
-          activeColor="primary"
-          :active="activeTab === 'completed'"
-          @click="activeTab = 'completed'"
-        >
-          Completed
-        </UButton>
-      </div>
-
-      <div class="order-first flex items-center gap-2 md:order-last">
-        <UInput
-          :leading-icon="AppIcons.search"
-          size="lg"
-          v-model="searchQuery"
-          type="text"
-          class="w-full max-w-96"
-          placeholder="Search..."
-        />
-        <ResponsivePopover title="Filters">
-          <template #trigger>
-            <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
-              <UButton
-                variant="outline"
-                color="neutral"
-                active-color="primary"
-                :active="!!vehicleIdFilter"
-                size="lg"
-                class="relative hidden md:flex"
-                :leading-icon="AppIcons.filter"
-                label="Filters"
-              />
-            </UChip>
-          </template>
-
-          <template #content>
-            <div class="gaps-sm flex flex-col md:w-sm">
-              <div>
-                <VehicleSelect
-                  placeholder="Filter by vehicle"
-                  :value="vehicleIdFilter"
-                  @value-change="(value: string) => (vehicleIdFilter = value)"
-                />
-              </div>
+      <div class="mb-6 flex flex-col content-center justify-between gap-3">
+        <div class="flex w-full items-center justify-between gap-4">
+          <UInput
+            v-model="searchQuery"
+            aria-label="search"
+            type="text"
+            :leading-icon="AppIcons.search"
+            placeholder="Search todos..."
+            class="w-full max-w-96"
+          />
+          <div class="flex content-center justify-evenly gap-2 ml-auto">
+            <div class="lg:hidden">
+              <TodoFilterDrawer :filters="filters" />
             </div>
-          </template>
-
-          <template #footer="{ close }">
-            <Button
-              variant="outline"
-              type="button"
-              @click="
-                clearAllFilters();
-                close();
-              "
+            <UButton
+              size="lg"
+              class="flex-1 sm:w-auto"
+              @click="modalStore.onOpen('createTodo')"
+              aria-label="create Todo"
+              square
             >
-              Clear filters
-            </Button>
-          </template>
-        </ResponsivePopover>
+              <Icon name="plus" />
+              <span class="hidden md:block">New todo</span>
+            </UButton>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="scrollbar-thin flex flex-1 flex-col md:overflow-y-auto">
-      <template v-if="activeTab === 'active'">
-        <div v-if="isLoadingActive" class="flex flex-col">
-          <Spinner class="mx-auto my-10" />
-        </div>
+      <TodoSections
+        :search-query="searchQuery"
+        :vehicle-id="vehicleIdFilter"
+        :filters="filters"
+        show-vehicle
+      />
+    </UContainer>
 
-        <Empty v-else-if="!filteredTodos.length" class="">
-          <EmptyHeader>
-            <EmptyMedia variant="icon" class="bg-todo text-todo-foreground">
-              <Icon name="todo" />
-            </EmptyMedia>
-            <EmptyTitle>No active todos found</EmptyTitle>
-            <EmptyDescription> "Get started by creating a new todo!" </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-        <TodoTable v-else :todos="filteredTodos" showVehicle />
+    <!-- The rail is desktop-only; the mobile header above carries the same filters. -->
+    <TodoRail
+      :filters="filters"
+      :vehicle-id="vehicleIdFilter"
+      :extra-active-count="vehicleIdFilter ? 1 : 0"
+      @clear="vehicleIdFilter = undefined"
+    >
+      <template #filters>
+        <VehicleSelect
+          placeholder="Filter by vehicle"
+          :value="vehicleIdFilter"
+          @value-change="(value: string) => (vehicleIdFilter = value)"
+        />
       </template>
-
-      <template v-if="activeTab === 'completed'">
-        <div v-if="isLoadingCompleted" class="flex flex-col">
-          <Spinner class="mx-auto my-10" />
-        </div>
-
-        <Empty v-else-if="!filteredTodos.length" class="">
-          <EmptyHeader>
-            <EmptyMedia variant="icon" class="bg-todo text-todo-foreground">
-              <Icon name="todo" />
-            </EmptyMedia>
-            <EmptyTitle>No completed todos found</EmptyTitle>
-            <EmptyDescription> "Get started by completing your first todo!" </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-
-        <TodoTable v-else :todos="filteredTodos" />
-      </template>
-    </div>
-  </UContainer>
+    </TodoRail>
+  </div>
 </template>

@@ -1,8 +1,8 @@
-import type { TAccessibleVehicle, TRefillForClient } from "@repo/validation";
+import type { Vehicle, Refill } from "@repo/validation";
 import { buildConversionResult, buildImageAsset } from "../../tests/helpers/utils.ts";
 
 /**
- * `RefillSchema.vehicleId` is a `z.cuid2()`, so a plain `crypto.randomUUID()` fails
+ * `refillSchema.vehicleId` is a `z.cuid2()`, so a plain `crypto.randomUUID()` fails
  * validation and every submit test would die on the vehicle field. Cuid only asks for
  * a leading "c" and no dashes — stripping the uuid's dashes gets us there.
  */
@@ -13,32 +13,35 @@ export function buildAccessibleVehicle(values?: {
   name?: string;
   odometer?: number;
   lastRefillOdometer?: number;
-}): TAccessibleVehicle {
+  ownerId?: string;
+}): Vehicle {
   return {
-    isOwnerUser: true,
-    group: null,
-    vehicleData: {
-      id: values?.id ?? cuid(),
-      name: values?.name ?? "Test Car",
-      type: { code: "CAR", name: "Car" },
-      image: null,
-      make: "Toyota",
-      model: "Corolla",
-      licensePlate: null,
-      vin: null,
-      year: 2020,
-      fuelType: "PETROL",
-      odometerData: {
-        value: values?.odometer ?? 10_000,
-        lastRefillValue: values?.lastRefillOdometer ?? 10_000,
-        unit: "km",
-        type: "KILOMETER",
-      },
+    id: values?.id ?? cuid(),
+    name: values?.name ?? "Test Car",
+    type: { code: "CAR", name: "Car" },
+    image: null,
+    make: "Toyota",
+    model: "Corolla",
+    licensePlate: null,
+    vin: null,
+    year: 2020,
+    fuelType: "PETROL",
+    odometerData: {
+      value: values?.odometer ?? 10_000,
+      lastRefillValue: values?.lastRefillOdometer ?? 10_000,
+      unit: "km",
+      type: "KILOMETER",
     },
-  } as unknown as TAccessibleVehicle;
+    owner: {
+      id: values?.ownerId ?? cuid(),
+      name: "Test User",
+      image: null,
+    },
+    sharedVia: null,
+  } as unknown as Vehicle;
 }
 
-export function buildClientRefill(values?: Partial<TRefillForClient>): TRefillForClient {
+export function buildClientRefill(values?: Partial<Refill>): Refill {
   return {
     id: values?.id ?? cuid(),
     vehicleId: values?.vehicleId ?? cuid(),
@@ -56,5 +59,5 @@ export function buildClientRefill(values?: Partial<TRefillForClient>): TRefillFo
       name: "Test User",
       image: buildImageAsset(),
     },
-  } as TRefillForClient;
+  } as Refill;
 }

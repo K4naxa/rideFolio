@@ -9,9 +9,9 @@ import { type IconProps } from "@/components/icons/Icon.vue";
 import { useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-import type { CreateVehicleSchemaType } from "@repo/validation";
+import type { VehicleCreateInput } from "@repo/validation";
 
-const formState = defineModel<Partial<CreateVehicleSchemaType>>("formState", {
+const formState = defineModel<Partial<VehicleCreateInput>>("formState", {
   required: true,
 });
 

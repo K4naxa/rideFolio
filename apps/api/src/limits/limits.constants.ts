@@ -3,13 +3,7 @@ import type { Prisma } from "prisma/generated/client";
 export const FAIR_USE_COUNT_LIMITS: Record<
   Extract<
     Prisma.ModelName,
-    | "Refill"
-    | "Maintenance"
-    | "Note"
-    | "Todo"
-    | "ShoppingListItem"
-    | "QuickLink"
-    | "Group"
+    "Refill" | "Maintenance" | "Note" | "Todo" | "QuickLink" | "Group"
   >,
   number
 > = {
@@ -17,7 +11,6 @@ export const FAIR_USE_COUNT_LIMITS: Record<
   Maintenance: 1000,
   Note: 500,
   Todo: 200,
-  ShoppingListItem: 200,
   QuickLink: 100,
   Group: 100,
 } as const;

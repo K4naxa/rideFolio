@@ -14,13 +14,12 @@ import { VehiclesService } from "src/vehicles/vehicles.service";
 
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import type {
-  BasicVehicle,
-  CreateVehicleBodySchemaType,
-  TAccessibleVehicle,
+  Vehicle,
+  VehicleCreateBodyInput,
   VehicleDetails,
-  VehicleType,
+  VehicleCategory,
 } from "@repo/validation";
-import { CreateVehicleBodySchema, MAX_IMAGE_SIZE } from "@repo/validation";
+import { vehicleCreateBodySchema, MAX_IMAGE_SIZE } from "@repo/validation";
 import z from "zod";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
@@ -31,8 +30,14 @@ import { FileValidationPipe } from "../pipes/file-validation.pipe";
 export class VehiclesController {
   constructor(private vehiclesService: VehiclesService) {}
 
+  /** Every vehicle the caller can reach — owned or shared with them. */
+  @Get("")
+  async getVehicles(@Session() userSession: UserSession): Promise<Vehicle[]> {
+    return this.vehiclesService.getVehicles(userSession);
+  }
+
   @Get("types")
-  async getVehicleTypes(): Promise<VehicleType[]> {
+  async getVehicleTypes(): Promise<VehicleCategory[]> {
     return await this.vehiclesService.getVehicleTypes();
   }
 
@@ -44,8 +49,8 @@ export class VehiclesController {
   )
   async createVehicle(
     @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(CreateVehicleBodySchema))
-    vehicleDto: CreateVehicleBodySchemaType,
+    @Body(new ZodValidationPipe(vehicleCreateBodySchema))
+    vehicleDto: VehicleCreateBodyInput,
     @UploadedFile(new FileValidationPipe("images")) image?: Express.Multer.File,
   ) {
     return await this.vehiclesService.create(userSession, vehicleDto, image);
@@ -60,8 +65,8 @@ export class VehiclesController {
   async updateVehicle(
     @Session() userSession: UserSession,
     @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
-    @Body(new ZodValidationPipe(CreateVehicleBodySchema))
-    vehicleDTO: CreateVehicleBodySchemaType,
+    @Body(new ZodValidationPipe(vehicleCreateBodySchema))
+    vehicleDTO: VehicleCreateBodyInput,
     @UploadedFile(new FileValidationPipe("images")) image?: Express.Multer.File,
   ) {
     return await this.vehiclesService.update(
@@ -86,7 +91,7 @@ export class VehiclesController {
   async getVehicleById(
     @Session() userSession: UserSession,
     @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
-  ): Promise<BasicVehicle> {
+  ): Promise<Vehicle> {
     return await this.vehiclesService.getVehicleById(userSession, vehicleId);
   }
 
@@ -96,12 +101,5 @@ export class VehiclesController {
     @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
   ): Promise<VehicleDetails> {
     return await this.vehiclesService.getVehicleDetails(userSession, vehicleId);
-  }
-
-  @Get("accessible")
-  async getAccessibleVehicles(
-    @Session() userSession: UserSession,
-  ): Promise<TAccessibleVehicle[]> {
-    return this.vehiclesService.getAccessibleVehicles(userSession);
   }
 }

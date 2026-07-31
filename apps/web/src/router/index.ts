@@ -16,7 +16,6 @@ const router = createRouter({
       component: () => import("@/views/Login-Register/RegisterView.vue"),
       meta: { guestOnly: true },
     },
-
     {
       path: "/privacy",
       name: "Privacy Policy",
@@ -103,12 +102,6 @@ const router = createRouter({
               name: "to-dos",
               meta: { requiresAuth: true },
               component: () => import("@/views/VehiclePage/VehicleTodos/VehicleTodosView.vue"),
-            },
-            {
-              path: "shopping-list",
-              name: "Shopping list",
-              meta: { requiresAuth: true },
-              component: () => import("@/views/VehiclePage/vehicleShopping/VehicleShoppingView.vue"),
             },
             {
               path: "notes",

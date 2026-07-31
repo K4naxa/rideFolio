@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { loginSchema, type LoginSchemaValues } from "@repo/validation";
+import { userLoginSchema, type UserLoginInput } from "@repo/validation";
 import { computed, reactive, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { authClient } from "@/lib/authClient";
@@ -26,7 +26,7 @@ const callbackUrl = computed(() => {
   return typeof nextPath === "string" && nextPath.startsWith("/") ? nextPath : "/dashboard";
 });
 
-const formState = reactive<LoginSchemaValues>({
+const formState = reactive<UserLoginInput>({
   email: "",
   password: "",
   rememberMe: true,
@@ -36,7 +36,7 @@ function clearAuthError() {
   authError.value = null;
 }
 
-async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
+async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
   clearAuthError();
   await authClient.signIn.email(
     {
@@ -78,7 +78,7 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
         <FormError :message="authError" v-if="authError" />
 
         <UForm
-          :schema="loginSchema"
+          :schema="userLoginSchema"
           :state="formState"
           @submit="onSubmitForm"
           :validateOn="[]"
@@ -114,6 +114,8 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
             class="w-full justify-center"
             size="lg"
             data-testid="submit"
+            color="primary"
+            variant="solid"
           />
         </UForm>
 
@@ -139,10 +141,11 @@ async function onSubmitForm(payload: FormSubmitEvent<LoginSchemaValues>) {
 
     <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
-        class="text-muted-foreground [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="text-muted-foreground [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
-        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+        <RouterLink to="/terms">Terms of Service</RouterLink> and
+        <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </div>
   </main>

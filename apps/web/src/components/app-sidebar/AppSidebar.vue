@@ -1,32 +1,32 @@
 <script setup lang="ts">
+import { computed, type Component } from "vue";
 import { useModalStore } from "@/stores/modal.ts";
 import AppLogo from "../icons/AppLogo.vue";
-import { useGroupsAll } from "@/lib/queries/groups/group-queries.ts";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useGroupSummaries } from "@/lib/queries/groups/group-queries.ts";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
 import NavUser from "@/components/app-sidebar/components/NavUser.vue";
+import SidebarNavItem from "@/components/app-sidebar/components/SidebarNavItem.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useAuth } from "@/lib/authClient.ts";
 import SidebarCreateLogPopover from "@/components/app-sidebar/components/SidebarCreateLogPopover.vue";
-import type { NavigationMenuItem } from "@nuxt/ui";
-import { computed } from "vue";
 import NotificationTrigger from "@/components/notifications/NotificationTrigger.vue";
+import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useToast } from "@nuxt/ui/composables";
+import { cn } from "@/lib/utils.ts";
 
 const { isAdmin } = useAuth();
 const toast = useToast();
 
-const { data: vehicles } = useVehiclesAll();
-
-const { data: groups } = useGroupsAll();
-
-const { canCreateVehicle } = useCurrentUser();
+const { data: vehicles } = useVehicles();
+const { data: groups } = useGroupSummaries();
+const { canCreateVehicle } = useEntitlements();
 
 const isMobile = useIsMobile();
-
 const modalStore = useModalStore();
+
 const handleCreateVehicleClick = () => {
   if (!canCreateVehicle.value) {
     toast.add({
@@ -39,138 +39,171 @@ const handleCreateVehicleClick = () => {
     return;
   }
   modalStore.onOpen("createVehicle");
-  close();
 };
 
 const handleCreateGroupClick = () => {
   modalStore.onOpen("group");
-  close();
 };
-const vehicleItems = computed<NavigationMenuItem[]>(() => [
-  {
-    label: "Vehicles",
-    icon: AppIcons.carFront,
-    defaultOpen: true,
-    slot: "vehicles" as const,
-    children: (vehicles.value ?? []).map((vehicle) => ({
-      label: vehicle.vehicleData.name,
-      to: "/vehicles/" + vehicle.vehicleData.id,
-    })),
-  },
-]);
 
-const groupItems = computed<NavigationMenuItem[]>(() => [
-  {
-    label: "Groups",
-    icon: AppIcons.users,
-    defaultOpen: true,
-    slot: "groups" as const,
-    children: (groups.value ?? []).map((groups) => ({
-      label: groups.name,
-      to: "/groups/" + groups.id,
-    })),
-  },
-]);
+interface NavItem {
+  label: string;
+  icon: Component;
+  to: string;
+}
 
-const items: NavigationMenuItem[][] = [
-  [
-    {
-      label: "Dashboard",
-      icon: AppIcons.home,
-      to: "/dashboard",
-    },
-    {
-      label: "Notes",
-      icon: AppIcons.notes,
-      to: "/notes",
-    },
-    {
-      label: "To-dos",
-      icon: AppIcons.todo,
-      to: "/todos",
-    },
-    {
-      label: "Timeline",
-      icon: AppIcons.timeline,
-      to: "/timeline",
-    },
-  ],
+const navItems: NavItem[] = [
+  { label: "Dashboard", icon: AppIcons.home, to: "/dashboard" },
+  { label: "Notes", icon: AppIcons.notes, to: "/notes" },
+  { label: "To-dos", icon: AppIcons.todo, to: "/todos" },
+  { label: "Timeline", icon: AppIcons.timeline, to: "/timeline" },
 ];
 
-const utilityItems = computed<NavigationMenuItem[]>(() => [
-  {
-    label: "Send Feedback",
-    icon: AppIcons.feedback,
-    onSelect: () => modalStore.onOpen("feedback"),
-  },
-  // {
-  //   label: "Help & Support",
-  //   icon: "i-lucide-life-buoy",
-  //   to: "https://github.com/nuxt/ui",
-  //   target: "_blank",
-  // },
-  ...(isAdmin.value ? [{ label: "Admin Controls", icon: AppIcons.shield, to: "/admin" }] : []),
-]);
+/** Admin only appears for admins, so this has to stay reactive. */
+const utilityItems = computed<NavItem[]>(() =>
+  isAdmin.value ? [{ label: "Admin Controls", icon: AppIcons.shield, to: "/admin" }] : [],
+);
+
+/** Shared row shape for vehicle and group entries. */
+const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
 </script>
 
 <template>
-  <USidebar v-if="!isMobile" resizable :ui="{ root: '' }">
-    <template #header>
+  <USidebar v-if="!isMobile">
+    <template #default>
       <div class="flex w-full items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <AppLogo class="size-7" />
-          <h1 class="text-lg font-medium">RideFolio</h1>
+        <div class="flex items-center gap-2.5">
+          <AppLogo class="size-5.5" />
+          <h1 class="text-highlighted text-base font-semibold">RideFolio</h1>
         </div>
         <NotificationTrigger />
       </div>
-    </template>
 
-    <template #default>
-      <SidebarCreateLogPopover v-if="!isMobile" />
+      <SidebarCreateLogPopover />
 
-      <UNavigationMenu :items="items[0]" orientation="vertical" />
+      <!-- ── NAVIGATE ─────────────────────────────────────────────────── -->
+      <nav aria-label="Primary" class="flex flex-col gap-0.5">
+        <AppMonoLabel as="h2" class="px-2 pb-1">Navigate</AppMonoLabel>
+        <SidebarNavItem
+          v-for="item in navItems"
+          :key="item.to"
+          :label="item.label"
+          :icon="item.icon"
+          :to="item.to"
+          class="text-base!"
+        />
+      </nav>
 
-      <UNavigationMenu :items="vehicleItems" orientation="vertical">
-        <template #vehicles-trailing>
-          <UButton
-            :icon="AppIcons.plus"
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            aria-label="Create vehicle"
-            @click.stop="handleCreateVehicleClick"
-          />
-        </template>
-      </UNavigationMenu>
+      <!-- ── VEHICLES ─────────────────────────────────────────────────── -->
+      <nav aria-label="Vehicles" class="flex flex-col gap-0.5">
+        <AppSectionHeader as="h2" title="Vehicles" class="px-2 pb-1">
+          <template #actions>
+            <UButton
+              :icon="AppIcons.plus"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              aria-label="Create vehicle"
+              @click.stop="handleCreateVehicleClick"
+            />
+          </template>
+        </AppSectionHeader>
 
-      <UNavigationMenu :items="groupItems" orientation="vertical">
-        <template #groups-trailing>
-          <UButton
-            :icon="AppIcons.plus"
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            aria-label="Create new group"
-            @click.stop="handleCreateGroupClick()"
-          />
-        </template>
-      </UNavigationMenu>
+        <RouterLink
+          v-for="vehicle in vehicles ?? []"
+          :key="vehicle.id"
+          v-slot="{ href, isActive, navigate }"
+          :to="`/vehicles/${vehicle.id}`"
+          custom
+        >
+          <a
+            :href="href"
+            :class="cn(ROW_BASE, 'gap-2.5 p-2', isActive ? 'bg-elevated' : 'hover:bg-elevated/60')"
+            @click="navigate"
+          >
+            <VehicleAvatar
+              :image="vehicle.image"
+              :type="vehicle.type.code"
+              class="h-7 w-9 aspect-video shrink-0 rounded-sm"
+            />
 
-      <UNavigationMenu :items="utilityItems" orientation="vertical" class="mt-auto" />
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span
+                class="truncate font-medium"
+                :class="isActive ? 'text-highlighted' : 'text-toned'"
+              >
+                {{ vehicle.name }}
+              </span>
+              <span
+                v-if="vehicle.licensePlate"
+                class="text-muted truncate font-mono text-xs"
+              >
+                {{ vehicle.licensePlate }}
+              </span>
+            </span>
+          </a>
+        </RouterLink>
+      </nav>
+
+      <!-- ── GROUPS ───────────────────────────────────────────────────── -->
+      <nav aria-label="Groups" class="flex flex-col gap-0.5">
+        <AppSectionHeader as="h2" title="Groups" class="px-2 pb-1">
+          <template #actions>
+            <UButton
+              :icon="AppIcons.plus"
+              color="neutral"
+              variant="ghost"
+              square
+              size="xs"
+              aria-label="Create new group"
+              @click.stop="handleCreateGroupClick"
+            />
+          </template>
+        </AppSectionHeader>
+
+        <RouterLink
+          v-for="group in groups ?? []"
+          :key="group.id"
+          v-slot="{ href, isActive, navigate }"
+          :to="`/groups/${group.id}`"
+          custom
+        >
+          <a
+            :href="href"
+            :class="
+              cn(
+                ROW_BASE,
+                'justify-between font-medium gap-2 px-2 py-1.5 text-base',
+                isActive
+                  ? 'bg-elevated text-highlighted'
+                  : 'text-toned hover:bg-elevated/60 hover:text-default',
+              )
+            "
+            @click="navigate"
+          >
+            <span class="truncate">{{ group.name }}</span>
+          </a>
+        </RouterLink>
+      </nav>
+
+      <!-- Utilities sit against the account block, per the design. -->
+      <div class="mt-auto flex flex-col gap-0.5">
+        <SidebarNavItem
+          label="Send Feedback"
+          :icon="AppIcons.feedback"
+          @select="modalStore.onOpen('feedback')"
+        />
+        <SidebarNavItem
+          v-for="item in utilityItems"
+          :key="item.to"
+          :label="item.label"
+          :icon="item.icon"
+          :to="item.to"
+        />
+      </div>
     </template>
 
     <template #footer>
       <NavUser />
     </template>
   </USidebar>
-
-  <!--        &lt;!&ndash;  progress bar &ndash;&gt;-->
-  <!--        <UProgress :modelValue="(entitlements.usedFileStorageBytes / entitlements.maxFileStorageBytes) * 100" />-->
-  <!--        <div class="flex justify-between">-->
-  <!--          <span class="text-muted-foreground text-xs"> {{ formatBytes(entitlements.usedFileStorageBytes) }} used </span>-->
-  <!--          <span v-if="entitlements.maxFileStorageBytes !== -1" class="text-muted-foreground text-xs">-->
-  <!--            {{ formatBytes(entitlements.maxFileStorageBytes) }} limit-->
-  <!--          </span>-->
-  <!--          <span v-else class="text-muted-foreground text-xs"> unlimited </span>-->
-  <!--        </div>-->
 </template>

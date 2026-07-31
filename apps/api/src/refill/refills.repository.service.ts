@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
-import { Prisma, Refill } from "prisma/generated/client";
+import type { Prisma } from "prisma/generated/client";
 
 @Injectable()
 export class RefillsRepository {
@@ -14,8 +14,8 @@ export class RefillsRepository {
       excludeRefillId?: string;
     },
   ): Promise<{
-    previousRefill: Refill | null;
-    nextRefill: Refill | null;
+    previousRefill: Prisma.RefillModel | null;
+    nextRefill: Prisma.RefillModel | null;
   }> {
     const transactionClient = tx ? tx : this.prisma;
     const previousRefill = await transactionClient.refill.findFirst({
@@ -54,7 +54,7 @@ export class RefillsRepository {
     vehicleId: string,
     date: Date,
     tx?: Prisma.TransactionClient,
-  ): Promise<Refill | null> {
+  ): Promise<Prisma.RefillModel | null> {
     const transactionClient = tx ? tx : this.prisma;
 
     const refill = await transactionClient.refill.findFirst({
@@ -89,7 +89,7 @@ export class RefillsRepository {
     laterDate: Date,
     earlierDate: Date,
     tx?: Prisma.TransactionClient,
-  ): Promise<Pick<Refill, "fuelAmount_L">[]> {
+  ): Promise<Pick<Prisma.RefillModel, "fuelAmount_L">[]> {
     const transactionClient = tx ? tx : this.prisma;
 
     return transactionClient.refill.findMany({
@@ -115,7 +115,7 @@ export class RefillsRepository {
     vehicleId: string,
     date: Date,
     tx?: Prisma.TransactionClient,
-  ): Promise<Refill | null> {
+  ): Promise<Prisma.RefillModel | null> {
     const transactionClient = tx ? tx : this.prisma;
 
     const refill = await transactionClient.refill.findFirst({

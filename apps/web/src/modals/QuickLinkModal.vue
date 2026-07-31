@@ -2,7 +2,7 @@
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import { useQuicklinkCreate } from "@/lib/queries/quicklinks/quicklink-mutation";
 import { useModalStore } from "@/stores/modal";
-import { QuicklinkSchema, type QuicklinkSchemaType } from "@repo/validation";
+import { quicklinkSchema, type QuicklinkInput } from "@repo/validation";
 import { computed, reactive, useTemplateRef, watch } from "vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useToast } from "@nuxt/ui/composables";
@@ -16,13 +16,13 @@ const { mutateAsync: createQuicklink } = useQuicklinkCreate();
 const toast = useToast();
 
 const formRef = useTemplateRef("form");
-const formState = reactive<QuicklinkSchemaType>({
+const formState = reactive<QuicklinkInput>({
   name: "",
   url: "",
   description: "",
 });
 
-async function onSubmit(values: FormSubmitEvent<QuicklinkSchemaType>) {
+async function onSubmit(values: FormSubmitEvent<QuicklinkInput>) {
   await createQuicklink(values.data, {
     onSuccess: () => {
       modalStore.onClose();
@@ -58,7 +58,7 @@ watch(isModalOpen, () => {
   >
     <UForm
       ref="form"
-      :schema="QuicklinkSchema"
+      :schema="quicklinkSchema"
       :state="formState"
       @submit="onSubmit"
       class="space-y-4"

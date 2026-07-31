@@ -2,9 +2,9 @@
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Label from "../../../../components/ui/label/Label.vue";
 import { authClient } from "@/lib/authClient.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
-import { nameSchema, type NameSchemaInput } from "@repo/validation";
+import { userNameSchema, type UserNameInput } from "@repo/validation";
 import { useQueryClient } from "@tanstack/vue-query";
 import { reactive, ref, useTemplateRef } from "vue";
 import { useToast } from "@nuxt/ui/composables";
@@ -13,17 +13,17 @@ import SectionHeader from "@/components/ui/SectionHeader.vue";
 import AccountTabChangeAvatar from "@/modals/Settings/tabs/accountTab/components/accountTabChangeAvatar.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const queryClient = useQueryClient();
 const toast = useToast();
 const showUsernameChangeDialog = ref(false);
 
 const usernameFormRef = useTemplateRef("usernameForm");
-const usernameState = reactive<NameSchemaInput>({
+const usernameState = reactive<UserNameInput>({
   name: "",
 });
 
-async function onUsernameSubmit(event: FormSubmitEvent<NameSchemaInput>) {
+async function onUsernameSubmit(event: FormSubmitEvent<UserNameInput>) {
   authClient.updateUser(
     {
       ...event.data,
@@ -75,7 +75,7 @@ async function onUsernameSubmit(event: FormSubmitEvent<NameSchemaInput>) {
     >
       <UForm
         ref="usernameForm"
-        :schema="nameSchema"
+        :schema="userNameSchema"
         :state="usernameState"
         @submit="onUsernameSubmit"
         class="flex flex-col gap-4"

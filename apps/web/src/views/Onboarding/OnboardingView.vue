@@ -7,11 +7,12 @@ import StepVehicleBasics from "./components/StepVehicleBasics.vue";
 import StepVehicleDetails from "./components/StepVehicleDetails.vue";
 
 import { useAuth } from "@/lib/authClient.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { useVehicleCreate } from "@/lib/queries/vehicles/vehicle-mutations";
 
-import { CreateVehicleSchema, type CreateVehicleSchemaType } from "@repo/validation";
+import { vehicleCreateSchema, type VehicleCreateInput } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useToast } from "@nuxt/ui/composables";
@@ -27,7 +28,8 @@ const toast = useToast();
 const router = useRouter();
 const auth = useAuth();
 const isMobile = useIsMobile();
-const { canCreateVehicle, isLoadingUser, entitlements } = useCurrentUser();
+const { isLoading: isLoadingUser } = useUser();
+const { canCreateVehicle, entitlements } = useEntitlements();
 const { mutateAsync: createVehicleAsync } = useVehicleCreate();
 
 const step = ref<1 | 2 | 3>(1);
@@ -37,7 +39,7 @@ const stepContainerRef = ref<HTMLElement | null>(null);
 const progressPercent = computed(() => (step.value / TOTAL_STEPS) * 100);
 
 const form = useTemplateRef("form");
-const formState = reactive<Partial<CreateVehicleSchemaType>>({
+const formState = reactive<Partial<VehicleCreateInput>>({
   name: "",
   model: "",
   make: "",
@@ -110,7 +112,7 @@ async function skipOnboarding() {
   }
 }
 
-async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
+async function submitVehicle(event: FormSubmitEvent<VehicleCreateInput>) {
   try {
     const newVehicle = await createVehicleAsync(event.data);
     await auth.setOnboardingCompleted();
@@ -160,7 +162,7 @@ async function submitVehicle(event: FormSubmitEvent<CreateVehicleSchemaType>) {
         ref="stepContainerRef"
         class="md:transition-height flex flex-1 flex-col md:overflow-hidden md:duration-300 md:ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
-        <UForm ref="form" :schema="CreateVehicleSchema" :state="formState" @submit="submitVehicle">
+        <UForm ref="form" :schema="vehicleCreateSchema" :state="formState" @submit="submitVehicle">
           <Transition
             mode="out-in"
             :enter-from-class="stepEnterFromClass"

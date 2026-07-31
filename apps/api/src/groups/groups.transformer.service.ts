@@ -1,5 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import { GroupDetails, GroupMemberRoleCode } from "@repo/validation";
+import {
+  GROUP_MEMBER_PREVIEW_LIMIT,
+  GroupDetails,
+  GroupMemberRoleCode,
+  GroupSummary,
+} from "@repo/validation";
 import type { Prisma } from "prisma/generated/client";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { VehicleRepository } from "src/vehicles/vehicleRepository";
@@ -13,7 +18,33 @@ export class GroupsTransformerService {
     private readonly fileTransformer: FileTransformerService,
   ) {}
 
-  DB_GroupDetails_Include() {
+  /**
+   * List-tier selection: counts instead of collections, and only enough
+   * members to render an avatar group.
+   */
+  DBSelect_GroupSummary() {
+    return {
+      id: true,
+      name: true,
+      description: true,
+      _count: { select: { members: true, vehicles: true } },
+      members: {
+        take: GROUP_MEMBER_PREVIEW_LIMIT,
+        orderBy: { createdAt: "asc" },
+        select: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              ...this.fileTransformer.DBSelect_UserImage(),
+            },
+          },
+        },
+      },
+    } satisfies Prisma.GroupSelect;
+  }
+
+  DBInclude_GroupDetails(currentUserId: string) {
     return {
       members: {
         select: {
@@ -33,15 +64,7 @@ export class GroupsTransformerService {
         select: {
           addedAt: true,
           vehicle: {
-            include: {
-              ...this.vehicleTransformer.DBInclude_BasicVehicle,
-              owner: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
-            },
+            include: this.vehicleTransformer.DBInclude_Vehicle(currentUserId),
           },
         },
       },
@@ -59,6 +82,29 @@ export class GroupsTransformerService {
         },
       },
     } satisfies Prisma.GroupInclude;
+  }
+
+  /**
+   * `userRole` is passed in because the summary query is driven off the
+   * caller's GroupMember row, which already carries the role.
+   */
+  toGroupSummary(
+    group: DB_GroupSummary,
+    userRole: GroupMemberRoleCode,
+  ): GroupSummary {
+    return {
+      id: group.id,
+      name: group.name,
+      description: group.description,
+      userRole,
+      memberCount: group._count.members,
+      vehicleCount: group._count.vehicles,
+      memberPreview: group.members.map((member) => ({
+        id: member.user.id,
+        name: member.user.name,
+        image: this.fileTransformer.resolveUserImage(member.user),
+      })),
+    };
   }
 
   toGroupDetails(group: DB_GroupDetails, currentUserId: string): GroupDetails {
@@ -90,15 +136,25 @@ export class GroupsTransformerService {
       description: group.description,
       createdAt: group.createdAt,
       userRole: userRole,
+
+      // Summary fields, derived here so details stays a superset of summary
+      memberCount: groupMembers.length,
+      vehicleCount: group.vehicles.length,
+      memberPreview: groupMembers
+        .slice(0, GROUP_MEMBER_PREVIEW_LIMIT)
+        .map(({ user }) => ({
+          id: user.id,
+          name: user.name,
+          image: user.image,
+        })),
+
       members: groupMembers,
       rules: {
         membersCanAddVehicles: group.membersCanAddVehicles,
       },
       vehicles: group.vehicles.map((v) => ({
         addedAt: v.addedAt,
-        isCurrentUserOwner: v.vehicle.owner.id === currentUserId,
-        data: this.vehicleTransformer.toBasicVehicle(v.vehicle),
-        owner: v.vehicle.owner,
+        vehicle: this.vehicleTransformer.toVehicle(v.vehicle),
       })),
 
       invites: userCanManageGroup ? groupInvites : undefined,
@@ -106,6 +162,10 @@ export class GroupsTransformerService {
   }
 }
 
+export type DB_GroupSummary = Prisma.GroupGetPayload<{
+  select: ReturnType<GroupsTransformerService["DBSelect_GroupSummary"]>;
+}>;
+
 export type DB_GroupDetails = Prisma.GroupGetPayload<{
-  include: ReturnType<GroupsTransformerService["DB_GroupDetails_Include"]>;
+  include: ReturnType<GroupsTransformerService["DBInclude_GroupDetails"]>;
 }>;

@@ -8,7 +8,7 @@ import DropdownMenuLabel from "../../ui/dropdown-menu/DropdownMenuLabel.vue";
 import DropdownMenuSeparator from "../../ui/dropdown-menu/DropdownMenuSeparator.vue";
 import DropdownMenuTrigger from "../../ui/dropdown-menu/DropdownMenuTrigger.vue";
 import { useAuth } from "@/lib/authClient.ts";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
+import { useUser } from "@/lib/queries/user/user-queries";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { ref } from "vue";
@@ -17,7 +17,7 @@ import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const isMobile = useIsMobile();
-const { user } = useCurrentUser();
+const { data: user } = useUser();
 const modalStore = useModalStore();
 
 const auth = useAuth();
@@ -28,7 +28,12 @@ const isOpen = ref(false);
 <template>
   <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
     <DropdownMenuTrigger asChild>
-      <UButton class="h-fit w-full py-2" color="neutral" variant="ghost" :trailing-icon="AppIcons.dotsVertical">
+      <UButton
+        class="h-fit w-full py-2"
+        color="neutral"
+        variant="ghost"
+        :trailing-icon="AppIcons.dotsVertical"
+      >
         <UserAvatar :name="user?.name" :image="user?.image" />
 
         <div class="grid flex-1 text-left text-sm leading-tight">
@@ -56,7 +61,7 @@ const isOpen = ref(false);
           <Icon name="lightMode" class="size-4.5" />
           Theme
 
-          <ThemeSelectionGroup class="ml-auto" />
+          <ThemeSelectionGroup variant="small" class="ml-auto" />
         </div>
 
         <DropdownMenuItem @click="modalStore.onOpen('my-plan')">

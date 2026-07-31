@@ -9,15 +9,25 @@ import DialogDescription from "@/components/ui/dialog/DialogDescription.vue";
 import DialogHeader from "@/components/ui/dialog/DialogHeader.vue";
 import DialogTitle from "@/components/ui/dialog/DialogTitle.vue";
 import DialogFooter from "@/components/ui/dialog/DialogFooter.vue";
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import Separator from "@/components/ui/separator/Separator.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Icon from "@/components/icons/Icon.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
-import { userNotificationMarkAsRead } from "@/lib/queries/notifications/notification-mutations";
-import { useGroupAddVehicles, useGroupInviteAccept, useGroupInviteDeny } from "@/lib/queries/groups/group-mutations";
+import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
+import { useNotificationMarkAsRead } from "@/lib/queries/notifications/notification-mutations";
+import {
+  useGroupAddVehicles,
+  useGroupInviteAccept,
+  useGroupInviteDeny,
+} from "@/lib/queries/groups/group-mutations";
 import type { Notification } from "@repo/validation";
 import { useForm } from "vee-validate";
 import { array, cuid, object } from "zod";
@@ -41,13 +51,13 @@ const { mutateAsync: acceptInvite, isPending: isAccepting } = useGroupInviteAcce
 const { mutateAsync: denyInvite, isPending: isDenying } = useGroupInviteDeny();
 const { mutateAsync: addVehiclesToGroup, isPending: isAddingVehicles } = useGroupAddVehicles();
 
-const { mutate: markAsRead } = userNotificationMarkAsRead();
-const { usersOwnVehicles } = useCurrentUser();
+const { mutate: markAsRead } = useNotificationMarkAsRead();
+const { ownedVehicles } = useVehicleAccess();
 
 type Stage = "invite" | "vehicles";
 const stage = ref<Stage>("invite");
 
-const hasOwnVehicles = computed(() => usersOwnVehicles.value && usersOwnVehicles.value.length > 0);
+const hasOwnVehicles = computed(() => ownedVehicles.value && ownedVehicles.value.length > 0);
 const isBusy = computed(() => isAccepting.value || isDenying.value);
 
 // Track whether the invite was accepted so we can mark it read on close
@@ -177,11 +187,14 @@ watch(
               <div class="flex flex-col gap-2">
                 <div class="flex items-start justify-between gap-3">
                   <h2 class="min-w-0 truncate">{{ notification.metadata.groupName }}</h2>
-                  <Badge class="bg-primary/15 text-primary shrink-0 rounded-md text-xs font-medium">
+                  <Badge class="bg-primary/15 text-brand shrink-0 rounded-md text-xs font-medium">
                     {{ roleLabel }}
                   </Badge>
                 </div>
-                <p v-if="notification.metadata.groupDescription" class="text-muted-foreground text-sm leading-relaxed">
+                <p
+                  v-if="notification.metadata.groupDescription"
+                  class="text-muted-foreground text-sm leading-relaxed"
+                >
                   {{ notification.metadata.groupDescription }}
                 </p>
               </div>
@@ -212,7 +225,9 @@ watch(
 
               <p class="text-muted-foreground text-xs">
                 Invited by
-                <span class="text-foreground font-medium">{{ notification.metadata.sender.name }}</span>
+                <span class="text-foreground font-medium">{{
+                  notification.metadata.sender.name
+                }}</span>
               </p>
             </div>
 
@@ -232,11 +247,16 @@ watch(
           <div v-else key="vehicles" class="flex flex-col gap-5">
             <DialogHeader>
               <div class="flex items-center gap-2">
-                <div class="bg-success flex size-6 shrink-0 items-center justify-center rounded-full">
+                <div
+                  class="bg-success flex size-6 shrink-0 items-center justify-center rounded-full"
+                >
                   <Icon name="check" class="text-status-fg size-3.5" />
                 </div>
                 <span class="text-muted-foreground text-sm">
-                  Joined <span class="text-foreground font-medium">{{ notification.metadata.groupName }}</span>
+                  Joined
+                  <span class="text-foreground font-medium">{{
+                    notification.metadata.groupName
+                  }}</span>
                 </span>
               </div>
               <DialogTitle class="mt-1">Bring your vehicles</DialogTitle>
@@ -251,28 +271,30 @@ watch(
               aria-label="Your vehicles"
             >
               <li
-                v-for="{ vehicleData } in usersOwnVehicles"
-                :key="vehicleData.id"
+                v-for="vehicle in ownedVehicles"
+                :key="vehicle.id"
                 role="option"
-                :aria-selected="values.vehicleIds?.includes(vehicleData.id)"
+                :aria-selected="values.vehicleIds?.includes(vehicle.id)"
                 tabindex="0"
-                @click="toggleVehicle(vehicleData.id)"
-                @keydown.enter.prevent="toggleVehicle(vehicleData.id)"
-                @keydown.space.prevent="toggleVehicle(vehicleData.id)"
+                @click="toggleVehicle(vehicle.id)"
+                @keydown.enter.prevent="toggleVehicle(vehicle.id)"
+                @keydown.space.prevent="toggleVehicle(vehicle.id)"
                 :class="
                   cn(
                     'listHover flex cursor-pointer items-center gap-3 rounded-lg border p-2',
-                    values.vehicleIds?.includes(vehicleData.id) ? 'border-primary bg-primary/5' : 'border-border',
+                    values.vehicleIds?.includes(vehicle.id)
+                      ? 'border-primary bg-primary/5'
+                      : 'border-border',
                   )
                 "
               >
                 <Checkbox
-                  :model-value="values.vehicleIds?.includes(vehicleData.id)"
+                  :model-value="values.vehicleIds?.includes(vehicle.id)"
                   class="pointer-events-none ml-1 shrink-0"
                   tabindex="-1"
                   aria-hidden="true"
                 />
-                <VehicleItem :vehicle="vehicleData" variant="small" />
+                <VehicleItem :vehicle="vehicle" variant="small" />
               </li>
             </ul>
 
@@ -305,7 +327,9 @@ watch(
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex flex-col gap-1">
                     <DrawerTitle>Group Invitation</DrawerTitle>
-                    <DrawerDescription class="text-left"> You've been invited to join a group </DrawerDescription>
+                    <DrawerDescription class="text-left">
+                      You've been invited to join a group
+                    </DrawerDescription>
                   </div>
                   <Button variant="ghost" size="icon-sm" class="shrink-0" @click="handleClose">
                     <Icon name="close" class="size-4" />
@@ -319,7 +343,9 @@ watch(
                   <div class="flex flex-col gap-2">
                     <div class="flex items-start justify-between gap-3">
                       <h2 class="min-w-0 truncate">{{ notification.metadata.groupName }}</h2>
-                      <Badge class="bg-primary/15 text-primary shrink-0 rounded-md text-xs font-medium">
+                      <Badge
+                        class="bg-primary/15 text-brand shrink-0 rounded-md text-xs font-medium"
+                      >
                         {{ roleLabel }}
                       </Badge>
                     </div>
@@ -357,7 +383,9 @@ watch(
 
                   <p class="text-muted-foreground text-sm">
                     Invited by
-                    <span class="text-foreground font-medium">{{ notification.metadata.sender.name }}</span>
+                    <span class="text-foreground font-medium">{{
+                      notification.metadata.sender.name
+                    }}</span>
                   </p>
                 </div>
               </div>
@@ -381,16 +409,22 @@ watch(
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex flex-col gap-1">
                     <div class="flex items-center gap-2">
-                      <div class="bg-success flex size-5 shrink-0 items-center justify-center rounded-full">
+                      <div
+                        class="bg-success flex size-5 shrink-0 items-center justify-center rounded-full"
+                      >
                         <Icon name="check" class="text-status-fg size-3" />
                       </div>
                       <span class="text-muted-foreground text-xs">
-                        Joined <span class="text-foreground font-medium">{{ notification.metadata.groupName }}</span>
+                        Joined
+                        <span class="text-foreground font-medium">{{
+                          notification.metadata.groupName
+                        }}</span>
                       </span>
                     </div>
                     <DrawerTitle>Bring your vehicles</DrawerTitle>
                     <DrawerDescription class="text-left text-xs">
-                      Select vehicles to share with the group. You can always add or remove them later.
+                      Select vehicles to share with the group. You can always add or remove them
+                      later.
                     </DrawerDescription>
                   </div>
                   <Button variant="ghost" size="icon-sm" class="shrink-0" @click="handleClose">
@@ -405,34 +439,40 @@ watch(
                 aria-label="Your vehicles"
               >
                 <li
-                  v-for="{ vehicleData } in usersOwnVehicles"
-                  :key="vehicleData.id"
+                  v-for="vehicle in ownedVehicles"
+                  :key="vehicle.id"
                   role="option"
-                  :aria-selected="values.vehicleIds?.includes(vehicleData.id)"
+                  :aria-selected="values.vehicleIds?.includes(vehicle.id)"
                   tabindex="0"
-                  @click="toggleVehicle(vehicleData.id)"
-                  @keydown.enter.prevent="toggleVehicle(vehicleData.id)"
-                  @keydown.space.prevent="toggleVehicle(vehicleData.id)"
+                  @click="toggleVehicle(vehicle.id)"
+                  @keydown.enter.prevent="toggleVehicle(vehicle.id)"
+                  @keydown.space.prevent="toggleVehicle(vehicle.id)"
                   :class="
                     cn(
                       'listHover flex cursor-pointer items-center gap-3 rounded-lg border p-2',
-                      values.vehicleIds?.includes(vehicleData.id) ? 'border-primary bg-primary/5' : 'border-border',
+                      values.vehicleIds?.includes(vehicle.id)
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border',
                     )
                   "
                 >
                   <Checkbox
-                    :model-value="values.vehicleIds?.includes(vehicleData.id)"
+                    :model-value="values.vehicleIds?.includes(vehicle.id)"
                     class="pointer-events-none ml-1 shrink-0"
                     tabindex="-1"
                     aria-hidden="true"
                   />
-                  <VehicleItem :vehicle="vehicleData" variant="small" />
+                  <VehicleItem :vehicle="vehicle" variant="small" />
                 </li>
               </ul>
 
               <!-- Footer -->
               <div class="flex flex-col gap-2 px-4 pb-4">
-                <Button :disabled="selectedCount === 0 || isAddingVehicles" @click="submit()" class="w-full">
+                <Button
+                  :disabled="selectedCount === 0 || isAddingVehicles"
+                  @click="submit()"
+                  class="w-full"
+                >
                   <Spinner v-if="isAddingVehicles" class="size-4" />
                   <template v-if="isAddingVehicles">Adding&hellip;</template>
                   <template v-else-if="selectedCount > 0">

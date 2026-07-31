@@ -1,12 +1,12 @@
 import { UnitConversionService } from "../utils/unit-conversion.service";
 import { Injectable } from "@nestjs/common";
 import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
-import { Refill } from "prisma/generated/client";
+import type { Prisma } from "prisma/generated/client";
 import {
-  ConsumptionChartFilterValues,
+  ConsumptionChartFilterInput,
   ConsumptionChartValue,
-  RefillSchemaOutput,
-  TRefillForClient,
+  RefillOutput,
+  Refill,
 } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
@@ -32,8 +32,8 @@ export class RefillsService {
 
   async createRefill(
     userSession: UserSession,
-    refillDto: RefillSchemaOutput,
-  ): Promise<TRefillForClient> {
+    refillDto: RefillOutput,
+  ): Promise<Refill> {
     // 1. Check if the user has permission to create logs for the vehicle
     const vehicle = await this.authValidation.canCreateRecord(
       userSession.user.id,
@@ -169,8 +169,8 @@ export class RefillsService {
   async editRefill(
     userSession: UserSession,
     refillId: string,
-    refillDto: RefillSchemaOutput,
-  ): Promise<TRefillForClient> {
+    refillDto: RefillOutput,
+  ): Promise<Refill> {
     const existingRefill = await this.prisma.refill.findUnique({
       where: { id: refillId },
     });
@@ -286,7 +286,7 @@ export class RefillsService {
   async getRefillById(
     userSession: UserSession,
     refillId: string,
-  ): Promise<TRefillForClient> {
+  ): Promise<Refill> {
     const refill = await this.prisma.refill.findUnique({
       where: { id: refillId },
       include: this.refillTransformer.DB_refill_include(),
@@ -317,7 +317,7 @@ export class RefillsService {
   async getRefillsForChart(
     UserSession: UserSession,
     vehicleId: string,
-    filter: ConsumptionChartFilterValues,
+    filter: ConsumptionChartFilterInput,
   ): Promise<ConsumptionChartValue[]> {
     const vehicle = await this.authValidation.hasAccessToVehicle(
       UserSession.user.id,
@@ -333,7 +333,10 @@ export class RefillsService {
       },
     });
 
-    let refills: Pick<Refill, "date" | "validFuelVolume" | "validUnits">[];
+    let refills: Pick<
+      Prisma.RefillModel,
+      "date" | "validFuelVolume" | "validUnits"
+    >[];
     switch (filter.mode) {
       case "count": {
         const recentRefills = await this.prisma.refill.findMany({

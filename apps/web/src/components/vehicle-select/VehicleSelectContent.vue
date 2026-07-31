@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import type { TAccessibleVehicle } from "@repo/validation";
+import type { Vehicle } from "@repo/validation";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { Spinner } from "@/components/ui/spinner";
 
 const props = defineProps<{
-  vehicles: TAccessibleVehicle[] | undefined;
+  vehicles: Vehicle[] | undefined;
   isLoading: boolean;
   isError: boolean;
-  selectedVehicle: TAccessibleVehicle | undefined;
+  selectedVehicle: Vehicle | undefined;
 }>();
 
 const emit = defineEmits<{
@@ -36,20 +36,20 @@ const emit = defineEmits<{
   <ul v-else class="scrollbar-macos max-h-72 w-full space-y-2 overflow-y-auto">
     <li
       v-for="vehicle in vehicles"
-      v-bind:key="vehicle.vehicleData.id"
-      @click="emit('select', vehicle.vehicleData.id)"
+      v-bind:key="vehicle.id"
+      @click="emit('select', vehicle.id)"
       class="hover:bg-sidebar-accent flex cursor-pointer items-center justify-between rounded select-none"
     >
       <VehicleItem
         variant="small"
-        :is-active="vehicle.vehicleData.id === props.selectedVehicle?.vehicleData.id"
-        :key="vehicle.vehicleData.id"
-        :vehicle="vehicle.vehicleData"
+        :is-active="vehicle.id === props.selectedVehicle?.id"
+        :key="vehicle.id"
+        :vehicle="vehicle"
         class=""
       />
       <Icon
         name="check"
-        v-if="selectedVehicle?.vehicleData.id === vehicle.vehicleData.id"
+        v-if="selectedVehicle?.id === vehicle.id"
         class="text-muted-foreground mr-2"
       />
     </li>

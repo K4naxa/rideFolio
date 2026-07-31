@@ -41,7 +41,6 @@ import {
   KeyIcon,
   LayoutDashboard,
   LinkIcon,
-  ListCheck,
   LogOut,
   type LucideIcon,
   Mail,
@@ -70,9 +69,8 @@ import {
   ShieldCheckIcon,
   ShieldIcon,
   Ship,
-  ShoppingBasketIcon,
-  ShoppingCart,
   Sparkle,
+  SquareCheckBig,
   StickyNote,
   Sun,
   ToolCaseIcon,
@@ -125,7 +123,6 @@ type IconName =
   | "maintenance"
   | "notes"
   | "todo"
-  | "shoppingCart"
   | "user"
   | "users"
   | "userLock"
@@ -174,7 +171,6 @@ type IconName =
   | "database"
   | "help"
   | "timeline"
-  | "shopping"
   | "paperclip"
   | "location"
   | "receipt"
@@ -229,8 +225,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   maintenance: Wrench,
   consumption: GaugeIcon,
   notes: StickyNote,
-  todo: ListCheck,
-  shoppingCart: ShoppingCart,
+  todo: SquareCheckBig,
   user: User,
   users: Users,
   userLock: UserLock,
@@ -247,7 +242,6 @@ const iconMap: Record<IconName, LucideIcon> = {
   files: Files,
   mail: Mail,
   logout: LogOut,
-  shopping: ShoppingBasketIcon,
   cake: CakeSlice,
   plus: Plus,
   minus: Minus,
@@ -299,7 +293,9 @@ const iconMap: Record<IconName, LucideIcon> = {
 };
 
 const iconComponent = computed(() => iconMap[props.name]);
-const iconClass = computed(() => cn(iconSizes[props.size], "stroke-current text-current", props.class));
+const iconClass = computed(() =>
+  cn(iconSizes[props.size], "stroke-current text-current", props.class),
+);
 
 const tooltipOpen = ref(false);
 

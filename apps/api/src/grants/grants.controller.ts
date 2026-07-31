@@ -4,7 +4,7 @@ import { ZodValidationPipe } from "../pipes/zod-validation.pipe";
 import z from "zod";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
-import { ClientUserGrant, ClientUserGrants } from "@repo/validation";
+import { UserGrant } from "@repo/validation";
 import { Throttle } from "@nestjs/throttler";
 
 @Controller("grants")
@@ -16,14 +16,12 @@ export class GrantsController {
   async validateRedemptionCode(
     @Session() session: UserSession,
     @Param("code", new ZodValidationPipe(z.string())) code: string,
-  ): Promise<ClientUserGrant> {
+  ): Promise<UserGrant> {
     return this.grantsService.validateRedemptionCode(code, session);
   }
 
   @Get("my-grants")
-  async getUserGrants(
-    @Session() session: UserSession,
-  ): Promise<ClientUserGrants> {
+  async getUserGrants(@Session() session: UserSession): Promise<UserGrant[]> {
     return await this.grantsService.getUserGrants(session.user.id);
   }
 }

@@ -7,15 +7,18 @@ import { createRefill } from "./helpers/refill";
  * timeline items can be targeted unambiguously.
  */
 
-/** Opens the refill creation modal from the sidebar's "Add activity" popover. */
+/** Opens the refill creation modal from the sidebar's "new activity" popover. */
 async function openCreateRefillModal(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "Add activity" }).click();
+  await page.getByRole("button", { name: "New activity" }).first().click();
   await page.locator('[data-cy="create-refill-button"]').click();
   await expect(page.getByText("New Refill")).toBeVisible();
 }
 
 /** Opens the refill details dialog by clicking its timeline entry. */
-async function openRefillDetailsFromTimeline(page: import("@playwright/test").Page, uniqueNotes: string) {
+async function openRefillDetailsFromTimeline(
+  page: import("@playwright/test").Page,
+  uniqueNotes: string,
+) {
   await page.goto("/timeline");
   await page.getByText(uniqueNotes).click();
   const detailsDialog = page.getByRole("dialog", { name: "Fuel refill" });
@@ -162,13 +165,16 @@ test.describe("Delete refill", () => {
     // Confirmation dialog shows what is being deleted
     const deleteDialog = page.getByRole("dialog", { name: "Delete Refill" });
     await expect(deleteDialog).toBeVisible();
-    await expect(deleteDialog.getByText("Are you sure you want to delete this refill?")).toBeVisible();
+    await expect(
+      deleteDialog.getByText("Are you sure you want to delete this refill?"),
+    ).toBeVisible();
     await expect(deleteDialog.getByText("20,000")).toBeVisible();
 
     // Wait on the DELETE response instead of the success toast — the toast
     // auto-dismisses and can expire before assertions run on slow CI runners.
     const deleteResponsePromise = page.waitForResponse(
-      (response) => response.url().includes("/api/refills/") && response.request().method() === "DELETE",
+      (response) =>
+        response.url().includes("/api/refills/") && response.request().method() === "DELETE",
     );
     await deleteDialog.getByRole("button", { name: "Delete refill" }).click();
     const deleteResponse = await deleteResponsePromise;

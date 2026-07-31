@@ -1,19 +1,322 @@
-@import "@fontsource/roboto/400.css";
-@import "@fontsource/roboto/500.css";
-@import "@fontsource/roboto/600.css";
-@import "@fontsource/roboto/700.css";
+/* ==========================================================================
+   Ridefolio — main.css
+
+   Section map:
+     1. Imports & fonts
+     2. Design ramps            — bone / ash / sage / clay / olive
+     3. Nuxt UI semantic tokens — the single source of truth
+     4. Sizing, radii, motion
+     5. LEGACY compat layer     — DEPRECATED, aliases only. See notes.
+     6. LEGACY activity colors  — DEPRECATED, intentionally retained.
+     7. Base styles
+     8. Component classes
+     9. Utilities
+
+   Rule going forward: new code uses Nuxt UI tokens
+   (bg-default / bg-elevated / bg-accented / text-default / text-muted /
+   text-dimmed / border-default / text-primary). Sections 5 and 6 exist only
+   to keep the ~570 legacy class usages alive during the migration.
+   ========================================================================== */
+
+/* ── 1. Imports & fonts ──────────────────────────────────────────────────── */
 
 @import "tailwindcss";
 @import "@nuxt/ui";
-
 @import "tw-animate-css";
+
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Tailwind's type scale bottoms out at --text-xs (12px), but the design's
+     mono micro-labels sit at 9–10px. This extends the scale downward so those
+     can use a named size (text-2xs) instead of a text-[10px] escape hatch. */
+  --text-2xs: 0.625rem; /* 10px */
+}
+
+/* ── 2. Design ramps ─────────────────────────────────────────────────────────
+   Values lifted from the Claude Design canvases. `static` so Nuxt UI can
+   resolve them at build time for its color aliases (see vite.config.ts).
+   ────────────────────────────────────────────────────────────────────────── */
+
+@theme static {
+  /* Brand — "bone". Dark mode reads 300, light mode reads 600/700. */
+  --color-bone-50: #faf9f3;
+  --color-bone-100: #f4f2e8;
+  --color-bone-200: #e9e5d2;
+  --color-bone-300: #d7d1b0; /* dark primary — design swatch */
+  --color-bone-400: #c2bb93;
+  --color-bone-500: #a8a075;
+  --color-bone-600: #8c8351; /* light primary fill — design */
+  --color-bone-700: #6e6535; /* light primary text — design */
+  --color-bone-800: #554e2a;
+  --color-bone-900: #3d3820;
+  --color-bone-950: #221f12;
+
+  /* Neutral — "ash". Every value below appears in the design. */
+  --color-ash-50: #f6f4ee; /* on-accent text */
+  --color-ash-100: #edeae1; /* light accented */
+  --color-ash-200: #e2ded2;
+  --color-ash-300: #c9c5bd;
+  --color-ash-400: #938d84; /* light text-dimmed */
+  --color-ash-500: #7e7972; /* light text-muted */
+  --color-ash-600: #5f5a53;
+  --color-ash-700: #45423e;
+  --color-ash-800: #2a2926; /* dark accented */
+  --color-ash-900: #201f1e; /* dark card / elevated */
+  --color-ash-925: #1a1918; /* dark floating panel — between page and card */
+  --color-ash-950: #11100f; /* dark page bg */
+
+  /* Success — "sage" (#8FA98B in the design) */
+  --color-sage-300: #bfcebc;
+  --color-sage-400: #a8bca4;
+  --color-sage-500: #8fa98b;
+  --color-sage-600: #74906f;
+  --color-sage-700: #5f7a5b;
+
+  /* Error — "clay" (#C08A6E in the design) */
+  --color-clay-300: #e0bda9;
+  --color-clay-400: #d0a28b;
+  --color-clay-500: #c08a6e;
+  --color-clay-600: #ab7154;
+  --color-clay-700: #9a5f42;
+
+  /* Warning / chart secondary — "olive" (#8E8969 in the design) */
+  --color-olive-300: #c4c0a4;
+  --color-olive-400: #a9a483;
+  --color-olive-500: #8e8969;
+  --color-olive-600: #767155;
+  --color-olive-700: #5e5a43;
+}
+
+/* ── 3. Nuxt UI semantic tokens ──────────────────────────────────────────────
+   Unlayered on purpose so these win over @theme defaults.
+
+   Note on light mode: the design is NOT "white page, gray cards" — it is
+   a warm off-white page (#F2F0EA) with pure white cards. So --ui-bg and
+   --ui-bg-elevated are deliberately inverted relative to Nuxt UI's default.
+
+   Light mode also uses two olives: #8C8351 for fills, #6E6535 for text
+   (3.8:1 vs 5.9:1 on white). Dark mode uses #D7D1B0 for both.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --ui-primary: var(--color-bone-600); /* #8C8351 — fills, borders, charts */
+  --ui-primary-text: var(--color-bone-700); /* #6E6535 — text, via text-brand */
+
+  --ui-bg: #f2f0ea; /* the design's paper */
+  --ui-bg-muted: var(--color-ash-100);
+  --ui-bg-elevated: #ffffff; /* cards */
+  --ui-bg-accented: var(--color-ash-100); /* hover / fills */
+  --ui-bg-panel: var(--ui-bg-elevated); /* floating surfaces — same white as cards */
+
+  --ui-text-highlighted: #171512;
+  --ui-text: #2a2723;
+  --ui-text-toned: #4a4640;
+  --ui-text-muted: #6b665f;
+  --ui-text-dimmed: #7e7972;
+
+  /* Borders are alpha in the design, never a solid hex. */
+  --ui-border: color-mix(in srgb, #11100f 12%, transparent);
+  --ui-border-muted: color-mix(in srgb, #11100f 9%, transparent);
+  --ui-border-accented: color-mix(in srgb, #11100f 20%, transparent);
+
+  --ui-radius: 0.5rem;
+  --ui-header-height: 3.5rem;
+
+  /* Nuxt UI parks this in @layer theme, so it has to be set unlayered like the
+     rest of this block to win. UContainer takes `max-w-wide` directly, but
+     other Nuxt UI components read this variable — keep the two in agreement. */
+  --ui-container: var(--container-wide);
+}
+
+.dark {
+  --ui-primary: var(--color-bone-300); /* the brand bone */
+  --ui-primary-text: var(--color-bone-300); /* dark does not split */
+
+  --ui-bg: var(--color-ash-950); /* #11100F page */
+  --ui-bg-muted: var(--color-ash-900);
+  --ui-bg-elevated: var(--color-ash-900); /* #201F1E cards */
+  --ui-bg-accented: var(--color-ash-800); /* #2A2926 hover */
+
+  /* Dark is the only mode where floating surfaces diverge from cards: Nuxt UI
+     collapses muted/elevated onto one value here, so overlays would either
+     disappear into the page (bg-default) or read as flat cards (bg-elevated).
+     #1A1918 is the design's own step between the two. */
+  --ui-bg-panel: var(--color-ash-925);
+
+  --ui-text-highlighted: #f4f2ed;
+  --ui-text: #dad7d1;
+  --ui-text-toned: #b4b0a9;
+  --ui-text-muted: #8b8783;
+  --ui-text-dimmed: #736f6a;
+
+  --ui-border: color-mix(in srgb, #ffffff 10%, transparent);
+  --ui-border-muted: color-mix(in srgb, #ffffff 7%, transparent);
+  --ui-border-accented: color-mix(in srgb, #ffffff 16%, transparent);
+}
+
+
+@theme {
+  --color-brand: var(--ui-primary-text);
+  --color-panel: var(--ui-bg-panel);
+}
+
+/* ── 4. Sizing, radii, motion ────────────────────────────────────────────────
+   Radii tightened to the design: chips 5px, cards/rows 10px, panels 12px,
+   large surfaces 18px.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  --radius: 0.5rem;
+  --radius-sm: 0.3125rem; /* 5px  — chips, swatches */
+  --radius-md: 0.5rem; /* 8px  — controls */
+  --radius-lg: 0.625rem; /* 10px — cards, list rows */
+  --radius-xl: 0.75rem; /* 12px — panels */
+  --radius-2xl: 1.125rem; /* 18px — large cards, sheets */
+
+  --transition-property-width: width;
+  --transition-property-height: height;
+  --transition-property-size: width, height;
+
+  --container-page: 80rem; /* 1280 — document pages */
+  --container-wide: 92.5rem; /* 1480 — data-dense default */
+  --container-prose: 66ch; /* the measure — inner cap only */
+}
+
+/* ── 5. LEGACY compat layer ──────────────────────────────────────────────────
+   DEPRECATED. These are the shadcn-era tokens. ~570 usages across 133 files
+   still depend on them, so they cannot be deleted yet — but every one is now
+   a thin alias over a --ui-* token, so they theme correctly and cost nothing.
+
+   Do not add new usages. Removed in the shadcn cleanup phase.
+
+   Also consumed by stores/theme.ts via getComputedStyle for ECharts:
+     --color-primary, --color-muted-foreground
+   (--color-background / --color-foreground / --color-muted / --color-accent
+    are read there too but currently unused by any chart.)
+   ────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Surfaces */
+  --color-background: var(--ui-bg);
+  --color-background-light: var(--ui-bg-elevated);
+  --color-card: var(--ui-bg-elevated);
+  --color-card-hover: var(--ui-bg-accented);
+  --color-popover: var(--ui-bg-elevated);
+  --color-popover-hover: var(--ui-bg-accented);
+  --color-muted: var(--ui-bg-muted);
+  --color-input: var(--ui-bg-elevated);
+
+  /* `bg-accent` is used as a subtle hover surface by the shadcn components
+     (dropdown item, skeleton, toggle) — a surface, not the brand color. */
+  --color-accent: var(--ui-bg-accented);
+  --color-accent-foreground: var(--ui-text-highlighted);
+
+  --color-secondary: var(--ui-bg-accented);
+  --color-secondary-foreground: var(--ui-text-highlighted);
+  --color-secondary-hover: var(--ui-bg-muted);
+
+  --color-sidebar-accent: var(--ui-bg-accented);
+  --color-sidebar-accent-foreground: var(--ui-text-highlighted);
+
+  --color-table-header-background: var(--ui-bg-elevated);
+  --color-table-header-foreground: var(--ui-text-muted);
+  --color-table-row-hover: var(--ui-bg-accented);
+
+  /* Text */
+  --color-foreground: var(--ui-text);
+  --color-card-foreground: var(--ui-text);
+  --color-popover-foreground: var(--ui-text);
+  --color-muted-foreground: var(--ui-text-muted);
+
+  /* Lines */
+  --color-border: var(--ui-border);
+  --color-ring: var(--color-primary);
+
+  /* Light primary is olive (#8C8351) → near-white text, per the design.
+     Dark primary is bone (#D7D1B0) → ink text. */
+  --color-primary-foreground: var(--color-ash-50);
+
+  /* Status — repointed at the design's sage / clay / olive.
+     status-fg is now ink, not white: white on #8FA98B is ~2.3:1 and fails
+     contrast, ink is ~8:1. */
+  --color-success: var(--color-sage-700);
+  --color-warning: var(--color-olive-600);
+  --color-destructive: var(--color-clay-700);
+  --color-status-fg: var(--color-ash-950);
+
+  /* Scrollbar */
+  --color-scrollbar-thumb: var(--color-ash-300);
+  --color-scrollbar-track: var(--ui-bg);
+}
+
+.dark {
+  --color-primary-foreground: var(--color-ash-950);
+
+  --color-success: var(--color-sage-500);
+  --color-warning: var(--color-olive-400);
+  --color-destructive: var(--color-clay-500);
+  --color-status-fg: var(--color-ash-950);
+
+  --color-scrollbar-thumb: var(--color-ash-700);
+  --color-scrollbar-track: var(--ui-bg);
+}
+
+/* Only two components still reference --surface-3 (VehicleItem, DrawerContent).
+   surface-0 / -1 / -2 are gone; the chart-1..5 tokens were dead and removed. */
+@theme {
+  --surface-3: var(--ui-bg-elevated);
+}
+
+/* ── 6. LEGACY activity colors ───────────────────────────────────────────────
+   DEPRECATED but intentionally retained.
+
+   The new design does not color-code log types — refill / maintenance /
+   notes / todo all render in neutral grays, distinguished by uppercase mono
+   labels and diagonal hatch patterns instead. These tokens are kept as-is so
+   nothing regresses while we decide how (or whether) to bring log-type
+   identity into the new theme.
+
+   Note: `refill` and `maintenance` are also registered as Nuxt UI color
+   aliases in vite.config.ts. Keep both in sync until this block is resolved.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Log — Refill */
+  --color-refill: var(--color-teal-600);
+
+  /* Log — Maintenance */
+  --color-maintenance: hsl(38, 85%, 48%);
+  --color-maintenance-foreground: hsl(0, 0%, 100%);
+
+  /* Log — Notes */
+  --color-notes: hsl(215, 18%, 44%);
+  --color-notes-foreground: hsl(210, 30%, 98%);
+
+  /* Log — Todo */
+  --color-todo: hsl(258, 75%, 60%);
+  --color-todo-foreground: hsl(252, 80%, 97%);
+}
+
+/* ── 7. Base styles ──────────────────────────────────────────────────────── */
 
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  /*  hide scroll bar on mobile */
   background-color: var(--ui-bg);
 
+  /* hide scrollbar on mobile */
   @apply scrollbar-none md:scrollbar-thin;
 }
 
@@ -22,332 +325,31 @@ body {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* !IMPORTANT: Fixes pixelation from downscaled images with object-cover */
+/* !IMPORTANT: fixes pixelation from downscaled images with object-cover */
 img {
   overflow-clip-margin: unset;
   transform: translate3d(0, 0, 1px);
 }
 
-/* Define the keyframe animations */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-/* Fade animations for <Transition name='fade'*/
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 200ms;
-  inset: 0;
-}
-
-.fade-leave-active {
-  position: absolute;
-  width: 100%;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-
-
-
-/* ── Part list transitions (TransitionGroup name="part-list") ── */
-
-.list-enter-active,
-.list-leave-active {
-  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
-}
-
-.list-leave-active {
-  position: absolute;
-  width: 100%;
-}
-
-.list-enter-from {
-  opacity: 0;
-  transform: translateY(20px);
-}
-
-.list-leave-to {
-  opacity: 0;
-}
-
-.list-move {
-  transition: transform 0.2s ease-out;
-}
-
-
-/* ── Expand/collapse for due options (TodoModal) ── */
-/* Uses the grid-template-rows 0fr→1fr trick + margin-top to absorb parent gap-4 */
-
-.due-options-enter-active {
-  transition:
-    grid-template-rows 300ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    margin-top 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.due-options-leave-active {
-  transition:
-    grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.due-options-enter-from,
-.due-options-leave-to {
-  grid-template-rows: 0fr;
-  opacity: 0;
-  margin-top: -1rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .due-options-enter-active,
-  .due-options-leave-active {
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Theme colors */
-@theme static {
-
-
-
-  /*--color-sand-50: hsl(0, 0%, 98%);*/
-  /*--color-sand-100: hsl(30, 0%, 96%);*/
-  /*--color-sand-200: hsl(30, 6%, 90%);*/
-  /*--color-sand-300: hsl(30, 6%, 83%);*/
-  /*--color-sand-400: hsl(30, 5%, 64%);*/
-  /*--color-sand-500: hsl(30, 5%, 45%);*/
-  /*--color-sand-600: hsl(30, 5%, 32%);*/
-  /*--color-sand-700: hsl(30, 10%, 24%);*/
-  /*--color-sand-800: hsl(30, 13%, 13%);*/
-  /*--color-sand-900: hsl(30, 24%, 7%);*/
-  /*--color-sand-950: hsl(30, 10%, 4%);*/
-
-
-  --color-sand-50: hsl(30 33.3% 98.8%);
-  --color-sand-100: hsl(32.3 30.2% 96.6%);
-  --color-sand-200: hsl(36.3 35.2% 90.8%);
-  --color-sand-300: hsl(36.4 19.8% 83.3%);
-  --color-sand-400: hsl(36.4 12.5% 64.1%);
-  --color-sand-500: hsl(36.5 9.8% 46.1%);
-  --color-sand-600: hsl(34.7 10.4% 35.9%);
-  --color-sand-700: hsl(38.6 10.6% 25.9%);
-  --color-sand-800: hsl(38.2 12.4% 17.5%);
-  --color-sand-900: hsl(34.3 15.6% 8.8%);
-  --color-sand-950: hsl(40 23.1% 2.5%);
-
-
-
-  --color-new-50: oklch(98.5% .001 50);
-  --color-new-100: oklch(97% .001 50);
-  --color-new-200: oklch(92.2% .003 24);
-  --color-new-300: oklch(87% .005 28);
-  --color-new-400: oklch(70.8% .01 28);
-  --color-new-500: oklch(55.6% .007 36);
-  --color-new-600: oklch(43.9% .005 35);
-  --color-new-700: oklch(37.1% .005 33);
-  --color-new-800: oklch(26.9% 0.003 17);
-  --color-new-900: oklch(20.5% 0.003 28);
-  --color-new-950: oklch(14.5% 0.004 25);
-
-
-  --color-stone-50: oklch(98.5% 0.001 106.423);
-  --color-stone-100: oklch(97% 0.001 106.424);
-  --color-stone-200: oklch(92.3% 0.003 48.717);
-  --color-stone-300: oklch(86.9% 0.005 56.366);
-  --color-stone-400: oklch(70.9% 0.01 56.259);
-  --color-stone-500: oklch(55.3% 0.013 58.071);
-  --color-stone-600: oklch(44.4% 0.011 73.639);
-  --color-stone-700: oklch(37.4% 0.01 67.558);
-  --color-stone-800: oklch(26.8% 0.007 34.298);
-  --color-stone-900: oklch(21.6% 0.006 56.043);
-  --color-stone-950: oklch(14.7% 0.004 49.25);
-
-
-  --color-primary: hsl(38, 72%, 50%);
-  --color-primary-foreground: hsl(40, 8%, 98%);
-
-}
-
-
-:root{
-  --ui-header-height: 3.5rem;
-
-}
-/* Custom colors */
-@theme {
-  /* Sizing & Spacing */
-  --radius: 0.5rem; /* Base radius for buttons, inputs, etc. */
-  --radius-sm: 0.375rem; /* Smaller radius for buttons, badges */
-  --radius-md: 0.6rem;
-  --radius-lg: 0.75rem; /* Larger radius for containers, modals */
-  /* Fonts (Recommended: Add Inter from Google Fonts) */
-  --font-roboto: "Roboto", sans-serif;
-
-
-
-
-
-
-}
-
-
-/* Light theme colors */
-@custom-variant dark (&:is(.dark *));
-@theme {
-  --animate-spinner-dash: spinner-dash 2s ease-in-out infinite;
-
-  --surface-0: var(--ui-bg); /* page background — warm gray, 95% */
-  --surface-1: var(--ui-bg); /* cards, panels — bright warm white, 99% */
-
-  --surface-2: color-mix(in oklab, var(--ui-bg-elevated) 50%, transparent);
-  --surface-3: var(--ui-bg-elevated); /* borders, tooltips — 87% */
-  /* Foreground always reads off its surface number */
-
-
-  /* Backgrounds */
-  --color-background: var(--surface-0);
-  --color-background-light: var(--color-sand-50);
-
-  --color-card: var(--surface-1);
-  --color-muted: var(--ui-bg-muted);
-  --color-popover: var(--surface-1);
-
-  /* Hover */
-  --color-card-hover: var(--surface-2);
-  --color-popover-hover: var(--surface-2);
-
-
-  /* Texts */
-  --color-foreground: var(--ui-text);
-  --color-card-foreground: var(--ui-text);
-  --color-popover-foreground: var(--ui-text);
-  --color-muted-foreground: var(--ui-text-muted);
-
-
-  /* App Colors */
-
-  --color-accent: hsl(30, 65%, 42%) ;
-  --color-accent-foreground: hsl(39, 10%, 98%);
-
-  --color-secondary: hsl(45, 8%, 90%);
-  --color-secondary-foreground: hsl(40, 14%, 5%);
-  --color-secondary-hover: hsl(45, 8%, 80%);
-
-  /* Lines */
-  --color-border: var(--ui-border);
-  --color-input: var(--surface-2);
-  --color-ring: var(--color-primary);
-  --color-sidebar-accent: var(--surface-2);
-  --color-sidebar-accent-foreground: var(--ui-text);
-
-  /* Tables */
-  --color-table-header-background: var(--surface-2);
-  --color-table-header-foreground: var(--ui-text);
-  --color-table-row-hover: var(--surface-2);
-
-
-  /* ── Status ──────────────────────────────── */
-  --color-success: hsl(142, 60%, 38%);
-  --color-warning: hsl(43, 90%, 48%);
-  --color-destructive: hsl(0, 68%, 50%);
-  --color-status-fg: hsl(0, 0%, 99%); /* one fg for all status colors */
-  /* ── Charts ──────────────────────────────── */
-  --chart-1: hsl(33, 90%, 50%);
-  --chart-2: hsl(142, 60%, 42%);
-  --chart-3: hsl(220, 75%, 58%);
-  --chart-4: hsl(262, 65%, 60%);
-  --chart-5: hsl(0, 72%, 58%);
-
-  /* Scrollbar */
-  --color-scrollbar-thumb: var(--color-sand-300);
-  --color-scrollbar-track: var(--surface-0);
-
-  /* Log - Refill */
-  --color-refill: var(--color-teal-600);
-  /* Log - Maintenance */
-  --color-maintenance: hsl(38, 85%, 48%);
-  --color-maintenance-foreground: hsl(0, 0%, 100%);
-  /* Log - Notes */
-  --color-notes: hsl(215, 18%, 44%);
-  --color-notes-foreground: hsl(210, 30%, 98%);
-  /* Log - Todo */
-  --color-todo: hsl(258, 75%, 60%);
-  --color-todo-foreground: hsl(252, 80%, 97%);
-  --transition-property-width: width;
-  --transition-property-height: height;
-  --transition-property-size: width, height;
-}
-
-/*
-  ==========================================================================
-   4. BASE STYLES & REUSABLE COMPONENTS (@layer)
-  ==========================================================================
-*/
-
 @layer base {
   h1 {
-    @apply text-xl lg:text-2xl  font-semibold;
+    @apply text-2xl font-semibold tracking-tight lg:text-3xl;
   }
 
   h2 {
-    @apply text-base font-medium md:text-lg;
+    @apply text-lg font-semibold tracking-tight md:text-xl;
   }
 
   h3 {
-    @apply  text-base font-medium;
+    @apply text-base font-semibold tracking-normal;
   }
 
   h4 {
-    @apply  text-sm leading-tight font-medium;
-  }
-
-  .dark {
-
-
-
-    /* ── Status ──────────────────────────────── */
-    --color-success: hsl(142, 65%, 48%);
-    --color-warning: hsl(48, 96%, 55%);
-    --color-destructive: hsl(0, 72%, 58%);
-    --color-status-fg: hsl(0, 0%, 98%); /* one fg for all status colors */
-
-    --color-input: var(--surface-2);
-
-
-    /* ── Charts ──────────────────────────────── */
-    --chart-1: hsl(33, 95%, 58%);
-    --chart-2: hsl(142, 65%, 52%);
-    --chart-3: hsl(220, 80%, 68%);
-    --chart-4: hsl(262, 75%, 70%);
-    --chart-5: hsl(0, 78%, 67%);
-
-    /* Scrollbar */
-    --color-scrollbar-thumb: var(--color-sand-600);
-    --color-scrollbar-track: var(--color-sand-950);
+    @apply text-sm leading-tight font-medium;
   }
 
   body {
-    @apply text-foreground bg-background font-normal antialiased;
-    font-family: var(--font-roboto), serif;
+    @apply text-foreground bg-background font-sans font-normal antialiased;
   }
 
   * {
@@ -365,41 +367,18 @@ img {
   }
 }
 
-@utility safe-top {
+/* ── 8. Component classes ────────────────────────────────────────────────────
+   DEPRECATED — superseded by AppCard / AppListRow and Nuxt UI form controls.
+   Retained until those components land.
+   ────────────────────────────────────────────────────────────────────────── */
 
-padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
-
-}
-
-@utility bottom-safe-area {
-  padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
-
-  @media (min-width: 640px) {
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), 1.5rem);
-  }
-}
-
-@utility sidebar-active-item {
-  @apply bg-(--surface-2) text-foreground;
-
-  & svg {
-    @apply text-primary;
-  }
-}
 @layer components {
-
-
   .card {
-    @apply bg-card text-card-foreground rounded shadow-xs border dark:border-transparent;
+    @apply bg-card text-card-foreground rounded-lg border shadow-xs dark:border-transparent;
   }
 
   .cardHover {
-    @apply hover:bg-card-hover ;
-  }
-
-
-  .iconBackground {
-    @apply from-background bg-linear-to-t to-transparent dark:to-transparent;
+    @apply hover:bg-card-hover;
   }
 
   .cardBackground {
@@ -410,19 +389,23 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
     @apply from-primary/10 to-primary/0 bg-linear-to-b backdrop-blur-md;
   }
 
+  .iconBackground {
+    @apply from-background bg-linear-to-t to-transparent dark:to-transparent;
+  }
+
   .hover-bg-override:hover {
     background-image: none !important;
   }
 
   .inputField {
-    @apply file:text-foreground  placeholder:text-muted-foreground selection:bg-primary  selection:text-primary-foreground bg-input
+    @apply file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground bg-input
     focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive
-    flex h-12! w-full min-w-0 appearance-none rounded  px-3 py-2 text-base  transition-[color] outline-none file:inline-flex file:h-7 file:border-0
-    file:bg-transparent file:text-sm border-border file:font-medium focus-visible:ring-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
+    border-border flex h-12! w-full min-w-0 appearance-none rounded-md px-3 py-2 text-base transition-[color] outline-none file:inline-flex file:h-7
+    file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input {
-    @apply bg-input rounded px-3 py-2 h-12 w-full appearance-none text-base
+    @apply bg-input h-12 w-full appearance-none rounded-md px-3 py-2 text-base;
   }
 
   .inputMinimal {
@@ -430,21 +413,109 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
     aria-invalid:ring-destructive/20 flex h-10 w-full min-w-0 appearance-none border-b py-2 text-base outline-none focus:ring-0 focus-visible:ring-0
     disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
   }
+}
+
+/* ── 9. Utilities ────────────────────────────────────────────────────────── */
+
+/* Typography helpers matching the design's mono label / data treatment */
+
+/* The design's micro label — the single most repeated style in the canvases.
+   Canvas value is 9px/0.12em; snapped to the nearest scale steps (text-2xs is
+   the 10px step added in §1, tracking-widest is 0.1em). */
+@utility mono-label {
+  @apply text-dimmed font-mono text-2xs leading-none font-medium tracking-widest uppercase;
+}
+
+@utility mono-data {
+  @apply text-highlighted font-mono font-medium tabular-nums;
+}
+
+@utility row-divider {
+  @apply border-muted border-t;
+}
+
+/* Same hairline as row-divider, drawn as an overlay line instead of a border.
+   A row that carries its own rounded hover surface can't use a real border —
+   the border follows the radius and the divider curves in at both ends. Being
+   a pseudo-element it also skips itself on the first row, so call sites don't
+   need the `first:border-t-0` companion. */
+@utility row-divider-inset {
+  position: relative;
+
+  &:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 1px;
+    background-color: var(--ui-border-muted);
+  }
+}
+
+/* The design's diagonal hatch — used as log-type thumbnails and swatches in
+   place of per-type colours. Drives AppPatternSwatch, but usable directly on
+   any empty/placeholder surface that wants texture rather than a flat fill.
+
+   The two stops are theme tokens, not the design's literal #2C2B28/#232220, so
+   the same texture reads correctly on the white light-mode card. Override
+   --hatch-angle / --hatch-fg / --hatch-bg inline for a variant. */
+@utility hatch-surface {
+  --hatch-angle: 115deg;
+  --hatch-bg: var(--ui-bg);
+  --hatch-fg: var(--ui-bg-muted);
+
+  --hatch-size: 5px;
+
+  background-image: repeating-linear-gradient(
+    var(--hatch-angle),
+    var(--hatch-fg) 0 var(--hatch-size),
+    var(--hatch-bg) var(--hatch-size) calc(var(--hatch-size) * 2)
+  );
+
+  @container (min-width: 720px) {
+    --hatch-size: 13px;
+  }
+
 
 }
 
-/*
-  ---break---
-*/
+/* The hero photo's scrim — the veil that keeps a vehicle's identity legible
+   over an arbitrary user photograph.
+ */
+@utility hero-scrim {
+  background-image: linear-gradient(
+    180deg,
+    transparent 50%,
+    color-mix(in srgb, var(--ui-bg) 3%, transparent) 58%,
+    color-mix(in srgb, var(--ui-bg) 10%, transparent) 66%,
+    color-mix(in srgb, var(--ui-bg) 22%, transparent) 74%,
+    color-mix(in srgb, var(--ui-bg) 36%, transparent) 81%,
+    color-mix(in srgb, var(--ui-bg) 55%, transparent) 88%,
+    color-mix(in srgb, var(--ui-bg) 75%, transparent) 94%,
+    var(--ui-bg) 100%
+  );
+}
 
+
+@utility hero-text-glow {
+  text-shadow:
+    0 1px 4px color-mix(in srgb, var(--ui-bg) 35%, transparent),
+    0 2px 12px color-mix(in srgb, var(--ui-bg) 30%, transparent),
+    0 2px 24px color-mix(in srgb, var(--ui-bg) 20%, transparent),
+    0 3px 40px color-mix(in srgb, var(--ui-bg) 16%, transparent);
+}
+
+
+
+/* Layout */
 
 @utility mainContentPadding {
-  @apply px-4 sm:px-6 lg:px-8;
+  @apply px-4 sm:px-6 lg:px-6;
 }
 
 /* Bleeds an element to full viewport width inside a mainContentPadding container */
 @utility mobileOffScreenScroll {
-  @apply -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8;
+  @apply -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-6 lg:px-6;
 }
 
 @utility listHover {
@@ -453,9 +524,78 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
   transition-duration: 75ms;
 }
 
+@utility sidebar-active-item {
+  @apply bg-accented text-highlighted;
+
+  & svg {
+    @apply text-primary;
+  }
+}
+
+@utility beforeDot {
+  &::before {
+    content: "•";
+    display: inline-block;
+    margin-right: 0.5rem;
+    margin-left: 0.5rem;
+    color: var(--ui-text-muted);
+  }
+}
+
+@utility afterDot {
+  &::after {
+    content: "•";
+    display: inline-block;
+    margin-right: 0.5rem;
+    margin-left: 0.5rem;
+    color: var(--ui-text-muted);
+  }
+}
+
+/* Safe area */
+
+@utility safe-top {
+  padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
+}
+
+@utility bottom-safe-area {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
+
+
+}
+
+@utility drawer-max-h {
+  max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
+}
+
+/* Spacing scales */
+
+@layer utilities {
+  /* Main window gaps */
+  .gaps-lg {
+    @apply gap-10 md:gap-12 lg:gap-12 xl:gap-14;
+  }
+
+  .p-lg {
+    @apply p-10 md:p-12 lg:p-12 xl:p-14;
+  }
+
+  .gaps-md {
+    @apply gap-6;
+  }
+
+  /* Inside-section gaps */
+  .gaps-sm {
+    @apply gap-3 md:gap-4;
+  }
+}
+
+/* ── Scrollbars ──────────────────────────────────────────────────────────── */
+
 @utility scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--color-scrollbar-thumb) var(--ui-bg);
+
   &::-webkit-scrollbar {
     width: 7px;
     height: 7px;
@@ -487,6 +627,7 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
 @utility scrollbar-hover {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+
   &::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -520,15 +661,17 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
     &::-webkit-scrollbar-thumb {
       background: var(--color-scrollbar-thumb);
     }
-
   }
-} /* ===== Gutter Stable (Prevents Layout Shift) ===== */
+}
+
+/* Prevents layout shift */
 @utility scrollbar-gutter-stable {
   scrollbar-gutter: stable;
 }
 
 @utility scrollbar-none {
   scrollbar-width: none;
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -537,6 +680,7 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
 @utility scrollbar-macos {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+
   &::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -574,39 +718,6 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
   }
 }
 
-@utility beforeDot {
-  &::before {
-    content: "•";
-    display: inline-block;
-    margin-right: 0.5rem;
-    margin-left: 0.5rem;
-    color: var(--color-muted-foreground);
-  }
-}
-
-@layer utilities {
-  /* Used for main window gaps */
-  .gaps-lg {
-    @apply gap-10 md:gap-12 lg:gap-12 xl:gap-14;
-  }
-
-  .p-lg {
-    @apply p-10 md:p-12 lg:p-12 xl:p-14;
-  }
-
-
-  .gaps-md {
-    @apply gap-6;
-  }
-
-  /* inside section gaps */
-  .gaps-sm {
-    @apply gap-3 md:gap-4;
-  }
-
-}
-
-/*  */
 @layer utilities {
   .scrollArea::-webkit-scrollbar {
     -ms-overflow-style: auto;
@@ -626,6 +737,95 @@ padding-top: max(env(safe-area-inset-top, 0px), 0.5rem);
   }
 }
 
-@utility drawer-max-h {
-  max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
+/* ── Animations & transitions ────────────────────────────────────────────── */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* <Transition name="fade"> */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 200ms;
+  inset: 0;
+}
+
+.fade-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* Part list transitions — <TransitionGroup name="list"> */
+.list-enter-active,
+.list-leave-active {
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out;
+}
+
+.list-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
+.list-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.list-leave-to {
+  opacity: 0;
+}
+
+.list-move {
+  transition: transform 0.2s ease-out;
+}
+
+/* Expand/collapse for due options (TodoModal).
+   grid-template-rows 0fr→1fr trick + margin-top to absorb the parent gap-4. */
+.due-options-enter-active {
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    margin-top 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.due-options-leave-active {
+  transition:
+    grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.due-options-enter-from,
+.due-options-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .due-options-enter-active,
+  .due-options-leave-active {
+    transition-duration: 0.01ms !important;
+  }
 }

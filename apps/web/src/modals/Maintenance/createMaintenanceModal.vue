@@ -2,10 +2,10 @@
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useModalStore } from "@/stores/modal";
 import {
-  type MaintenanceFormOutput,
+  type MaintenanceOutput,
   type MaintenanceInput,
   type MaintenancePartInput,
-  MaintenanceSchema,
+  maintenanceSchema,
 } from "@repo/validation";
 import { computed, reactive, useTemplateRef, watch } from "vue";
 import PartsFormField from "./components/partsFormField.vue";
@@ -16,7 +16,7 @@ import MobilePartsView from "@/modals/Maintenance/components/MobilePartsView.vue
 import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
-import { useVehicleInfoById } from "@/lib/composables/useVehicles.ts";
+import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
 // Modal store
@@ -25,7 +25,7 @@ const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "cre
 
 // Vehicle info
 const { currentVehicleId } = useCurrentVehicle();
-// const { currencySymbol } = useCurrentUser();
+// const { currencySymbol } = useUserPreferences();
 
 // Maintenance queries
 const { mutateAsync: createMaintenanceAsync } = useMaintenanceCreate();
@@ -48,14 +48,14 @@ const initialValues = (): CreateMaintenanceFormState => ({
 const formState = reactive<CreateMaintenanceFormState>(initialValues());
 const formEl = useTemplateRef("formEl");
 
-const { vehicle, odometer } = useVehicleInfoById(computed(() => formState.vehicleId));
+const { vehicle, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 function handleClose() {
   Object.assign(formState, initialValues());
   modalStore.onClose();
 }
 
-async function onSubmit(event: FormSubmitEvent<MaintenanceFormOutput>) {
+async function onSubmit(event: FormSubmitEvent<MaintenanceOutput>) {
   try {
     await createMaintenanceAsync(event.data);
   } catch (error) {
@@ -89,7 +89,7 @@ const isMobile = useIsMobile();
     content-class="max-w-7xl"
   >
     <UForm
-      :schema="MaintenanceSchema"
+      :schema="maintenanceSchema"
       :state="formState"
       @submit="onSubmit"
       ref="formEl"

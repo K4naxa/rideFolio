@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Post } from "@nestjs/common";
 import {
   MaintenanceCategoryWithParts,
   type MaintenanceInput,
-  MaintenanceSchema,
+  maintenanceSchema,
 } from "@repo/validation";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
@@ -13,7 +13,7 @@ import {
   Session,
   type UserSession,
 } from "@thallesp/nestjs-better-auth";
-import { VehicleType } from "prisma/generated/client";
+import type { Prisma } from "prisma/generated/client";
 
 @Controller("logs")
 export class LogsController {
@@ -24,7 +24,7 @@ export class LogsController {
   @Get("maintenance/categories/:vehicleTypeCode")
   async getCategoriesAndParts(
     @Param("vehicleTypeCode", new ZodValidationPipe(z.string().min(1)))
-    vehicleType: VehicleType["code"],
+    vehicleType: Prisma.VehicleTypeModel["code"],
   ): Promise<MaintenanceCategoryWithParts[]> {
     return await this.maintenanceService.getCategoriesWithParts(vehicleType);
   }
@@ -54,7 +54,7 @@ export class LogsController {
   @Post("maintenance")
   async createMaintenance(
     @Session() SessionUser: UserSession,
-    @Body(new ZodValidationPipe(MaintenanceSchema))
+    @Body(new ZodValidationPipe(maintenanceSchema))
     maintenanceDto: MaintenanceInput,
   ) {
     await this.maintenanceService.createMaintenance(

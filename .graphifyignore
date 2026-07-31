@@ -1,0 +1,20 @@
+# Config/manifest files: graphify turns every JSON key into a graph node.
+# These 3 files alone produced ~590 junk nodes ("name", "version", "dev",
+# "scripts", every oxlint rule name...) and several false hub nodes.
+package.json
+oxlint.json
+turbo.json
+components.json
+nest-cli.json
+tsconfig*.json
+base.json
+qodana.yaml
+docker-compose*.yml
+pnpm-lock.yaml
+pnpm-workspace.yaml
+.vscode/
+.idea/
+.github/
+
+# Historical SQL — never the answer to a "how does X work" question
+apps/api/prisma/migrations/

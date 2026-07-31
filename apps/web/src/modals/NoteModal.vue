@@ -9,13 +9,15 @@ import { CheckIcon, SaveIcon } from "@lucide/vue";
 import NoteSection from "@/views/VehiclePage/VehicleNotes/components/NoteSection.vue";
 
 import { useModalStore } from "@/stores/modal";
-import { useNoteByIdQuery } from "@/lib/queries/notes/note-queries";
+import { useNote } from "@/lib/queries/notes/note-queries";
 
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createNote");
 
-const { data: editableNote } = useNoteByIdQuery(
-  computed(() => (modalStore.type === "createNote" && modalStore.itemId ? modalStore.itemId : undefined)),
+const { data: editableNote } = useNote(
+  computed(() =>
+    modalStore.type === "createNote" && modalStore.itemId ? modalStore.itemId : undefined,
+  ),
 );
 
 const noteSectionRef = ref<InstanceType<typeof NoteSection> | null>(null);
@@ -37,7 +39,10 @@ const handleClose = () => {
     <template #headerActions>
       <div class="grid aspect-square w-8 place-items-center rounded-sm border">
         <Spinner v-if="noteSectionRef?.saveStatus === 'saving'" class="size-4" />
-        <SaveIcon v-else-if="noteSectionRef?.saveStatus === 'pending'" class="stroke-warning size-4" />
+        <SaveIcon
+          v-else-if="noteSectionRef?.saveStatus === 'pending'"
+          class="stroke-warning size-4"
+        />
         <CheckIcon v-else class="stroke-success size-4" />
       </div>
 
@@ -58,6 +63,11 @@ const handleClose = () => {
       </template>
     </template>
 
-    <NoteSection ref="noteSectionRef" :note="editableNote" @close="handleClose" @deleted="handleClose" />
+    <NoteSection
+      ref="noteSectionRef"
+      :note="editableNote"
+      @close="handleClose"
+      @deleted="handleClose"
+    />
   </ResponsiveFormDialog>
 </template>

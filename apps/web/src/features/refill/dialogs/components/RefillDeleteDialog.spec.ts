@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { TRefillForClient } from "@repo/validation";
+import type { Refill } from "@repo/validation";
 import { renderWithApp } from "@/test/renderWithApp.ts";
 import { buildClientRefill } from "@/test/refill-factories.ts";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
@@ -21,7 +21,7 @@ vi.mock("@nuxt/ui/composables", () => ({
   }),
 }));
 
-function renderDialog(values?: Partial<TRefillForClient>, extraProps: Record<string, unknown> = {}) {
+function renderDialog(values?: Partial<Refill>, extraProps: Record<string, unknown> = {}) {
   const refill = buildClientRefill(values);
   const screen = renderWithApp(RefillDeleteDialog, { props: { refill, open: true, ...extraProps } });
   return { screen, refill };

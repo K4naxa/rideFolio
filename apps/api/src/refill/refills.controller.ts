@@ -8,15 +8,15 @@ import {
   Put,
   Query,
 } from "@nestjs/common";
-import { ConsumptionChartFilterSchema, RefillSchema } from "@repo/validation";
+import { consumptionChartFilterSchema, refillSchema } from "@repo/validation";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
 
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
 import { RefillsService } from "./refills.service";
-import type { RefillSchemaOutput } from "@repo/validation";
-import type { ConsumptionChartFilterValues } from "@repo/validation";
+import type { RefillOutput } from "@repo/validation";
+import type { ConsumptionChartFilterInput } from "@repo/validation";
 import type { ConsumptionChartValue } from "@repo/validation";
 
 @Controller("refills")
@@ -26,8 +26,8 @@ export class RefillsController {
   @Post()
   async createRefill(
     @Session() SessionUser: UserSession,
-    @Body(new ZodValidationPipe(RefillSchema))
-    refillDto: RefillSchemaOutput,
+    @Body(new ZodValidationPipe(refillSchema))
+    refillDto: RefillOutput,
   ) {
     return await this.refillService.createRefill(SessionUser, refillDto);
   }
@@ -36,8 +36,8 @@ export class RefillsController {
   async editRefill(
     @Session() SessionUser: UserSession,
     @Param("refillId", new ZodValidationPipe(z.cuid2())) refillId: string,
-    @Body(new ZodValidationPipe(RefillSchema))
-    refillDto: RefillSchemaOutput,
+    @Body(new ZodValidationPipe(refillSchema))
+    refillDto: RefillOutput,
   ) {
     return await this.refillService.editRefill(
       SessionUser,
@@ -67,8 +67,8 @@ export class RefillsController {
   async getRefills(
     @Session() SessionUser: UserSession,
     @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
-    @Query(new ZodValidationPipe(ConsumptionChartFilterSchema))
-    filter: ConsumptionChartFilterValues,
+    @Query(new ZodValidationPipe(consumptionChartFilterSchema))
+    filter: ConsumptionChartFilterInput,
   ): Promise<ConsumptionChartValue[]> {
     return await this.refillService.getRefillsForChart(
       SessionUser,

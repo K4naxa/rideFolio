@@ -5,7 +5,7 @@ import type { TimelineQueryInput, TimelineResponse } from "@repo/validation";
 import { toQueryString } from "@/lib/queries/util.ts";
 import { computed, type Ref, unref } from "vue";
 
-export function useTimelineQuery(filters: Ref<TimelineQueryInput>) {
+export function useTimeline(filters: Ref<TimelineQueryInput>) {
   return useInfiniteQuery({
     queryKey: computed(() => queryKeys.timelines.filtered(unref(filters))),
     queryFn: async ({ pageParam }) => {

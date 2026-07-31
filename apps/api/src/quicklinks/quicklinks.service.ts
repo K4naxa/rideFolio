@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
-import { QuicklinkSchemaType } from "@repo/validation";
+import { QuicklinkInput } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { FAIR_USE_COUNT_LIMITS } from "../limits/limits.constants";
@@ -14,10 +14,7 @@ export class QuicklinksService {
     });
   }
 
-  async createQuickLink(
-    userSession: UserSession,
-    quickLink: QuicklinkSchemaType,
-  ) {
+  async createQuickLink(userSession: UserSession, quickLink: QuicklinkInput) {
     const count = await this.prisma.quickLink.count({
       where: { userId: userSession.user.id },
     });

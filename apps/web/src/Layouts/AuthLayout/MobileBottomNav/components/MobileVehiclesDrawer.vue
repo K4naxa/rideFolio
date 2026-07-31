@@ -1,24 +1,31 @@
 <script setup lang="ts">
-import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
-import DrawerHeader from "../../../../components/ui/drawer/DrawerHeader.vue";
 import Icon from "@/components/icons/Icon.vue";
-import DrawerDescription from "../../../../components/ui/drawer/DrawerDescription.vue";
-import DrawerTitle from "../../../../components/ui/drawer/DrawerTitle.vue";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { useModalStore } from "@/stores/modal.ts";
 import { useToast } from "@nuxt/ui/composables";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser.ts";
-import { cn } from "@/lib/utils.ts";
+import { useEntitlements } from "@/lib/composables/useEntitlements";
+import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
+import { useUser } from "@/lib/queries/user/user-queries";
 import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import { useVehiclesAll } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useRoute } from "vue-router";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-const { data: vehicles, isLoading, isError } = useVehiclesAll();
-const { canCreateVehicle, entitlements } = useCurrentUser();
+const { data: vehicles, isLoading, isError } = useVehicles();
+const { data: user } = useUser();
+const { canCreateVehicle, entitlements } = useEntitlements();
+const { ownedVehicles, sharedVehicles, ownedVehiclesCount, sharedVehiclesCount } =
+  useVehicleAccess();
 
 const route = useRoute();
 const modalStore = useModalStore();
@@ -40,43 +47,30 @@ function handleCreateVehicleClick() {
   isOpen.value = false;
 }
 
-const isVehiclePage = computed(() => route.matched.some((route) => route.name === "vehicle-layout"));
+const isVehiclePage = computed(() =>
+  route.matched.some((route) => route.name === "vehicle-layout"),
+);
 </script>
 
 <template>
-  <Drawer v-model:open="isOpen" placement="bottom">
-    <DrawerTrigger asChild>
-      <UButton
-        variant="link"
-        color="neutral"
-        activeColor="primary"
-        :active="isVehiclePage"
-        class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[0.625rem] font-medium tracking-wide transition-colors duration-100"
-      >
-        <Icon name="carFront" class="size-6" />
-        <span>Vehicles</span>
-      </UButton>
-    </DrawerTrigger>
-    <DrawerContent dismissFromPill>
-      <DrawerHeader class="flex-row">
-        <div>
-          <DrawerTitle>Your Vehicles</DrawerTitle>
-          <DrawerDescription>Navigate to a vehicle page</DrawerDescription>
-        </div>
-        <div class="ml-auto flex items-center gap-2">
-          <span class="text-muted-foreground text-xs font-medium">
-            {{ entitlements?.usedVehicles }} / {{ entitlements?.maxVehicles }}
-          </span>
-          <UButton
-            variant="subtle"
-            :icon="AppIcons.plus"
-            :class="cn(!canCreateVehicle && 'opacity-50')"
-            @click="handleCreateVehicleClick"
-          />
-        </div>
-      </DrawerHeader>
+  <UDrawer handleOnly v-model:open="isOpen" title="Garage">
+    <UButton
+      variant="link"
+      color="neutral"
+      activeColor="primary"
+      :active="isVehiclePage"
+      class="flex flex-1 justify-center"
+    >
+      <AppMonoLabel :class="isVehiclePage ? 'text-brand' : ''">Garage</AppMonoLabel>
+    </UButton>
 
-      <!-- Loading state -->
+    <template #actions>
+      <AppMonoLabel>
+        {{ ownedVehiclesCount }} vehicles · {{ sharedVehiclesCount }} shared
+      </AppMonoLabel>
+    </template>
+
+    <template #body>
       <div v-if="isLoading" class="flex flex-col gap-2 px-2 pb-5">
         <div v-for="i in 3" :key="i" class="flex items-center gap-4 rounded p-1">
           <Skeleton class="aspect-video h-16 w-fit shrink-0 rounded-sm" />
@@ -103,7 +97,7 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
       <!-- Empty state -->
       <Empty v-else-if="!vehicles || vehicles.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
+          <EmptyMedia variant="icon" class="bg-primary/10 text-brand size-12">
             <Icon name="car" />
           </EmptyMedia>
           <EmptyTitle>No vehicles found</EmptyTitle>
@@ -123,25 +117,51 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
       </Empty>
 
       <!-- Vehicle list -->
-      <div
-        v-else
-        class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pb-2"
-      >
-        <UButton
-          variant="ghost"
-          activeColor="primary"
-          color="neutral"
-          activeVariant="subtle"
-          v-for="vehicle in vehicles"
-          :key="vehicle.vehicleData.id"
-          :to="`/vehicles/${vehicle.vehicleData.id}`"
-          @click="isOpen = false"
-        >
-          <VehicleItem :vehicle="vehicle.vehicleData" />
-        </UButton>
+      <div v-else>
+        <section v-if="ownedVehiclesCount > 0">
+          <section-header>Yours</section-header>
+          <ul>
+            <RouterLink
+              v-for="vehicle in ownedVehicles"
+              :key="vehicle.id"
+              :to="`/vehicles/${vehicle.id}`"
+              @click="isOpen = false"
+            >
+              <VehicleItem :vehicle="vehicle" />
+            </RouterLink>
+          </ul>
+        </section>
+
+        <section v-if="sharedVehicles.length > 0" class="mt-6">
+          <section-header>Shared with you</section-header>
+          <RouterLink
+            v-for="vehicle in sharedVehicles"
+            :key="vehicle.id"
+            :to="`/vehicles/${vehicle.id}`"
+            @click="isOpen = false"
+          >
+            <VehicleItem :vehicle="vehicle" />
+          </RouterLink>
+        </section>
       </div>
-    </DrawerContent>
-  </Drawer>
+    </template>
+
+    <template #footer>
+      <UButton
+        variant="solid"
+        :label="canCreateVehicle ? 'Add a vehicle' : 'Vehicle limit reached'"
+        :icon="canCreateVehicle ? 'i-lucide-plus' : 'i-lucide-alert-circle'"
+        :disabled="!canCreateVehicle"
+        class="justify-center"
+        color="primary"
+        size="xl"
+      />
+      <AppMonoLabel class="text-center">
+        {{ user?.subscriptionPlan.name }} · {{ entitlements?.usedVehicles }} of
+        {{ entitlements?.maxVehicles }} own vehicles used
+      </AppMonoLabel>
+    </template>
+  </UDrawer>
 </template>
 
 <style scoped></style>

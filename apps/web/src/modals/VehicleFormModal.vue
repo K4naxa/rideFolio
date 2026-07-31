@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
-import { useVehicleByIdQuery, useVehiclesAll, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicle, useVehicles, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
 import {
-  CreateVehicleSchema,
-  type CreateVehicleSchemaType,
+  vehicleCreateSchema,
+  type VehicleCreateInput,
   FUEL_TYPES,
   getOdometerUnit,
   ODOMETER_TYPES,
@@ -24,7 +24,7 @@ const toast = useToast();
 // Modal logic
 const modalStore = useModalStore();
 const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createVehicle");
-const { data: editableVehicle } = useVehicleByIdQuery(
+const { data: editableVehicle } = useVehicle(
   computed(() => (isModalOpen.value ? modalStore.itemId : undefined)),
 );
 const isCreatingNew = computed(() => !modalStore.itemId);
@@ -34,10 +34,10 @@ function handleClose() {
 
 const { mutateAsync: createVehicleAsync } = useVehicleCreate();
 const { mutateAsync: updateVehicleAsync } = useVehicleUpdate();
-const { data: vehicles } = useVehiclesAll();
+const { data: vehicles } = useVehicles();
 const { data: vehicleTypes } = useVehicleTypes({ enabled: isModalOpen });
 
-const clientSchema = CreateVehicleSchema.extend({
+const clientSchema = vehicleCreateSchema.extend({
   licensePlate: z
     .string()
     .optional()
@@ -47,14 +47,15 @@ const clientSchema = CreateVehicleSchema.extend({
 
         if (!vehicles) return true;
         return !vehicles.value?.find(
-          ({ vehicleData }) => vehicleData.licensePlate === value && vehicleData.id !== editableVehicle.value?.id,
+          (vehicle) =>
+            vehicle.licensePlate === value && vehicle.id !== editableVehicle.value?.id,
         );
       },
       { message: "License plate already exists" },
     ),
 });
 
-const initialState = (): CreateVehicleSchemaType => ({
+const initialState = (): VehicleCreateInput => ({
   image: undefined,
   name: "",
   type: "",
@@ -68,9 +69,9 @@ const initialState = (): CreateVehicleSchemaType => ({
   fuelType: "GASOLINE",
 });
 
-const formState = reactive<CreateVehicleSchemaType>(initialState());
+const formState = reactive<VehicleCreateInput>(initialState());
 
-async function onSubmit(values: FormSubmitEvent<CreateVehicleSchemaType>) {
+async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
   if (isCreatingNew.value) {
     await createVehicleAsync(values.data, {
       onSuccess: (data) => {
@@ -149,7 +150,13 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
     "
     content-class="max-w-3xl"
   >
-    <UForm ref="form" :schema="clientSchema" :state="formState" @submit="onSubmit" class="space-y-8">
+    <UForm
+      ref="form"
+      :schema="clientSchema"
+      :state="formState"
+      @submit="onSubmit"
+      class="space-y-8"
+    >
       <!-- Image Upload -->
       <UFormField name="image" label="Vehicle image">
         <UFileUpload
@@ -295,7 +302,9 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               type="text"
               data-cy="vin"
               autocomplete="off"
-              @update:model-value="(v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)"
+              @update:model-value="
+                (v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)
+              "
             />
           </UFormField>
           <UFormField name="licensePlate" label="License plate">
@@ -306,7 +315,9 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
               toUpperCase
               type="text"
               autocomplete="off"
-              @update:model-value="(v) => (formState.licensePlate = typeof v === 'string' ? v.toUpperCase() : v)"
+              @update:model-value="
+                (v) => (formState.licensePlate = typeof v === 'string' ? v.toUpperCase() : v)
+              "
               data-cy="license-plate"
               :maxLength="10"
             />

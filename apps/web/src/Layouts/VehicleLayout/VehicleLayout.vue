@@ -1,85 +1,70 @@
 <script setup lang="ts">
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { RouterView } from "vue-router";
-import { computed, useTemplateRef } from "vue";
+import { computed } from "vue";
 import VehicleHero from "./components/VehicleHero.vue";
-import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
-import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
-import type { NavigationMenuItem } from "@nuxt/ui";
-import { useScrollShadow } from "@nuxt/ui/composables";
-import { AppIcons } from "@/assets/AppIcons.ts";
-import { useVehicleByIdQuery } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useVehicle } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { isResourceUnavailableError } from "@/lib/api.ts";
 import VehicleNotFound from "./components/VehicleNotFound.vue";
+import VehicleNav from "@/Layouts/VehicleLayout/components/VehicleNav.vue";
 
-const { currentVehicleId, currentVehicle } = useCurrentVehicle();
+const { currentVehicleId } = useCurrentVehicle();
 
 // Validate that the user has access to the vehicle and the server doesn't reject the id.
 // Pass the ref, not its value — the layout is reused when switching between vehicles.
-const { error } = useVehicleByIdQuery(currentVehicleId);
+const { error } = useVehicle(currentVehicleId);
 const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value));
-
-const VEHICLE_TABS = computed<NavigationMenuItem[]>(() => [
-  {
-    to: `/vehicles/${currentVehicleId.value}`,
-    icon: AppIcons.overview,
-    label: "Overview",
-    id: "overview",
-    exact: true,
-  },
-  {
-    to: `/vehicles/${currentVehicleId.value}/todos`,
-    icon: AppIcons.todo,
-    label: "To-dos",
-    id: "todos",
-  },
-  {
-    to: `/vehicles/${currentVehicleId.value}/notes`,
-    icon: AppIcons.notes,
-    label: "Notes",
-    id: "notes",
-  },
-  {
-    to: `/vehicles/${currentVehicleId.value}/shopping-list`,
-    icon: AppIcons.shopping,
-    label: "Shopping list",
-    id: "shopping-list",
-  },
-]);
-
-const toolbarRef = useTemplateRef<{ $el: HTMLElement }>("toolbarRef");
-const scrollEl = computed(() => toolbarRef.value?.$el);
-const { style } = useScrollShadow(scrollEl, { orientation: "horizontal" });
 </script>
 
 <template>
-  <MobileHeader :title="currentVehicle?.vehicleData.name" show-back back-to="/dashboard">
-    <template #actions v-if="!isVehicleNotFound">
-      <VehicleControls />
-    </template>
-  </MobileHeader>
-
   <!--
          The vehicle is missing or no longer shared with the user. The server returns the same 404 for both
           cases on purpose, so show one calm state instead of the hero and tabs full of failed requests.
         -->
-  <UContainer v-if="isVehicleNotFound" class="flex flex-1 flex-col"> <VehicleNotFound /> </UContainer>
+  <UContainer v-if="isVehicleNotFound" class="flex flex-1 flex-col">
+    <VehicleNotFound />
+  </UContainer>
 
-  <div v-else class="flex min-w-0 flex-1 flex-col">
+  <!--
+    The nav's height is published here rather than on `:root`, so it exists exactly where
+    the nav does. Pages under this layout (the todo rail) offset their sticky regions by
+    it; pages outside it must not, and a `:root` declaration would follow them there once
+    this chunk had loaded.
+  -->
+  <div v-else class="[--vehicle-nav-height:3rem] flex min-w-0 flex-1 flex-col">
     <VehicleHero />
 
-    <UContainer class="pb-0!">
+    <!--
+      Sticky lives on the container, not the <nav>: a sticky element only travels inside its
+      own parent's box, so wrapping the nav in a nav-height container gives it nowhere to go.
+      Offset by the fixed mobile header (see AuthLayout) so it parks below it instead of under it.
+      The padding is load-bearing: ScrollableNav bleeds itself out with -mx-4/-6 and re-adds the
+      same padding inside, so without it here the tab strip overflows the viewport on mobile.
+      Dropped at lg, where that strip is hidden and the desktop toolbar wants to run full width.
+    -->
+    <div
+      class="md:bg-background/50 sticky z-20 px-4 py-0! sm:px-6 md:backdrop-blur-sm lg:px-0"
+      :style="{ top: 'var(--header-height, 0px)' }"
+    >
+      <!--
+        Mobile keeps the backdrop on its own layer so it can fade out at the bottom instead of
+        ending on a hard edge. It has to be a separate element: masking the container would fade
+        the pills with it. The mask (not just a gradient tint) is what feathers the blur too.
+      -->
+      <div
+        aria-hidden="true"
+        class="bg-background/60 mask-b-from-60% pointer-events-none absolute inset-x-0 top-0 -bottom-6 backdrop-blur-sm md:hidden"
+      />
+
       <!-- Vehicle navigation tabs -->
-      <nav class="bg-background/50 sticky top-[var(--header-height)] z-10 backdrop-blur-sm">
-        <UDashboardToolbar ref="toolbarRef" :style="style" class="scrollbar-none -mx-4 overflow-x-auto sm:-mx-6">
-          <UNavigationMenu :items="VEHICLE_TABS" highlight orientation="horizontal" class="-mx-2" />
-        </UDashboardToolbar>
+      <nav class="relative">
+        <VehicleNav />
       </nav>
-    </UContainer>
+    </div>
     <!-- Vehicle pages -->
-    <UContainer class="flex flex-1 flex-col">
+    <div class="flex flex-1 flex-col">
       <RouterView />
-    </UContainer>
+    </div>
   </div>
 </template>

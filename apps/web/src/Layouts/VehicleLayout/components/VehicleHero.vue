@@ -1,102 +1,127 @@
 <script setup lang="ts">
-import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-
-import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
-import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
-import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 import { computed } from "vue";
 
-const { currentVehicle, isVehicleOwner } = useCurrentVehicle();
+import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
+import { formatNumber } from "@/lib/utils.ts";
+import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
+import VehicleControls from "@/Layouts/VehicleLayout/components/VehicleControls.vue";
+import CopyableBadge from "@/components/ui/CopyableBadge.vue";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import Icon from "@/components/icons/Icon.vue";
 
-const shouldRenderDetails = computed(() => {
-  if (!currentVehicle.value) return;
-  const { vehicleData } = currentVehicle.value;
-  return vehicleData.make || vehicleData.model || vehicleData.year || vehicleData.licensePlate || vehicleData.vin;
+const { currentVehicle, isOwner } = useCurrentVehicle();
+
+const vehicle = computed(() => currentVehicle.value);
+
+const specLine = computed(() => {
+  if (!vehicle.value) return "";
+  const { year, make, model } = vehicle.value;
+  return [year, make, model].filter(Boolean).join(" · ");
 });
+
+const odometer = computed(() => {
+  const data = vehicle.value?.odometerData;
+  if (!data || data.value == null) return null;
+  return { value: formatNumber(data.value, { maximumFractionDigits: 0 }), unit: data.unit };
+});
+
+const isMobile = useIsMobile();
 </script>
 
 <template>
-  <div class="w-full" data-testid="vehicle-hero">
-    <div class="relative h-60 overflow-hidden">
-      <VehicleAvatar
-        :image="currentVehicle?.vehicleData.image"
-        :type="currentVehicle?.vehicleData.type.code"
-        class="absolute inset-0 h-60 w-full rounded-none"
-      />
-      <div class="absolute inset-0 lg:bg-black/30" />
-    </div>
+  <section
+    data-testid="vehicle-hero"
+    class="relative flex min-h-75 flex-col justify-end overflow-hidden lg:min-h-82.5"
+  >
+    <VehicleAvatar
+      :image="vehicle?.image"
+      :type="vehicle?.type.code"
+      class="absolute inset-0 rounded-none"
+    />
+    <div aria-hidden="true" class="hero-scrim absolute inset-0" />
 
-    <div class="relative z-10 -mt-14">
-      <UContainer class="py-0!">
-        <div class="flex w-full gap-8">
-          <VehicleAvatar
-            :image="currentVehicle?.vehicleData.image"
-            :type="currentVehicle?.vehicleData.type.code"
-            class="hidden aspect-video h-28 w-fit shrink-0 shadow-md shadow-black/30 lg:block"
-          />
+    <!--
+      Top overlay — desktop only. On mobile MobileHeader already owns the back
+      affordance and the controls menu; repeating them here would stack two
+      headers over the same photo.
+    -->
+    <div class="absolute inset-x-0 top-0">
+      <UContainer class="flex items-center gap-4 py-4! justify-between">
+        <UButton
+          color="neutral"
+          variant="ghost"
+          to="/dashboard"
+          square
+          class="bg-ash-50/60 hover:bg-ash-50/75 dark:bg-ash-950/60 dark:hover:bg-ash-950/75 text-highlighted border-default border backdrop-blur-md"
+        >
+          <Icon name="chevronLeft" class="h-4 w-4" />
+          <span class="sr-only">Back to dashboard</span>
+        </UButton>
 
-          <div class="grid w-full grid-cols-1 grid-rows-[3.5rem_1fr]">
-            <!-- Name -->
-            <div class="flex w-full place-items-end justify-between gap-4 text-white text-shadow-md">
-              <h1 data-testid="vehicle-name" class="truncate text-3xl leading-tight text-inherit">
-                {{ currentVehicle?.vehicleData.name || "Unnamed Vehicle" }}
-              </h1>
-
-              <div class="hidden md:block">
-                <VehicleControls v-if="isVehicleOwner" />
-              </div>
-            </div>
-
-            <!-- Details -->
-            <ScrollableNav
-              v-if="shouldRenderDetails"
-              class="mt-2 flex shrink-0 gap-x-4 gap-y-1 overflow-hidden lg:gap-x-6"
-            >
-              <!-- Make -->
-              <span
-                v-if="currentVehicle?.vehicleData.make"
-                class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
-              >
-                Make:
-                <CopyableBadge :value="currentVehicle?.vehicleData.make" />
-              </span>
-
-              <span
-                v-if="currentVehicle?.vehicleData.model"
-                class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
-              >
-                Model:
-                <CopyableBadge :value="currentVehicle?.vehicleData.model" />
-              </span>
-
-              <span
-                v-if="currentVehicle?.vehicleData.year"
-                class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
-              >
-                Year:
-                <CopyableBadge :value="currentVehicle.vehicleData.year" />
-              </span>
-
-              <span
-                v-if="currentVehicle?.vehicleData.licensePlate"
-                class="text-muted-foreground flex shrink-0 items-center gap-2 text-base"
-              >
-                License:
-                <CopyableBadge :value="currentVehicle.vehicleData.licensePlate" />
-              </span>
-
-              <span
-                v-if="currentVehicle?.vehicleData.vin"
-                class="text-muted-foreground flex items-center gap-2 text-base"
-              >
-                VIN:
-
-                <CopyableBadge :value="currentVehicle.vehicleData.vin" />
-              </span>
-            </ScrollableNav>
-          </div>
-        </div>
+        <!--
+          This chip is the only thing over the top of the photo, so it carries
+          its own legibility instead of a scrim doing it for the whole frame.
+          The blur is the part that adapts: it flattens whatever detail is
+          behind the label, which is what actually makes overlaid text hard to
+          read. The 60% fill is only the floor under it, and it is the page
+          colour in both modes, so `text-highlighted` reads on either.
+        -->
+        <VehicleControls
+          v-if="isOwner"
+          trigger-class="bg-ash-50/60 hover:bg-ash-50/75 dark:bg-ash-950/60 dark:hover:bg-ash-950/75 text-highlighted border-default ml-auto border backdrop-blur-md"
+        />
       </UContainer>
     </div>
-  </div>
+
+    <!--
+      Identity block. Kept in normal flow rather than absolutely positioned, so
+      a long name or a wrapped spec line grows the hero instead of spilling out
+      of it. The generous top padding keeps it clear of the overlay above when
+      the section is at its minimum height.
+    -->
+    <UContainer class="relative pb-2!">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+        <div class="flex min-w-0 flex-col items-start gap-2.5">
+          <CopyableBadge
+            v-if="vehicle?.licensePlate"
+            tone="solid"
+            label="License plate"
+            :value="vehicle.licensePlate"
+          />
+
+          <h1
+            data-testid="vehicle-name"
+            class="hero-text-glow text-highlighted text-3xl leading-none font-semibold tracking-tight wrap-break-word lg:text-4xl"
+          >
+            {{ vehicle?.name || "Unnamed Vehicle" }}
+          </h1>
+
+          <p v-if="specLine" class="hero-text-glow text-toned text-sm wrap-break-word lg:text-base">
+            {{ specLine }}
+          </p>
+        </div>
+
+        <!--
+          The mono ledger.
+          to be added:
+          - lifetime avg consumption
+          - next service ?
+          - insurance ?
+
+        -->
+        <dl
+          v-if="(odometer || vehicle?.vin) && !isMobile"
+          class="hero-text-glow flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3"
+        >
+          <div v-if="odometer" class="flex flex-col gap-1.5">
+            <dt class="mono-label text-muted">Odometer</dt>
+            <dd class="mono-data flex items-baseline gap-1.5 text-lg leading-none">
+              {{ odometer.value }}
+              <span class="text-muted text-sm">{{ odometer.unit }}</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </UContainer>
+  </section>
 </template>

@@ -8,16 +8,14 @@ import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useVehicleConsumptionChart } from "@/lib/queries/vehicles/vehicle-queries";
 import FetchError from "@/components/ui/FetchError.vue";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
-import { Card, CardHeader } from "@/components/ui/card";
 
-import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
-import { type ConsumptionChartFilterValues } from "@repo/validation";
-import { AppIcons } from "@/assets/AppIcons.ts";
+import { type ConsumptionChartFilterInput } from "@repo/validation";
+import type { TabsItem } from "@nuxt/ui/components/Tabs.d.vue.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 
-const chartFilter = ref<ConsumptionChartFilterValues>({
+const chartFilter = ref<ConsumptionChartFilterInput>({
   mode: "count",
   count: 30,
 });
@@ -30,63 +28,103 @@ const {
   refetch,
 } = useVehicleConsumptionChart(currentVehicleId, chartFilter);
 
-const averageConsumption = useAverage(() => chartData.value?.map((entry) => entry.consumption.value!) || []);
-const avgConsumptionDisplay = computed(() => (chartData.value?.length ? averageConsumption.value.toFixed(1) : null));
+const averageConsumption = useAverage(
+  () => chartData.value?.map((entry) => entry.consumption.value!) || [],
+);
+const avgConsumptionDisplay = computed(() =>
+  chartData.value?.length ? averageConsumption.value.toFixed(2) : null,
+);
+
+const chartFilterOptions = [
+  { label: "30", value: 30 },
+  { label: "60", value: 60 },
+  { label: "90", value: 90 },
+] satisfies TabsItem[];
+
+const countFilter = computed<number | undefined>({
+  get: () => (chartFilter.value.mode === "count" ? chartFilter.value.count : undefined),
+  set: (count) => {
+    if (count == null) return;
+    chartFilter.value = { mode: "count", count };
+  },
+});
 </script>
 
 <template>
-  <div class="flex h-full w-full flex-col">
-    <header class="mb-1 flex items-center justify-between gap-2">
-      <h2 class="mb-1 flex items-center gap-2">
-        <LogTypeIcon type="refill" size="default" icon="fullRefill" />
-        Consumption
-      </h2>
-    </header>
+  <div class="flex w-full flex-col h-60 min-h-0 md:h-85">
+    <!--    <header class="mb-1 flex items-center justify-between gap-2">-->
+    <!--      <h2 class="mb-1 flex items-center gap-2">-->
+    <!--        <LogTypeIcon type="refill" size="default" icon="fullRefill" />-->
+    <!--        Consumption-->
+    <!--      </h2>-->
+    <!--    </header>-->
 
     <!-- Chart -->
-    <Card class="border-border relative flex h-full w-full flex-1 border pb-0! shadow-none">
-      <CardHeader class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-muted-foreground text-sm">Avg.</span>
+    <AppCard
+      class="relative border p-0 flex-1 flex flex-col rounded-2xl h-full w-full overflow-hidden"
+    >
+      <header class="flex flex-col p-4">
+        <AppSectionHeader>Consumption history</AppSectionHeader>
 
-          <UBadge label="Avg." variant="soft" color="neutral" class="items-center gap-1 text-sm">
-            <span v-if="avgConsumptionDisplay" class="text-foreground font-medium">
-              {{ avgConsumptionDisplay }}
-            </span>
-            <span v-else class="text-muted-foreground text-xs font-thin"> N/A </span>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <!--    Consumption info      -->
 
-            <span v-if="chartData?.length" class="text-muted-foreground text-xs">
-              {{ chartData[0].consumption?.unit ?? "L" }}
+            <span class="items-baseline flex gap-2">
+              <span class="text-foreground font-medium text-3xl font-mono">
+                {{ avgConsumptionDisplay ? avgConsumptionDisplay : "N/A" }}
+              </span>
+
+              <span v-if="chartData?.length" class="text-muted-foreground text-xs">
+                {{ chartData[0].consumption?.unit ?? "L" }}
+              </span>
             </span>
-          </UBadge>
+          </div>
+
+          <div class="flex gap-1.5 items-center">
+            <AppSectionHeader>Last</AppSectionHeader>
+            <UTabs
+              v-model="countFilter"
+              :items="chartFilterOptions"
+              :content="false"
+              variant="pill"
+              size="xs"
+              :ui="{ list: 'w-full', trigger: 'flex-1' }"
+            />
+          </div>
         </div>
+      </header>
 
-        <UButton variant="outline" color="neutral" :trailing-icon="AppIcons.chevronDown" disabled>
-          Last 30 refills
-        </UButton>
-      </CardHeader>
       <div class="relative flex-1">
         <ConsumptionChart :chart-data="chartData" />
 
         <Transition name="fade">
-          <div v-if="isLoading" class="bg-card/30 absolute inset-0 z-10 grid place-items-center">
+          <div
+            v-if="isLoading || isFetching"
+            class="bg-card/30 absolute inset-0 z-10 grid place-items-center"
+          >
             <span class="text-muted-foreground animate-pulse"> <Spinner class="size-12" /> </span>
           </div>
           <FetchError
             v-else-if="isError"
             title="Failed to load consumption data"
-            :refetch
-            :isFetching
+            :refetch="refetch"
+            :isFetching="isFetching"
             class="bg-background/80 absolute inset-0 z-10"
           />
-          <Empty v-else-if="chartData && chartData.length < 1" class="absolute inset-0 grid place-items-center pt-4!">
+          <Empty
+            v-else-if="chartData && chartData.length < 1"
+            class="absolute inset-0 grid place-items-center pt-4!"
+          >
             <EmptyContent>
               <EmptyTitle>Not enough data</EmptyTitle>
-              <p class="text-muted-foreground m-auto text-center">Not enough data to display consumption chart.</p>
+              <p class="text-muted-foreground m-auto text-center">
+                Not enough data to display consumption chart.
+              </p>
             </EmptyContent>
           </Empty>
         </Transition>
       </div>
-    </Card>
+    </AppCard>
   </div>
 </template>

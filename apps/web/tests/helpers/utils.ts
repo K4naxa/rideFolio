@@ -1,4 +1,4 @@
-import type { ImageAsset, TConversionResult } from "@repo/validation";
+import type { ImageAsset, Measurement } from "@repo/validation";
 
 export function buildImageAsset(values?: Partial<ImageAsset>): ImageAsset {
   return {
@@ -33,7 +33,7 @@ export function buildImageAsset(values?: Partial<ImageAsset>): ImageAsset {
   };
 }
 
-export function buildConversionResult(values?: Partial<TConversionResult>): TConversionResult {
+export function buildConversionResult(values?: Partial<Measurement>): Measurement {
   return {
     value: values?.value ?? 100,
     unit: values?.unit ?? "L",

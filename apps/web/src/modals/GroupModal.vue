@@ -16,11 +16,11 @@ import Label from "@/components/ui/label/Label.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Textarea from "@/components/ui/textarea/Textarea.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import { useCurrentUser } from "@/lib/composables/useCurrentUser";
+import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useGroupCreate, useGroupUpdate } from "@/lib/queries/groups/group-mutations";
 import { useGroupDetails } from "@/lib/queries/groups/group-queries";
 import { useModalStore } from "@/stores/modal";
-import { GroupSchema } from "@repo/validation";
+import { groupSchema } from "@repo/validation";
 import { ErrorMessage, Field, useForm } from "vee-validate";
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -32,7 +32,7 @@ const router = useRouter();
 const { mutateAsync: createGroup } = useGroupCreate();
 const { mutateAsync: updateGroup } = useGroupUpdate();
 const { handleSubmit, isSubmitting, resetForm } = useForm({
-  validationSchema: GroupSchema,
+  validationSchema: groupSchema,
   initialValues: {
     name: "",
     description: "",
@@ -49,7 +49,7 @@ const handleClose = () => {
   modalStore.onClose();
 };
 
-const { usersOwnVehicles } = useCurrentUser();
+const { ownedVehicles } = useVehicleAccess();
 
 watch([isModalOpen, group], ([open, groupData]) => {
   if (!open) return;
@@ -59,7 +59,7 @@ watch([isModalOpen, group], ([open, groupData]) => {
       values: {
         name: groupData.name,
         description: groupData.description || "",
-        vehicleIds: groupData.vehicles.map((v) => v.data.id),
+        vehicleIds: groupData.vehicles.map(({ vehicle }) => vehicle.id),
         membersCanAddVehicles: Boolean(groupData.rules.membersCanAddVehicles),
       },
     });
@@ -173,7 +173,7 @@ const onSubmit = handleSubmit(async (values) => {
           </header>
 
           <div class="">
-            <Empty v-if="usersOwnVehicles.length < 1 && !isEditing" class="h-24">
+            <Empty v-if="ownedVehicles.length < 1 && !isEditing" class="h-24">
               <EmptyTitle>No vehicles available</EmptyTitle>
               <EmptyDescription>
                 You don't have any vehicles to add to this group. Create a vehicle first to add it to the group.
@@ -186,48 +186,48 @@ const onSubmit = handleSubmit(async (values) => {
               <!-- Add own vehicles if creating -->
               <ul v-if="!isEditing" class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3">
                 <li
-                  v-for="{ vehicleData } in usersOwnVehicles"
-                  :key="vehicleData.id"
+                  v-for="vehicle in ownedVehicles"
+                  :key="vehicle.id"
                   @click="
                     handleChange(
-                      value?.includes(vehicleData.id)
-                        ? value.filter((id: string) => id !== vehicleData.id)
-                        : [...(value || []), vehicleData.id],
+                      value?.includes(vehicle.id)
+                        ? value.filter((id: string) => id !== vehicle.id)
+                        : [...(value || []), vehicle.id],
                     )
                   "
                   :class="
                     cn(
                       'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
-                      value?.includes(vehicleData.id) ? 'border-primary!' : 'border-border',
+                      value?.includes(vehicle.id) ? 'border-primary!' : 'border-border',
                     )
                   "
                 >
-                  <VehicleItem :vehicle="vehicleData" variant="small" />
-                  <Icon name="check" class="text-primary mr-2 ml-auto" v-show="value?.includes(vehicleData.id)" />
+                  <VehicleItem :vehicle="vehicle" variant="small" />
+                  <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(vehicle.id)" />
                 </li>
               </ul>
 
               <!-- Manage existing vehicles if editing -->
               <ul v-else class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3">
                 <li
-                  v-for="{ data } in group?.vehicles"
-                  :key="data.id"
+                  v-for="{ vehicle } in group?.vehicles"
+                  :key="vehicle.id"
                   @click="
                     handleChange(
-                      value?.includes(data.id)
-                        ? value.filter((id: string) => id !== data.id)
-                        : [...(value || []), data.id],
+                      value?.includes(vehicle.id)
+                        ? value.filter((id: string) => id !== vehicle.id)
+                        : [...(value || []), vehicle.id],
                     )
                   "
                   :class="
                     cn(
                       'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
-                      value?.includes(data.id) ? 'border-primary!' : 'border-border',
+                      value?.includes(vehicle.id) ? 'border-primary!' : 'border-border',
                     )
                   "
                 >
-                  <VehicleItem :vehicle="data" variant="small" />
-                  <Icon name="check" class="text-primary mr-2 ml-auto" v-show="value?.includes(data.id)" />
+                  <VehicleItem :vehicle="vehicle" variant="small" />
+                  <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(vehicle.id)" />
                 </li>
               </ul>
             </Field>

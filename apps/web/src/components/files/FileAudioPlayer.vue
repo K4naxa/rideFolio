@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
     <!-- Play / pause -->
     <button
       type="button"
-      class="bg-primary/10 text-primary hover:bg-primary/20 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
+      class="bg-primary/10 text-brand hover:bg-primary/20 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
       :aria-label="isPlaying ? 'Pause' : 'Play'"
       @click.stop="toggle"
     >

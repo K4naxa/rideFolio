@@ -6,7 +6,6 @@ const loadedUrls = new Set<string>();
 <script setup lang="ts">
 import { decode } from "blurhash";
 import { computed, ref, watch, type HTMLAttributes } from "vue";
-import Icon from "@/components/icons/Icon.vue";
 import type { ImageAsset } from "@repo/validation";
 
 interface Props {
@@ -35,6 +34,13 @@ const resolvedSrc = computed(() => {
   return props.src ?? "";
 });
 
+/**
+ * Nothing to load. Callers used to guard this themselves with `v-if="image || src"`
+ * because rendering `<img src="">` fires an error and used to paint the error
+ * state. Handling it here means every caller can render <Image> unconditionally.
+ */
+const hasSource = computed(() => Boolean(resolvedSrc.value));
+
 const resolvedSrcset = computed(() => {
   if (!props.image) return undefined;
   const { thumbnail, medium, large, original } = props.image;
@@ -53,6 +59,18 @@ const resolvedHeight = computed(() => props.image?.original.height ?? props.heig
 const hasError = ref(false);
 const shouldAnimate = ref(true);
 const isLoaded = ref(false);
+
+/**
+ * "No image yet" and "the image failed" get the same treatment: the design's
+ * diagonal hatch. They are the same thing to the user — there is no picture —
+ * and a broken-image icon or a red box is noise they can do nothing about.
+ * This replaces a `bg-destructive/10` error box, which was the only red surface
+ * in an app whose palette contains no red.
+ *
+ * Overlay something identifying (a vehicle type icon, initials) via the
+ * `fallback` slot; the hatch is the surface, the slot is the meaning.
+ */
+const showFallback = computed(() => !hasSource.value || hasError.value);
 
 watch(
   resolvedSrc,
@@ -142,7 +160,7 @@ const objectFitClass = computed(() => {
     <!-- Blurhash placeholder -->
 
     <div
-      v-if="shouldAnimate && resolvedBlurHash && blurhashUrl"
+      v-if="!showFallback && shouldAnimate && resolvedBlurHash && blurhashUrl"
       class="absolute inset-0 scale-105 blur-sm"
       :style="{
         backgroundImage: `url(${blurhashUrl})`,
@@ -154,6 +172,7 @@ const objectFitClass = computed(() => {
 
     <!-- Image -->
     <img
+      v-if="hasSource"
       :src="resolvedSrc"
       :srcset="resolvedSrcset"
       :sizes="resolvedSrcset ? (props.sizes ?? '100vw') : undefined"
@@ -171,12 +190,20 @@ const objectFitClass = computed(() => {
       @error="handleError"
     />
 
-    <!-- Error fallback -->
+    <!--
+      Fallback surface. Absolute when an <img> is present (so it covers a
+      failed load); in flow when there is no source at all, since an absolute
+      box inside a zero-height parent would render nothing.
+    -->
     <div
-      v-if="hasError"
-      class="bg-destructive/10 text-muted-foreground absolute inset-0 flex items-center justify-center"
+      v-if="showFallback"
+      class="hatch-surface grid place-items-center"
+      :class="hasSource ? 'absolute inset-0' : 'h-full w-full'"
+      :role="props.alt ? 'img' : undefined"
+      :aria-label="props.alt || undefined"
+      :aria-hidden="props.alt ? undefined : true"
     >
-      <Icon name="error" class="size-4" />
+      <slot name="fallback" />
     </div>
   </div>
 </template>
