@@ -434,6 +434,24 @@ img {
   @apply border-muted border-t;
 }
 
+/* Same hairline as row-divider, drawn as an overlay line instead of a border.
+   A row that carries its own rounded hover surface can't use a real border —
+   the border follows the radius and the divider curves in at both ends. Being
+   a pseudo-element it also skips itself on the first row, so call sites don't
+   need the `first:border-t-0` companion. */
+@utility row-divider-inset {
+  position: relative;
+
+  &:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 1px;
+    background-color: var(--ui-border-muted);
+  }
+}
+
 /* The design's diagonal hatch — used as log-type thumbnails and swatches in
    place of per-type colours. Drives AppPatternSwatch, but usable directly on
    any empty/placeholder surface that wants texture rather than a flat fill.
@@ -516,6 +534,16 @@ img {
 
 @utility beforeDot {
   &::before {
+    content: "•";
+    display: inline-block;
+    margin-right: 0.5rem;
+    margin-left: 0.5rem;
+    color: var(--ui-text-muted);
+  }
+}
+
+@utility afterDot {
+  &::after {
     content: "•";
     display: inline-block;
     margin-right: 0.5rem;

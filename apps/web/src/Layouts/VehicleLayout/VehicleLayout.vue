@@ -26,7 +26,13 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
     <VehicleNotFound />
   </UContainer>
 
-  <div v-else class="flex min-w-0 flex-1 flex-col">
+  <!--
+    The nav's height is published here rather than on `:root`, so it exists exactly where
+    the nav does. Pages under this layout (the todo rail) offset their sticky regions by
+    it; pages outside it must not, and a `:root` declaration would follow them there once
+    this chunk had loaded.
+  -->
+  <div v-else class="[--vehicle-nav-height:3rem] flex min-w-0 flex-1 flex-col">
     <VehicleHero />
 
     <!--

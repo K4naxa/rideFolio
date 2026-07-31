@@ -80,9 +80,3 @@ const TABS = computed<NavigationMenuItem[]>(() => {
     />
   </ScrollableNav>
 </template>
-
-<style>
-:root {
-  --vehicle-nav-height: 3rem;
-}
-</style>

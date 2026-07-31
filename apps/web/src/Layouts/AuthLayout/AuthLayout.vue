@@ -61,7 +61,7 @@ const isMobile = useIsMobile();
       so the content only needs to clear the visible header surface.
     -->
     <main
-      class="relative flex h-fit w-full min-w-0 flex-col"
+      class="relative flex w-full min-w-0 flex-col"
       :style="{
         paddingTop: `calc(${headerHeight} - env(safe-area-inset-top, 0px))`,
         paddingBottom: bottomNavHeight,
