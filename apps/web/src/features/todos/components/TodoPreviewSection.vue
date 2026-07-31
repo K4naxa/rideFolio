@@ -30,7 +30,7 @@ const { visibleTodos, loadMore, canLoadMore, openTodos } = useTodoPreviewPaginat
   <AppCard class="flex h-64 min-h-0 flex-col overflow-hidden rounded-2xl p-4 gap-3">
     <header class="flex shrink-0 justify-between gap-3 items-baseline">
       <h3>Todos</h3>
-      <RouterLink :to="vehicleId ? `${props.vehicleId}/todos/` : '/todos'">
+      <RouterLink :to="vehicleId ? { name: 'to-dos', params: { vehicleId } } : { name: 'To-Dos' }">
         <SectionHeader class="hover:text-primary">{{ openTodos }} open</SectionHeader>
       </RouterLink>
     </header>
