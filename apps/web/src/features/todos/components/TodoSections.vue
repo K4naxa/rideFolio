@@ -1,0 +1,146 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { Spinner } from "@/components/ui/spinner";
+import { useActiveTodos, useCompletedTodos } from "@/features/todos/queries/todo-queries.ts";
+import { useTodoSearch } from "@/features/todos/composables/useTodoSearch.ts";
+import { useModalStore } from "@/stores/modal.ts";
+import TodoTable from "@/features/todos/components/TodoTable.vue";
+import TodosEmptyState from "@/features/todos/components/TodosEmptyState.vue";
+
+/**
+ * The body of a todo page: open list, completed list, and every state in
+ * between. It owns its own queries so the pages around it only have to say
+ * *which* todos they are about — the vehicle page and the all-vehicles page
+ * differ in their toolbar, not in this.
+ */
+const props = defineProps<{
+  /** Live value of the page's search box. */
+  searchQuery: string;
+  /** Scope to one vehicle; omit for every vehicle. */
+  vehicleId?: string;
+  /** Name each row's vehicle — worth it only when the list spans several. */
+  showVehicle?: boolean;
+}>();
+
+const modalStore = useModalStore();
+function createTodo() {
+  modalStore.onOpen("createTodo");
+}
+
+const {
+  data: activeTodos,
+  isLoading: activeIsLoading,
+  isError: activeIsError,
+  refetch: activeRefetch,
+} = useActiveTodos({ vehicleId: () => props.vehicleId });
+
+// Collapsed shows the last 3 months; expanded pulls the full history. Both are separate
+// cache entries, so toggling back to the preview never re-fetches.
+const showAllCompleted = ref(false);
+const {
+  data: completedTodos,
+  total: completedTotal,
+  isError: completedIsError,
+  refetch: completedRefetch,
+  isFetching: isFetchingCompleted,
+} = useCompletedTodos({
+  vehicleId: () => props.vehicleId,
+  range: () => (showAllCompleted.value ? "all" : "recent"),
+});
+
+const { filter } = useTodoSearch(() => props.searchQuery);
+const filteredActiveTodos = filter(activeTodos);
+const filteredCompletedTodos = filter(completedTodos);
+</script>
+
+<template>
+  <div class="relative">
+    <!-- ── Open todos ────────────────────────────────────────────── -->
+    <section>
+      <div v-if="activeIsLoading" class="flex flex-col">
+        <Spinner class="mx-auto my-10" />
+      </div>
+
+      <FetchError
+        v-else-if="activeIsError"
+        :refetch="activeRefetch"
+        title="Unable to load open todos"
+      />
+
+      <TodosEmptyState
+        v-else-if="completedTotal === 0 && activeTodos?.length === 0"
+        variant="none"
+        @create="createTodo"
+      />
+
+      <TodosEmptyState
+        v-else-if="completedTotal > 0 && activeTodos?.length === 0"
+        variant="allDone"
+        :completed-total="completedTotal"
+        @create="createTodo"
+      />
+
+      <TodosEmptyState
+        v-else-if="
+          searchQuery && filteredActiveTodos.length === 0 && filteredCompletedTodos.length === 0
+        "
+        variant="noMatch"
+        :search-query="searchQuery"
+      />
+
+      <template v-else>
+        <AppMonoLabel class="text-brand">
+          Open · {{ filteredActiveTodos?.length ?? "-" }}
+        </AppMonoLabel>
+        <TodoTable :todos="filteredActiveTodos" variant="open" :show-vehicle="showVehicle" />
+      </template>
+    </section>
+
+    <!-- ── Completed todos ───────────────────────────────────────── -->
+    <!-- No loader: the section stays invisible until there is something to show. -->
+    <section
+      v-if="
+        (searchQuery && filteredCompletedTodos.length > 0) || completedTotal > 0 || completedIsError
+      "
+      class="mt-6"
+    >
+      <FetchError
+        v-if="completedIsError"
+        :refetch="completedRefetch"
+        title="Unable to load completed."
+      />
+
+      <template v-else>
+        <header class="flex items-baseline justify-between gap-3">
+          <AppMonoLabel>
+            Completed · {{ showAllCompleted ? "all" : "last 3 months" }}
+          </AppMonoLabel>
+          <UButton
+            variant="ghost"
+            color="neutral"
+            size="xs"
+            :loading="isFetchingCompleted"
+            class="mono-label uppercase text-2xs"
+            @click="showAllCompleted = !showAllCompleted"
+          >
+            {{ showAllCompleted ? "Show less" : `Show all ${completedTotal}` }}
+          </UButton>
+        </header>
+
+        <p
+          v-if="!searchQuery && filteredCompletedTodos.length === 0"
+          class="mt-6 text-dimmed text-center"
+        >
+          No completed todos from the last 90 days
+        </p>
+
+        <TodoTable
+          v-else
+          :todos="filteredCompletedTodos"
+          variant="completed"
+          :show-vehicle="showVehicle"
+        />
+      </template>
+    </section>
+  </div>
+</template>
