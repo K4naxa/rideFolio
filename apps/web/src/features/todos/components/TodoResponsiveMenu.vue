@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { useTodoDueFormatting } from "@/features/todos/composables/useTodoDueFormatting.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay.ts";
+import Icon from "@/components/icons/Icon.vue";
 
 const props = defineProps<{
   todo: Todo;
@@ -28,7 +29,7 @@ const isCompleted = computed(() => props.todo.isCompleted);
 const menuOptions = computed<DropdownMenuItem[]>(() => [
   {
     label: !isCompleted.value ? "Mark done" : "Mark not done",
-    icon: !isCompleted.value ? AppIcons.check : "i-lucide-x",
+    icon: !isCompleted.value ? AppIcons.check : AppIcons.close,
     iconClass: cn(!isCompleted.value ? "text-success bg-success/10" : "text-error bg-error/10"),
     onSelect: () => {
       toggleTodo({ todoId: props.todo.id, complete: !isCompleted.value });
@@ -82,48 +83,55 @@ async function handleConfirmDelete() {
     <UButton :icon="AppIcons.dotsHorizontal" variant="ghost" color="info" />
   </UDropdownMenu>
 
-  <UDrawer v-else v-model:open="isOpen" :ui="{ footer: 'border-0 pt-0' }">
+  <UDrawer
+    v-else
+    v-model:open="isOpen"
+    :title="todo.title"
+    :ui="{
+      body: 'flex flex-col gap-2',
+      footer: 'border-0 pt-0',
+      title: 'border-b pb-4 -mx-4 px-4',
+    }"
+  >
     <UButton :icon="AppIcons.dotsHorizontal" variant="ghost" color="info" />
 
-    <template #header>
-      <header class="w-full">
-        <!--        Small text -->
-        <div class="flex gap-3 items-center justify-between">
-          <div class="flex items-center justify-end">
-            <AppMonoLabel> <span class="text-muted">Todo</span> · {{ vehicleName }} </AppMonoLabel>
-          </div>
-          <AppMonoLabel
-            v-if="primaryDue"
-            :class="cn(primaryDue.overdue && 'text-error', 'ml-auto')"
-          >
-            {{ primaryDue.label }}
-          </AppMonoLabel>
-        </div>
-
-        <!--        Title -->
-        <span class="text-base font-bold leading-tight truncate">
-          {{ todo.title }}
+    <template #title>
+      <div class="flex gap-4">
+        <span
+          :class="cn('grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-toned')"
+        >
+          <Icon name="todo" class="size-4.5" />
         </span>
-      </header>
+        <div class="w-full">
+          <span class="block truncate text-base leading-tight font-semibold">{{ todo.title }}</span>
+          <span class="flex items-center gap-3">
+            <AppMonoLabel><span class="text-muted">Todo</span> · {{ vehicleName }}</AppMonoLabel>
+            <AppMonoLabel
+              v-if="primaryDue"
+              :class="cn('ml-auto', primaryDue.overdue && 'text-error')"
+            >
+              {{ primaryDue.label }}
+            </AppMonoLabel>
+          </span>
+        </div>
+      </div>
     </template>
 
     <template #body>
-      <ul>
-        <li
+      <AppMenuList>
+        <AppMenuRow
           v-for="option in menuOptions.filter((o) => o.type !== 'separator')"
-          class="flex gap-4 items-center group py-3"
-          @click="option.onSelect?.($event)"
           :key="option.label"
-        >
-          <div class="grid p-2 shrink-0 place-items-center rounded-lg" :class="option.iconClass">
-            <UIcon :name="option.icon" class="size-4.5" />
-          </div>
-          <span class="font-medium text-sm" :class="option.class">
-            {{ option.label }}
-          </span>
-        </li>
-      </ul>
+          variant="action"
+          :label="option.label!"
+          :icon="option.icon"
+          :icon-class="option.iconClass"
+          :class="option.class"
+          @click="option.onSelect?.($event)"
+        />
+      </AppMenuList>
     </template>
+
     <template #footer>
       <UButton
         label="Cancel"

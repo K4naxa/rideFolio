@@ -6,7 +6,6 @@ import { useAuth } from "@/lib/authClient.ts";
 import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
 import { capitalize } from "@/lib/utils.ts";
 import { useNotifications } from "@/lib/composables/useNotifications.ts";
-import Icon from "@/components/icons/Icon.vue";
 import MobileGroupsDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileGroupsDrawer.vue";
 
 const isOpen = ref(false);
@@ -103,74 +102,40 @@ function handleClose() {
         </dl>
       </AppCard>
 
-      <ul class="">
-        <!--        Groups-->
+      <AppMenuList>
         <MobileGroupsDrawer @navigation="handleClose" />
 
-        <!--        Notifications -->
-        <li class="flex gap-4 items-center group py-3" @click="handleNotificationsOpen">
-          <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
-            <Icon name="bell" class="text-toned" />
-          </div>
-          <div>
-            <span class="font-medium text-sm">Notifications</span>
-          </div>
-
-          <div class="flex gap-2.5 items-center ml-auto">
+        <AppMenuRow label="Notifications" icon="bell" @click="handleNotificationsOpen">
+          <template #trailing>
             <UBadge v-if="hasUnreadNotifications" variant="solid" color="primary">
               {{ unreadNotificationCount }}
             </UBadge>
-            <Icon name="chevronRight" class="text-muted" />
-          </div>
-        </li>
+          </template>
+        </AppMenuRow>
 
-        <!--        My Plan-->
-        <li class="flex gap-4 items-center group py-3" @click="handleModalOpen('my-plan')">
-          <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
-            <Icon name="users" class="text-toned" />
-          </div>
-          <div class="flex flex-col">
-            <span class="font-medium text-sm">My plan</span>
-            <span class="text-muted text-xs"> Manage your subscription plan </span>
-          </div>
+        <AppMenuRow
+          label="My plan"
+          description="Manage your subscription plan"
+          icon="users"
+          @click="handleModalOpen('my-plan')"
+        />
 
-          <div class="flex gap-2.5 items-center ml-auto">
-            <Icon name="chevronRight" class="text-muted" />
-          </div>
-        </li>
+        <AppMenuRow
+          label="Settings"
+          description="Manage account and preferences"
+          icon="settings"
+          @click="handleModalOpen('settings')"
+        />
 
-        <!--        Settings-->
-        <li class="flex gap-4 items-center group py-3" @click="handleModalOpen('settings')">
-          <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
-            <Icon name="settings" class="text-toned" />
-          </div>
-          <div class="flex flex-col">
-            <span class="font-medium text0sm">Settings</span>
-            <span class="text-muted text-xs"> Manage account and preferences </span>
-          </div>
+        <AppMenuRow
+          label="Send Feedback"
+          description="Ideas, praise or a bug report"
+          icon="feedback"
+          @click="handleModalOpen('feedback')"
+        />
+      </AppMenuList>
 
-          <div class="flex gap-2.5 items-center ml-auto">
-            <Icon name="chevronRight" class="text-muted" />
-          </div>
-        </li>
-
-        <!--        Send Feedback-->
-        <li class="flex gap-4 items-center group py-3" @click="handleModalOpen('feedback')">
-          <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
-            <Icon name="feedback" class="text-toned" />
-          </div>
-          <div class="flex flex-col">
-            <span class="font-medium text-sm">Send Feedback</span>
-            <span class="text-muted text-xs"> Ideas, praise or a bug report </span>
-          </div>
-
-          <div class="flex gap-2.5 items-center ml-auto">
-            <Icon name="chevronRight" class="text-muted" />
-          </div>
-        </li>
-      </ul>
-
-      <div>
+      <div class="flex flex-col gap-1.5">
         <AppMonoLabel>appearance</AppMonoLabel>
         <ThemeSelectionGroup variant="big" />
       </div>

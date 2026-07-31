@@ -105,25 +105,17 @@ watch(
     <template #body>
       <AnimatedSize>
         <Transition name="fade">
-          <div v-if="activeTab === undefined">
-            <nav class="flex flex-col">
-              <button
+          <div v-if="activeTab === undefined" class="px-4 py-3">
+            <AppMenuList>
+              <AppMenuRow
                 v-for="tab in settingTabs"
                 :key="tab.id"
-                type="button"
-                class="hover:bg-sidebar-accent active:bg-muted flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors"
+                :label="tab.label"
+                :description="tab.description"
+                :icon="tab.icon"
                 @click="activeTab = tab"
-              >
-                <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
-                  <Icon :name="tab.icon" class="text-brand size-4.5" />
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-foreground text-sm font-medium">{{ tab.label }}</p>
-                  <p class="text-muted-foreground text-xs">{{ tab.description }}</p>
-                </div>
-                <Icon name="chevronRight" class="text-muted-foreground/60 size-4 shrink-0" />
-              </button>
-            </nav>
+              />
+            </AppMenuList>
           </div>
 
           <div v-else :key="activeTab.id" class="px-4 pt-4 pb-6">

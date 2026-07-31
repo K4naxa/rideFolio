@@ -42,22 +42,11 @@ const groupsDescription = computed(() =>
 
 <template>
   <UDrawer v-model:open="isOpen" title="Groups">
-    <li class="flex gap-4 items-center group py-3">
-      <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
-        <Icon name="users" class="text-toned" />
-      </div>
-      <div class="flex flex-col">
-        <span class="font-medium text-sm">Groups</span>
-        <span class="text-muted text-xs truncate">
-          {{ groupsDescription }}
-        </span>
-      </div>
-
-      <div class="flex gap-2.5 items-center ml-auto">
-        <span class="mono-data font-xs text-muted">{{ groups?.length ?? 0 }}</span>
-        <Icon name="chevronRight" class="text-muted" />
-      </div>
-    </li>
+    <AppMenuRow label="Groups" :description="groupsDescription" icon="users">
+      <template #trailing>
+        <span class="mono-data text-muted text-xs">{{ groups?.length ?? 0 }}</span>
+      </template>
+    </AppMenuRow>
 
     <template #body>
       <!-- Loading -->
