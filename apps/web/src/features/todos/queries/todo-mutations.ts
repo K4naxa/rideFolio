@@ -40,7 +40,7 @@ export function useTodoUpdate() {
       const response = await api.put<Todo>(`/todos/${todoId}`, data);
       return response.data;
     },
-    onSettled: (todo, _, __, ___, context) => {
+    onSettled: (_todo, _, __, ___, context) => {
       context.client.invalidateQueries({ queryKey: queryKeys.todos.all });
     },
     onError: (error) => {
@@ -132,7 +132,7 @@ export function useTodoDelete() {
     onSuccess: (_, variables, __, context) => {
       context.client.invalidateQueries({ queryKey: queryKeys.todos.all });
     },
-    onError: (error, variables, context) => {
+    onError: (error) => {
       console.error("Todo API: Delete Error  ", error);
       toast.add({
         title: "Error deleting the Todo item",
