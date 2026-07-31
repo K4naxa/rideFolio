@@ -24,7 +24,7 @@ function openDetails() {
 
 <template>
   <li
-    class="group/todo row-divider flex gap-3 items-center first:border-t-0 py-2.5 px-2 rounded hover:bg-muted transition-colors"
+    class="group/todo row-divider-inset flex gap-3 items-center py-2.5 px-2 rounded hover:bg-muted transition-colors"
     data-testid="todoItem"
     @click="openDetails"
   >
@@ -36,13 +36,12 @@ function openDetails() {
       @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"
     />
 
-    <span class="text-sm text-muted line-through truncate">
+    <span class="text-sm text-muted line-through min-w-0 truncate">
       {{ todo.title }}
     </span>
 
-    <AppMonoLabel v-if="vehicleName" class="shrink-0 truncate">{{ vehicleName }}</AppMonoLabel>
-
     <AppMonoLabel v-if="todo.completedData?.date" class="font-mono ml-auto shrink-0">
+      <span v-if="vehicleName" class="mr-2">{{ vehicleName }} </span>
       done {{ formatDate(todo.completedData.date) }}
     </AppMonoLabel>
 

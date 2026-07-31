@@ -37,7 +37,7 @@ function handleClick() {
 
 <template>
   <li
-    class="group/todo row-divider first:border-t-0 py-3.5 px-2 rounded hover:bg-muted transition-colors"
+    class="group/todo row-divider-inset py-3.5 px-2 rounded hover:bg-muted transition-colors"
     :class="cn(isExpanded && 'bg-muted')"
     data-testid="todoItem"
     @click="handleClick"
@@ -51,8 +51,8 @@ function handleClick() {
         @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"
       />
 
-      <div class="flex flex-col gap-1 items-start min-w-0">
-        <span class="text-sm truncate">
+      <div class="flex flex-col gap-1 items-start min-w-0 flex-1">
+        <span class="text-sm wrap-break-word">
           {{ todo.title }}
         </span>
         <span class="mono-label">
