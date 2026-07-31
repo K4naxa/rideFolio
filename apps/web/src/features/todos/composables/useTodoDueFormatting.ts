@@ -11,9 +11,52 @@ export type TodoPrimaryDue = {
   overdue: boolean;
 };
 
+export type TodoDueSignal = TodoPrimaryDue & {
+  /** Marks which deadline this is, so both can share one line without repeating "Due". */
+  icon: "calendar" | "odoDistance";
+  /** What is drawn next to the icon — the label is what gets read out. */
+  text: string;
+};
+
 /**
- * A todo can carry both a calendar and an odometer deadline, but list rows show only one:
- * two competing chips per row is what made the list unreadable.
+ * Every deadline a todo carries, calendar first.
+ *
+ * The counterpart to getPrimaryDue: where a cramped surface picks one, a row with room
+ * for both shows both, because a service due "in 500 km" *and* "by March" is two facts
+ * and dropping either one hides work. The icons are what keep it readable — without them
+ * the two would need the word "Due" twice.
+ */
+export function getDueSignals(todo: Todo): TodoDueSignal[] {
+  const signals: TodoDueSignal[] = [];
+
+  if (todo.dueDate) {
+    const text = formatDate(todo.dueDate.date);
+    signals.push({
+      kind: "date",
+      icon: "calendar",
+      text,
+      label: `Due ${text}`,
+      overdue: todo.dueDate.overdue,
+    });
+  }
+
+  const odometerText = formatOdometerDue(todo.dueOdometer);
+  if (odometerText) {
+    signals.push({
+      kind: "odometer",
+      icon: "odoDistance",
+      text: odometerText,
+      label: `Due ${odometerText}`,
+      overdue: todo.dueOdometer!.overdue,
+    });
+  }
+
+  return signals;
+}
+
+/**
+ * A todo can carry both a calendar and an odometer deadline, but cramped surfaces show
+ * only one: two competing chips is what made the list unreadable.
  *
  * Without a usage rate (distance per day) the two are not on a comparable scale, so an
  * overdue signal wins outright and the calendar breaks every remaining tie. Estimating a
@@ -46,13 +89,24 @@ export function getPrimaryDue(todo: Todo): TodoPrimaryDue | null {
   return null;
 }
 
-function formatOdometerDue(dueOdometer: Todo["dueOdometer"]): string | null {
+/**
+ * The distance still to run before an odometer deadline — "in 500 km", "500 km ago".
+ * Phrased to survive a "Due " prefix, since it is read both on its own (the rail's
+ * runway) and as the tail of a sentence (getPrimaryDue, getDueSignals).
+ *
+ * Null when there is a target but no reading to measure it against: a deadline nobody can
+ * count down to is not one worth printing.
+ */
+export function formatOdometerDue(dueOdometer: Todo["dueOdometer"]): string | null {
   if (!dueOdometer?.value || dueOdometer.remaining === null) return null;
 
   const { overdue, remaining, unit } = dueOdometer;
-  return overdue
-    ? `${Math.abs(remaining).toLocaleString()} ${unit} ago`
-    : `in ${remaining.toLocaleString()} ${unit}`;
+  if (!overdue) return `in ${remaining.toLocaleString()} ${unit}`;
+  // The server flags "overdue" the moment the reading reaches the target, so an exactly
+  // reached target has no distance left to name.
+  if (remaining === 0) return "now";
+
+  return `${Math.abs(remaining).toLocaleString()} ${unit} ago`;
 }
 
 export const useTodoDueFormatting = (todo: Todo) => {
@@ -67,6 +121,7 @@ export const useTodoDueFormatting = (todo: Todo) => {
 
   const odometerText = computed(() => formatOdometerDue(todo.dueOdometer));
   const primaryDue = computed(() => getPrimaryDue(todo));
+  const dueSignals = computed(() => getDueSignals(todo));
 
-  return { isOverdue, dueDateAgo, odometerText, primaryDue };
+  return { isOverdue, dueDateAgo, odometerText, primaryDue, dueSignals };
 };

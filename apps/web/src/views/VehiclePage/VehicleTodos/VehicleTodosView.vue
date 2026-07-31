@@ -7,11 +7,16 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 import Icon from "@/components/icons/Icon.vue";
 import TodoRail from "@/features/todos/components/TodoRail.vue";
 import TodoSections from "@/features/todos/components/TodoSections.vue";
+import TodoFilterDrawer from "@/features/todos/components/TodoFilterDrawer.vue";
+import { useTodoFilters } from "@/features/todos/composables/useTodoFilters.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 const modalStore = useModalStore();
 
 const searchQuery = ref("");
+
+// One instance for the page: the rail, the mobile drawer and the list all read it.
+const filters = useTodoFilters();
 </script>
 
 <template>
@@ -29,12 +34,18 @@ const searchQuery = ref("");
             placeholder="Search todos..."
             class="w-full max-w-96"
           />
-          <div class="flex content-center justify-evenly gap-4">
+          <div class="flex content-center justify-evenly gap-2 ml-auto">
+            <!-- Below `lg` the rail is gone, so the same controls move behind this. -->
+            <div class="lg:hidden">
+              <TodoFilterDrawer :filters="filters" />
+            </div>
+
             <UButton
               size="lg"
-              class="flex-1 sm:w-auto"
+              class="flex-1 sm:w-auto shrink-0"
               @click="modalStore.onOpen('createTodo')"
               aria-label="create Todo"
+              square
             >
               <Icon name="plus" />
               <span class="hidden md:block">New todo</span>
@@ -43,9 +54,9 @@ const searchQuery = ref("");
         </div>
       </div>
 
-      <TodoSections :search-query="searchQuery" :vehicle-id="currentVehicleId" />
+      <TodoSections :search-query="searchQuery" :vehicle-id="currentVehicleId" :filters="filters" />
     </UContainer>
 
-    <TodoRail />
+    <TodoRail :filters="filters" :vehicle-id="currentVehicleId" />
   </div>
 </template>

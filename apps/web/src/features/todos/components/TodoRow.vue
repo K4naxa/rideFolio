@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils.ts";
 import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import TodoResponsiveMenu from "@/features/todos/components/TodoResponsiveMenu.vue";
-import { getPrimaryDue } from "@/features/todos/composables/useTodoDueFormatting.ts";
+import { getDueSignals } from "@/features/todos/composables/useTodoDueFormatting.ts";
 
 const props = defineProps<{
   todo: Todo;
@@ -18,8 +18,8 @@ const props = defineProps<{
 const { mutate: toggleTodo } = useTodoToggle();
 const modalStore = useModalStore();
 
-// A row shows one due signal, not both — see getPrimaryDue.
-const primaryDue = computed(() => getPrimaryDue(props.todo));
+// A row has the width for every deadline the todo carries; the icons tell them apart.
+const dueSignals = computed(() => getDueSignals(props.todo));
 
 const isMobile = useIsMobile();
 const isExpanded = ref(false);
@@ -55,11 +55,18 @@ function handleClick() {
         <span class="text-sm wrap-break-word">
           {{ todo.title }}
         </span>
-        <span class="mono-label">
+        <span class="mono-label flex flex-wrap items-center gap-x-2 gap-y-1">
           <span v-if="vehicleName">{{ vehicleName }}</span>
-          <span v-if="vehicleName && primaryDue" aria-hidden="true"> · </span>
-          <span v-if="primaryDue" :class="cn(primaryDue.overdue && 'text-error')">
-            {{ primaryDue.label }}
+
+          <!-- The icon carries the "due" part, so the label is what screen readers get. -->
+          <span
+            v-for="signal in dueSignals"
+            :key="signal.kind"
+            :aria-label="signal.label"
+            :class="cn('inline-flex items-center gap-1', signal.overdue && 'text-error')"
+          >
+            <Icon :name="signal.icon" class="size-3 shrink-0" />
+            {{ signal.text }}
           </span>
         </span>
       </div>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { Spinner } from "@/components/ui/spinner";
 import { useActiveTodos, useCompletedTodos } from "@/features/todos/queries/todo-queries.ts";
 import { useTodoSearch } from "@/features/todos/composables/useTodoSearch.ts";
+import type { TodoFilters } from "@/features/todos/composables/useTodoFilters.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import TodoTable from "@/features/todos/components/TodoTable.vue";
 import TodosEmptyState from "@/features/todos/components/TodosEmptyState.vue";
@@ -20,6 +21,8 @@ const props = defineProps<{
   vehicleId?: string;
   /** Name each row's vehicle — worth it only when the list spans several. */
   showVehicle?: boolean;
+  /** Due filters and sort, owned by the page so the rail and the drawer share them. */
+  filters?: TodoFilters;
 }>();
 
 const modalStore = useModalStore();
@@ -51,6 +54,21 @@ const {
 const { filter } = useTodoSearch(() => props.searchQuery);
 const filteredActiveTodos = filter(activeTodos);
 const filteredCompletedTodos = filter(completedTodos);
+
+// The due filters describe open work, so they narrow the open list only — the completed
+// section hides itself while any is on rather than pretending it was filtered too. The
+// sort is meaningful for both, so it applies to both.
+const visibleActiveTodos = computed(() =>
+  props.filters ? props.filters.apply(filteredActiveTodos.value) : filteredActiveTodos.value,
+);
+const visibleCompletedTodos = computed(() =>
+  props.filters ? props.filters.order(filteredCompletedTodos.value) : filteredCompletedTodos.value,
+);
+
+/** Filters excluded everything, but there is open work behind them. */
+const filteredToNothing = computed(
+  () => Boolean(props.filters?.isFiltered) && visibleActiveTodos.value.length === 0,
+);
 </script>
 
 <template>
@@ -88,11 +106,17 @@ const filteredCompletedTodos = filter(completedTodos);
         :search-query="searchQuery"
       />
 
+      <TodosEmptyState
+        v-else-if="filteredToNothing"
+        variant="noFilterMatch"
+        @clear-filters="filters?.clear()"
+      />
+
       <template v-else>
         <AppMonoLabel class="text-brand">
-          Open · {{ filteredActiveTodos?.length ?? "-" }}
+          Open · {{ visibleActiveTodos?.length ?? "-" }}
         </AppMonoLabel>
-        <TodoTable :todos="filteredActiveTodos" variant="open" :show-vehicle="showVehicle" />
+        <TodoTable :todos="visibleActiveTodos" variant="open" :show-vehicle="showVehicle" />
       </template>
     </section>
 
@@ -100,7 +124,10 @@ const filteredCompletedTodos = filter(completedTodos);
     <!-- No loader: the section stays invisible until there is something to show. -->
     <section
       v-if="
-        (searchQuery && filteredCompletedTodos.length > 0) || completedTotal > 0 || completedIsError
+        !filters?.isFiltered &&
+        ((searchQuery && filteredCompletedTodos.length > 0) ||
+          completedTotal > 0 ||
+          completedIsError)
       "
       class="mt-6"
     >
@@ -136,7 +163,7 @@ const filteredCompletedTodos = filter(completedTodos);
 
         <TodoTable
           v-else
-          :todos="filteredCompletedTodos"
+          :todos="visibleCompletedTodos"
           variant="completed"
           :show-vehicle="showVehicle"
         />

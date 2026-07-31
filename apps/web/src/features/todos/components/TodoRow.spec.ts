@@ -62,12 +62,14 @@ describe("TodoRow", () => {
     });
   });
 
-  describe("due signal", () => {
+  // The icon in front of each deadline is what tells a date from a distance, so the row
+  // labels them for anyone who cannot see it — that label is what these assert on.
+  describe("due signals", () => {
     test("renders the calendar deadline", async () => {
       const date = new Date("2026-03-15T10:00:00Z");
       const { screen } = renderRow({ dueDate: buildDueDate({ date }) });
 
-      await expect.element(screen.getByText(`Due ${formatDate(date)}`)).toBeVisible();
+      await expect.element(screen.getByLabelText(`Due ${formatDate(date)}`)).toBeVisible();
     });
 
     test("renders the odometer deadline when there is no calendar one", async () => {
@@ -75,32 +77,37 @@ describe("TodoRow", () => {
         dueOdometer: buildDueOdometer({ remaining: 500, unit: "km" }),
       });
 
-      await expect.element(screen.getByText("Due in 500 km")).toBeVisible();
+      await expect.element(screen.getByLabelText("Due in 500 km")).toBeVisible();
     });
 
-    // Two competing chips per row is what made the list unreadable — see getPrimaryDue.
-    test("shows one signal, not both, when a todo carries two deadlines", async () => {
+    test("shows both deadlines when a todo carries two", async () => {
       const date = new Date("2026-03-15T10:00:00Z");
       const { screen } = renderRow({
         dueDate: buildDueDate({ date }),
         dueOdometer: buildDueOdometer({ remaining: 500, unit: "km" }),
       });
 
-      await expect.element(screen.getByText(`Due ${formatDate(date)}`)).toBeVisible();
-      await expect.element(screen.getByText("Due in 500 km")).not.toBeInTheDocument();
+      await expect.element(screen.getByLabelText(`Due ${formatDate(date)}`)).toBeVisible();
+      await expect.element(screen.getByLabelText("Due in 500 km")).toBeVisible();
     });
 
-    test("marks an overdue deadline", async () => {
-      const date = new Date("2020-01-01T10:00:00Z");
-      const { screen } = renderRow({ dueDate: buildDueDate({ date, overdue: true }) });
+    test("marks only the deadline that has actually passed", async () => {
+      const date = new Date("2026-03-15T10:00:00Z");
+      const { screen } = renderRow({
+        dueDate: buildDueDate({ date, overdue: false }),
+        dueOdometer: buildDueOdometer({ remaining: -100, overdue: true, unit: "km" }),
+      });
 
-      await expect.element(screen.getByText(`Due ${formatDate(date)}`)).toHaveClass("text-error");
+      await expect
+        .element(screen.getByLabelText(`Due ${formatDate(date)}`))
+        .not.toHaveClass("text-error");
+      await expect.element(screen.getByLabelText("Due 100 km ago")).toHaveClass("text-error");
     });
 
     test("renders no due signal when the todo has no deadline", async () => {
       const { screen } = renderRow();
 
-      await expect.element(screen.getByText(/^Due /)).not.toBeInTheDocument();
+      await expect.element(screen.getByLabelText(/^Due /)).not.toBeInTheDocument();
     });
   });
 

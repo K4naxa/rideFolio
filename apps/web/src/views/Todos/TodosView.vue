@@ -3,12 +3,11 @@ import { ref } from "vue";
 import { useModalStore } from "@/stores/modal";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-import Button from "@/components/ui/button/Button.vue";
-import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
-import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import TodoRail from "@/features/todos/components/TodoRail.vue";
 import TodoSections from "@/features/todos/components/TodoSections.vue";
+import { useTodoFilters } from "@/features/todos/composables/useTodoFilters.ts";
+import TodoFilterDrawer from "@/features/todos/components/TodoFilterDrawer.vue";
 
 const modalStore = useModalStore();
 
@@ -17,63 +16,11 @@ const searchQuery = ref("");
 // per-vehicle one, so it is the only filter it has to own.
 const vehicleIdFilter = ref<string | undefined>(undefined);
 
-function clearAllFilters() {
-  vehicleIdFilter.value = undefined;
-  searchQuery.value = "";
-}
+// One instance for the page: the rail, the mobile drawer and the list all read it.
+const filters = useTodoFilters();
 </script>
 
 <template>
-  <MobileHeader title="Your Todos">
-    <template #actions>
-      <ResponsivePopover title="Filters">
-        <template #trigger>
-          <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
-            <UButton
-              color="neutral"
-              active-color="primary"
-              :active="!!vehicleIdFilter"
-              size="lg"
-              variant="outline"
-              square
-              :icon="AppIcons.filter"
-            />
-          </UChip>
-        </template>
-
-        <template #content>
-          <div class="gaps-sm flex flex-col md:w-sm">
-            <VehicleSelect
-              placeholder="Filter by vehicle"
-              :value="vehicleIdFilter"
-              @value-change="(value: string) => (vehicleIdFilter = value)"
-            />
-          </div>
-        </template>
-
-        <template #footer="{ close }">
-          <Button
-            variant="outline"
-            @click="
-              clearAllFilters();
-              close();
-            "
-          >
-            Clear filters
-          </Button>
-        </template>
-      </ResponsivePopover>
-
-      <UButton
-        variant="outline"
-        :leading-icon="AppIcons.plus"
-        size="lg"
-        square
-        @click="modalStore.onOpen('createTodo')"
-      />
-    </template>
-  </MobileHeader>
-
   <!--  Main wrapper that creates main container and a desktop rail to the right -->
   <div class="grid grid-cols-1 lg:grid-cols-[minMax(0,1fr)_20rem] max-w-wide mx-auto w-full">
     <!--    Main container-->
@@ -92,12 +39,16 @@ function clearAllFilters() {
             placeholder="Search todos..."
             class="w-full max-w-96"
           />
-          <div class="flex content-center justify-evenly gap-4">
+          <div class="flex content-center justify-evenly gap-2 ml-auto">
+            <div class="lg:hidden">
+              <TodoFilterDrawer :filters="filters" />
+            </div>
             <UButton
               size="lg"
               class="flex-1 sm:w-auto"
               @click="modalStore.onOpen('createTodo')"
               aria-label="create Todo"
+              square
             >
               <Icon name="plus" />
               <span class="hidden md:block">New todo</span>
@@ -106,11 +57,21 @@ function clearAllFilters() {
         </div>
       </div>
 
-      <TodoSections :search-query="searchQuery" :vehicle-id="vehicleIdFilter" show-vehicle />
+      <TodoSections
+        :search-query="searchQuery"
+        :vehicle-id="vehicleIdFilter"
+        :filters="filters"
+        show-vehicle
+      />
     </UContainer>
 
-    <!-- The rail is desktop-only; the mobile header above carries the same filter. -->
-    <TodoRail>
+    <!-- The rail is desktop-only; the mobile header above carries the same filters. -->
+    <TodoRail
+      :filters="filters"
+      :vehicle-id="vehicleIdFilter"
+      :extra-active-count="vehicleIdFilter ? 1 : 0"
+      @clear="vehicleIdFilter = undefined"
+    >
       <template #filters>
         <VehicleSelect
           placeholder="Filter by vehicle"
