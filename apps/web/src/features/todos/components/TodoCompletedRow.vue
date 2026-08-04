@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Todo } from "@repo/validation";
 
-import { formatDate } from "@/lib/utils.ts";
+import { formatDate } from "@/lib/utils/date.ts";
 import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import TodoResponsiveMenu from "@/features/todos/components/TodoResponsiveMenu.vue";

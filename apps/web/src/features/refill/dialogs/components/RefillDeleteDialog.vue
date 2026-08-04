@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useRefillDelete } from "@/features/refill/queries/refill-mutations.ts";
-import { formatDateTime, formatNumber } from "@/lib/utils.ts";
+import { formatNumber } from "@/lib/utils.ts";
+import { formatDateTime } from "@/lib/utils/date.ts";
+
 import type { Refill } from "@repo/validation";
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
@@ -35,7 +37,9 @@ async function handleConfirmDelete() {
     confirmColor="error"
   >
     <div class="flex flex-col gap-4" data-testid="refill-delete-dialog">
-      <p class="text-foreground text-sm sm:text-base">Are you sure you want to delete this refill?</p>
+      <p class="text-foreground text-sm sm:text-base">
+        Are you sure you want to delete this refill?
+      </p>
 
       <!-- Contextual data block so the user knows exactly what they are deleting -->
       <div
@@ -46,7 +50,8 @@ async function handleConfirmDelete() {
           <span class="font-medium">Date:</span> {{ formatDateTime(props.refill.date) }}
         </div>
         <div v-if="props.refill.fuelVolume?.value">
-          <span class="font-medium">Amount:</span> {{ props.refill.fuelVolume.value }} {{ preferredVolumeUnit }}
+          <span class="font-medium">Amount:</span> {{ props.refill.fuelVolume.value }}
+          {{ preferredVolumeUnit }}
         </div>
         <div v-if="props.refill.odometer?.value">
           <span class="font-medium">Odometer:</span> {{ formatNumber(props.refill.odometer.value) }}
@@ -55,8 +60,8 @@ async function handleConfirmDelete() {
       </div>
 
       <p class="text-muted-foreground text-sm">
-        This will permanently remove the record and recalculate your vehicle's consumption statistics. This action
-        cannot be undone.
+        This will permanently remove the record and recalculate your vehicle's consumption
+        statistics. This action cannot be undone.
       </p>
     </div>
   </AlertDialog>

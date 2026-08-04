@@ -7,7 +7,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 import { reactive, ref, useTemplateRef } from "vue";
 import { isAxiosError } from "axios";
 import Icon from "@/components/icons/Icon.vue";
-import { formatDateTime } from "@/lib/utils.ts";
+import { formatDateTime } from "@/lib/utils/date.ts";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
 const { mutateAsync: redeemCode } = useGrantRedeem();

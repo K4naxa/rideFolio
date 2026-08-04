@@ -4,7 +4,7 @@ import { renderWithApp } from "@/test/renderWithApp.ts";
 import { buildDueDate, buildDueOdometer, buildTodo } from "@/test/todo-factories.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { api } from "@/lib/api.ts";
-import { formatDate } from "@/lib/utils.ts";
+import { formatDate } from "@/lib/utils/date.ts";
 import TodoRow from "@/features/todos/components/TodoRow.vue";
 
 // The row forks on viewport — a phone has no room for an inline disclosure, so it

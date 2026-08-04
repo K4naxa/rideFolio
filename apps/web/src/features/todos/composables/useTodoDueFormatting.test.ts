@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { buildDueDate, buildDueOdometer, buildTodo } from "@/test/todo-factories.ts";
-import { formatDate } from "@/lib/utils.ts";
+import { formatDate } from "@/lib/utils/date.ts";
 import { formatOdometerDue, getDueSignals } from "./useTodoDueFormatting.ts";
 
 describe("formatOdometerDue", () => {

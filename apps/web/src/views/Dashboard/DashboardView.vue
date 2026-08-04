@@ -11,7 +11,7 @@ import TodoPreviewSection from "@/features/todos/components/TodoPreviewSection.v
 import { useAuth } from "@/lib/authClient";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import { useModalStore } from "@/stores/modal";
-import { formatDate } from "@/lib/utils.ts";
+import { formatDate } from "@/lib/utils/date.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useEntitlements } from "@/lib/composables/useEntitlements";
 import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";

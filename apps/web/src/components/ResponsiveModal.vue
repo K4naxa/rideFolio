@@ -3,7 +3,9 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import LogTypeIcon, { type LogIconType } from "@/components/icons/LogTypeIcon.vue";
 import type { IconProps } from "@/components/icons/Icon.vue";
 import { type HTMLAttributes, useSlots } from "vue";
-import { cn, formatDateTime } from "@/lib/utils.ts";
+import { cn } from "@/lib/utils.ts";
+import { formatDateTime } from "@/lib/utils/date.ts";
+
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -32,7 +34,11 @@ const props = withDefaults(
 const slots = useSlots();
 const isMobile = useIsMobile();
 
-const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVehicleDisplay(() => props.vehicleId);
+const {
+  name: vehicleName,
+  url: vehicleUrl,
+  subtitle: vehicleSubtitle,
+} = useVehicleDisplay(() => props.vehicleId);
 </script>
 
 <template>
@@ -130,7 +136,10 @@ const { name: vehicleName, url: vehicleUrl, subtitle: vehicleSubtitle } = useVeh
 
     <template #body>
       <!-- Metadata strip -->
-      <div v-if="props.vehicleId || props.date" class="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 pb-4">
+      <div
+        v-if="props.vehicleId || props.date"
+        class="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 pb-4"
+      >
         <RouterLink
           v-if="props.vehicleId && vehicleUrl"
           :to="vehicleUrl"

@@ -3,7 +3,7 @@ import Icon from "@/components/icons/Icon.vue";
 
 import { getTextSnippet } from "@/lib/utils/noteUtils";
 import type { Note } from "@repo/validation";
-import { formatDate } from "@/lib/utils.ts";
+import { formatDate } from "@/lib/utils/date.ts";
 
 const props = defineProps<{
   note: Note;

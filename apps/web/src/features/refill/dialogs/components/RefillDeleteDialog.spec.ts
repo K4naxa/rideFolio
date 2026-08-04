@@ -4,7 +4,9 @@ import { renderWithApp } from "@/test/renderWithApp.ts";
 import { buildClientRefill } from "@/test/refill-factories.ts";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 import { api } from "@/lib/api.ts";
-import { formatDateTime, formatNumber } from "@/lib/utils.ts";
+import { formatNumber } from "@/lib/utils.ts";
+import { formatDateTime } from "@/lib/utils/date.ts";
+
 import { buildConversionResult } from "../../../../../tests/helpers/utils.ts";
 
 afterEach(() => {
@@ -23,7 +25,9 @@ vi.mock("@nuxt/ui/composables", () => ({
 
 function renderDialog(values?: Partial<Refill>, extraProps: Record<string, unknown> = {}) {
   const refill = buildClientRefill(values);
-  const screen = renderWithApp(RefillDeleteDialog, { props: { refill, open: true, ...extraProps } });
+  const screen = renderWithApp(RefillDeleteDialog, {
+    props: { refill, open: true, ...extraProps },
+  });
   return { screen, refill };
 }
 
@@ -46,7 +50,9 @@ describe("RefillDeleteDialog", () => {
 
     test('renders the "are you sure" message', async () => {
       const { screen } = renderDialog();
-      await expect.element(screen.getByText("Are you sure you want to delete this refill?")).toBeVisible();
+      await expect
+        .element(screen.getByText("Are you sure you want to delete this refill?"))
+        .toBeVisible();
     });
     test("hides volume and odometer context if values are missing", async () => {
       // Render with null volume and null odometer

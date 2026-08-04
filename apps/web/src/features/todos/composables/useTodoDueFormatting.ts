@@ -1,7 +1,7 @@
 import { computed } from "vue";
 import type { Todo } from "@repo/validation";
 import { useTimeAgo } from "@vueuse/core";
-import { formatDate } from "@/lib/utils.ts";
+import { formatDate } from "@/lib/utils/date.ts";
 
 export type TodoDueKind = "date" | "odometer";
 
