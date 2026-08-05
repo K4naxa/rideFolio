@@ -9,7 +9,7 @@
  * Nothing outside this file constructs an Intl.DateTimeFormat.
  */
 
-const FORMAT_LOCALE = "en-GB";
+export const FORMAT_LOCALE = "en-GB";
 
 export function getClientLocale() {
   if (typeof navigator !== "undefined") {
@@ -42,4 +42,37 @@ export function formatDate(dateStr: string | Date | number, options?: Intl.DateT
     dateStyle: "medium",
     ...options,
   }).format(date);
+}
+
+export function formatMonthYear(dateStr: string | Date | number, timeZone?: string) {
+  return new Intl.DateTimeFormat(FORMAT_LOCALE, {
+    month: "long",
+    year: "numeric",
+    timeZone,
+  }).format(new Date(dateStr));
+}
+
+export function formatDateMonth(
+  dateStr: string | Date | number,
+  timeZone?: string,
+  options?: Intl.DateTimeFormatOptions,
+) {
+  return new Intl.DateTimeFormat(FORMAT_LOCALE, {
+    day: "2-digit",
+    month: "short",
+    timeZone,
+    ...options,
+  }).format(new Date(dateStr));
+}
+
+export function formatDay(
+  dateStr: string | Date | number,
+  timeZone?: string,
+  options?: Intl.DateTimeFormatOptions,
+) {
+  return new Intl.DateTimeFormat(FORMAT_LOCALE, {
+    day: "2-digit",
+    timeZone,
+    ...options,
+  }).format(new Date(dateStr));
 }

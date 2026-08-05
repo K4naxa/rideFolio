@@ -12,7 +12,8 @@ export function useTimeline(filters: Ref<TimelineQueryInput>) {
       const qs = toQueryString({ ...unref(filters), cursor: pageParam });
       return await fetchApi<TimelineResponse>(`/timeline?${qs}`);
     },
-    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.nextCursor ? new Date(lastPage.nextCursor).toISOString() : undefined,
     initialPageParam: undefined as string | undefined,
     staleTime: 1000 * 60 * 3, // 3 minutes
   });
