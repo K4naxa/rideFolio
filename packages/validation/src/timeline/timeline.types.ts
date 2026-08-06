@@ -35,15 +35,10 @@ export type TimelineResponse = {
   hasMore: boolean;
 };
 
-/** One month's worth of the filtered timeline, for the jump index. */
-export type TimelineMonth = {
-  /** `YYYY-MM` — the same key the client groups its rows under. */
-  key: string;
-  year: number;
-  /** 1-12. */
-  month: number;
-  count: number;
-  /** Summed cost of the month's entries, or null when none carry one. */
-  cost: number | null;
-};
 
+
+export type TimelineFacets = {
+  total: number;
+  byType: Record<TimelineEventType, number>;
+  byVehicle: Record<string, number>;
+};

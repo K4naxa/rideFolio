@@ -1,45 +1,30 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
 import { useTimeline } from "@/lib/queries/timeline/timeline-query.ts";
-import type { TimelineEventType, TimelineItem, TimelineQueryInput } from "@repo/validation";
-import { computed, ref, useTemplateRef } from "vue";
-import { useElementSize } from "@vueuse/core";
+import type { TimelineItem } from "@repo/validation";
+import { computed } from "vue";
 
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import ScrollableNav from "@/components/ui/ScrollableNav.vue";
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { Spinner } from "@/components/ui/spinner";
 import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import TimelineRow from "./components/TimelineRow.vue";
 import { useTimelineGroups, type TimelineGroup } from "./composables/useTimelineGroups.ts";
-import { useSearch } from "@/lib/composables/useSearch.ts";
-import { getClientTimeZone } from "@/lib/utils/date.ts";
-
-// ─── Filters state ──────────────────────────────────────────────────────────
-
-const filters = ref<TimelineQueryInput>({
-  vehicleIds: [],
-  eventTypes: [],
-  startDate: null,
-  endDate: null,
-  search: undefined,
-  timeZone: getClientTimeZone(),
-});
-
-const { searchInput } = useSearch<TimelineQueryInput>(filters);
+import TimelineFilterRail from "@/views/timeline/components/TimelineFilterRail.vue";
+import { useTimelineFilters } from "@/views/timeline/composables/useTimelineFilters.ts";
 
 // ─── Query ───────────────────────────────────────────────────────────────────
 
 const { currencySymbol } = useUserPreferences();
 const { getVehicleName } = useVehicleLookup();
-const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useTimeline(filters);
+const { activeFilterCount, reset, queryInput, searchInput, totalEventCount } = useTimelineFilters();
+const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useTimeline(queryInput);
 
 const allItems = computed<TimelineItem[]>(() => data.value?.pages.flatMap((p) => p.items) ?? []);
 
 // ─── Grouping ────────────────────────────────────────────────────────────────
 
-const groups = useTimelineGroups(allItems, () => filters.value.timeZone);
+const groups = useTimelineGroups(allItems, () => queryInput.value.timeZone);
 
 // Resolved once for the whole list — `useVehicleLookup` can't be called per row.
 const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.data.vehicleId);
@@ -51,145 +36,58 @@ function groupSummary(group: TimelineGroup) {
 
   return cost == null ? entries : `${entries} · ${cost.toFixed(2)} ${currencySymbol.value}`;
 }
-
-// The month headings stick, and on desktop they have to clear the filter bar
-// that is already stuck to the top. Measuring it keeps the two in step when
-// the chip row wraps — the same approach AuthLayout uses for its own bars.
-const filterBar = useTemplateRef<HTMLElement>("filterBar");
-const { height: filterBarHeight } = useElementSize(filterBar);
-
-// ─── Event type chips ────────────────────────────────────────────────────────
-
-const typeFilters = [
-  { type: "refill" as TimelineEventType, label: "Refills", icon: "refill" as const },
-  { type: "maintenance" as TimelineEventType, label: "Maintenances", icon: "maintenance" as const },
-  { type: "todo" as TimelineEventType, label: "Completed Tasks", icon: "circleCheck" as const },
-] as const;
-
-const allTypesActive = computed(
-  () => !filters.value.eventTypes || filters.value.eventTypes.length === 0,
-);
-
-const isTypeActive = (type: TimelineEventType) =>
-  !allTypesActive.value && (filters.value.eventTypes ?? []).includes(type);
-
-const toggleEventType = (type: TimelineEventType) => {
-  const current = filters.value.eventTypes ?? [];
-  filters.value = {
-    ...filters.value,
-    eventTypes: current.includes(type) ? current.filter((t) => t !== type) : [...current, type],
-  };
-};
-
-const setAllTypes = () => {
-  filters.value = { ...filters.value, eventTypes: [] };
-};
-
-// ─── Advanced filter sheet ───────────────────────────────────────────────────
-
-const advancedFilterCount = computed(() => {
-  let c = 0;
-  if (filters.value.vehicleIds) c++;
-  if (filters.value.startDate) c++;
-  if (filters.value.endDate) c++;
-  return c;
-});
-
-const clearAllFilters = () => {
-  searchInput.value = "";
-  filters.value = {
-    vehicleIds: [],
-    eventTypes: [],
-    startDate: null,
-    endDate: null,
-    search: undefined,
-    timeZone: getClientTimeZone(),
-  };
-};
-
-const activeFilterCount = computed(
-  () =>
-    advancedFilterCount.value +
-    (filters.value.eventTypes?.length ?? 0) +
-    (filters.value.search ? 1 : 0),
-);
-
-const isMobile = useIsMobile();
 </script>
 
 <template>
-  <UContainer class="timeline pt-4 pb-8 sm:pt-6" :style="{ '--tl-bar-h': `${filterBarHeight}px` }">
-    <header class="mb-4 items-end justify-between gap-6 md:flex">
-      <h1>Timeline</h1>
-
-      <UInput
-        ref="searchField"
-        v-model="searchInput"
-        class="w-full lg:w-80"
-        :leading-icon="AppIcons.search"
-        placeholder="Search titles, notes, providers…"
-        aria-label="Search the timeline"
-      >
-        <template #trailing>
+  <header class="lg:border-b">
+    <UContainer class="py-4 space-y-3">
+      <div class="flex flex-col lg:flex-row justify-between gap-3">
+        <!--        First row ( filter button for mobile )-->
+        <div class="flex gap-3 justify-between">
+          <div>
+            <AppMonoLabel>{{ totalEventCount }} entries</AppMonoLabel>
+            <h1 class="leading-tight">Timeline</h1>
+          </div>
           <UButton
-            v-if="searchInput"
-            variant="link"
-            color="neutral"
-            size="xs"
-            :icon="AppIcons.close"
-            aria-label="Clear search"
-            @click="searchInput = ''"
-          />
-        </template>
-      </UInput>
-    </header>
+            size="lg"
+            :active="activeFilterCount > 0"
+            activeVariant="solid"
+            activeColor="primary"
+            class="lg:hidden h-fit"
+          >
+            Filters
+            <span v-if="activeFilterCount > 0" class="text-current">
+              {{ activeFilterCount }}
+            </span></UButton
+          >
+        </div>
 
-    <!-- ── Type filter chips + advanced filters ──────────────── -->
-    <div
-      ref="filterBar"
-      class="bg-background top-0 z-20 mb-2 flex w-full items-center gap-4 pb-2 md:sticky"
-    >
-      <ScrollableNav class="scrollbar-none flex justify-between gap-2">
-        <UButton
-          class="shrink-0 rounded-full"
-          variant="outline"
-          color="neutral"
-          activeVariant="solid"
-          activeColor="primary"
-          :active="allTypesActive"
-          @click="setAllTypes"
-          label="All"
-        />
-
-        <UButton
-          v-for="tf in typeFilters"
-          :key="tf.type"
-          class="shrink-0 rounded-full"
-          variant="outline"
-          color="neutral"
-          activeColor="primary"
-          activeVariant="solid"
-          :active="isTypeActive(tf.type)"
-          @click="toggleEventType(tf.type)"
+        <UInput
+          ref="searchField"
+          v-model="searchInput"
+          class="w-full lg:w-80"
+          :leading-icon="AppIcons.search"
+          placeholder="Search titles, notes, providers…"
+          aria-label="Search the timeline"
+          size="lg"
         >
-          <Icon :name="tf.icon" size="sm" />
-          {{ tf.label }}
-        </UButton>
-      </ScrollableNav>
-
-      <div v-if="!isMobile" class="ml-auto flex items-center gap-2">
-        <UButton
-          v-if="activeFilterCount > 0"
-          variant="ghost"
-          color="neutral"
-          size="sm"
-          :leading-icon="AppIcons.close"
-          label="Clear"
-          @click="clearAllFilters"
-        />
+          <template #trailing>
+            <UButton
+              v-if="searchInput"
+              variant="link"
+              color="neutral"
+              size="xs"
+              :icon="AppIcons.close"
+              aria-label="Clear search"
+              @click="searchInput = ''"
+            />
+          </template>
+        </UInput>
       </div>
-    </div>
+    </UContainer>
+  </header>
 
+  <UContainer class="grid gap-6 grid-cols-1 lg:grid-cols-[minMax(0,1fr)_16rem] relative">
     <Transition
       enter-active-class="transition-opacity duration-200 ease-out"
       leave-active-class="transition-opacity duration-200 ease-in"
@@ -221,7 +119,7 @@ const isMobile = useIsMobile();
           color="neutral"
           class="mt-5"
           label="Clear filters"
-          @click="clearAllFilters"
+          @click="reset"
         />
       </div>
 
@@ -238,7 +136,7 @@ const isMobile = useIsMobile();
                  stays put while its own entries scroll past, so you always know
                  where you are without a date on every row. -->
             <h2
-              class="tl-month fade-backdrop lg:fade-backdrop-none lg:bg-background sticky z-10 flex items-baseline gap-3 pt-4 pb-2"
+              class="tl-month fade-backdrop lg:bg-background sticky z-10 flex items-baseline gap-3 pt-4 pb-2"
             >
               <AppMonoLabel size="sm" tone="primary">{{ group.label }}</AppMonoLabel>
               <span class="bg-border h-px flex-1" aria-hidden="true" />
@@ -256,7 +154,7 @@ const isMobile = useIsMobile();
           </section>
 
           <!-- Load more / End indicator -->
-          <div class="mt-6 flex justify-center">
+          <div class="my-6 flex justify-center">
             <UButton
               v-if="hasNextPage"
               variant="outline"
@@ -270,6 +168,8 @@ const isMobile = useIsMobile();
         </div>
       </div>
     </Transition>
+
+    <TimelineFilterRail />
   </UContainer>
 </template>
 

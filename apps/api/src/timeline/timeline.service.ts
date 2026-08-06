@@ -3,6 +3,7 @@ import { PrismaService } from "../prisma/prisma.service";
 import {
   exclusiveMonthEnd,
   monthsBefore,
+  type TimelineFacets,
   TimelineItem,
   TimelineQueryInput,
   TimelineResponse,
@@ -16,6 +17,7 @@ import { TodoFormatterService } from "../todos/todoFormatter.service";
 import { UserRepository } from "src/user/user.repository.service";
 
 import { Prisma } from "prisma/generated/client";
+import { start } from "node:repl";
 
 type DateRange = { lt?: Date; gte?: Date };
 
@@ -68,6 +70,75 @@ export class TimelineService {
       items: items,
       nextCursor: prev ? exclusiveMonthEnd(prev, timeZone) : null,
       hasMore: prev !== null,
+    };
+  }
+
+  async getFacets(
+    session: UserSession,
+    query: TimelineQueryInput,
+  ): Promise<TimelineFacets> {
+    const allVehicles = await this.vehicleRepo.findAccessibleVehicleIds(
+      session.user.id,
+    );
+    if (allVehicles.length === 0) return emptyFacets();
+
+    const selected = await this.resolveVehicles(session, query.vehicleIds);
+    const base = {
+      startDate: query.startDate,
+      endDate: query.endDate,
+      search: query.search,
+    };
+    const include = this.typeFilter(query.eventTypes);
+
+    const [refill, maintenance, todo, vRefill, vMaint, vTodo] =
+      await Promise.all([
+        // byType — vehicles applied, eventTypes is this dimension
+        this.prisma.refill.count({ where: this.refillWhere(selected, base) }),
+        this.prisma.maintenance.count({
+          where: this.maintenanceWhere(selected, base),
+        }),
+        this.prisma.todo.count({ where: this.todoWhere(selected, base) }),
+
+        // byVehicle — eventTypes applied, vehicles is this dimension
+        include.refills
+          ? this.prisma.refill.groupBy({
+              by: ["vehicleId"],
+              where: this.refillWhere(allVehicles, base),
+              _count: { _all: true },
+            })
+          : [],
+        include.maintenances
+          ? this.prisma.maintenance.groupBy({
+              by: ["vehicleId"],
+              where: this.maintenanceWhere(allVehicles, base),
+              _count: { _all: true },
+            })
+          : [],
+        include.todosCompleted
+          ? this.prisma.todo.groupBy({
+              by: ["vehicleId"],
+              where: this.todoWhere(allVehicles, base),
+              _count: { _all: true },
+            })
+          : [],
+      ]);
+
+    const byVehicle: Record<string, number> = Object.fromEntries(
+      allVehicles.map((id) => [id, 0]),
+    );
+    for (const rows of [vRefill, vMaint, vTodo]) {
+      for (const row of rows) {
+        byVehicle[row.vehicleId] =
+          (byVehicle[row.vehicleId] ?? 0) + row._count._all;
+      }
+    }
+
+    return {
+      // "All" is the zero-selection state of the eventTypes dimension, so it
+      // ignores eventTypes just like the per-type counts do.
+      total: refill + maintenance + todo,
+      byType: { refill, maintenance, todo },
+      byVehicle,
     };
   }
 
@@ -290,6 +361,12 @@ export class TimelineService {
     return window;
   }
 }
+
+const emptyFacets = (): TimelineFacets => ({
+  total: 0,
+  byType: { refill: 0, maintenance: 0, todo: 0 },
+  byVehicle: {},
+});
 function EMPTY() {
   return {
     items: [],
