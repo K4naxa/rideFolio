@@ -7,7 +7,7 @@ import { type Refill } from "@repo/validation";
 import { computed, ref, useTemplateRef, watch } from "vue";
 
 import RefillModalSuccess from "@/features/refill/dialogs/components/RefillModalSuccess.vue";
-import { useRefillByIdQuery } from "@/features/refill/queries/refill-queries.ts";
+import { useRefill } from "@/features/refill/queries/refill-queries.ts";
 import AnimatedSize from "@/components/ui/AnimatedSize.vue";
 
 import RefillForm from "@/features/refill/dialogs/components/RefillForm.vue";
@@ -23,7 +23,7 @@ const isEditing = computed(() => !!modalStore.itemId);
 const isDeleteModalOpen = ref(false);
 
 // we fetch the refill data if id is provided
-const { data: editableRefill } = useRefillByIdQuery(
+const { data: editableRefill } = useRefill(
   computed(() => (isModalOpen.value ? modalStore.itemId : undefined)),
 );
 

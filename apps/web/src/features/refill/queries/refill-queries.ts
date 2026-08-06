@@ -5,7 +5,7 @@ import { computed, type MaybeRef, unref } from "vue";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { handleEmpty } from "@/lib/queries/util.ts";
 
-export function useRefillByIdQuery(refillId: MaybeRef<string | undefined>) {
+export function useRefill(refillId: MaybeRef<string | undefined>) {
   return useQuery({
     queryKey: computed(() => queryKeys.refills.byId(handleEmpty(refillId))),
     queryFn: async () => await fetchApi<Refill>(`/refills/${unref(refillId)}`),

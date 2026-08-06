@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
 import { useModalStore } from "@/stores/modal.ts";
-import { useRefillByIdQuery } from "@/features/refill/queries/refill-queries.ts";
+import { useRefill } from "@/features/refill/queries/refill-queries.ts";
 import { computed } from "vue";
 import ResponsiveModal from "@/components/ResponsiveModal.vue";
 import RefillDetailsSection from "@/features/refill/dialogs/components/RefillDetailsSection.vue";
@@ -15,7 +15,7 @@ function handleOpenChange(value: boolean | undefined) {
   if (!value && modalStore.type === "refillDetails") modalStore.onClose();
 }
 
-const { data: refill, isLoading } = useRefillByIdQuery(refillId);
+const { data: refill, isLoading } = useRefill(refillId);
 
 function handleEdit() {
   if (!refill.value) return;
