@@ -11,6 +11,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 import TimelineRow from "./components/TimelineRow.vue";
 import { useTimelineGroups, type TimelineGroup } from "./composables/useTimelineGroups.ts";
 import TimelineFilterRail from "@/views/timeline/components/TimelineFilterRail.vue";
+import TimelineFilterDrawer from "@/views/timeline/components/TimelineFilterDrawer.vue";
 import { useTimelineFilters } from "@/views/timeline/composables/useTimelineFilters.ts";
 
 // ─── Query ───────────────────────────────────────────────────────────────────
@@ -48,18 +49,7 @@ function groupSummary(group: TimelineGroup) {
             <AppMonoLabel>{{ totalEventCount }} entries</AppMonoLabel>
             <h1 class="leading-tight">Timeline</h1>
           </div>
-          <UButton
-            size="lg"
-            :active="activeFilterCount > 0"
-            activeVariant="solid"
-            activeColor="primary"
-            class="lg:hidden h-fit"
-          >
-            Filters
-            <span v-if="activeFilterCount > 0" class="text-current">
-              {{ activeFilterCount }}
-            </span></UButton
-          >
+          <TimelineFilterDrawer />
         </div>
 
         <UInput
