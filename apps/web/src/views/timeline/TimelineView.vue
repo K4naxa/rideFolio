@@ -124,9 +124,10 @@ function groupSummary(group: TimelineGroup) {
           >
             <!-- The month heading is the ledger's only structural rule: it
                  stays put while its own entries scroll past, so you always know
-                 where you are without a date on every row. -->
+                 where you are without a date on every row.
+                 -->
             <h2
-              class="tl-month fade-backdrop lg:bg-background sticky z-10 flex items-baseline gap-3 pt-4 pb-2"
+              class="tl-month fade-backdrop [--fade-bleed:16px] lg:bg-background sticky z-10 flex items-baseline gap-3 pt-4 pb-4"
             >
               <AppMonoLabel size="sm" tone="primary">{{ group.label }}</AppMonoLabel>
               <span class="bg-border h-px flex-1" aria-hidden="true" />
