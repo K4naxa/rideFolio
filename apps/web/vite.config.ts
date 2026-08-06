@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { VitePWA } from "vite-plugin-pwa";
 import ui from "@nuxt/ui/vite";
+import analyzer from "vite-bundle-analyzer";
 
 // Vitest sets this when it loads the (inherited) Vite config. Dev-only plugins
 // below are disabled under test — Vite ignores falsy plugin entries.
@@ -394,6 +395,7 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
+    analyzer(),
     isVitest
       ? null
       : vueDevTools({
