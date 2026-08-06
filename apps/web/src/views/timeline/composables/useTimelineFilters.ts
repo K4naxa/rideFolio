@@ -38,6 +38,14 @@ const collapseWhenAll = <T>(next: T[], total: number | undefined) =>
 // Module scoped so Rail and drawer see the same filter ref
 const filters = ref<TimelineFilters>(empty());
 
+/**
+ * The search box shares that scope for the same reason. It is typed into in the
+ * page header but cleared by a Reset that lives in the rail and the drawer — a
+ * per-caller ref would leave those two looking at different boxes, so resetting
+ * would drop the filter and leave the stale text sitting in the header.
+ */
+const { searchInput } = useSearch(filters);
+
 export function useTimelineFilters() {
   // Query input format for requesting facets and timeline items
   const queryInput = computed<TimelineQueryInput>(() => ({
@@ -67,15 +75,29 @@ export function useTimelineFilters() {
     searchInput.value = "";
   };
 
+  // Every selection is one filter, whichever dimension it came from — three
+  // vehicles read as "3" exactly like three types do.
   const activeFilterCount = computed(() => {
     const f = filters.value;
     return (
-      (f.vehicleIds?.length ? 1 : 0) +
+      (f.vehicleIds?.length ?? 0) +
       (f.eventTypes?.length ?? 0) +
       (f.startDate ? 1 : 0) +
       (f.endDate ? 1 : 0) +
       (f.search?.trim() ? 1 : 0)
     );
+  });
+
+  /**
+   * What "Show N entries" promises. Facets deliberately leave `eventTypes` out
+   * of `total` so the per-type counts stay stable while you tick them, which
+   * means the selected types have to be added back up here.
+   */
+  const matchingCount = computed(() => {
+    const selected = filters.value.eventTypes ?? [];
+    if (!facets.value) return undefined;
+    if (!selected.length) return facets.value.total;
+    return selected.reduce((sum, type) => sum + (facets.value?.byType[type] ?? 0), 0);
   });
 
   const eventTypes = computed<FilterOption[]>(() => [
@@ -102,9 +124,6 @@ export function useTimelineFilters() {
       onSelect: () => toggleEventType(type),
     })),
   ]);
-
-  // SEARCH
-  const { searchInput } = useSearch(filters);
 
   // VEHICLE FILTERS
   const { data: vehicles } = useVehicles();
@@ -150,6 +169,7 @@ export function useTimelineFilters() {
 
     vehicleOptions,
     totalEventCount: computed(() => facets.value?.total),
+    matchingCount,
 
     patch,
     toggleEventType,
