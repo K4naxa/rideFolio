@@ -17,7 +17,6 @@ import { TodoFormatterService } from "../todos/todoFormatter.service";
 import { UserRepository } from "src/user/user.repository.service";
 
 import { Prisma } from "prisma/generated/client";
-import { start } from "node:repl";
 
 type DateRange = { lt?: Date; gte?: Date };
 
