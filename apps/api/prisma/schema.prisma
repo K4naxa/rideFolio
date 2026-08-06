@@ -335,6 +335,10 @@ model Refill {
   // These are used instead of the actual Consumption value to make more dynamic consumption calculations easier without requiring to recalculate the valid values again
   validUnits      Float?
   validFuelVolume Float?
+  // Total cost of the same anchored period as validUnits/validFuelVolume, so cost
+  // per unit shares its denominator with consumption. Null if any refill in the
+  // period has no cost logged, since a partial sum would understate it silently.
+  validPeriodCost Float?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

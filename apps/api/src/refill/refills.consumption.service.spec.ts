@@ -58,7 +58,11 @@ describe("RefillsConsumptionService", () => {
         mockTx,
       );
 
-      expect(result).toEqual({ validUnits: null, validFuelVolume: null });
+      expect(result).toEqual({
+        validUnits: null,
+        validFuelVolume: null,
+        validPeriodCost: null,
+      });
       expect(mockRefillsRepo.findPreviousFullRefill).not.toHaveBeenCalled();
     });
 
@@ -76,7 +80,11 @@ describe("RefillsConsumptionService", () => {
         50,
         mockTx,
       );
-      expect(result).toEqual({ validUnits: null, validFuelVolume: null });
+      expect(result).toEqual({
+        validUnits: null,
+        validFuelVolume: null,
+        validPeriodCost: null,
+      });
     });
 
     it("should return nulls without querying if the refill itself is marked as having missed the previous one", async () => {
@@ -96,7 +104,11 @@ describe("RefillsConsumptionService", () => {
         mockTx,
       );
 
-      expect(result).toEqual({ validUnits: null, validFuelVolume: null });
+      expect(result).toEqual({
+        validUnits: null,
+        validFuelVolume: null,
+        validPeriodCost: null,
+      });
       expect(mockRefillsRepo.findPreviousFullRefill).not.toHaveBeenCalled();
     });
 
@@ -105,6 +117,7 @@ describe("RefillsConsumptionService", () => {
         fullRefill: true,
         vehicleId: "v1",
         date: new Date("2026-07-10"),
+        costTotal: 72,
       } as any;
       const prevRefill = {
         date: new Date("2026-07-01"),
@@ -121,7 +134,11 @@ describe("RefillsConsumptionService", () => {
         mockTx,
       );
 
-      expect(result).toEqual({ validUnits: 500, validFuelVolume: 40 });
+      expect(result).toEqual({
+        validUnits: 500,
+        validFuelVolume: 40,
+        validPeriodCost: 72,
+      });
       // Both lookups must run on the transaction client so they see the transaction's own writes
       expect(mockRefillsRepo.findPreviousFullRefill).toHaveBeenCalledWith(
         "v1",
@@ -141,6 +158,7 @@ describe("RefillsConsumptionService", () => {
         fullRefill: true,
         vehicleId: "v1",
         date: new Date("2026-07-10"),
+        costTotal: 70,
       } as any;
       const prevRefill = {
         date: new Date("2026-07-01"),
@@ -149,8 +167,8 @@ describe("RefillsConsumptionService", () => {
 
       mockRefillsRepo.findPreviousFullRefill.mockResolvedValue(prevRefill);
       mockRefillsRepo.getRefillsBetweenDates.mockResolvedValue([
-        { fuelAmount_L: 10 },
-        { fuelAmount_L: 15 },
+        { fuelAmount_L: 10, costTotal: 18 },
+        { fuelAmount_L: 15, costTotal: 27 },
       ]); // 25L of un-tracked fuel from partials
 
       const result = await service.calculateRefillConsumption(
@@ -160,8 +178,77 @@ describe("RefillsConsumptionService", () => {
         mockTx,
       );
 
-      // 10600 - 10000 = 600 units. 10 + 15 + 40 = 65 liters.
-      expect(result).toEqual({ validUnits: 600, validFuelVolume: 65 });
+      // 10600 - 10000 = 600 units. 10 + 15 + 40 = 65 liters. 18 + 27 + 70 = 115 cost.
+      expect(result).toEqual({
+        validUnits: 600,
+        validFuelVolume: 65,
+        validPeriodCost: 115,
+      });
+    });
+
+    it("should null the period cost when a refill in the period has no cost logged", async () => {
+      // Consumption is still valid — only the cost total is untrustworthy, since
+      // summing around the missing price would silently understate the period.
+      const newRefill = {
+        fullRefill: true,
+        vehicleId: "v1",
+        date: new Date("2026-07-10"),
+        costTotal: 70,
+      } as any;
+      const prevRefill = {
+        date: new Date("2026-07-01"),
+        odometer: 10000,
+      } as any;
+
+      mockRefillsRepo.findPreviousFullRefill.mockResolvedValue(prevRefill);
+      mockRefillsRepo.getRefillsBetweenDates.mockResolvedValue([
+        { fuelAmount_L: 10, costTotal: 18 },
+        { fuelAmount_L: 15, costTotal: null },
+      ]);
+
+      const result = await service.calculateRefillConsumption(
+        newRefill,
+        10600,
+        40,
+        mockTx,
+      );
+
+      expect(result).toEqual({
+        validUnits: 600,
+        validFuelVolume: 65,
+        validPeriodCost: null,
+      });
+    });
+
+    it("should null the period cost when the closing refill itself has no cost logged", async () => {
+      const newRefill = {
+        fullRefill: true,
+        vehicleId: "v1",
+        date: new Date("2026-07-10"),
+        costTotal: null,
+      } as any;
+      const prevRefill = {
+        date: new Date("2026-07-01"),
+        odometer: 10000,
+      } as any;
+
+      mockRefillsRepo.findPreviousFullRefill.mockResolvedValue(prevRefill);
+      mockRefillsRepo.getRefillsBetweenDates.mockResolvedValue([
+        { fuelAmount_L: 10, costTotal: 18 },
+      ]);
+
+      const result = await service.calculateRefillConsumption(
+        newRefill,
+        10600,
+        40,
+        mockTx,
+      );
+
+      expect(result).toEqual({
+        validUnits: 600,
+        validFuelVolume: 50,
+        validPeriodCost: null,
+      });
     });
   });
 
@@ -197,7 +284,11 @@ describe("RefillsConsumptionService", () => {
       // We spy on the service's own method so we don't have to duplicate the logic setup
       const calculateSpy = jest
         .spyOn(service, "calculateRefillConsumption")
-        .mockResolvedValue({ validUnits: 1000, validFuelVolume: 60 });
+        .mockResolvedValue({
+          validUnits: 1000,
+          validFuelVolume: 60,
+          validPeriodCost: 105,
+        });
 
       await service.recalculateNextFullRefill("v1", prevRefill.date, mockTx);
 
@@ -210,7 +301,7 @@ describe("RefillsConsumptionService", () => {
       );
       expect(mockTx.refill.update).toHaveBeenCalledWith({
         where: { id: "next-1" },
-        data: { validUnits: 1000, validFuelVolume: 60 },
+        data: { validUnits: 1000, validFuelVolume: 60, validPeriodCost: 105 },
       });
     });
   });
@@ -255,7 +346,7 @@ describe("RefillsConsumptionService", () => {
       // It should instantly set the next full refill's consumption to nulls
       expect(mockTx.refill.update).toHaveBeenCalledWith({
         where: { id: "next-1" },
-        data: { validUnits: null, validFuelVolume: null },
+        data: { validUnits: null, validFuelVolume: null, validPeriodCost: null },
       });
     });
 

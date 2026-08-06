@@ -64,6 +64,7 @@ async function bootstrap() {
             data: {
               validUnits: newConsumptionValues.validUnits,
               validFuelVolume: newConsumptionValues.validFuelVolume,
+              validPeriodCost: newConsumptionValues.validPeriodCost,
             },
           });
         }

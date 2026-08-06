@@ -21,3 +21,19 @@ export type ConsumptionChartValue = {
   date: Date;
   consumption: Measurement;
 };
+
+/**
+ * One anchored consumption period, in normalized units (km/h, liters). Raw on
+ * purpose: buckets are aggregated by summing numerators and denominators before
+ * dividing, so the client needs the parts rather than a finished ratio.
+ *
+ * `validPeriodCost` is null whenever any refill in the period had no cost
+ * logged, so cost aggregates can skip it instead of understating the total.
+ */
+export type RefillSeriesPoint = {
+  date: Date;
+  odometer: number;
+  validUnits: number | null;
+  validFuelVolume: number | null;
+  validPeriodCost: number | null;
+};

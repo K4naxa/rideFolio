@@ -5,7 +5,7 @@ import { RefillsRepository } from "./refills.repository.service";
 
 type ConsumptionResult = Pick<
   Prisma.RefillModel,
-  "validUnits" | "validFuelVolume"
+  "validUnits" | "validFuelVolume" | "validPeriodCost"
 >;
 
 @Injectable()
@@ -16,6 +16,7 @@ export class RefillsConsumptionService {
   nullResult = {
     validUnits: null,
     validFuelVolume: null,
+    validPeriodCost: null,
   };
 
   /**
@@ -64,10 +65,23 @@ export class RefillsConsumptionService {
     // Calculate period distance/hours
     const totalUnits = odometerValue - previousFullRefill.odometer;
 
+    // Cost is optional per refill, so it is all-or-nothing: a single unpriced
+    // refill in the period would silently understate the total.
+    const refillCost = refill.costTotal ?? null;
+    const hasCompleteCosts =
+      refillCost !== null &&
+      periodRefills.every((periodRefill) => periodRefill.costTotal !== null);
+
     // calculate and return consumption
     return {
       validUnits: totalUnits,
       validFuelVolume: totalFuelVolume,
+      validPeriodCost: hasCompleteCosts
+        ? periodRefills.reduce(
+            (sum: number, periodRefill) => sum + (periodRefill.costTotal ?? 0),
+            refillCost ?? 0,
+          )
+        : null,
     };
   }
 
@@ -102,6 +116,7 @@ export class RefillsConsumptionService {
       data: {
         validUnits: newConsumptionValues.validUnits,
         validFuelVolume: newConsumptionValues.validFuelVolume,
+        validPeriodCost: newConsumptionValues.validPeriodCost,
       },
     });
   }
@@ -122,7 +137,7 @@ export class RefillsConsumptionService {
       // Invalidate the next full refill period
       await tx.refill.update({
         where: { id: nextFullRefillOrNull.id },
-        data: { validUnits: null, validFuelVolume: null },
+        data: this.nullResult,
       });
     } else {
       // Whether it's a full or partial refill, recalculating the next one from scratch guarantees 100% accuracy
