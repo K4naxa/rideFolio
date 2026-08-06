@@ -61,37 +61,12 @@ export function parseDecimalInput(raw: string): number | undefined {
   return Number.isFinite(value) ? value : undefined;
 }
 
-export function getClientLocale() {
-  if (typeof navigator !== "undefined") {
-    return navigator.languages && navigator.languages.length ? navigator.languages[0] : navigator.language;
-  }
-  return "en-US";
-}
-
 export function formatNumber(num: number | string, options?: Intl.NumberFormatOptions) {
   const number = Number(num);
 
   return new Intl.NumberFormat(undefined, {
     ...options,
   }).format(number);
-}
-export function formatDate(dateStr: string | Date | number, options?: Intl.DateTimeFormatOptions) {
-  const date = new Date(dateStr);
-  const locale = getClientLocale();
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    ...options,
-  }).format(date);
-}
-
-export function formatDateTime(dateStr: string | Date | number, options?: Intl.DateTimeFormatOptions) {
-  const date = new Date(dateStr);
-  const locale = getClientLocale();
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    ...options,
-  }).format(date);
 }
 
 // DEVELOPMENT UTILITY ONLY

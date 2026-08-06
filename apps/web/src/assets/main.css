@@ -505,6 +505,57 @@ img {
     0 3px 40px color-mix(in srgb, var(--ui-bg) 16%, transparent);
 }
 
+/* The veil under a sticky bar — a tinted blur that runs past the element's
+   bottom edge and feathers out there, so content scrolling underneath dissolves
+   instead of being cut by a hard line.
+
+   It has to be its own layer: masking the element itself would fade its own
+   text and pills with it, and the mask (not just a gradient tint) is what
+   feathers the blur too. A pseudo-element keeps that layer out of the markup.
+   Children are lifted above it, which also makes the element the containing
+   block for anything they position absolutely.
+
+   Lives in `components` so a `sticky` / `absolute` utility still wins over the
+   `relative` default — but the element must stay positioned either way, or the
+   veil escapes to the nearest positioned ancestor.
+
+   Tune with the `--fade-*` variables (`[--fade-bleed:3rem]`); switch it off at
+   a breakpoint with `fade-backdrop md:fade-backdrop-none`. */
+@layer components {
+  .fade-backdrop {
+    --fade-bg: color-mix(in srgb, var(--ui-bg) 60%, transparent);
+    --fade-blur: 8px;
+    /* Where the fade starts, down the veil's own height. */
+    --fade-from: 60%;
+    /* How far the veil overhangs the bottom edge — the room it has to fade in. */
+    --fade-bleed: 1.5rem;
+
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 calc(-1 * var(--fade-bleed)) 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--fade-bg);
+      backdrop-filter: blur(var(--fade-blur));
+      mask-image: linear-gradient(to bottom, #000 var(--fade-from), transparent 100%);
+    }
+
+    & > * {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+@utility fade-backdrop-none {
+  &::before {
+    content: none;
+  }
+}
+
 
 
 /* Layout */

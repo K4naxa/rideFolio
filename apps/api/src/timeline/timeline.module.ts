@@ -7,6 +7,7 @@ import { LogsModule } from "../logs/logs.module";
 import { TodosModule } from "../todos/todos.module";
 import { AuthValidationModule } from "../utils/authValidation.module";
 import { RefillsModule } from "../refill/refills.module";
+import { UsersModule } from "src/user/user.module";
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { RefillsModule } from "../refill/refills.module";
     RefillsModule,
     TodosModule,
     AuthValidationModule,
+    UsersModule,
   ],
   controllers: [TimelineController],
   providers: [TimelineService, PrismaService],

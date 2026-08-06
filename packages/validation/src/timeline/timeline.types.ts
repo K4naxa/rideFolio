@@ -31,6 +31,14 @@ export type TimelineItem =
 
 export type TimelineResponse = {
   items: TimelineItem[];
-  nextCursor: string | null;
+  nextCursor: Date | null;
   hasMore: boolean;
+};
+
+
+
+export type TimelineFacets = {
+  total: number;
+  byType: Record<TimelineEventType, number>;
+  byVehicle: Record<string, number>;
 };

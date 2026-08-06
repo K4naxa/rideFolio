@@ -14,13 +14,38 @@ async function openCreateRefillModal(page: import("@playwright/test").Page) {
   await expect(page.getByText("New Refill")).toBeVisible();
 }
 
+/**
+ * A timeline row renders as a button whose accessible name is
+ * "<tag>, <headline>, <vehicle>, <date>" — the ledger layout prints no notes,
+ * so rows are narrowed down with the header search instead.
+ */
+function refillRows(page: import("@playwright/test").Page) {
+  return page.getByRole("button", { name: /^Refill,/ });
+}
+
+/** Types into the timeline's search box; it filters server-side after a debounce. */
+async function searchTimeline(page: import("@playwright/test").Page, query: string) {
+  await page.getByRole("textbox", { name: "Search the timeline" }).fill(query);
+}
+
+/** The single refill matching `uniqueNotes`, once the search has settled. */
+async function findRefillOnTimeline(
+  page: import("@playwright/test").Page,
+  uniqueNotes: string,
+) {
+  await searchTimeline(page, uniqueNotes);
+  const row = refillRows(page);
+  await expect(row).toHaveCount(1);
+  return row;
+}
+
 /** Opens the refill details dialog by clicking its timeline entry. */
 async function openRefillDetailsFromTimeline(
   page: import("@playwright/test").Page,
   uniqueNotes: string,
 ) {
   await page.goto("/timeline");
-  await page.getByText(uniqueNotes).click();
+  await (await findRefillOnTimeline(page, uniqueNotes)).click();
   const detailsDialog = page.getByRole("dialog", { name: "Fuel refill" });
   await expect(detailsDialog).toBeVisible();
   return detailsDialog;
@@ -81,8 +106,9 @@ test.describe("Create refill", () => {
 
     // The new refill shows up on the timeline with the calculated consumption
     await page.goto("/timeline");
-    await expect(page.getByText("Created via e2e")).toBeVisible();
-    await expect(page.getByText("8.00")).toBeVisible();
+    const row = await findRefillOnTimeline(page, "Created via e2e");
+    await expect(row).toContainText("40 L");
+    await expect(row).toContainText("8.0 L/100km");
   });
 });
 
@@ -140,8 +166,10 @@ test.describe("Edit refill", () => {
 
     // Timeline reflects the edit
     await page.goto("/timeline");
-    await expect(page.getByText("After edit e2e")).toBeVisible();
-    await expect(page.getByText("Before edit e2e")).toHaveCount(0);
+    await expect(await findRefillOnTimeline(page, "After edit e2e")).toContainText("50 L");
+
+    await searchTimeline(page, "Before edit e2e");
+    await expect(page.getByText("No events found")).toBeVisible();
   });
 });
 
@@ -184,6 +212,8 @@ test.describe("Delete refill", () => {
 
     // The refill is gone from the timeline
     await page.goto("/timeline");
-    await expect(page.getByText("Doomed refill e2e")).toHaveCount(0);
+    await searchTimeline(page, "Doomed refill e2e");
+    await expect(page.getByText("No events found")).toBeVisible();
+    await expect(refillRows(page)).toHaveCount(0);
   });
 });

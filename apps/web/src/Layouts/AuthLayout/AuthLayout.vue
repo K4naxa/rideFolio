@@ -71,7 +71,7 @@ const isMobile = useIsMobile();
     </main>
 
     <!-- Fixed bottom nav — pads for the home-indicator safe area on iOS. -->
-    <div ref="bottomNav" class="fixed bottom-0 w-full bottom-safe-area flex" v-if="isMobile">
+    <div ref="bottomNav" class="fixed bottom-0 z-30 w-full bottom-safe-area flex" v-if="isMobile">
       <MobileBottomNav />
     </div>
   </div>

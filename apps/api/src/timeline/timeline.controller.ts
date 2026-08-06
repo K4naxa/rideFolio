@@ -17,4 +17,13 @@ export class TimelineController {
   ) {
     return await this.timelineService.getTimeline(session, query);
   }
+
+  @Get("facets")
+  async getFacets(
+    @Session() session: UserSession,
+    @Query(new ZodValidationPipe(timelineQuerySchema))
+    query: TimelineQueryInput,
+  ) {
+    return await this.timelineService.getFacets(session, query);
+  }
 }

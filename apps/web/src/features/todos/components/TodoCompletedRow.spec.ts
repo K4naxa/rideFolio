@@ -4,7 +4,7 @@ import { renderWithApp } from "@/test/renderWithApp.ts";
 import { buildCompletedTodo } from "@/test/todo-factories.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { api } from "@/lib/api.ts";
-import { formatDate } from "@/lib/utils.ts";
+import { formatDate } from "@/lib/utils/date.ts";
 import TodoCompletedRow from "@/features/todos/components/TodoCompletedRow.vue";
 
 // The row itself no longer forks on viewport, but the menu inside it does.

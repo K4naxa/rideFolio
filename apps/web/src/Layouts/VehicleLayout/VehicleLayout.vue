@@ -43,22 +43,17 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
       same padding inside, so without it here the tab strip overflows the viewport on mobile.
       Dropped at lg, where that strip is hidden and the desktop toolbar wants to run full width.
     -->
+    <!--
+      The pill strip gets the `fade-backdrop` veil so the blur fades out at the bottom instead of
+      ending on a hard edge. At lg the desktop toolbar takes over and wants that hard edge, so the
+      veil is switched off and the container carries a plain blur itself.
+    -->
     <div
-      class="md:bg-background/50 sticky z-20 px-4 py-0! sm:px-6 md:backdrop-blur-sm lg:px-0"
+      class="fade-backdrop lg:fade-backdrop-none lg:bg-background/50 sticky z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm"
       :style="{ top: 'var(--header-height, 0px)' }"
     >
-      <!--
-        Mobile keeps the backdrop on its own layer so it can fade out at the bottom instead of
-        ending on a hard edge. It has to be a separate element: masking the container would fade
-        the pills with it. The mask (not just a gradient tint) is what feathers the blur too.
-      -->
-      <div
-        aria-hidden="true"
-        class="bg-background/60 mask-b-from-60% pointer-events-none absolute inset-x-0 top-0 -bottom-6 backdrop-blur-sm md:hidden"
-      />
-
       <!-- Vehicle navigation tabs -->
-      <nav class="relative">
+      <nav>
         <VehicleNav />
       </nav>
     </div>

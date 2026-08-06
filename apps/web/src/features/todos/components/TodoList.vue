@@ -4,7 +4,7 @@ import { useTemplateRef } from "vue";
 import { useScrollShadow } from "@nuxt/ui/composables";
 import { useIntersectionObserver } from "@vueuse/core";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { formatDate } from "@/lib/utils.ts";
+import { formatDate } from "@/lib/utils/date.ts";
 import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
 import { useModalStore } from "@/stores/modal.ts";
 

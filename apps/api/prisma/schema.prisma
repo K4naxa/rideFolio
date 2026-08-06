@@ -294,7 +294,7 @@ model Todo {
   @@index([vehicleId])
   @@index([isCompleted])
   @@index([vehicleId, isCompleted])
-  @@index([completedAt_date])
+  @@index([vehicleId, completedAt_date])
 }
 
 model Note {
