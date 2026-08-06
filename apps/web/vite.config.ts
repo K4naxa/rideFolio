@@ -58,7 +58,7 @@ export default defineConfig({
 
         button: {
           slots: {
-            base: "rounded-lg font-semibold",
+            base: "rounded-lg font-medium",
           },
           defaultVariants: {
             size: "md",
