@@ -63,6 +63,4 @@ export const vehicleCreateSchema = vehicleCreateBodySchema.extend({
 });
 
 export type VehicleCreateInput = z.infer<typeof vehicleCreateSchema>;
-export type VehicleCreateBodyInput = z.infer<
-  typeof vehicleCreateBodySchema
->;
+export type VehicleCreateBodyInput = z.infer<typeof vehicleCreateBodySchema>;

@@ -1,38 +1,48 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useAverage } from "@vueuse/math";
 
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 
 import Spinner from "@/components/ui/spinner/Spinner.vue";
-import { useVehicleConsumptionChart } from "@/lib/queries/vehicles/vehicle-queries";
+import { useVehicleRefillSeries } from "@/lib/queries/vehicles/vehicle-queries";
 import FetchError from "@/components/ui/FetchError.vue";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
 
 import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
-import { type ConsumptionChartFilterInput } from "@repo/validation";
+import {
+  consumptionFor,
+  takeRecent,
+  toConsumptionPoints,
+} from "@/features/refill/lib/refill-series";
 import type { TabsItem } from "@nuxt/ui/components/Tabs.d.vue.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 
-const chartFilter = ref<ConsumptionChartFilterInput>({
-  mode: "count",
-  count: 30,
-});
-
 const {
-  data: chartData,
+  data: series,
   isLoading,
   isError,
   isFetching,
   refetch,
-} = useVehicleConsumptionChart(currentVehicleId, chartFilter);
+} = useVehicleRefillSeries(currentVehicleId);
 
-const averageConsumption = useAverage(
-  () => chartData.value?.map((entry) => entry.consumption.value!) || [],
+// Slicing the cached lifetime series, so switching this never refetches
+const refillCount = ref(30);
+
+const visiblePoints = computed(() =>
+  series.value ? takeRecent(series.value.points, refillCount.value) : [],
 );
-const avgConsumptionDisplay = computed(() =>
-  chartData.value?.length ? averageConsumption.value.toFixed(2) : null,
+
+const chartData = computed(() =>
+  series.value
+    ? toConsumptionPoints(visiblePoints.value, series.value.units.consumptionUnitCode)
+    : [],
+);
+
+// Weighted across the window rather than a mean of per-refill values, so this
+// agrees with the lifetime figure on the vehicle details card.
+const averageConsumption = computed(() =>
+  series.value ? consumptionFor(visiblePoints.value, series.value.units.consumptionUnitCode) : null,
 );
 
 const chartFilterOptions = [
@@ -40,14 +50,6 @@ const chartFilterOptions = [
   { label: "60", value: 60 },
   { label: "90", value: 90 },
 ] satisfies TabsItem[];
-
-const countFilter = computed<number | undefined>({
-  get: () => (chartFilter.value.mode === "count" ? chartFilter.value.count : undefined),
-  set: (count) => {
-    if (count == null) return;
-    chartFilter.value = { mode: "count", count };
-  },
-});
 </script>
 
 <template>
@@ -72,11 +74,11 @@ const countFilter = computed<number | undefined>({
 
             <span class="items-baseline flex gap-2">
               <span class="text-foreground font-medium text-3xl font-mono">
-                {{ avgConsumptionDisplay ? avgConsumptionDisplay : "N/A" }}
+                {{ averageConsumption?.value ?? "N/A" }}
               </span>
 
-              <span v-if="chartData?.length" class="text-muted-foreground text-xs">
-                {{ chartData[0].consumption?.unit ?? "L" }}
+              <span v-if="averageConsumption?.value != null" class="text-muted-foreground text-xs">
+                {{ averageConsumption.unit }}
               </span>
             </span>
           </div>
@@ -84,7 +86,7 @@ const countFilter = computed<number | undefined>({
           <div class="flex gap-1.5 items-center">
             <AppSectionHeader>Last</AppSectionHeader>
             <UTabs
-              v-model="countFilter"
+              v-model="refillCount"
               :items="chartFilterOptions"
               :content="false"
               variant="pill"

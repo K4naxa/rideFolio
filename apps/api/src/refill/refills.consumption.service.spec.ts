@@ -346,7 +346,11 @@ describe("RefillsConsumptionService", () => {
       // It should instantly set the next full refill's consumption to nulls
       expect(mockTx.refill.update).toHaveBeenCalledWith({
         where: { id: "next-1" },
-        data: { validUnits: null, validFuelVolume: null, validPeriodCost: null },
+        data: {
+          validUnits: null,
+          validFuelVolume: null,
+          validPeriodCost: null,
+        },
       });
     });
 

@@ -8,12 +8,12 @@ import {
   VehicleCreateBodyInput,
   VehicleDetails,
   VehicleCategory,
+  calculateConsumption,
 } from "@repo/validation";
 import { PrismaService } from "src/prisma/prisma.service";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
 import { FilesService } from "src/media/files/files.service";
-import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { AuthValidationService } from "../utils/authValidation.service";
 import { VehicleStatsService } from "./vehicle.stats.service";
 import { UserRepository } from "../user/user.repository.service";
@@ -27,7 +27,6 @@ export class VehiclesService {
     private vehicleRepository: VehicleRepository,
     private vehicleTransformer: VehicleTransformerService,
     private filesService: FilesService,
-    private fileTransformer: FileTransformerService,
     private readonly authValidation: AuthValidationService,
     private userRepo: UserRepository,
     private readonly vehicleStats: VehicleStatsService,
@@ -240,7 +239,7 @@ export class VehiclesService {
           vehicleStats.totalTrackedUnits,
           vehicle.odometerType,
         ),
-        consumption: this.unitConversion.getConsumptionData(
+        consumption: calculateConsumption(
           {
             validUnits: vehicleStats.totalValidUnits,
             validFuelVolume: vehicleStats.totalValidFuelVolume,

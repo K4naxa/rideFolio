@@ -1,11 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "prisma/generated/client";
-import { ConsumptionUnitCode, Measurement } from "@repo/validation";
-
-const CONVERSION_FACTORS = {
-  KM_PER_MILE: 1.60934,
-  LITERS_PER_GALLON: 3.78541,
-};
+import { CONVERSION_FACTORS, Measurement } from "@repo/validation";
 
 @Injectable()
 export class UnitConversionService {
@@ -98,65 +93,5 @@ export class UnitConversionService {
     if (!result)
       throw new Error(`Unsupported odometer unit: ${String(odometerType)}`);
     return result;
-  }
-
-  /**
-   * Get formatted consumption data based for the client on the given consumption value and users preferred consumption unit.
-   * @param consumptionValues
-   * @param preferredUnit
-   */
-  getConsumptionData(
-    consumptionValues: Pick<
-      Prisma.RefillModel,
-      "validUnits" | "validFuelVolume"
-    >,
-    preferredUnit: ConsumptionUnitCode,
-  ): Measurement {
-    const units = consumptionValues.validUnits ?? 0;
-    const liters = consumptionValues.validFuelVolume ?? 0;
-
-    // Pre-calculations to keep the strategy map cleaner
-    const miles = this.kmToMiles(units);
-    const gallons = this.litersToGallons(liters);
-
-    const consumptionStrategies: Record<
-      ConsumptionUnitCode,
-      { unit: string; calculate: () => number }
-    > = {
-      // HOUR UNITS
-      LITERS_PER_HOUR: { unit: "L/h", calculate: () => liters / units },
-      HOURS_PER_LITER: { unit: "h/L", calculate: () => units / liters },
-      HOURS_PER_GALLON: { unit: "h/gal", calculate: () => units / gallons },
-      GALLONS_PER_HOUR: { unit: "gal/h", calculate: () => gallons / units },
-      // KILOMETER UNITS
-      LITERS_PER_100KM: {
-        unit: "L/100km",
-        calculate: () => (liters / units) * 100,
-      },
-      KILOMETERS_PER_LITER: { unit: "km/L", calculate: () => units / liters },
-      KILOMETERS_PER_GALLON: {
-        unit: "km/gal",
-        calculate: () => units / gallons,
-      },
-      // MILE UNITS
-      MILES_PER_GALLON: { unit: "mi/gal", calculate: () => miles / gallons },
-      MILES_PER_LITER: { unit: "mi/L", calculate: () => miles / liters },
-      GALLONS_PER_100_MILES: {
-        unit: "gal/100mi",
-        calculate: () => (gallons / miles) * 100,
-      },
-    };
-
-    const strategy = consumptionStrategies[preferredUnit];
-    if (!strategy)
-      throw new Error(`Unsupported consumption unit: ${String(preferredUnit)}`);
-
-    // Prevent division by zero or NaN values cleanly
-    const hasValidData = units > 0 && liters > 0;
-
-    return {
-      value: hasValidData ? this.formatValue(strategy.calculate()) : null,
-      unit: strategy.unit,
-    };
   }
 }

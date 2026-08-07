@@ -1,13 +1,7 @@
 import { UnitConversionService } from "../utils/unit-conversion.service";
 import { Injectable } from "@nestjs/common";
 import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
-import type { Prisma } from "prisma/generated/client";
-import {
-  ConsumptionChartFilterInput,
-  ConsumptionChartValue,
-  RefillOutput,
-  Refill,
-} from "@repo/validation";
+import { RefillOutput, Refill, RefillSeries } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
@@ -16,6 +10,10 @@ import { RefillsValidationService } from "./refills.validation.service";
 import { RefillsConsumptionService } from "./refills.consumption.service";
 import { RefillsRepository } from "./refills.repository.service";
 import { UserRepository } from "../user/user.repository.service";
+
+// Bounds the payload for pathological histories (fleet vehicles refuelled daily
+// for years). Ordinary vehicles never come close.
+const REFILL_SERIES_LIMIT = 1000;
 
 @Injectable()
 export class RefillsService {
@@ -314,11 +312,17 @@ export class RefillsService {
     return this.refillTransformer.toClientRefill(refill, user);
   }
 
-  async getRefillsForChart(
+  /**
+   * The vehicle's full consumption history, unfiltered.
+   *
+   * Ranges and buckets are the client's job: one cache entry per vehicle lets
+   * every chart slice it differently without a refetch, and at ~60 bytes a
+   * point even a decade of refills is a fraction of the JS needed to draw it.
+   */
+  async getRefillSeries(
     UserSession: UserSession,
     vehicleId: string,
-    filter: ConsumptionChartFilterInput,
-  ): Promise<ConsumptionChartValue[]> {
+  ): Promise<RefillSeries> {
     const vehicle = await this.authValidation.hasAccessToVehicle(
       UserSession.user.id,
       vehicleId,
@@ -327,75 +331,43 @@ export class RefillsService {
     const user = await this.prisma.user.findUnique({
       where: { id: UserSession.user.id },
       select: {
-        volumeUnit: true,
         consumptionUnitCode_distance: true,
         consumptionUnitCode_hour: true,
       },
     });
 
-    let refills: Pick<
-      Prisma.RefillModel,
-      "date" | "validFuelVolume" | "validUnits"
-    >[];
-    switch (filter.mode) {
-      case "count": {
-        const recentRefills = await this.prisma.refill.findMany({
-          where: {
-            vehicleId,
-            OR: [
-              { validUnits: { not: null } },
-              { validFuelVolume: { not: null } },
-            ],
-          },
-          select: { date: true, validFuelVolume: true, validUnits: true },
-          orderBy: { date: "desc" }, // Get newest first
-          take: filter.count,
-        });
-
-        // Reverse to make it chronological for the chart
-        refills = recentRefills.reverse();
-        break;
-      }
-
-      case "range": {
-        refills = await this.prisma.refill.findMany({
-          where: {
-            vehicleId,
-            OR: [
-              { validUnits: { not: null } },
-              { validFuelVolume: { not: null } },
-            ],
-            AND: [
-              { date: { gte: filter.startDate } },
-              { date: { lte: filter.endDate } },
-            ],
-          },
-          select: {
-            date: true,
-            validUnits: true,
-            validFuelVolume: true,
-          },
-          orderBy: { date: "asc" },
-        });
-        break;
-      }
-
-      default: {
-        // Exhaustiveness check: TS will throw an error here for unhandled mode
-        const _exhaustiveCheck: never = filter;
-        throw new Error(
-          `Unhandled filter mode: ${JSON.stringify(_exhaustiveCheck)}`,
-        );
-      }
-    }
-
     if (!user) throw AppBadRequestException.formError("User not found");
 
-    // Single-pass grouping with running average
-    return this.refillTransformer.toConsumptionChartValues(
-      refills,
-      vehicle.odometerType,
-      user,
-    );
+    // Newest first so the cap keeps recent history, then flipped for the client
+    const recentPoints = await this.prisma.refill.findMany({
+      where: {
+        vehicleId,
+        validUnits: { not: null },
+        validFuelVolume: { not: null },
+      },
+      select: {
+        date: true,
+        odometer: true,
+        validUnits: true,
+        validFuelVolume: true,
+        validPeriodCost: true,
+      },
+      orderBy: { date: "desc" },
+      take: REFILL_SERIES_LIMIT + 1,
+    });
+
+    const truncated = recentPoints.length > REFILL_SERIES_LIMIT;
+
+    return {
+      points: recentPoints.slice(0, REFILL_SERIES_LIMIT).reverse(),
+      units: {
+        consumptionUnitCode:
+          vehicle.odometerType === "HOUR"
+            ? user.consumptionUnitCode_hour
+            : user.consumptionUnitCode_distance,
+        odometerType: vehicle.odometerType,
+      },
+      truncated,
+    };
   }
 }

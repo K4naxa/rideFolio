@@ -8,15 +8,15 @@ import { CanvasRenderer } from "echarts/renderers";
 import { LineChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import { UniversalTransition } from "echarts/features";
-import type { ConsumptionChartValue } from "@repo/validation";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useThemeStore } from "@/stores/theme.ts";
 import { type EChartsOption } from "echarts";
+import type { ConsumptionPoint } from "@/features/refill/lib/refill-series";
 
 use([CanvasRenderer, LineChart, TooltipComponent, GridComponent, UniversalTransition]);
 
 const props = defineProps<{
-  chartData: ConsumptionChartValue[] | undefined;
+  chartData: ConsumptionPoint[] | undefined;
 }>();
 
 const themeStore = useThemeStore();

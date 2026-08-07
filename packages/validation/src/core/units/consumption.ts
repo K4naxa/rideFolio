@@ -94,8 +94,7 @@ export const hourConsumptionUnits = consumption.values.filter(
     unit.odometerType === "hour",
 );
 export const hourConsumptionUnitCodes = hourConsumptionUnits.map((v) => v.code);
-export type HourConsumptionUnitCode =
-  (typeof hourConsumptionUnitCodes)[number];
+export type HourConsumptionUnitCode = (typeof hourConsumptionUnitCodes)[number];
 
 export function getConsumptionUnitSymbol(code: string): string {
   return consumption.get(code)?.unit ?? "";

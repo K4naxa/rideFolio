@@ -48,23 +48,3 @@ export type RefillFormValues = {
   costTotal: number | undefined;
   notes: string | undefined;
 };
-
-export const consumptionChartFilterSchema = z.discriminatedUnion("mode", [
-  z.object({
-    mode: z.literal("count"),
-    count: z.coerce.number().int().positive().max(500),
-  }),
-  z
-    .object({
-      mode: z.literal("range"),
-      startDate: z.date(),
-      endDate: z.date(),
-    })
-    .refine(
-      (d) => new Date(d.startDate) <= new Date(d.endDate),
-      "Start date must be before end date",
-    ),
-]);
-export type ConsumptionChartFilterInput = z.infer<
-  typeof consumptionChartFilterSchema
->;

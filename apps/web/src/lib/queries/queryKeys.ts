@@ -1,4 +1,4 @@
-import type { CompletedTodoQuery, ConsumptionChartFilterInput } from "@repo/validation";
+import type { CompletedTodoQuery } from "@repo/validation";
 
 export const queryKeys = {
   // ============ VEHICLES DOMAIN ============
@@ -12,10 +12,8 @@ export const queryKeys = {
     maintenances: (vehicleId: string) =>
       ["vehicles", "details", vehicleId, "maintenances"] as const,
 
-    consumptionCharts: (vehicleId: string) =>
-      ["vehicles", "details", vehicleId, "consumption-chart"] as const,
-    consumptionChart: (vehicleId: string, filter: ConsumptionChartFilterInput) =>
-      ["vehicles", "details", vehicleId, "consumption-chart", { filter }] as const,
+    refillSeries: (vehicleId: string) =>
+      ["vehicles", "details", vehicleId, "refill-series"] as const,
   },
 
   // ============ GROUPS DOMAIN ============

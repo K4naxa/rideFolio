@@ -3,7 +3,7 @@ import { UnitConversionService } from "../utils/unit-conversion.service";
 import { RefillSelect } from "../../prisma/generated/models/Refill";
 import type { Prisma } from "../../prisma/generated/client";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
-import { ConsumptionChartValue, Refill } from "@repo/validation";
+import { calculateConsumption, Refill } from "@repo/validation";
 
 @Injectable()
 export class RefillsTransformerService {
@@ -28,33 +28,6 @@ export class RefillsTransformerService {
         },
       },
     } satisfies RefillSelect;
-  }
-
-  toConsumptionChartValues(
-    refills: Pick<
-      Prisma.RefillModel,
-      "date" | "validFuelVolume" | "validUnits"
-    >[],
-    odometerType: Prisma.VehicleModel["odometerType"],
-    user: Pick<
-      Prisma.UserModel,
-      "volumeUnit" | "consumptionUnitCode_distance" | "consumptionUnitCode_hour"
-    >,
-  ): ConsumptionChartValue[] {
-    const isVehicleHourly = odometerType === "HOUR";
-    const userConsumptionUnit = isVehicleHourly
-      ? user.consumptionUnitCode_hour
-      : user.consumptionUnitCode_distance;
-
-    return refills.map((refill) => {
-      return {
-        date: refill.date,
-        consumption: this.unitConversion.getConsumptionData(
-          refill,
-          userConsumptionUnit,
-        ),
-      };
-    });
   }
 
   toClientRefill(
@@ -87,10 +60,7 @@ export class RefillsTransformerService {
         refill.odometer,
         refill.vehicle.odometerType,
       ),
-      consumption: this.unitConversion.getConsumptionData(
-        refill,
-        userConsumptionUnit,
-      ),
+      consumption: calculateConsumption(refill, userConsumptionUnit),
       creator: refill.user
         ? {
             id: refill.user.id,

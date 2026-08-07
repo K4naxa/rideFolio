@@ -38,7 +38,7 @@ export function useRefillCreate() {
         });
       });
 
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.consumptionCharts(variables.vehicleId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.refillSeries(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
     },
   });
@@ -57,7 +57,7 @@ export function useRefillEdit() {
     },
     onSuccess: (updatedRefill) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detailsForVehicle(updatedRefill.vehicleId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.consumptionCharts(updatedRefill.vehicleId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.refillSeries(updatedRefill.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
 
@@ -77,7 +77,7 @@ export function useRefillDelete() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.consumptionCharts(variables.vehicleId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.refillSeries(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detailsForVehicle(variables.vehicleId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.all });
       queryClient.removeQueries({ queryKey: queryKeys.refills.byId(variables.id) });

@@ -4,8 +4,7 @@ import { queryKeys } from "@/lib/queries/queryKeys";
 import { handleEmpty } from "@/lib/queries/util";
 import {
   type Vehicle,
-  type ConsumptionChartFilterInput,
-  type ConsumptionChartValue,
+  type RefillSeries,
   type VehicleDetails,
   type VehicleCategory,
 } from "@repo/validation";
@@ -52,20 +51,18 @@ export function useVehicleDetails(vehicleId: MaybeRef<string | undefined>) {
   });
 }
 
-export function useVehicleConsumptionChart(
-  vehicleId: MaybeRef<string | undefined>,
-  filter: MaybeRef<ConsumptionChartFilterInput>,
-) {
+/**
+ * The vehicle's whole refill history, in normalized units.
+ *
+ * Takes no range or bucket arguments on purpose: every consumption view shares
+ * this one cache entry and derives its own shape from it, so switching ranges
+ * is a recompute rather than a refetch. Invalidated by refill mutations.
+ */
+export function useVehicleRefillSeries(vehicleId: MaybeRef<string | undefined>) {
   return useQuery({
-    queryKey: computed(() =>
-      queryKeys.vehicles.consumptionChart(handleEmpty(vehicleId), unref(filter)),
-    ),
-    queryFn: async () => {
-      return await fetchApi<ConsumptionChartValue[]>(`/refills/chart/${unref(vehicleId)}`, {
-        params: unref(filter),
-      });
-    },
-    enabled: computed(() => !!unref(vehicleId) && !!unref(filter)),
-    placeholderData: (prev) => prev,
+    queryKey: computed(() => queryKeys.vehicles.refillSeries(handleEmpty(vehicleId))),
+    queryFn: async () => await fetchApi<RefillSeries>(`/refills/series/${unref(vehicleId)}`),
+    enabled: computed(() => !!unref(vehicleId)),
+    staleTime: 1000 * 60 * 5,
   });
 }
