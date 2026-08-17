@@ -30,7 +30,7 @@ const props = withDefaults(
       {{ props.label }}
     </span>
     <span
-      class="text-foreground font-medium"
+      class="text-foreground font-medium mono-data"
       :class="
         cn(
           props.size === 'sm'
@@ -41,7 +41,7 @@ const props = withDefaults(
         )
       "
     >
-      {{ props.value }}
+      <slot name="value">{{ props.value }}</slot>
     </span>
   </div>
 </template>

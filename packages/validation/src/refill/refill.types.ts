@@ -19,6 +19,7 @@ export interface Refill {
   notes: string | null;
   consumption: Measurement | null;
   creator: UserSummary | null;
+  createdAt: Date;
 }
 
 /**

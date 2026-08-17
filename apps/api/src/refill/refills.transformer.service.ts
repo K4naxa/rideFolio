@@ -61,6 +61,7 @@ export class RefillsTransformerService {
         refill.vehicle.odometerType,
       ),
       consumption: calculateConsumption(refill, userConsumptionUnit),
+      createdAt: refill.createdAt,
       creator: refill.user
         ? {
             id: refill.user.id,
