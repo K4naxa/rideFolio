@@ -265,7 +265,7 @@ export default defineConfig({
         modal: {
           slots: {
             overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
-            content: "rounded-2xl border border-default ring-0",
+            content: "rounded-2xl bg-panel  border border-default ring-0",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
           },

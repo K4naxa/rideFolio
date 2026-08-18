@@ -3,9 +3,10 @@ import { useModalStore } from "@/stores/modal.ts";
 import { useRefill } from "@/features/refill/queries/refill-queries.ts";
 import { computed, ref } from "vue";
 import RefillDetailsSection from "@/features/refill/dialogs/components/RefillDetailsSection.vue";
+import RefillDetailsHero from "@/features/refill/dialogs/components/RefillDetailsHero.vue";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay.ts";
 import { formatDate, formatDateMonth, formatTime } from "@/lib/utils/date.ts";
-import { useRefillDelete } from "@/features/refill/queries/refill-mutations.ts";
+import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 
 const modalStore = useModalStore();
 
@@ -19,17 +20,10 @@ function handleOpenChange(value: boolean | undefined) {
 }
 
 const { data: refill } = useRefill(refillId);
-const { mutateAsync: deleteRefill } = useRefillDelete();
 
 function handleEdit() {
   if (!refill.value) return;
   modalStore.onOpen("createRefill", refill.value.id);
-}
-
-async function handleDelete() {
-  if (!refill.value) return;
-  await deleteRefill({ id: refill.value.id, vehicleId: refill.value.vehicleId });
-  modalStore.onClose();
 }
 
 const { name } = useVehicleDisplay(() => refill.value?.vehicleId);
@@ -41,9 +35,7 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
   <ResponsiveDetails
     :open="isOpen"
     @update:open="handleOpenChange"
-    :vehicleId="refill?.vehicleId"
     desktop-content-class="max-w-xl"
-    :date="refill?.date"
   >
     <template #header>
       <div>
@@ -56,7 +48,10 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
     </template>
 
     <template #actions>
+      <!-- Gated on `refill`: `isFullRefill` is undefined while the query is in
+           flight, which would flash "Partial refill" before the real value. -->
       <UBadge
+        v-if="refill"
         class="uppercase py-1.5 px-2 h-fit"
         size="xs"
         :label="isFullRefill ? 'Full Refill' : 'Partial refill'"
@@ -65,23 +60,33 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
       />
     </template>
 
-    <!-- Loading -->
     <template #body>
       <RefillDetailsSection v-if="refill" :refill="refill" />
 
-      <!-- Logged by -->
+      <!-- The body was previously empty until the query resolved, so opening
+           the modal showed an unexplained blank panel. -->
+      <div v-else class="space-y-4">
+        <RefillDetailsHero is-loading />
+        <div class="space-y-3 py-2">
+          <USkeleton v-for="n in 3" :key="n" class="h-5 w-full" />
+        </div>
+      </div>
     </template>
 
     <template #footer>
-      <p class="hidden lg:block uppercase mono-label" v-if="refill">
-        logged {{ formatDateMonth(refill?.createdAt) }} {{ formatTime(refill.createdAt) }} by
-        {{ refill?.creator?.name }}
+      <p class="hidden lg:block mono-label" v-if="refill">
+        logged {{ formatDateMonth(refill.createdAt) }} {{ formatTime(refill.createdAt) }}
+        <template v-if="refill.creator?.name">by {{ refill.creator.name }}</template>
       </p>
+      <!-- Disabled rather than hidden while loading: both actions need `refill`
+           (and RefillDeleteDialog only mounts once it exists), and a footer that
+           grows buttons mid-open shifts the layout under the cursor. -->
       <UButton
         variant="outline"
         color="info"
         label="Delete"
         class="ml-auto"
+        :disabled="!refill"
         @click="isDeleteDialogOpen = true"
       />
 
@@ -91,19 +96,18 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
         label="Edit refill"
         class="uppercase mono-label text-xs"
         size="lg"
+        :disabled="!refill"
         @click="handleEdit"
       />
     </template>
   </ResponsiveDetails>
 
-  <AlertDialog
+  <!-- The feature's own delete dialog, not a bare AlertDialog: it names the
+       refill being removed and warns that consumption gets recalculated. -->
+  <RefillDeleteDialog
+    v-if="refill"
     v-model:open="isDeleteDialogOpen"
-    :onConfirm="handleDelete"
-    title="Delete Refill"
-    confirmText="Delete"
-    confirmColor="error"
-  >
-    <p>Are you sure you want to delete this refill?</p>
-    <p>This action cannot be undone.</p>
-  </AlertDialog>
+    :refill="refill"
+    @deleted="modalStore.onClose()"
+  />
 </template>
