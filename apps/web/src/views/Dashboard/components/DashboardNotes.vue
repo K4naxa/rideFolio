@@ -19,7 +19,7 @@ const isMobile = useIsMobile();
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-col">
+  <section class="flex min-h-0 flex-col w-full">
     <header class="flex shrink-0 items-center gap-2 pb-2">
       <h3>
         <!--        <LogTypeIcon type="notes" size="default" icon="notes" />-->
