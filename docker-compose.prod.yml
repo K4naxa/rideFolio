@@ -47,6 +47,15 @@ services:
       - "traefik.http.routers.ridefolio-api.service=ridefolio-api"
       - "traefik.http.services.ridefolio-api.loadbalancer.server.port=3000"
       - "traefik.docker.network=traefik-network"
+      # Compression runs here rather than in Nest so it never shares the event
+      # loop with the file endpoint, which already decrypts up to 100MB in the
+      # pipe. An allowlist, not an exclude list: every compressible API response
+      # is JSON, and `/api/files/:id` streams images, PDFs and octet-streams
+      # that must pass through untouched.
+      - "traefik.http.middlewares.ridefolio-api-compress.compress=true"
+      - "traefik.http.middlewares.ridefolio-api-compress.compress.includedContentTypes=application/json"
+      - "traefik.http.middlewares.ridefolio-api-compress.compress.minResponseBodyBytes=1024"
+      - "traefik.http.routers.ridefolio-api.middlewares=ridefolio-api-compress"
     environment:
       - NODE_ENV=production
       - PORT=3000
