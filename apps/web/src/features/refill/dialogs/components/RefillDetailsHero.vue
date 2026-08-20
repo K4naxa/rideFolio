@@ -2,6 +2,12 @@
 import type { Refill } from "@repo/validation";
 import { computed, onMounted, ref } from "vue";
 import NumberFlow from "@number-flow/vue";
+import ConsumptionRangeStrip from "@/features/refill/components/ConsumptionRangeStrip.vue";
+import ConsumptionRangeStripPlaceholder from "@/features/refill/components/ConsumptionRangeStripPlaceholder.vue";
+import { useConsumptionStrip } from "@/features/refill/composables/useConsumptionStrip";
+import { formatStripValue } from "@/features/refill/lib/consumption-stats";
+import { AppIcons } from "@/assets/AppIcons.ts";
+import { formatNumber } from "@/lib/utils.ts";
 
 const props = withDefaults(
   defineProps<{
@@ -29,6 +35,37 @@ onMounted(() => {
     });
   }
 });
+
+// `status` drives the placeholder: the card reserves half its width for the
+// strip, so an absent model has to be explained rather than left as a gap.
+const {
+  model: strip,
+  placeholderStatus,
+  sampleCount,
+  refillsNeeded,
+} = useConsumptionStrip(
+  () => props.refill?.vehicleId,
+  () => props.refill?.consumption?.value,
+);
+
+// The figures the strip no longer prints. They live in the info popover instead,
+// so the card carries one number and a picture rather than a small table.
+const withUnit = (text: string) =>
+  consumptionUnit.value ? `${text} ${consumptionUnit.value}` : text;
+
+const rangeLabel = computed(() =>
+  strip.value
+    ? withUnit(
+        `${formatStripValue(strip.value, strip.value.band.from)}–${formatStripValue(strip.value, strip.value.band.to)}`,
+      )
+    : null,
+);
+const medianLabel = computed(() =>
+  strip.value ? withUnit(formatStripValue(strip.value, strip.value.median.value)) : null,
+);
+const currentLabel = computed(() =>
+  strip.value ? withUnit(formatStripValue(strip.value, strip.value.current.value)) : null,
+);
 </script>
 
 <template>
@@ -42,9 +79,50 @@ onMounted(() => {
 
   <template v-else>
     <AppCard v-if="hasConsumption" padding="sm" class="success-hero consumption-bg">
-      <span class="mono-label text-brand/80">Consumption</span>
-      <div class="mt-1.5 flex items-baseline gap-1.5 leading-none">
-        <span class="text-3xl font-semibold sm:text-4xl mono-data text-brand">
+      <div class="flex items-center justify-between gap-3">
+        <span class="mono-label text-brand/80">Consumption</span>
+
+        <!-- Only once the band is real: naming a sample the strip is not
+             drawing yet would read as a claim about it. -->
+        <div v-if="strip" class="flex items-center gap-1.5">
+          <span class="mono-label">Against {{ sampleCount }} refills</span>
+          <ResponsiveTooltip title="How this compares" nested>
+            <template #trigger>
+              <UButton
+                variant="ghost"
+                color="neutral"
+                size="xs"
+                square
+                :icon="AppIcons.help"
+                aria-label="Explain the consumption range"
+                class="-my-1 [&_svg]:size-3.5"
+              />
+            </template>
+
+            <p class="text-muted mb-3 text-sm">
+              Half of this vehicle's refills land inside the typical range. The median is the
+              midpoint of them all. Unusually high or low entries are left out.
+            </p>
+
+            <AppDetailRow label="Typical" :value="rangeLabel" :divider="false" mono />
+            <AppDetailRow label="Median" :value="medianLabel" mono />
+            <AppDetailRow label="This refill" :value="currentLabel" mono />
+            <AppDetailRow label="Refills" :value="sampleCount" mono />
+          </ResponsiveTooltip>
+        </div>
+      </div>
+
+      <!-- Stacked below lg, side by side above it.
+           Narrow screens cannot carry both: the number and the strip share
+           ~356px on a phone, which leaves the strip ~210px — barely wider than
+           the legend's own intrinsic width, so the legend wrapped and the track
+           was too short to separate the band edges from the marker. Stacking
+           gives the strip the full card width (and with it, room for the dot
+           cloud) at the cost of one row, in a drawer that already scrolls.
+           The number keeps its size either way: on its own row it has nothing
+           to compete with, so it was never the thing that had to give. -->
+      <div class="mt-1.5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+        <span class="text-3xl font-semibold sm:text-4xl mono-data text-brand leading-none shrink-0">
           <NumberFlow
             v-if="animateNumber"
             :value="displayValue"
@@ -55,12 +133,33 @@ onMounted(() => {
           </NumberFlow>
 
           <template v-else>
-            {{ consumptionValue }}
-            <span class="text-muted text-xs font-semibold uppercase font-sans tracking-wide">
-              {{ consumptionUnit }}
-            </span>
+            <!-- No whitespace between these: Vue condenses the newline into a
+                 literal space, and at this font size that gap is far too wide.
+                 The unit's own margin sets the spacing instead. -->
+            {{ formatNumber(consumptionValue)
+            }}<span
+              class="text-muted ml-1.5 text-xs font-semibold uppercase font-sans tracking-wide"
+              >{{ consumptionUnit }}</span
+            >
           </template>
         </span>
+
+        <!-- `lg:flex-1`, not `flex-1`: in the stacked column that would grow the
+             strip's *height*. Stretched to full width by the column's default
+             cross-axis alignment instead. -->
+        <ConsumptionRangeStrip
+          v-if="strip"
+          :model="strip"
+          :unit="consumptionUnit"
+          :animate="props.animateNumber"
+          class="lg:shrink-0 lg:flex-1"
+        />
+        <ConsumptionRangeStripPlaceholder
+          v-else-if="placeholderStatus"
+          :status="placeholderStatus"
+          :refills-needed="refillsNeeded"
+          class="lg:shrink-0 lg:flex-1"
+        />
       </div>
     </AppCard>
 

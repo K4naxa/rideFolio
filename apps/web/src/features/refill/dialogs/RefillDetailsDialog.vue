@@ -52,8 +52,7 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
            flight, which would flash "Partial refill" before the real value. -->
       <UBadge
         v-if="refill"
-        class="uppercase py-1.5 px-2 h-fit"
-        size="xs"
+        class="uppercase h-7 px-2.5"
         :label="isFullRefill ? 'Full Refill' : 'Partial refill'"
         :variant="isFullRefill ? 'solid' : 'subtle'"
         :color="isFullRefill ? 'primary' : 'info'"
@@ -74,31 +73,33 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
     </template>
 
     <template #footer>
-      <p class="hidden lg:block mono-label" v-if="refill">
+      <p class="mono-label" v-if="refill">
         logged {{ formatDateMonth(refill.createdAt) }} {{ formatTime(refill.createdAt) }}
         <template v-if="refill.creator?.name">by {{ refill.creator.name }}</template>
       </p>
       <!-- Disabled rather than hidden while loading: both actions need `refill`
            (and RefillDeleteDialog only mounts once it exists), and a footer that
            grows buttons mid-open shifts the layout under the cursor. -->
-      <UButton
-        variant="outline"
-        color="info"
-        label="Delete"
-        class="ml-auto"
-        :disabled="!refill"
-        @click="isDeleteDialogOpen = true"
-      />
+      <div class="flex gap-2 lg:ml-auto mt-2 lg:mt-0">
+        <UButton
+          variant="outline"
+          color="info"
+          label="Delete"
+          class="ml-auto rounded-sm"
+          :disabled="!refill"
+          @click="isDeleteDialogOpen = true"
+        />
 
-      <UButton
-        variant="solid"
-        color="neutral"
-        label="Edit refill"
-        class="uppercase mono-label text-xs"
-        size="lg"
-        :disabled="!refill"
-        @click="handleEdit"
-      />
+        <UButton
+          variant="solid"
+          color="neutral"
+          label="Edit refill"
+          class="uppercase flex-1 lg:flex-none mono-label text-xs rounded-sm"
+          size="lg"
+          :disabled="!refill"
+          @click="handleEdit"
+        />
+      </div>
     </template>
   </ResponsiveDetails>
 

@@ -26,13 +26,10 @@ const odometer = computed(() => formatMeasurement(props.refill.odometer, true));
 
 <template>
   <div class="space-y-4">
-    <!-- Hero: Consumption (when present) -->
     <RefillDetailsHero :refill="props.refill" :animate-number="props.animateNumber" />
 
-    <!-- Stat list. A plain div, not a <ul> — AppDetailRow renders a <div>, and
-         only <li> is valid as a list child. -->
     <div>
-      <AppDetailRow label="Volume" :value="volume" />
+      <AppDetailRow label="Volume" :value="volume" :divider="false" />
 
       <AppDetailRow label="Total Cost" v-if="props.refill.costTotal != null">
         {{ props.refill.costTotal.toFixed(2) }} {{ currencySymbol }}
