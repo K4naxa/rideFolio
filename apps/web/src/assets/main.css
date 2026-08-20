@@ -114,7 +114,7 @@
   --ui-primary: var(--color-bone-600); /* #8C8351 — fills, borders, charts */
   --ui-primary-text: var(--color-bone-700); /* #6E6535 — text, via text-brand */
 
-  --ui-bg: #f2f0ea; /* the design's paper */
+  --ui-bg: var(--color-bone-50); /* the design's paper */
   --ui-bg-muted: var(--color-ash-100);
   --ui-bg-elevated: #ffffff; /* cards */
   --ui-bg-accented: var(--color-ash-100); /* hover / fills */
