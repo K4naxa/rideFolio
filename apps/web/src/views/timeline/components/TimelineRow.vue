@@ -62,16 +62,12 @@ const entry = computed<Entry>(() => {
 
   switch (item.type) {
     case "refill": {
-      const { fuelVolume, odometer, consumption, fullRefill, skippedRefill, costTotal } = item.data;
+      const { fuelVolume, odometer, consumption, costTotal } = item.data;
       return {
         tag: "Refill",
         accent: true,
         headline: `${fuelVolume.value} ${fuelVolume.unit}`,
-        meta: [
-          distance(odometer),
-          fullRefill ? "Full tank" : "Partial fill",
-          skippedRefill ? "Missed prior" : null,
-        ].filter((part): part is string => part != null),
+        meta: [distance(odometer)].filter((part): part is string => part != null),
         metric:
           consumption?.value != null ? `${consumption.value.toFixed(1)} ${consumption.unit}` : null,
         cost: money(costTotal),
@@ -185,24 +181,20 @@ const label = computed(() =>
             <span>{{ part }}</span>
           </template>
         </span>
-
-        <!-- The numeric columns have nowhere to sit on a phone, so they fold
-             in under the headline rather than being dropped. -->
-        <div v-if="entry.metric || entry.cost" class="flex items-center gap-3 sm:hidden">
-          <span v-if="entry.metric" class="mono-data text-brand text-xs">{{ entry.metric }}</span>
-          <span v-if="entry.cost" class="mono-data text-xs">{{ entry.cost }}</span>
-        </div>
       </div>
 
       <!-- ── Numeric columns ──────────────────────────────────────── -->
-      <span class="mono-data text-brand hidden w-24 shrink-0 text-right text-[13px] sm:block">
-        <template v-if="entry.metric">{{ entry.metric }}</template>
-        <span v-else class="text-dimmed" aria-hidden="true">—</span>
-      </span>
-      <span class="mono-data hidden w-20 shrink-0 text-right text-[13px] sm:block">
-        <template v-if="entry.cost">{{ entry.cost }}</template>
-        <span v-else class="text-dimmed" aria-hidden="true">—</span>
-      </span>
+
+      <div class="flex flex-col lg:flex-row gap-1.5 lg:gap-4 items-end">
+        <span class="mono-data text-brand w-24 shrink-0 text-right text-[13px] sm:block">
+          <template v-if="entry.metric">{{ entry.metric }}</template>
+          <span v-else class="text-dimmed" aria-hidden="true">—</span>
+        </span>
+        <span class="mono-data w-20 shrink-0 text-right text-[13px] sm:block">
+          <template v-if="entry.cost">{{ entry.cost }}</template>
+          <span v-else class="text-dimmed" aria-hidden="true">—</span>
+        </span>
+      </div>
     </button>
   </li>
 </template>
