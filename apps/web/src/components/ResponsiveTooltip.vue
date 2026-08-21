@@ -23,6 +23,7 @@
  * two rather than fighting over the drag handle.
  */
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const props = withDefaults(
   defineProps<{
@@ -46,7 +47,16 @@ const isMobile = useIsMobile();
     v-model:open="open"
     :ui="{ content: `p-3.5 max-w-xs ${props.contentClass ?? ''}` }"
   >
-    <slot name="trigger" />
+    <slot name="trigger">
+      <UButton
+        variant="ghost"
+        color="neutral"
+        size="xs"
+        square
+        :icon="AppIcons.help"
+        class="size-5 p-1 text-muted [&_svg]:size-3"
+      />
+    </slot>
 
     <template #content>
       <p v-if="props.title" class="mono-label mb-2.5">{{ props.title }}</p>
@@ -62,7 +72,16 @@ const isMobile = useIsMobile();
     handle-only
     :ui="{ body: 'pb-6' }"
   >
-    <slot name="trigger" />
+    <slot name="trigger">
+      <UButton
+        variant="ghost"
+        color="neutral"
+        size="xs"
+        square
+        :icon="AppIcons.help"
+        class="size-5 p-1 text-muted [&_svg]:size-3.5"
+      />
+    </slot>
 
     <template #body>
       <slot />

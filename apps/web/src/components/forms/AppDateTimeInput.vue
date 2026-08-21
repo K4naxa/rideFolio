@@ -50,7 +50,10 @@ const formattedDate = computed(() => {
 });
 
 const selectedDate = computed({
-  get: () => (modelValue.value ? toCalendarDate(fromDate(new Date(modelValue.value), getLocalTimeZone())) : undefined),
+  get: () =>
+    modelValue.value
+      ? toCalendarDate(fromDate(new Date(modelValue.value), getLocalTimeZone()))
+      : undefined,
   set: (val: DateValue | undefined) => {
     if (!val) {
       modelValue.value = undefined;
@@ -65,7 +68,8 @@ const selectedDate = computed({
 });
 
 const selectedTime = computed({
-  get: () => (modelValue.value ? toTime(fromDate(new Date(modelValue.value), getLocalTimeZone())) : undefined),
+  get: () =>
+    modelValue.value ? toTime(fromDate(new Date(modelValue.value), getLocalTimeZone())) : undefined,
   set: (val: TimeValue | undefined) => {
     if (!val) return;
     const newDate = new Date(modelValue.value || new Date());
@@ -127,13 +131,12 @@ useSwipe(swipeAreaEl, {
     }"
   >
     <UButton
-      variant="outline"
+      variant="ghost"
       color="neutral"
-      :leading-icon="AppIcons.calendar"
       :trailing-icon="AppIcons.chevronDown"
       :label="formattedDate ?? props.placeholder"
       :size="props.size"
-      class="font-normal [&_svg]:size-5"
+      class="font-normal [&_svg]:size-5 border bg-input"
     >
       <template #trailing>
         <UIcon :name="AppIcons.chevronDown" class="text-muted ml-auto size-5" />
@@ -148,19 +151,24 @@ useSwipe(swipeAreaEl, {
         :prevent-deselect="props.preventDeselect"
         :max-value="maxValue"
       />
-      <UInputTime v-model="selectedTime" :hourCycle="24" :icon="AppIcons.clock" class="w-full" size="lg" />
+      <UInputTime
+        v-model="selectedTime"
+        :hourCycle="24"
+        :icon="AppIcons.clock"
+        class="w-full"
+        size="lg"
+      />
     </template>
   </UPopover>
 
   <UDrawer v-else title="Select Date" :ui="{ body: ' flex flex-col gap-5' }" handleOnly nested>
     <UButton
-      variant="outline"
+      variant="ghost"
       color="neutral"
-      :leading-icon="AppIcons.calendar"
       :trailing-icon="AppIcons.chevronDown"
       :label="formattedDate ?? props.placeholder"
       :size="props.size"
-      class="font-normal [&_svg]:size-5"
+      class="font-normal [&_svg]:size-5 border bg-input"
     >
       <template #trailing>
         <UIcon :name="AppIcons.chevronDown" class="text-muted ml-auto size-6" />
@@ -179,7 +187,13 @@ useSwipe(swipeAreaEl, {
           size="lg"
         />
       </div>
-      <UInputTime v-model="selectedTime" :hour-cycle="24" :icon="AppIcons.clock" class="w-full" size="xl" />
+      <UInputTime
+        v-model="selectedTime"
+        :hour-cycle="24"
+        :icon="AppIcons.clock"
+        class="w-full"
+        size="xl"
+      />
     </template>
   </UDrawer>
 </template>

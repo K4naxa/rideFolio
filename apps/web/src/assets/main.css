@@ -637,7 +637,7 @@ img {
 
   /* Inside-section gaps */
   .gaps-sm {
-    @apply gap-3 md:gap-4;
+    @apply gap-4;
   }
 }
 

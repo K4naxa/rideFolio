@@ -34,9 +34,9 @@ export default defineConfig({
 
         formField: {
           slots: {
-            label: "mono-label",
+            label: "mono-label text-dimmed text-2xs",
             description: "text-muted text-xs",
-            help: "text-dimmed text-xs",
+            help: "text-dimmed text-xs ",
             error: "text-error text-xs",
           },
         },

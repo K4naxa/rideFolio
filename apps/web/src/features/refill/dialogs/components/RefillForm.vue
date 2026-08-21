@@ -2,9 +2,17 @@
 import FormError from "@/components/forms/FormError.vue";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
-import { type RefillFormValues, refillSchema, type RefillOutput, type Refill } from "@repo/validation";
+import {
+  type RefillFormValues,
+  refillSchema,
+  type RefillOutput,
+  type Refill,
+} from "@repo/validation";
 import { useRefillCostCalculations } from "@/features/refill/composables/useRefillCostCalculations.ts";
-import { type RefillMode, useRefillPreferencesStore } from "@/features/refill/stores/refillPreferences.ts";
+import {
+  type RefillMode,
+  useRefillPreferencesStore,
+} from "@/features/refill/stores/refillPreferences.ts";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
@@ -15,6 +23,7 @@ import { applyServerError } from "@/lib/api.ts";
 import { useRefillCreate, useRefillEdit } from "@/features/refill/queries/refill-mutations.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import AppNumberInput from "@/components/forms/AppNumberInput.vue";
+import ResponsiveTooltip from "@/components/ResponsiveTooltip.vue";
 
 const props = defineProps<{
   initialRefill?: Refill;
@@ -74,7 +83,8 @@ const { handleFuelAmountChange, handleCostTotalChange, handlePricePerUnitChange 
 
 const odometerPlaceholder = computed(() => {
   // Always use the existing odometer value as placeholder if available
-  if (props.initialRefill?.odometer?.value !== undefined) return String(props.initialRefill.odometer.value);
+  if (props.initialRefill?.odometer?.value !== undefined)
+    return String(props.initialRefill.odometer.value);
   // Return the last known refill odometer value
   return String(lastRefillOdometer.value ?? 0);
 });
@@ -99,14 +109,17 @@ const tripHintMessage = computed(() => {
 // Derive odometer from trip value + the selected vehicle's last refill odometer.
 // Re-runs whenever a trip changes, the vehicle changes (lastRefillOdometer updates),
 // or the user switches to trip mode. Odometer-mode edits are left untouched.
-watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], ([trip, baseline, inputMode]) => {
-  if (inputMode !== "trip") return;
-  if (trip === undefined || isNaN(trip)) {
-    formState.odometer = undefined;
-    return;
-  }
-  formState.odometer = Number(baseline ?? 0) + Number(trip);
-});
+watch(
+  [tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode],
+  ([trip, baseline, inputMode]) => {
+    if (inputMode !== "trip") return;
+    if (trip === undefined || isNaN(trip)) {
+      formState.odometer = undefined;
+      return;
+    }
+    formState.odometer = Number(baseline ?? 0) + Number(trip);
+  },
+);
 
 defineExpose({
   submit: () => formEl.value?.submit(),
@@ -138,7 +151,13 @@ defineExpose({
 
     <div class="gaps-sm grid sm:grid-cols-2">
       <UFormField name="date" label="Date" required>
-        <AppDateTimeInput v-model="formState.date" class="w-full" preventDeselect disableFuture data-cy="date-input" />
+        <AppDateTimeInput
+          v-model="formState.date"
+          class="w-full"
+          preventDeselect
+          disableFuture
+          data-cy="date-input"
+        />
       </UFormField>
       <UFormField
         name="odometer"
@@ -159,7 +178,13 @@ defineExpose({
             </template>
           </AppNumberInput>
 
-          <AppNumberInput v-else v-model="tripValue" placeholder="Trip value" class="flex-1" data-cy="trip-input">
+          <AppNumberInput
+            v-else
+            v-model="tripValue"
+            placeholder="Trip value"
+            class="flex-1"
+            data-cy="trip-input"
+          >
             <template #trailing>
               <span class="text-muted"> {{ odometerUnit }}</span>
             </template>
@@ -180,14 +205,20 @@ defineExpose({
               },
             ]"
           >
-            <UButton color="neutral" variant="outline" :icon="AppIcons.chevronDown" square />
+            <UButton
+              color="neutral"
+              variant="ghost"
+              class="border bg-input"
+              :icon="AppIcons.chevronDown"
+              square
+            />
           </UDropdownMenu>
         </UFieldGroup>
       </UFormField>
     </div>
 
     <!-- Fill Type -->
-    <div class="gaps-md grid grid-cols-1 sm:grid-cols-2">
+    <div class="gaps-md grid grid-cols-1 lg:grid-cols-2">
       <UFormField name="fullRefill" label="Fill type">
         <PillTabs
           :items="[
@@ -199,38 +230,51 @@ defineExpose({
         />
       </UFormField>
 
-      <UFormField name="skippedRefill" :label="!isMobile ? 'Missed previous refill' : undefined">
-        <USwitch
-          v-if="!isMobile"
+      <UFormField
+        name="skippedRefill"
+        label="Missed previous refill"
+        :help="formState.skippedRefill ? 'No consumption figure for this fill-up' : ''"
+        :ui="{
+          labelWrapper: 'relative pe-6',
+          hint: 'absolute inset-e-0 top-1/2 -translate-y-3/5 leading-none',
+        }"
+      >
+        <template #hint>
+          <ResponsiveTooltip nested title="Missed previous refill">
+            <p class="text-muted mb-2.5 text-sm">
+              Answer <span class="text-default font-medium">Yes</span> if you filled up at some
+              point and never logged it, so there is a gap between your last entry and this one.
+            </p>
+            <p class="text-muted mb-2.5 text-sm">
+              Consumption is measured from one full tank to the next. With a fill-up missing in
+              between, the fuel used no longer matches the distance driven, so the figure would be
+              wrong.
+            </p>
+            <ul class="text-muted list-disc space-y-1 ps-4 text-sm marker:text-dimmed">
+              <li>This fill-up gets no consumption figure.</li>
+              <li>Measuring starts over at your next full tank.</li>
+              <li>Refills before the gap keep their figures.</li>
+            </ul>
+            <p class="text-dimmed mt-2.5 text-xs">
+              Amount, cost and odometer are saved either way.
+            </p>
+          </ResponsiveTooltip>
+        </template>
+        <PillTabs
+          :items="[
+            { label: 'Yes', value: true },
+            { label: 'No', value: false },
+          ]"
           v-model="formState.skippedRefill"
-          data-cy="skipped-refill-switch"
-          color="primary"
-          class="w-full rounded-md border p-2.5"
-          :label="formState.skippedRefill ? 'Yes' : 'No'"
-          :ui="{ root: 'flex-row-reverse justify-between', wrapper: 'ms-0 me-2' }"
-        >
-        </USwitch>
-
-        <USwitch
-          v-else
-          v-model="formState.skippedRefill"
-          data-cy="skipped-refill-switch"
-          color="primary"
-          class="border-border w-full rounded-md border p-2.5"
-          label="Missed previous refill"
-          description="Consumption resumes after your next full refill."
-          size="lg"
-          :ui="{ root: 'flex-row-reverse justify-between items-center', wrapper: 'ms-0 me-2' }"
-        >
-        </USwitch>
+          grow
+        />
       </UFormField>
     </div>
 
     <!-- Cost breakdown -->
     <div class="">
       <div class="mb-1.5 flex items-center justify-between">
-        <span class="text-muted text-xs font-medium">Cost & Amount</span>
-        <UBadge color="success" variant="subtle" size="sm">Auto-calculates</UBadge>
+        <span class="text-muted text-xs font-medium mono-label text-2xs">Cost & Amount</span>
       </div>
       <div class="grid grid-cols-2 gap-2.5 md:grid-cols-3">
         <UFormField name="fuelAmount" required class="col-span-2 md:col-span-1">

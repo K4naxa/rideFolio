@@ -74,7 +74,12 @@ watch(isModalOpen, (isOpen) => {
     <AnimatedSize>
       <Transition name="fade">
         <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
-        <RefillModalSuccess :isEditing :refill="successData" v-if="successData" @close="handleClose" />
+        <RefillModalSuccess
+          :isEditing
+          :refill="successData"
+          v-if="successData"
+          @close="handleClose"
+        />
 
         <!-- ============== FORM VIEW ============== -->
         <RefillForm
@@ -100,7 +105,9 @@ watch(isModalOpen, (isOpen) => {
       />
       <UButton
         type="button"
-        size="lg"
+        size="xl"
+        color="primary"
+        variant="solid"
         @click="refillFormRef?.submit()"
         loadingAuto
         data-cy="submit-refill-btn"
