@@ -91,10 +91,9 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
         />
 
         <UButton
-          variant="solid"
-          color="neutral"
+          color="primary"
           label="Edit refill"
-          class="uppercase flex-1 lg:flex-none mono-label text-xs rounded-sm"
+          class="flex-1 lg:flex-none justify-center rounded-sm"
           size="lg"
           :disabled="!refill"
           @click="handleEdit"

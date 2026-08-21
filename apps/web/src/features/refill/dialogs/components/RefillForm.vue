@@ -15,7 +15,6 @@ import {
 } from "@/features/refill/stores/refillPreferences.ts";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import type { FormSubmitEvent } from "@nuxt/ui";
@@ -94,16 +93,35 @@ function switchInputMode(mode: RefillMode) {
   formState.odometer = undefined;
 }
 
-const isMobile = useIsMobile();
+// Hint rendered beside the odometer label. The two input modes need opposite
+// halves of the same fact: typing a trip already states the distance, so the
+// useful counterpart is the resulting reading; typing a reading hides the
+// distance, so we spell out how far this refill sits from the last one. A
+// period far off the usual makes a typo'd digit — or a genuinely long
+// stretch — obvious before the entry is saved.
+//
+// Create mode only. `lastRefillValue` is the vehicle's *newest* refill, which
+// while editing is often the entry being edited, so the delta would measure a
+// refill against itself.
+const odometerHint = computed<{ label: string; class: string } | undefined>(() => {
+  if (props.mode === "edit") return undefined;
+  const odometer = formState.odometer;
+  if (odometer === undefined || Number.isNaN(odometer)) return undefined;
+  const unit = odometerUnit.value ?? "";
 
-//  Trip hint message to show the actual odometer value underneath.
-const tripHintMessage = computed(() => {
-  if (preferenceStore.odometerInputMode === "odometer") return undefined;
-  else {
-    const odometer = formState.odometer;
-    if (odometer === undefined) return undefined;
-    return `${odometer.toLocaleString()} ${odometerUnit.value ?? ""}`;
-  }
+  if (preferenceStore.odometerInputMode === "trip")
+    return { label: `${odometer.toLocaleString()} ${unit}`.trim(), class: "text-muted" };
+
+  const baseline = lastRefillOdometer.value;
+  if (baseline === null || baseline === undefined) return undefined;
+
+  const delta = odometer - baseline;
+  return {
+    label: `${delta > 0 ? "+" : ""}${delta.toLocaleString()} ${unit}`.trim(),
+    // A reading that did not advance past the last refill is either a typo or
+    // an out-of-order entry — either way not something to render as normal.
+    class: delta > 0 ? "text-muted" : "text-error",
+  };
 });
 
 // Derive odometer from trip value + the selected vehicle's last refill odometer.
@@ -162,9 +180,22 @@ defineExpose({
       <UFormField
         name="odometer"
         :label="preferenceStore.odometerInputMode === 'odometer' ? 'Odometer' : 'Trip odometer'"
-        :hint="tripHintMessage"
         required
+        :ui="{
+          labelWrapper: 'relative pe-20',
+          hint: 'absolute inset-e-0 top-1/2 -translate-y-1/2 leading-none',
+        }"
       >
+        <!-- Taken out of flow, like the skipped-refill hint below: the hint
+             appears the moment a reading is typed, and a mono glyph box is
+             taller than the label's, so in flow it would grow the label row and
+             shove the whole field down past its neighbour. Absolute keeps the
+             row's height the label's alone, filled or empty. -->
+        <template v-if="odometerHint" #hint>
+          <span :class="odometerHint.class" class="font-mono text-xs font-medium tabular-nums">{{
+            odometerHint.label
+          }}</span>
+        </template>
         <UFieldGroup class="w-full" size="xl">
           <AppNumberInput
             v-if="mode === 'edit' || preferenceStore.odometerInputMode === 'odometer'"

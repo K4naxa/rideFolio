@@ -8,7 +8,6 @@ import { computed, ref, useTemplateRef, watch } from "vue";
 
 import RefillModalSuccess from "@/features/refill/dialogs/components/RefillModalSuccess.vue";
 import { useRefill } from "@/features/refill/queries/refill-queries.ts";
-import AnimatedSize from "@/components/ui/AnimatedSize.vue";
 
 import RefillForm from "@/features/refill/dialogs/components/RefillForm.vue";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
@@ -71,27 +70,25 @@ watch(isModalOpen, (isOpen) => {
       </UButton>
     </template>
 
-    <AnimatedSize>
-      <Transition name="fade">
-        <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
-        <RefillModalSuccess
-          :isEditing
-          :refill="successData"
-          v-if="successData"
-          @close="handleClose"
-        />
+    <Transition name="fade">
+      <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
+      <RefillModalSuccess
+        :isEditing
+        :refill="successData"
+        v-if="successData"
+        @close="handleClose"
+      />
 
-        <!-- ============== FORM VIEW ============== -->
-        <RefillForm
-          v-else
-          ref="refillFormRef"
-          :key="modalStore.itemId ?? 'new'"
-          :initial-refill="editableRefill"
-          :mode="isEditing ? 'edit' : 'create'"
-          @success="handleFormSuccess"
-        />
-      </Transition>
-    </AnimatedSize>
+      <!-- ============== FORM VIEW ============== -->
+      <RefillForm
+        v-else
+        ref="refillFormRef"
+        :key="modalStore.itemId ?? 'new'"
+        :initial-refill="editableRefill"
+        :mode="isEditing ? 'edit' : 'create'"
+        @success="handleFormSuccess"
+      />
+    </Transition>
 
     <template #footer>
       <UButton

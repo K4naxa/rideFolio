@@ -135,6 +135,27 @@ describe("RefillForm", () => {
       await expect.element(screen.getByText("10,250 km")).toBeVisible();
     });
 
+    test("spells out how far the odometer reading sits from the last refill", async () => {
+      const vehicle = buildAccessibleVehicle({ lastRefillOdometer: 10_000 });
+      const { screen } = renderForm({}, [vehicle]);
+
+      await selectVehicle(screen);
+      await screen.getByRole("textbox", { name: "Odometer" }).fill("10450");
+
+      // The period length is what makes an implausible entry visible.
+      await expect.element(screen.getByText("+450 km")).toBeVisible();
+    });
+
+    test("shows the distance as negative when the reading did not pass the last refill", async () => {
+      const vehicle = buildAccessibleVehicle({ lastRefillOdometer: 10_000 });
+      const { screen } = renderForm({}, [vehicle]);
+
+      await selectVehicle(screen);
+      await screen.getByRole("textbox", { name: "Odometer" }).fill("9880");
+
+      await expect.element(screen.getByText("-120 km")).toBeVisible();
+    });
+
     test("keeps an edited refill on the odometer input, even when trip is the saved preference", async () => {
       const initialRefill = buildClientRefill();
       const { screen } = renderForm({ mode: "edit", initialRefill });
