@@ -257,6 +257,7 @@ defineExpose({
             { label: 'Partial', value: false },
           ]"
           v-model="formState.fullRefill"
+          aria-label="Fill type"
           grow
         />
       </UFormField>
@@ -297,6 +298,7 @@ defineExpose({
             { label: 'No', value: false },
           ]"
           v-model="formState.skippedRefill"
+          aria-label="Missed previous refill"
           grow
         />
       </UFormField>

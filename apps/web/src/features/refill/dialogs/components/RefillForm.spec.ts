@@ -76,8 +76,8 @@ describe("RefillForm", () => {
         .element(screen.getByRole("tab", { name: "Full" }))
         .toHaveAttribute("aria-selected", "true");
       await expect
-        .element(screen.getByRole("switch", { name: "Missed previous refill" }))
-        .not.toBeChecked();
+        .element(screen.getByRole("tab", { name: "No" }))
+        .toHaveAttribute("aria-selected", "true");
     });
 
     test("prefills the fields from the refill being edited", async () => {
@@ -277,14 +277,14 @@ describe("RefillForm", () => {
       );
     });
 
-    test("sends skippedRefill when the missed-previous-refill switch is on", async () => {
+    test("sends skippedRefill when the missed-previous-refill tab is Yes", async () => {
       const post = vi.spyOn(api, "post").mockResolvedValue({ data: buildClientRefill() });
       const { screen } = renderForm();
 
       await selectVehicle(screen);
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
-      await screen.getByRole("switch", { name: "Missed previous refill" }).click();
+      await screen.getByRole("tab", { name: "Yes" }).click();
       await screen.getByRole("button", { name: "Submit refill" }).click();
 
       await vi.waitFor(() =>
