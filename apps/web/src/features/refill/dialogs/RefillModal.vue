@@ -33,8 +33,7 @@ function handleFormSuccess(data: Refill) {
   successData.value = data;
 }
 
-// Header is hidden once we're in the success state (the success card is self-framing),
-// so this only ever drives the form view's title.
+// The header stays up in the success state too, so this titles both views.
 const dialogTitle = computed(() => (isEditing.value ? "Edit refill" : "Log a refill"));
 
 watch(isModalOpen, (isOpen) => {
@@ -53,7 +52,6 @@ watch(isModalOpen, (isOpen) => {
     content-class="max-w-xl"
     key="CreateRefillModal"
     :hide-footer="!!successData"
-    :hide-header="!!successData"
     :bleed="!!successData"
   >
     <template #actions>

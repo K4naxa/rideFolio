@@ -48,30 +48,16 @@ describe("TimelineRow", () => {
       await expect.element(screen.getByText("Refill").first()).toBeInTheDocument();
     });
 
-    test("prints the odometer and the fill kind as metadata", async () => {
+    /*
+      The strip used to carry "Full tank"/"Partial fill" and "Missed prior" pills
+      alongside the odometer. e7418ac2 dropped them to keep the row balanced on a
+      phone, so the fill kind now only shows in the details dialog's hero — that
+      is where it is covered. The odometer is all the strip has left.
+    */
+    test("prints the odometer as its metadata", async () => {
       const screen = renderRow(buildRefillEvent({ fullRefill: true }));
 
       await expect.element(screen.getByText("12,345 km")).toBeVisible();
-      await expect.element(screen.getByText("Full tank")).toBeVisible();
-    });
-
-    test("calls a partial fill what it is", async () => {
-      const screen = renderRow(buildRefillEvent({ fullRefill: false }));
-
-      await expect.element(screen.getByText("Partial fill")).toBeVisible();
-      await expect.element(screen.getByText("Full tank")).not.toBeInTheDocument();
-    });
-
-    test("flags a refill that follows a missed one", async () => {
-      const screen = renderRow(buildRefillEvent({ skippedRefill: true }));
-
-      await expect.element(screen.getByText("Missed prior")).toBeVisible();
-    });
-
-    test("says nothing about missed refills when none were", async () => {
-      const screen = renderRow(buildRefillEvent({ skippedRefill: false }));
-
-      await expect.element(screen.getByText("Missed prior")).not.toBeInTheDocument();
     });
 
     test("carries consumption as its metric and the total as its cost", async () => {
@@ -94,7 +80,8 @@ describe("TimelineRow", () => {
       );
 
       await expect.element(screen.getByText("12,345 km")).not.toBeInTheDocument();
-      await expect.element(screen.getByText("Full tank")).toBeVisible();
+      // The row still renders; it just has an empty metadata strip.
+      await expect.element(screen.getByText("45.5 L")).toBeVisible();
     });
   });
 

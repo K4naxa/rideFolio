@@ -36,6 +36,7 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
     :open="isOpen"
     @update:open="handleOpenChange"
     desktop-content-class="max-w-xl"
+    title="Fuel refill"
   >
     <template #header>
       <div>

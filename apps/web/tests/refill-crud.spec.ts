@@ -11,7 +11,7 @@ import { createRefill } from "./helpers/refill";
 async function openCreateRefillModal(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "New activity" }).first().click();
   await page.locator('[data-cy="create-refill-button"]').click();
-  await expect(page.getByText("New Refill")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Log a refill" })).toBeVisible();
 }
 
 /**
@@ -95,11 +95,20 @@ test.describe("Create refill", () => {
     await page.getByRole("textbox", { name: "Notes" }).fill("Created via e2e");
     await page.locator('[data-cy="submit-refill-btn"]').click();
 
-    // Success view confirms the server accepted the refill and returned consumption
+    // Success view confirms the server accepted the refill and returned consumption.
+    // It reuses RefillDetailsSection, so the figures read the same as the details
+    // dialog: a "Consumption" hero over the Volume / Total Cost / Odometer rows.
     const successView = page.locator('[data-cy="refill-success-view"]');
     await expect(successView).toBeVisible();
     await expect(successView.getByText("Logged successfully")).toBeVisible();
-    await expect(successView.getByText("Average consumption")).toBeVisible();
+    // The "Consumption" hero is itself the assertion that a figure came back:
+    // RefillDetailsHero only renders it when `consumption.value` is set, and
+    // otherwise shows "Your new baseline", "Partial fill" or "Previous refill
+    // was missed". The figure is a <number-flow-vue> whose text content is the
+    // whole digit reel ("0123456789") and whose value is spread across shadow
+    // DOM nodes, so it is unassertable here — the timeline check below reads
+    // the same number from plain text instead.
+    await expect(successView.getByText("Consumption")).toBeVisible();
     await expect(successView.getByText("40 L")).toBeVisible();
     await expect(successView.getByText("74.00 €")).toBeVisible();
     await successView.getByRole("button", { name: "Done" }).click();
