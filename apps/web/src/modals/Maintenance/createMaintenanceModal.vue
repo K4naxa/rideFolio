@@ -83,9 +83,8 @@ const isMobile = useIsMobile();
   <ResponsiveFormDialog
     :open="isModalOpen"
     @close="handleClose"
-    title="Create Maintenance"
-    icon="maintenance"
-    iconType="maintenance"
+    title="Log maintenance"
+    eyebrow="Maintenance"
     content-class="max-w-7xl"
   >
     <UForm

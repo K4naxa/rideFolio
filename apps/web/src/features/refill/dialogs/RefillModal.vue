@@ -35,7 +35,7 @@ function handleFormSuccess(data: Refill) {
 
 // Header is hidden once we're in the success state (the success card is self-framing),
 // so this only ever drives the form view's title.
-const dialogTitle = computed(() => (isEditing.value ? "Edit refill" : "New Refill"));
+const dialogTitle = computed(() => (isEditing.value ? "Edit refill" : "Log a refill"));
 
 watch(isModalOpen, (isOpen) => {
   if (isOpen) {
@@ -49,8 +49,7 @@ watch(isModalOpen, (isOpen) => {
     :open="isModalOpen"
     @close="handleClose"
     :title="dialogTitle"
-    icon="refill"
-    iconType="refill"
+    eyebrow="Refill"
     content-class="max-w-xl"
     key="CreateRefillModal"
     :hide-footer="!!successData"
@@ -91,25 +90,19 @@ watch(isModalOpen, (isOpen) => {
     </Transition>
 
     <template #footer>
-      <UButton
-        type="button"
-        size="lg"
-        @click="handleClose()"
-        v-if="isEditing"
-        label="Cancel"
-        color="neutral"
-        variant="outline"
-      />
-      <UButton
-        type="button"
-        size="xl"
-        color="primary"
-        variant="solid"
-        @click="refillFormRef?.submit()"
-        loadingAuto
-        data-cy="submit-refill-btn"
-        :label="editableRefill ? 'Update refill' : 'Create refill'"
-      />
+      <div class="flex lg:ml-auto gap-2">
+        <UButton type="button" size="lg" @click="handleClose()" label="Cancel" color="info" />
+        <UButton
+          type="button"
+          color="primary"
+          variant="solid"
+          class="w-full justify-center"
+          @click="refillFormRef?.submit()"
+          loadingAuto
+          data-cy="submit-refill-btn"
+          :label="editableRefill ? 'Update refill' : 'Create refill'"
+        />
+      </div>
     </template>
   </ResponsiveFormDialog>
   <RefillDeleteDialog

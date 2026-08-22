@@ -280,12 +280,35 @@ export default defineConfig({
         },
         drawer: {
           slots: {
-            container: "bottom-safe-area pt-2",
+            /*
+              The body owns the scrolling, not the container. Nuxt UI's default
+              puts `overflow-y-auto` on the container, which makes header, body
+              and footer scroll as one block — on a short screen the header
+              leaves the top of the drawer and the footer is only reachable by
+              scrolling. Turning that off and handing the overflow to the body
+              pins the header and footer at their natural size.
+
+              `min-h-0` on the body is the load-bearing half: `flex-1` alone is
+              floored at the content height by `min-height: auto`, so the body
+              would refuse to shrink and push the overflow back up to the
+              container. `shrink-0` on header and footer stops the height-starved
+              column from squeezing them below their content (the header's
+              `min-h-8` floor would otherwise let its title spill over the body).
+            */
+            container: "bottom-safe-area pt-2 overflow-y-hidden",
             content: "drawer-max-h! bg-panel rounded-t-2xl border-t border-default ring-0",
             overlay: "bg-black/50! backdrop-blur-sm fixed",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
-            footer: "border-t -mx-4 px-4 pt-4",
+            header: "shrink-0",
+            body: "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+            /*
+              `-mx-4` cancels the container's default `p-4` so the top border
+              spans the full width. A drawer that sets `container: p-0` must
+              cancel it back with `mx-0` on the footer, or it hangs 16px past
+              each edge and the drawer scrolls sideways.
+            */
+            footer: "border-t -mx-4 px-4 pt-4 shrink-0",
           },
         },
         popover: {

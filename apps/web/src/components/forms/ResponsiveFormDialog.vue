@@ -4,24 +4,35 @@ import { type IconProps } from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { useExtensionSafeDismiss } from "@/lib/composables/useExtensionSafeDismiss";
 import type { HTMLAttributes } from "vue";
-import LogTypeIcon, { type LogIconType } from "@/components/icons/LogTypeIcon.vue";
+import { type LogIconType } from "@/components/icons/LogTypeIcon.vue";
 import { cn } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const open = defineModel<boolean>("open");
 
+/** Class overrides merged over this component's own defaults, per surface slot. */
+type UiOverrides = Partial<
+  Record<"content" | "header" | "wrapper" | "title" | "body" | "footer", HTMLAttributes["class"]>
+>;
+
 interface Props {
   title: string;
+  /**
+   * Mono label above the title — the kind of entry ("Refill", "Maintenance").
+   * Keep it to the noun; the title says what is happening to it.
+   */
+  eyebrow?: string;
   description?: string;
   /** Optional icon shown next to the title */
   icon?: IconProps["name"];
   iconType?: LogIconType;
   /** Extra classes applied to the desktop modal content */
   contentClass?: HTMLAttributes["class"];
-  hideHeader?: boolean;
   hideFooter?: boolean;
   /** Remove body padding so slotted content can fill the surface edge-to-edge. */
   bleed?: boolean;
+  /** Per-slot class overrides, merged after the defaults. */
+  ui?: UiOverrides;
 }
 
 const props = defineProps<Props>();
@@ -45,32 +56,62 @@ const dismissGuard = useExtensionSafeDismiss();
     :description="description"
     handle-only
     :ui="{
+      /*
+        Pinned header/footer and a scrolling body come from the app's drawer
+        theme (vite.config.ts). All this adds is `p-0`, which hands the padding
+        to the children so the header and footer borders span the full width.
+      */
       container: 'gap-0 p-0',
-      header: 'border-b border-default px-4 pb-3',
-      body: 'flex-1 overflow-y-auto overscroll-contain px-4 py-4',
-      footer: 'border-t border-default px-4 py-3',
+
+      header: cn('flex w-full items-start gap-3 px-4 pt-1 pb-3', props.ui?.header),
+      wrapper: cn('flex min-w-0 flex-1 flex-col gap-1.5', props.ui?.wrapper),
+      title: cn('flex min-w-0 flex-col', props.ui?.title),
+      actions: 'ml-auto flex shrink-0 items-start gap-1',
+      body: cn('px-4 pt-1 pb-4', bleed && 'px-0 pt-0', props.ui?.body),
+      /*
+        `mx-0` cancels the theme's `-mx-4` bleed, which has nothing to cancel
+        now that the container is `p-0`.
+
+        The last action is the primary one, so it takes the width that is left
+        and anything before it stays at its natural size — the design's
+        `[⋯] [ Save refill ]` pairing, without the caller ordering classes.
+      */
+      footer: cn('mx-0 flex gap-2 [&>*]:justify-center [&>*:last-child]:flex-1', props.ui?.footer),
     }"
     :content="dismissGuard"
   >
-    <template #title v-if="!hideHeader">
-      <div class="flex w-full items-center gap-2">
-        <LogTypeIcon v-if="icon" :type="iconType" class="size-8" :icon="icon" />
-        <h1 class="truncate text-lg">{{ props.title }}</h1>
+    <template #title>
+      <AppMonoLabel v-if="eyebrow || $slots.eyebrow" tone="primary">
+        <slot name="eyebrow">{{ eyebrow }}</slot>
+      </AppMonoLabel>
 
-        <div class="ml-auto flex gap-2">
-          <slot name="actions" />
-          <UButton variant="ghost" color="neutral" :icon="AppIcons.close" @click="open = false" />
-        </div>
-      </div>
+      <span class="flex min-w-0 items-center gap-2">
+        <slot name="title">
+          <span class="truncate">{{ title }}</span>
+        </slot>
+      </span>
+    </template>
+
+    <template #actions>
+      <slot name="actions" />
+      <slot name="headerActions" />
+      <UButton
+        variant="ghost"
+        color="neutral"
+        size="sm"
+        :icon="AppIcons.close"
+        aria-label="Close"
+        @click="open = false"
+      />
     </template>
 
     <!--      Content -->
     <template #body>
       <slot />
+    </template>
 
-      <div v-if="!hideFooter && $slots.footer" class="mt-6 grid gap-2 [&_button]:justify-center">
-        <slot name="footer" />
-      </div>
+    <template v-if="$slots.footer && !hideFooter" #footer>
+      <slot name="footer" />
     </template>
   </UDrawer>
 
@@ -78,27 +119,43 @@ const dismissGuard = useExtensionSafeDismiss();
     v-else
     v-model:open="open"
     @update:open="handleOpenChange"
-    :title="hideHeader ? undefined : title"
-    :description="hideHeader ? undefined : description"
+    :title="title"
+    :description="description"
     :ui="{
-      content: cn('max-w-xl', props.contentClass, bleed && 'overflow-hidden'),
-      wrapper: 'flex-1 min-w-0',
+      content: cn('max-w-xl', props.contentClass, bleed && 'overflow-hidden', props.ui?.content),
       overlay: 'bg-black/30 backdrop-blur-sm',
-      header: hideHeader ? 'hidden' : undefined,
-      body: bleed ? 'p-0' : undefined,
+      header: cn('flex items-start gap-4 border-b border-default px-6 pt-5 pb-4', props.ui?.header),
+      wrapper: cn('flex min-w-0 flex-1 flex-col gap-1.5', props.ui?.wrapper),
+      title: cn('flex min-w-0 flex-col ', props.ui?.title),
+      body: bleed ? 'p-0' : cn('px-6 py-5', props.ui?.body),
+      footer: cn('flex items-center gap-4  border-default px-6 py-4', props.ui?.footer),
     }"
     :content="dismissGuard"
     :close="false"
   >
-    <template v-if="!hideHeader" #actions>
-      <slot name="actions" />
-      <UButton color="neutral" variant="ghost" :icon="AppIcons.close" @click="open = false" />
+    <template #title>
+      <AppMonoLabel v-if="eyebrow || $slots.eyebrow" tone="primary">
+        <slot name="eyebrow">{{ eyebrow }}</slot>
+      </AppMonoLabel>
+
+      <span class="flex min-w-0 items-center gap-2">
+        <slot name="title">
+          <span class="truncate">{{ title }}</span>
+        </slot>
+      </span>
     </template>
 
-    <template v-if="!hideHeader" #title>
-      <div class="flex items-center gap-2">
-        <LogTypeIcon v-if="iconType" :type="iconType" :icon="icon" size="default" />
-        {{ title }}
+    <template #actions>
+      <div class="ml-auto flex shrink-0 items-start gap-1">
+        <slot name="actions" />
+        <slot name="headerActions" />
+        <UButton
+          color="neutral"
+          variant="ghost"
+          :icon="AppIcons.close"
+          aria-label="Close"
+          @click="open = false"
+        />
       </div>
     </template>
 
@@ -108,6 +165,12 @@ const dismissGuard = useExtensionSafeDismiss();
     </template>
 
     <template v-if="$slots.footer && !hideFooter" #footer>
+      <!-- The design parks a status line opposite the actions; without one the
+           buttons keep the right edge to themselves. -->
+      <span v-if="$slots.hint" class="mono-label min-w-0 flex-1 leading-relaxed">
+        <slot name="hint" />
+      </span>
+
       <div class="ml-auto flex gap-2">
         <slot name="footer" />
       </div>

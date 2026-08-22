@@ -83,7 +83,7 @@ watch(
       content: 'bottom-safe-area',
       container: 'gap-0 p-0',
       header: 'border-b border-default px-4 pb-3',
-      body: 'flex-1 overflow-y-auto overscroll-contain p-0',
+      body: 'p-0',
       overlay: 'bg-black/50 backdrop-blur-sm',
     }"
   >

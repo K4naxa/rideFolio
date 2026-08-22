@@ -31,9 +31,8 @@ const handleClose = () => {
   <ResponsiveFormDialog
     :open="isModalOpen"
     @close="handleClose"
-    :title="editableNote ? 'Edit Note' : 'New Note'"
-    icon="notes"
-    iconType="notes"
+    :title="editableNote ? 'Edit note' : 'New note'"
+    eyebrow="Note"
     content-class="max-w-4xl lg:min-h-96"
   >
     <template #headerActions>

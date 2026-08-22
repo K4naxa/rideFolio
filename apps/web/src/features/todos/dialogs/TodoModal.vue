@@ -121,8 +121,8 @@ async function updateTodoData(data: TodoInput) {
   <ResponsiveFormDialog
     :open="isModalOpen"
     @close="handleClose"
-    :title="creatingNew ? 'Create To-do' : 'Edit To-do'"
-    iconType="todo"
+    :title="creatingNew ? 'New to-do' : 'Edit to-do'"
+    eyebrow="To-do"
   >
     <UForm ref="form" :schema="todoSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
       <UFormField label="Vehicle" required name="vehicleId">

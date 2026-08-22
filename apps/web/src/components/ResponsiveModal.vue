@@ -114,8 +114,10 @@ const {
       content: 'bottom-safe-area',
       container: 'gap-0 p-0',
       header: 'border-b border-default px-4 pb-3',
-      body: 'flex-1 overflow-y-auto overscroll-contain px-4 py-2',
-      footer: 'border-t border-default px-4 py-3',
+      body: 'px-4 py-2',
+      /* `mx-0` cancels the theme's `-mx-4` bleed, which has nothing to cancel
+         now that the container is `p-0`. */
+      footer: 'mx-0 border-t border-default px-4 py-3',
       overlay: 'bg-black/50 backdrop-blur-sm',
     }"
   >
