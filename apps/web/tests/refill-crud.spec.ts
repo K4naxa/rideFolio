@@ -7,6 +7,30 @@ import { createRefill } from "./helpers/refill";
  * timeline items can be targeted unambiguously.
  */
 
+const refillEndpoints = {
+  POST: /\/api\/refills$/,
+  PUT: /\/api\/refills\/[^/]+$/,
+  DELETE: /\/api\/refills\/[^/]+$/,
+} as const;
+
+/**
+ * Resolves once the refill mutation itself has come back. The success view is
+ * rendered from the response payload — consumption included — so assertions
+ * fired straight after the submit click race the request on slower runners and
+ * fail even though the figures do show up a beat later. Start this before the
+ * click, await it after.
+ */
+function waitForRefillResponse(
+  page: import("@playwright/test").Page,
+  method: keyof typeof refillEndpoints,
+) {
+  return page.waitForResponse(
+    (response) =>
+      response.request().method() === method &&
+      refillEndpoints[method].test(new URL(response.url()).pathname),
+  );
+}
+
 /** Opens the refill creation modal from the sidebar's "new activity" popover. */
 async function openCreateRefillModal(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "New activity" }).first().click();
@@ -93,7 +117,11 @@ test.describe("Create refill", () => {
     await expect(page.getByRole("textbox", { name: "Total cost" })).toHaveValue("74");
 
     await page.getByRole("textbox", { name: "Notes" }).fill("Created via e2e");
+
+    const createResponsePromise = waitForRefillResponse(page, "POST");
     await page.locator('[data-cy="submit-refill-btn"]').click();
+    const createResponse = await createResponsePromise;
+    expect(createResponse.ok()).toBe(true);
 
     // Success view confirms the server accepted the refill and returned consumption.
     // It reuses RefillDetailsSection, so the figures read the same as the details
@@ -108,7 +136,12 @@ test.describe("Create refill", () => {
     // whole digit reel ("0123456789") and whose value is spread across shadow
     // DOM nodes, so it is unassertable here — the timeline check below reads
     // the same number from plain text instead.
-    await expect(successView.getByText("Consumption")).toBeVisible();
+    //
+    // `exact` matters: while the vehicle's refill series is still loading the
+    // card shows ConsumptionRangeStripPlaceholder, whose SVG <title> reads
+    // "Loading consumption history" and substring-matches this text — two hits,
+    // strict mode violation. Only the hero label is exactly "Consumption".
+    await expect(successView.getByText("Consumption", { exact: true })).toBeVisible();
     await expect(successView.getByText("40 L")).toBeVisible();
     await expect(successView.getByText("74.00 €")).toBeVisible();
     await successView.getByRole("button", { name: "Done" }).click();
@@ -166,7 +199,11 @@ test.describe("Edit refill", () => {
 
     await editDialog.getByRole("textbox", { name: "Amount" }).fill("50");
     await editDialog.getByRole("textbox", { name: "Notes" }).fill("After edit e2e");
+
+    const editResponsePromise = waitForRefillResponse(page, "PUT");
     await page.locator('[data-cy="submit-refill-btn"]').click();
+    const editResponse = await editResponsePromise;
+    expect(editResponse.ok()).toBe(true);
 
     const successView = page.locator('[data-cy="refill-success-view"]');
     await expect(successView.getByText("Updated successfully")).toBeVisible();
@@ -209,10 +246,7 @@ test.describe("Delete refill", () => {
 
     // Wait on the DELETE response instead of the success toast — the toast
     // auto-dismisses and can expire before assertions run on slow CI runners.
-    const deleteResponsePromise = page.waitForResponse(
-      (response) =>
-        response.url().includes("/api/refills/") && response.request().method() === "DELETE",
-    );
+    const deleteResponsePromise = waitForRefillResponse(page, "DELETE");
     await deleteDialog.getByRole("button", { name: "Delete refill" }).click();
     const deleteResponse = await deleteResponsePromise;
     expect(deleteResponse.ok()).toBe(true);
