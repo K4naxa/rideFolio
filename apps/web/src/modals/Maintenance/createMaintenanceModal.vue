@@ -17,6 +17,7 @@ import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
+import { useEagerValidation } from "@/lib/composables/useEagerValidation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
 // Modal store
@@ -48,6 +49,8 @@ const initialValues = (): CreateMaintenanceFormState => ({
 const formState = reactive<CreateMaintenanceFormState>(initialValues());
 const formEl = useTemplateRef("formEl");
 
+const { validateOn, onValidationError, resetValidation } = useEagerValidation();
+
 const { vehicle, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 function handleClose() {
@@ -74,6 +77,8 @@ watch(isModalOpen, (open) => {
   if (!open) return;
   // When opening the modal, clear the form and reset the odometer value
   Object.assign(formState, initialValues());
+  formEl.value?.clear();
+  resetValidation();
 });
 
 const isMobile = useIsMobile();
@@ -90,7 +95,9 @@ const isMobile = useIsMobile();
     <UForm
       :schema="maintenanceSchema"
       :state="formState"
+      :validate-on="validateOn"
       @submit="onSubmit"
+      @error="onValidationError"
       ref="formEl"
       data-cy="maintenance-form"
       class="grid grid-cols-1 lg:grid-cols-2 lg:gap-6"

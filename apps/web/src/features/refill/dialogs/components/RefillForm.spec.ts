@@ -344,6 +344,27 @@ describe("RefillForm", () => {
       await expect.element(screen.getByText("add amount")).toBeVisible();
       expect(post).not.toHaveBeenCalled();
     });
+
+    test("stays quiet while the user tabs through fields they have not filled yet", async () => {
+      const { screen } = renderForm();
+
+      await screen.getByRole("textbox", { name: "Amount" }).click();
+      await screen.getByRole("textbox", { name: "Notes" }).click();
+
+      await expect.element(screen.getByText("add amount")).not.toBeInTheDocument();
+    });
+
+    test("clears a reported error once the field is fixed, without another submit", async () => {
+      const { screen } = renderForm();
+
+      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await expect.element(screen.getByText("add amount")).toBeVisible();
+
+      await screen.getByRole("textbox", { name: "Amount" }).fill("40");
+      await screen.getByRole("textbox", { name: "Notes" }).click();
+
+      await expect.element(screen.getByText("add amount")).not.toBeInTheDocument();
+    });
   });
 
   describe("server errors", () => {

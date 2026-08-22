@@ -6,6 +6,7 @@ import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useTodoById } from "@/features/todos/queries/todo-queries.ts";
 import { todoSchema, type TodoInput } from "@repo/validation";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
+import { useEagerValidation } from "@/lib/composables/useEagerValidation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useToast } from "@nuxt/ui/composables";
@@ -39,6 +40,8 @@ const initialState = (): TodoInput => ({
 const formState = reactive<TodoInput>(initialState());
 const formRef = useTemplateRef("form");
 
+const { validateOn, onValidationError, resetValidation } = useEagerValidation();
+
 const { odometerUnit, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 watch([isModalOpen, editableTodo], ([open, todo]) => {
@@ -57,6 +60,7 @@ watch([isModalOpen, editableTodo], ([open, todo]) => {
     showDueOptions.value = false;
   }
   formRef.value?.clear();
+  resetValidation();
 });
 
 async function onSubmit(event: FormSubmitEvent<TodoInput>) {
@@ -124,7 +128,15 @@ async function updateTodoData(data: TodoInput) {
     :title="creatingNew ? 'New to-do' : 'Edit to-do'"
     eyebrow="To-do"
   >
-    <UForm ref="form" :schema="todoSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
+    <UForm
+      ref="form"
+      :schema="todoSchema"
+      :state="formState"
+      :validate-on="validateOn"
+      @submit="onSubmit"
+      @error="onValidationError"
+      class="flex flex-col gap-4"
+    >
       <UFormField label="Vehicle" required name="vehicleId">
         <VehicleSelect
           :value="formState.vehicleId"

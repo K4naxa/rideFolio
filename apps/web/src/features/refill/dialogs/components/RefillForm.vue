@@ -23,6 +23,7 @@ import { useRefillCreate, useRefillEdit } from "@/features/refill/queries/refill
 import { AppIcons } from "@/assets/AppIcons.ts";
 import AppNumberInput from "@/components/forms/AppNumberInput.vue";
 import ResponsiveTooltip from "@/components/ResponsiveTooltip.vue";
+import { useEagerValidation } from "@/lib/composables/useEagerValidation";
 
 const props = defineProps<{
   initialRefill?: Refill;
@@ -61,6 +62,9 @@ const buildInitialValues = (refill?: Refill): RefillFormValues => ({
 const formEl = useTemplateRef("form");
 const formState = reactive<RefillFormValues>(buildInitialValues(props.initialRefill));
 const formError = ref<string | null>(null);
+
+// RefillModal keys this component per refill, so a fresh mount is a fresh form.
+const { validateOn, onValidationError } = useEagerValidation();
 
 async function onSubmit(event: FormSubmitEvent<RefillOutput>) {
   formError.value = null;
@@ -149,7 +153,9 @@ defineExpose({
     ref="form"
     :schema="refillSchema"
     :state="formState"
+    :validate-on="validateOn"
     @submit="onSubmit"
+    @error="onValidationError"
     data-cy="refill-form"
     class="gaps-sm flex flex-col"
   >
