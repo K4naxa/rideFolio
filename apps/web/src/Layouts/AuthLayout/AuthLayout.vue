@@ -5,16 +5,12 @@ import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
 const bottomNavEl = useTemplateRef("bottomNav");
-const headerEl = useTemplateRef("header");
 
-// Live pixel heights of the fixed header/footer — drive main padding and CSS vars below.
-const headerPx = ref(0);
+// Live pixel height of the fixed bottom nav — drives main padding and the CSS var below.
 const bottomNavPx = ref(0);
 
-const headerHeight = computed(() => `${headerPx.value}px`);
 const bottomNavHeight = computed(() => `${bottomNavPx.value}px`);
 
-let headerRO: ResizeObserver | null = null;
 let bottomRO: ResizeObserver | null = null;
 
 // Prefer borderBoxSize (cheap, accurate); fall back to getBoundingClientRect for older browsers.
@@ -24,16 +20,13 @@ function readBorderBoxHeight(entry: ResizeObserverEntry): number {
   return (entry.target as HTMLElement).getBoundingClientRect().height;
 }
 
-// Observe the fixed bars so layout reacts to safe-area changes, content swaps, and orientation flips.
+// Observe the fixed bar so layout reacts to safe-area changes, content swaps, and orientation flips.
 onMounted(() => {
-  headerRO = new ResizeObserver(([e]) => (headerPx.value = readBorderBoxHeight(e)));
   bottomRO = new ResizeObserver(([e]) => (bottomNavPx.value = readBorderBoxHeight(e)));
-  if (headerEl.value) headerRO.observe(headerEl.value);
   if (bottomNavEl.value) bottomRO.observe(bottomNavEl.value);
 });
 
 onUnmounted(() => {
-  headerRO?.disconnect();
   bottomRO?.disconnect();
 });
 
@@ -44,28 +37,10 @@ const isMobile = useIsMobile();
     <AppSidebar />
     <ResponsiveNotification />
 
-    <!-- Fixed header — `#page-header-mobile` is a teleport target so child views can inject their own header content. -->
-    <div
-      ref="header"
-      v-if="isMobile"
-      class="bg-background/50 fixed top-0 z-30 w-full border-b backdrop-blur-sm"
-    >
-      <div class="">
-        <div id="page-header-mobile" />
-      </div>
-    </div>
-
-    <!--
-      Main content sits between the fixed header and bottom nav.
-      Subtract the safe-area inset because the header already absorbs it via `safe-top`,
-      so the content only needs to clear the visible header surface.
-    -->
+    <!-- Each route renders its own header; main only has to clear the fixed bottom nav. -->
     <main
       class="relative flex w-full min-w-0 flex-col"
-      :style="{
-        paddingTop: `calc(${headerHeight} - env(safe-area-inset-top, 0px))`,
-        paddingBottom: bottomNavHeight,
-      }"
+      :style="{ paddingBottom: bottomNavHeight }"
     >
       <RouterView />
     </main>
@@ -78,9 +53,8 @@ const isMobile = useIsMobile();
 </template>
 
 <style>
-/* Expose measured heights as CSS vars so descendants can offset sticky/scroll regions without prop drilling. */
+/* Expose the measured height as a CSS var so descendants can offset scroll regions without prop drilling. */
 #authLayout {
-  --header-height: v-bind(headerHeight);
   --bottom-nav-height: v-bind(bottomNavHeight);
 }
 </style>

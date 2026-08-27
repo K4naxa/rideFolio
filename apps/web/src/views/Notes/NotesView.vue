@@ -4,13 +4,10 @@ import { useNotes } from "@/lib/queries/notes/note-queries.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { computed } from "vue";
 
-import Button from "../../components/ui/button/Button.vue";
-
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useFilters } from "@/lib/composables/useFilters.ts";
-import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { Spinner } from "@/components/ui/spinner";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -67,50 +64,13 @@ const filteredNotes = computed(() => {
 </script>
 
 <template>
-  <MobileHeader title="Your Notes">
-    <template #actions>
-      <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
-        <template #trigger>
-          <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
-            <UButton color="neutral" :leading-icon="AppIcons.filter" square variant="outline" />
-          </UChip>
-        </template>
-
-        <template #content>
-          <VehicleSelect
-            placeholder="Select a vehicle"
-            :value="vehicleIdFilter"
-            @value-change="(value: string) => (vehicleIdFilter = value)"
-          />
-        </template>
-
-        <template #footer="{ close }">
-          <Button
-            variant="outline"
-            @click="
-              clearAllFilters();
-              close();
-            "
-          >
-            Clear filters
-          </Button>
-        </template>
-      </ResponsivePopover>
-
-      <UButton
-        variant="outline"
-        :leading-icon="AppIcons.plus"
-        square
-        @click="modalStore.onOpen('createNote')"
-      />
-    </template>
-  </MobileHeader>
-
   <UContainer class="flex flex-1 flex-col">
-    <header class="mb-4 hidden justify-between gap-4 md:flex">
+    <header class="mb-4 flex items-center justify-between gap-4">
       <h1>Your Notes</h1>
 
-      <UButton :icon="AppIcons.plus" label="Create Note" @click="modalStore.onOpen('createNote')" />
+      <UButton :icon="AppIcons.plus" aria-label="Create note" @click="modalStore.onOpen('createNote')">
+        <span class="hidden md:inline">Create Note</span>
+      </UButton>
     </header>
 
     <!-- controls -->
@@ -160,7 +120,7 @@ const filteredNotes = computed(() => {
                 active-color="primary"
                 :active="!!vehicleIdFilter"
                 size="lg"
-                class="relative hidden md:flex"
+                class="relative"
                 :leading-icon="AppIcons.filter"
                 label="Filters"
               />

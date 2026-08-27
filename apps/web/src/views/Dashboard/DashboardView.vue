@@ -41,8 +41,6 @@ const greeting = computed(() => {
 </script>
 
 <template>
-  <!--  <MobileHeader title="Dashboard" show-notifications />-->
-
   <UContainer class="gaps-md flex flex-col py-4 sm:py-6">
     <header class="flex flex-wrap items-center justify-between gap-4">
       <div class="flex min-w-0 flex-col">

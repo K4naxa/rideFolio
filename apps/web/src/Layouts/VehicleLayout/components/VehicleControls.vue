@@ -12,7 +12,7 @@ import type { HTMLAttributes } from "vue";
 /**
  * `triggerClass` exists for VehicleHero, which renders this menu over the
  * hero photograph and needs the canvas's glass treatment on the trigger.
- * MobileHeader passes nothing and keeps the default ghost button.
+ * Callers that omit it keep the default ghost button.
  */
 const props = defineProps<{ triggerClass?: HTMLAttributes["class"] }>();
 

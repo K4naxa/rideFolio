@@ -19,11 +19,11 @@ const ROW =
     otherwise stretch to the row's height — the whole timeline — and a sticky box
     has nowhere to travel inside a box that already spans the entire scroll.
 
-    It comes to rest below the fixed app header, and is capped to the remaining
-    viewport so a long vehicle list scrolls inside the rail instead of off it.
+    It comes to rest at the top of the viewport, and is capped to it so a long
+    vehicle list scrolls inside the rail instead of off it.
   -->
   <aside
-    class="[--rail-top:var(--header-height,0px)] hidden lg:block w-full shrink-0 border-l p-4 pr-0 space-y-4 lg:sticky lg:self-start lg:top-(--rail-top) lg:h-[calc(100svh-var(--rail-top))] lg:overflow-y-auto lg:overscroll-contain"
+    class="hidden lg:block w-full shrink-0 border-l p-4 pr-0 space-y-4 lg:sticky lg:self-start lg:top-0 lg:h-svh lg:overflow-y-auto lg:overscroll-contain"
     aria-label="Filter rail"
   >
     <AppSectionHeader class="w-full text-medium">

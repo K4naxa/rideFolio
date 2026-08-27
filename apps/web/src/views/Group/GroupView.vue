@@ -49,7 +49,6 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
-import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 
 import AlertDialog from "@/components/AlertDialog.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -174,12 +173,6 @@ async function handleRemoveMember() {
 </script>
 
 <template>
-  <MobileHeader :title="data?.name">
-    <template #actions>
-      <GroupManagementDropdown v-if="!isLoading && !isError" :details="data" />
-    </template>
-  </MobileHeader>
-
   <UContainer>
     <!-- Loading State -->
     <div v-if="isLoading" class="flex flex-col items-center py-20">
@@ -191,22 +184,18 @@ async function handleRemoveMember() {
 
     <!-- Main Content -->
     <div v-else-if="data" class="gaps-md flex w-full flex-col">
-      <!-- Page header (desktop only) -->
-      <header class="mb-4 hidden justify-between gap-4 md:flex">
-        <div>
-          <h1>{{ data.name }}</h1>
+      <header class="mb-4 flex justify-between gap-4">
+        <div class="min-w-0">
+          <h1 class="truncate">{{ data.name }}</h1>
           <CardDescription v-if="data.description">{{ data.description }}</CardDescription>
         </div>
-        <div class="flex items-center gap-4">
-          <Badge variant="secondary">
+        <div class="flex shrink-0 items-center gap-4">
+          <Badge variant="secondary" class="hidden md:inline-flex">
             {{ getGroupMemberRoleLabel(data.userRole) }}
           </Badge>
           <GroupManagementDropdown :details="data" />
         </div>
       </header>
-
-      <!-- Mobile: description below header -->
-      <CardDescription v-if="data.description" class="md:hidden">{{ data.description }}</CardDescription>
 
       <div class="gaps-lg flex flex-col">
         <!-- ── Members ──────────────────────────────────────────── -->

@@ -120,14 +120,13 @@ function groupSummary(group: TimelineGroup) {
             v-for="group in groups"
             :key="group.key"
             :data-month="group.key"
-            class="tl-anchor"
           >
             <!-- The month heading is the ledger's only structural rule: it
                  stays put while its own entries scroll past, so you always know
                  where you are without a date on every row.
                  -->
             <h2
-              class="tl-month fade-backdrop [--fade-bleed:16px] lg:bg-background sticky z-10 flex items-baseline gap-3 pt-4 pb-4"
+              class="fade-backdrop [--fade-bleed:16px] lg:bg-background sticky top-0 z-10 flex items-baseline gap-3 pt-4 pb-4"
             >
               <AppMonoLabel size="sm" tone="primary">{{ group.label }}</AppMonoLabel>
               <span class="bg-border h-px flex-1" aria-hidden="true" />
@@ -163,18 +162,3 @@ function groupSummary(group: TimelineGroup) {
     <TimelineFilterRail />
   </UContainer>
 </template>
-
-<style scoped>
-/* Where the month heading comes to rest. On mobile that is under the fixed app
-   header; from `md` the filter bar is stuck above it instead, and `--tl-bar-h`
-   carries its measured height. */
-.tl-month {
-  top: var(--header-height, 0px);
-}
-
-/* A jumped-to month has to clear whatever is stuck above it, or it lands
-   underneath the bar it was scrolled to. */
-.tl-anchor {
-  scroll-margin-top: var(--header-height, 0px);
-}
-</style>
