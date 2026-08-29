@@ -278,7 +278,7 @@ defineExpose({
         }"
       >
         <template #hint>
-          <ResponsiveTooltip nested title="Missed previous refill">
+          <ResponsiveTooltip title="Missed previous refill">
             <p class="text-muted mb-2.5 text-sm">
               Answer <span class="text-default font-medium">Yes</span> if you filled up at some
               point and never logged it, so there is a gap between your last entry and this one.

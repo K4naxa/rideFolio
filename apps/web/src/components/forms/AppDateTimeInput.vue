@@ -161,7 +161,7 @@ useSwipe(swipeAreaEl, {
     </template>
   </UPopover>
 
-  <UDrawer v-else title="Select Date" :ui="{ body: ' flex flex-col gap-5' }" handleOnly nested>
+  <UDrawer v-else title="Select Date" :ui="{ body: ' flex flex-col gap-5' }" handleOnly>
     <UButton
       variant="ghost"
       color="neutral"
