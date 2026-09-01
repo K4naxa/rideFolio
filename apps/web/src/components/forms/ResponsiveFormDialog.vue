@@ -31,13 +31,22 @@ interface Props {
   hideFooter?: boolean;
   /** Remove body padding so slotted content can fill the surface edge-to-edge. */
   bleed?: boolean;
+  /**
+   * Label for the mobile header's primary action. Desktop keeps its own footer
+   * buttons — this is only the page shell's single top-right action.
+   */
+  submitLabel?: string;
+  /** `data-cy` for the mobile submit, so e2e can address it like the desktop one. */
+  submitDataCy?: string;
   /** Per-slot class overrides, merged after the defaults. */
   ui?: UiOverrides;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { submitLabel: "Save" });
 const emit = defineEmits<{
   (e: "close"): void;
+  /** Mobile only: the header action was pressed. Callers submit their own form. */
+  (e: "submit"): void;
 }>();
 
 function handleOpenChange(value: boolean) {
@@ -49,72 +58,86 @@ const dismissGuard = useExtensionSafeDismiss();
 </script>
 
 <template>
-  <UDrawer
-    v-if="isMobile"
-    v-model:open="open"
-    @update:open="handleOpenChange"
-    :description="description"
-    handle-only
-    :ui="{
-      /*
-        Pinned header/footer and a scrolling body come from the app's drawer
-        theme (vite.config.ts). All this adds is `p-0`, which hands the padding
-        to the children so the header and footer borders span the full width.
-      */
-      container: 'gap-0 p-0',
+  <!--
+    MOBILE — a full-screen page, per design canvas 3a / turn 4.
 
-      header: cn('flex w-full items-start gap-3 px-4 pt-1 pb-3', props.ui?.header),
-      wrapper: cn('flex min-w-0 flex-1 flex-col gap-1.5', props.ui?.wrapper),
-      title: cn('flex min-w-0 flex-col', props.ui?.title),
-      actions: 'ml-auto flex shrink-0 items-start gap-1',
-      body: cn('px-4 pt-1 pb-4', bleed && 'px-0 pt-0', props.ui?.body),
-      /*
-        `mx-0` cancels the theme's `-mx-4` bleed, which has nothing to cancel
-        now that the container is `p-0`.
+    The drawer is gone: no scrim, no grab handle, no rounded top, no truncated
+    sheet. Nothing here is `position: fixed`, which is what lets iOS scroll a
+    focused input into view by itself.
 
-        The last action is the primary one, so it takes the width that is left
-        and anything before it stays at its natural size — the design's
-        `[⋯] [ Save refill ]` pairing, without the caller ordering classes.
-      */
-      footer: cn('mx-0 flex gap-2 [&>*]:justify-center [&>*:last-child]:flex-1', props.ui?.footer),
-    }"
-    :content="dismissGuard"
-  >
-    <template #title>
-      <AppMonoLabel v-if="eyebrow || $slots.eyebrow" tone="primary">
-        <slot name="eyebrow">{{ eyebrow }}</slot>
-      </AppMonoLabel>
-
-      <span class="flex min-w-0 items-center gap-2">
-        <slot name="title">
-          <span class="truncate">{{ title }}</span>
-        </slot>
-      </span>
-    </template>
-
-    <template #actions>
-      <slot name="actions" />
-      <slot name="headerActions" />
+    `open` gates it because these dialogs are mounted permanently in App.vue —
+    without the check every one of them renders its page into the document at
+    once. When a form owns a route the gate is trivially true and the router is
+    what decides.
+  -->
+  <div v-if="isMobile && open" class="bg-background flex min-h-svh flex-1 flex-col">
+    <header
+      class="border-default bg-background sticky top-0 z-20 flex items-center gap-2.5 border-b px-5 pt-2.5 pb-3.5"
+    >
+      <!-- Back, not close: a page is left, not dismissed. -->
       <UButton
         variant="ghost"
         color="neutral"
-        size="sm"
-        :icon="AppIcons.close"
-        aria-label="Close"
-        @click="open = false"
-      />
-    </template>
+        square
+        class="-ml-3 size-11 shrink-0"
+        aria-label="Back"
+        @click="emit('close')"
+      >
+        <Icon name="chevronLeft" class="size-5" />
+      </UButton>
 
-    <!--      Content -->
-    <template #body>
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <AppMonoLabel v-if="eyebrow || $slots.eyebrow" tone="primary">
+          <slot name="eyebrow">{{ eyebrow }}</slot>
+        </AppMonoLabel>
+
+        <slot name="title">
+          <h1 class="text-highlighted truncate text-lg leading-none font-semibold tracking-tight">
+            {{ title }}
+          </h1>
+        </slot>
+      </div>
+
+      <!--
+        The design parks a `⋯` overflow here. We keep the same slot, then put
+        the primary action to its right — the one thing you came to this page
+        to do stays reachable with the thumb that is already on the screen.
+      -->
+      <div class="ml-auto flex shrink-0 items-center gap-1">
+        <slot name="actions" />
+        <slot name="headerActions" />
+
+        <slot v-if="!hideFooter" name="submit">
+          <UButton
+            color="primary"
+            variant="solid"
+            :label="submitLabel"
+            :data-cy="submitDataCy"
+            loadingAuto
+            @click="emit('submit')"
+          />
+        </slot>
+      </div>
+    </header>
+
+    <div :class="cn('flex flex-1 flex-col gap-4 px-5 pt-[18px] pb-6', bleed && 'gap-0 p-0')">
       <slot />
-    </template>
+    </div>
 
-    <template v-if="$slots.footer && !hideFooter" #footer>
-      <slot name="footer" />
-    </template>
-  </UDrawer>
+    <!--
+      Design 3a's derived strip. It pins the number you are actually logging
+      (total, consumption) to the bottom edge so it stays readable while the
+      body scrolls. Opt-in: no `hint` slot, no strip.
+    -->
+    <div
+      v-if="$slots.hint"
+      class="border-default bg-elevated sticky bottom-0 flex items-center justify-between gap-3 border-t px-5 py-3"
+    >
+      <slot name="hint" />
+    </div>
+  </div>
 
+  <!-- DESKTOP — unchanged; canvases 2a–2j keep the modal. -->
   <UModal
     v-else
     v-model:open="open"

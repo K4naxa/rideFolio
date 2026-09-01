@@ -1,5 +1,14 @@
 import { authClient } from "@/lib/authClient";
 import { createRouter, createWebHistory } from "vue-router";
+import { installNavigationTransition } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import RefillFormView from "@/views/Refill/RefillFormView.vue";
+
+/**
+ * META KEYS:
+ * guestOnly: navigation possible for guests only, if authenticated user tries to access: redirect to dashboard
+ * requiresAuth: navigation requires authentication
+ * isForm: route is rendered as modal on desktop and as a fullscreen page navigation for mobile, mostly used for forms
+ */
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -65,61 +74,75 @@ const router = createRouter({
           path: "/dashboard",
           name: "Dashboard",
           component: () => import("@/views/Dashboard/DashboardView.vue"),
-          meta: { requiresAuth: true },
         },
         {
           path: "/notes",
           name: "Notes",
           component: () => import("@/views/Notes/NotesView.vue"),
-          meta: { requiresAuth: true },
         },
         {
           path: "/todos",
           name: "To-Dos",
           component: () => import("@/views/Todos/TodosView.vue"),
-          meta: { requiresAuth: true },
         },
         {
           path: "/timeline",
           name: "Timeline",
           component: () => import("@/views/timeline/TimelineView.vue"),
-          meta: { requiresAuth: true },
         },
         {
           path: "/vehicles/:vehicleId",
           name: "vehicle-layout",
-          meta: { requiresAuth: true },
           component: () => import("@/Layouts/VehicleLayout/VehicleLayout.vue"),
           children: [
             {
               path: "",
               name: "Overview",
-              meta: { requiresAuth: true },
               component: () => import("@/views/VehiclePage/vehicleOverview/VehicleOverview.vue"),
             },
             {
               path: "todos",
               name: "to-dos",
-              meta: { requiresAuth: true },
               component: () => import("@/views/VehiclePage/VehicleTodos/VehicleTodosView.vue"),
             },
             {
               path: "notes",
               name: "Vehicle Notes",
-              meta: { requiresAuth: true },
               component: () => import("@/views/VehiclePage/VehicleNotes/VehicleNotesView.vue"),
+            },
+          ],
+        },
+
+        // REFILL FORMS
+        {
+          path: "/refill",
+          children: [
+            {
+              // The vehicle is an optional trailing segment: `/refill/new` opens
+              // the form empty, `/refill/new/<id>` preselects that vehicle.
+              path: "new/:vehicleId?",
+              name: "RefillNew",
+              component: RefillFormView,
+              // An absent optional param arrives as "", which is not a vehicle.
+              props: {},
+              meta: { isForm: true },
+            },
+            {
+              path: ":id/edit",
+              name: "RefillEdit",
+              component: RefillFormView,
+              props: true,
+              meta: { isForm: true },
             },
           ],
         },
         {
           path: "/groups",
           name: "Groups",
-          meta: { requiresAuth: true },
           children: [
             {
               path: ":groupId",
               name: "Group View",
-              meta: { requiresAuth: true },
               component: () => import("@/views/Group/GroupView.vue"),
             },
           ],
@@ -128,7 +151,7 @@ const router = createRouter({
           path: "/admin",
           name: "adminLayout",
           component: () => import("@/Layouts/AdminLayout.vue"),
-          meta: { requiresAuth: true, adminOnly: true },
+          meta: { adminOnly: true },
           children: [
             {
               path: "feedback",
@@ -181,5 +204,7 @@ router.beforeEach(async (to) => {
     return { name: "login" };
   }
 });
+
+installNavigationTransition(router);
 
 export default router;

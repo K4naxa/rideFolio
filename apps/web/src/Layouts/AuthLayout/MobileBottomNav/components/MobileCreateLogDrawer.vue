@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
+import { useRouter } from "vue-router";
 import { useActionOptions } from "@/lib/composables/useActionOptions.ts";
 import { ref } from "vue";
+import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 
 const { actionOptions } = useActionOptions();
+const { currentVehicleId } = useCurrentVehicle();
 
 const isOpen = ref(false);
+
+// TEMP: entry point for the pushed-page prototype.
+const router = useRouter();
 </script>
 
 <template>
@@ -47,6 +53,15 @@ const isOpen = ref(false);
       />
     </template>
   </UDrawer>
+
+  <!-- TEMP: same form as a pushed page. Remove with RefillFormView.vue. -->
+  <button
+    aria-label="Open refill form page"
+    class="border-accented text-toned mx-auto flex size-12 items-center justify-center rounded-full border-2 border-dotted transition-transform duration-100 active:scale-95"
+    @click="router.push({ name: 'RefillNew', state: { vehicleId: currentVehicleId } })"
+  >
+    <Icon name="chevronRight" class="size-5" />
+  </button>
 </template>
 
 <style scoped></style>

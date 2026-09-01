@@ -28,6 +28,8 @@ import { useEagerValidation } from "@/lib/composables/useEagerValidation";
 const props = defineProps<{
   initialRefill?: Refill;
   mode: "create" | "edit";
+  /** Preselects the vehicle on a create. Falls back to the vehicle in the route. */
+  vehicleId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -55,7 +57,7 @@ const buildInitialValues = (refill?: Refill): RefillFormValues => ({
   costTotal: refill?.costTotal ?? undefined,
   notes: refill?.notes ?? undefined,
   date: refill?.date ? new Date(refill.date) : new Date(),
-  vehicleId: refill?.vehicleId ?? currentVehicleId.value ?? "",
+  vehicleId: refill?.vehicleId ?? props.vehicleId ?? currentVehicleId.value ?? "",
   odometer: refill?.odometer?.value ?? undefined,
 });
 

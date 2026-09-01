@@ -320,6 +320,16 @@ html {
   @apply scrollbar-none md:scrollbar-thin;
 }
 
+html,
+body {
+  /*
+    No rubber-band. Installed as a PWA there is nothing behind the page for the
+    bounce to reveal, and dragging the document tears sticky chrome away from
+    the edges it is supposed to be pinned to.
+  */
+  overscroll-behavior: none;
+}
+
 body {
   background-color: var(--ui-bg);
   padding-top: env(safe-area-inset-top, 0px);
