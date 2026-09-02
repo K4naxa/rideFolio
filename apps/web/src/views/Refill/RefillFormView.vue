@@ -17,8 +17,6 @@ const route = useRoute();
 const props = defineProps<{ id?: string }>();
 const { data: editableRefill } = useRefill(computed(() => (props.id ? props.id : undefined)));
 
-const vehicleId = (window.history.state?.vehicleId as string | undefined) ?? undefined;
-
 // Form navigation utility to help with handling route based forms
 const { goBack } = useResponsiveFormNavigation(router);
 
@@ -75,7 +73,6 @@ const refillFormRef = useTemplateRef("refillFormRef");
         ref="refillFormRef"
         :key="id ?? 'new'"
         :initial-refill="editableRefill"
-        :vehicle-id="vehicleId"
         :mode="isEditing ? 'edit' : 'create'"
         @success="handleFormSuccess"
       />

@@ -2,7 +2,6 @@
 import Icon from "@/components/icons/Icon.vue";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { useModalStore } from "@/stores/modal.ts";
 import { useToast } from "@nuxt/ui/composables";
 import { useEntitlements } from "@/lib/composables/useEntitlements";
 import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
@@ -18,7 +17,7 @@ import {
 } from "@/components/ui/empty";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: vehicles, isLoading, isError } = useVehicles();
@@ -28,7 +27,7 @@ const { ownedVehicles, sharedVehicles, ownedVehiclesCount, sharedVehiclesCount }
   useVehicleAccess();
 
 const route = useRoute();
-const modalStore = useModalStore();
+const router = useRouter();
 const toast = useToast();
 const isOpen = ref(false);
 
@@ -43,7 +42,7 @@ function handleCreateVehicleClick() {
 
     return;
   }
-  modalStore.onOpen("createVehicle");
+  void router.push({ name: "VehicleNew" });
   isOpen.value = false;
 }
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
 
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import { useQuicklinks } from "@/lib/queries/quicklinks/quicklink-queries";
 
 import { ref, useTemplateRef } from "vue";
@@ -18,10 +18,10 @@ const isEditing = ref(false);
 const { data: links, isPending: isLoading, isError, isFetching, refetch } = useQuicklinks();
 const { mutateAsync: deleteQuicklink } = useQuicklinkDelete();
 
-const modalStore = useModalStore();
+const router = useRouter();
 
 function handleNewQuickLink() {
-  modalStore.onOpen("quicklink");
+  void router.push({ name: "QuickLinkNew" });
 }
 
 async function handleDeleteQuicklink(id: string) {

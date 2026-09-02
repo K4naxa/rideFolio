@@ -4,7 +4,7 @@ import FetchError from "@/components/ui/FetchError.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useVehicleNotes } from "@/lib/queries/notes/note-queries";
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import type { Note } from "@repo/validation";
 
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -20,10 +20,10 @@ const {
   refetch,
 } = useVehicleNotes(currentVehicleId);
 function handleNoteClick(note: Note) {
-  modalStore.onOpen("createNote", note.id);
+  void router.push({ name: "NoteEdit", params: { id: note.id } });
 }
 
-const modalStore = useModalStore();
+const router = useRouter();
 const isMobile = useIsMobile();
 </script>
 

@@ -1,41 +1,52 @@
+<!--
+  MaintenanceFormView.vue — the maintenance log form as a route.
+
+  Replaces createMaintenanceModal. The form body is carried over unchanged.
+  What goes away is the bookkeeping a permanently-mounted modal needed: the
+  reseed-on-open watcher and the reset inside the close handler both existed
+  only because the component outlived the form. A route mounts per navigation,
+  so the initial state is the state.
+
+  The parts sub-components still live under `modals/Maintenance/` — they are
+  self-contained and only used from here, so moving them is a rename for
+  another day.
+-->
 <script setup lang="ts">
-import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { useModalStore } from "@/stores/modal";
+import { computed, reactive, useTemplateRef } from "vue";
+import { useRouter } from "vue-router";
 import {
   type MaintenanceOutput,
   type MaintenanceInput,
   type MaintenancePartInput,
   maintenanceSchema,
 } from "@repo/validation";
-import { computed, reactive, useTemplateRef, watch } from "vue";
-import PartsFormField from "./components/partsFormField.vue";
+import type { FormSubmitEvent } from "@nuxt/ui";
+import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useMaintenanceCreate } from "@/lib/queries/maintenances/maintenance-mutations";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import MobilePartsView from "@/modals/Maintenance/components/MobilePartsView.vue";
-import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
-import { AppIcons } from "@/assets/AppIcons.ts";
-import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import { useEagerValidation } from "@/lib/composables/useEagerValidation";
-import type { FormSubmitEvent } from "@nuxt/ui";
+import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
+import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
+import AppDateTimeInput from "@/components/forms/AppDateTimeInput.vue";
+import PartsFormField from "@/modals/Maintenance/components/partsFormField.vue";
+import MobilePartsView from "@/modals/Maintenance/components/MobilePartsView.vue";
 
-// Modal store
-const modalStore = useModalStore();
-const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createMaintenance");
+const router = useRouter();
+const { goBack } = useResponsiveFormNavigation(router);
 
-// Vehicle info
+// Reads the route's vehicle, or the one on the page this form was opened over.
 const { currentVehicleId } = useCurrentVehicle();
-// const { currencySymbol } = useUserPreferences();
 
-// Maintenance queries
 const { mutateAsync: createMaintenanceAsync } = useMaintenanceCreate();
 
 type CreateMaintenanceFormState = Partial<Omit<MaintenanceInput, "parts">> & {
   parts: MaintenancePartInput[];
 };
 
-const initialValues = (): CreateMaintenanceFormState => ({
+const formState = reactive<CreateMaintenanceFormState>({
   date: new Date(),
   vehicleId: currentVehicleId.value ?? undefined,
   odometer: undefined,
@@ -46,17 +57,11 @@ const initialValues = (): CreateMaintenanceFormState => ({
   parts: [],
 });
 
-const formState = reactive<CreateMaintenanceFormState>(initialValues());
 const formEl = useTemplateRef("formEl");
 
-const { validateOn, onValidationError, resetValidation } = useEagerValidation();
+const { validateOn, onValidationError } = useEagerValidation();
 
 const { vehicle, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
-
-function handleClose() {
-  Object.assign(formState, initialValues());
-  modalStore.onClose();
-}
 
 async function onSubmit(event: FormSubmitEvent<MaintenanceOutput>) {
   try {
@@ -65,7 +70,7 @@ async function onSubmit(event: FormSubmitEvent<MaintenanceOutput>) {
     console.error("Error creating maintenance:", error);
     return;
   }
-  handleClose();
+  goBack();
 }
 
 const odometerPlaceholder = computed(() => {
@@ -73,24 +78,18 @@ const odometerPlaceholder = computed(() => {
   return String(odometer.value);
 });
 
-watch(isModalOpen, (open) => {
-  if (!open) return;
-  // When opening the modal, clear the form and reset the odometer value
-  Object.assign(formState, initialValues());
-  formEl.value?.clear();
-  resetValidation();
-});
-
 const isMobile = useIsMobile();
 </script>
 
 <template>
   <ResponsiveFormDialog
-    :open="isModalOpen"
-    @close="handleClose"
+    :open="true"
+    @close="goBack()"
     title="Log maintenance"
     eyebrow="Maintenance"
     content-class="max-w-7xl"
+    submit-label="Save"
+    @submit="formEl?.submit()"
   >
     <UForm
       :schema="maintenanceSchema"
@@ -136,7 +135,13 @@ const isMobile = useIsMobile();
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <UFormField name="title" label="Title" required>
-            <UInput v-model="formState.title" type="text" placeholder="Oil change" :maxlength="100" class="w-full" />
+            <UInput
+              v-model="formState.title"
+              type="text"
+              placeholder="Oil change"
+              :maxlength="100"
+              class="w-full"
+            />
           </UFormField>
           <UFormField name="totalCost" label="Total cost">
             <UInputNumber
@@ -148,8 +153,6 @@ const isMobile = useIsMobile();
               class="w-full"
             />
           </UFormField>
-
-          <!--          <FormInput name="totalCost" type="number" label="Total cost" :suffix="currencySymbol" placeholder="0.00" />-->
         </div>
 
         <UFormField name="seviceProvider" label="Service provider">
@@ -197,7 +200,13 @@ const isMobile = useIsMobile();
     </UForm>
 
     <template #footer>
-      <UButton type="submit" @click="formEl?.submit()" loadingAuto label="Create Maintenance" size="lg" />
+      <UButton
+        type="submit"
+        @click="formEl?.submit()"
+        loadingAuto
+        label="Create Maintenance"
+        size="lg"
+      />
     </template>
   </ResponsiveFormDialog>
 </template>

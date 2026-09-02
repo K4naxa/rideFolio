@@ -8,7 +8,7 @@ import EmptyDescription from "../../../components/ui/empty/EmptyDescription.vue"
 import Empty from "../../../components/ui/empty/Empty.vue";
 import Input from "../../../components/ui/input/Input.vue";
 import Icon from "@/components/icons/Icon.vue";
-import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import { computed } from "vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { EmptyContent, EmptyMedia } from "@/components/ui/empty";
@@ -17,7 +17,7 @@ import { useFilters } from "@/lib/composables/useFilters.ts";
 const { currentVehicleId } = useCurrentVehicle();
 const { data: notes, isLoading } = useVehicleNotes(currentVehicleId);
 
-const modalStore = useModalStore();
+const router = useRouter();
 
 const TYPE_FILTERS = [{ type: "pinned", label: "Pinned" }];
 type NoteFilterTypes = (typeof TYPE_FILTERS)[number]["type"];
@@ -60,7 +60,7 @@ const filteredNotes = computed(() => {
       <div class="flex w-full items-center justify-between gap-4">
         <Input v-model="searchQuery" type="text" icon="search" placeholder="Search notes..." class="w-full max-w-96" />
         <div class="flex content-center justify-evenly gap-4">
-          <Button variant="default" class="flex-1 sm:w-auto" @click="modalStore.onOpen('createNote')">
+          <Button variant="default" class="flex-1 sm:w-auto" @click="router.push({ name: 'NoteNew' })">
             <Icon name="plus" />
             <span class="hidden md:block">Create Note</span>
           </Button>

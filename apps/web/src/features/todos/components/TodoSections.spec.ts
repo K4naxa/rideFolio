@@ -3,7 +3,6 @@ import { renderWithApp } from "@/test/renderWithApp.ts";
 import { buildCompletedTodo, buildTodo } from "@/test/todo-factories.ts";
 import { buildAccessibleVehicle } from "@/test/refill-factories.ts";
 import { mockTodoApi } from "@/test/todo-api-mock.ts";
-import { useModalStore } from "@/stores/modal.ts";
 import { api } from "@/lib/api.ts";
 import TodoSections from "@/features/todos/components/TodoSections.vue";
 
@@ -69,13 +68,14 @@ describe("TodoSections", () => {
       await expect.element(screen.getByText("All 1 todos are done.")).toBeVisible();
     });
 
-    test("clicking the empty state's action opens the createTodo modal", async () => {
+    test("clicking the empty state's action opens the new-todo route", async () => {
       mockTodoApi();
       const screen = renderSections();
+      const push = vi.spyOn(screen.router, "push").mockResolvedValue(undefined);
 
       await screen.getByRole("button", { name: "New todo" }).click();
 
-      expect(useModalStore().onOpen).toHaveBeenCalledWith("createTodo");
+      expect(push).toHaveBeenCalledWith(expect.objectContaining({ name: "TodoNew" }));
     });
   });
 

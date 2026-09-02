@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import { useTodoToggle } from "../queries/todo-mutations.ts";
 import { useTodoById } from "../queries/todo-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveModal from "@/components/ResponsiveModal.vue";
 
 const modalStore = useModalStore();
+const router = useRouter();
 
 const isOpen = computed(() => modalStore.isOpen && modalStore.type === "todoDetails");
 const todoId = computed(() => (isOpen.value ? modalStore.itemId : undefined));
@@ -38,7 +40,10 @@ const dueOdometerText = computed(() => {
 
 function handleEdit() {
   if (!todo.value) return;
-  modalStore.onOpen("createTodo", todo.value.id);
+  // Close the details sheet first: the edit form is a route now, and leaving
+  // this one open would stack a dialog behind it.
+  modalStore.onClose();
+  void router.push({ name: "TodoEdit", params: { id: todo.value.id } });
 }
 
 function handleCompletedToggle(bool: boolean) {

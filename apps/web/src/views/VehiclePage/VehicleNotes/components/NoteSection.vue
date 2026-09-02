@@ -20,6 +20,11 @@ import { useToast } from "@nuxt/ui/composables";
 interface NoteSectionProps {
   note: Note | undefined;
   classForm?: HTMLAttributes["class"];
+  /**
+   * Vehicle to preselect on a new note. Falls back to the vehicle in the route,
+   * which is what the in-page (non-route) usages still rely on.
+   */
+  vehicleId?: string;
 }
 
 const props = defineProps<NoteSectionProps>();
@@ -55,7 +60,7 @@ const { values, errors, meta, setFieldValue, resetForm } = useForm<NoteInput>({
   initialValues: {
     title: props.note?.title || "",
     content: props.note?.content || "",
-    vehicleId: props.note?.vehicle.id || currentVehicleId.value || "",
+    vehicleId: props.note?.vehicle.id || props.vehicleId || currentVehicleId.value || "",
   },
 });
 

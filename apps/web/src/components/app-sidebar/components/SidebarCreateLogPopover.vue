@@ -19,26 +19,14 @@ import Icon from "@/components/icons/Icon.vue";
 import { useActionOptions } from "@/lib/composables/useActionOptions.ts";
 import { ref } from "vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import { useRouter } from "vue-router";
-import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 
 const { actionOptions } = useActionOptions();
-const { currentVehicleId } = useCurrentVehicle();
 
 const isOpen = ref(false);
 
 function choose(onClick: () => void) {
   onClick();
   isOpen.value = false;
-}
-
-// TEMP: entry point for the stack-route prototype. On desktop the route renders
-// as a modal over whatever page is behind it; on mobile it pushes as a page.
-const router = useRouter();
-
-function openRefillPage() {
-  isOpen.value = false;
-  router.push({ name: "RefillNew", state: { vehicleId: currentVehicleId.value } });
 }
 </script>
 
@@ -73,19 +61,6 @@ function openRefillPage() {
             </span>
           </UButton>
         </div>
-        <USeparator />
-
-        <!-- TEMP: remove with RefillFormView.vue. -->
-        <UButton
-          variant="ghost"
-          type="button"
-          class="border-accented h-10 gap-3 rounded-lg border border-dotted"
-          @click="openRefillPage"
-        >
-          <Icon name="refill" class="text-toned size-4" />
-          <span class="text-highlighted text-sm leading-tight font-medium"> Refill as a page </span>
-        </UButton>
-
         <USeparator />
 
         <AppMonoLabel class="px-2 text-2xs"> esc to close </AppMonoLabel>

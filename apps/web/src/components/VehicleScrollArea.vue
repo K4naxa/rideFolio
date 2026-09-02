@@ -2,7 +2,7 @@
 import { useTemplateRef } from "vue";
 import { useScrollShadow } from "@nuxt/ui/composables";
 
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { cn } from "@/lib/utils.ts";
@@ -12,9 +12,9 @@ import { useVehicleOwnership } from "@/lib/composables/useVehicleOwnership";
 
 const { data: vehicles } = useVehicles();
 const { isOwnedByCurrentUser } = useVehicleOwnership();
-const modalStore = useModalStore();
+const router = useRouter();
 const openCreateVehicleModal = () => {
-  modalStore.onOpen("createVehicle");
+  void router.push({ name: "VehicleNew" });
 };
 
 const props = defineProps<{

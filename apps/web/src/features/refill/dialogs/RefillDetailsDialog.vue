@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import { useRefill } from "@/features/refill/queries/refill-queries.ts";
 import { computed, ref } from "vue";
 import RefillDetailsSection from "@/features/refill/dialogs/components/RefillDetailsSection.vue";
@@ -9,6 +10,7 @@ import { formatDate, formatDateMonth, formatTime } from "@/lib/utils/date.ts";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 
 const modalStore = useModalStore();
+const router = useRouter();
 
 const isOpen = computed(() => modalStore.isOpen && modalStore.type === "refillDetails");
 const refillId = computed(() => (isOpen.value ? modalStore.itemId : undefined));
@@ -23,7 +25,10 @@ const { data: refill } = useRefill(refillId);
 
 function handleEdit() {
   if (!refill.value) return;
-  modalStore.onOpen("createRefill", refill.value.id);
+  // Close the details sheet first — the edit form is a route now, and leaving
+  // this one open would stack a dialog behind it.
+  modalStore.onClose();
+  void router.push({ name: "RefillEdit", params: { id: refill.value.id } });
 }
 
 const { name } = useVehicleDisplay(() => refill.value?.vehicleId);

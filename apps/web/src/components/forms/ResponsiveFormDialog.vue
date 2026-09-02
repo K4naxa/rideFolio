@@ -59,16 +59,7 @@ const dismissGuard = useExtensionSafeDismiss();
 
 <template>
   <!--
-    MOBILE — a full-screen page, per design canvas 3a / turn 4.
-
-    The drawer is gone: no scrim, no grab handle, no rounded top, no truncated
-    sheet. Nothing here is `position: fixed`, which is what lets iOS scroll a
-    focused input into view by itself.
-
-    `open` gates it because these dialogs are mounted permanently in App.vue —
-    without the check every one of them renders its page into the document at
-    once. When a form owns a route the gate is trivially true and the router is
-    what decides.
+    MOBILE — a full-screen page
   -->
   <div v-if="isMobile && open" class="bg-background flex min-h-svh flex-1 flex-col">
     <header
@@ -98,11 +89,6 @@ const dismissGuard = useExtensionSafeDismiss();
         </slot>
       </div>
 
-      <!--
-        The design parks a `⋯` overflow here. We keep the same slot, then put
-        the primary action to its right — the one thing you came to this page
-        to do stays reachable with the thumb that is already on the screen.
-      -->
       <div class="ml-auto flex shrink-0 items-center gap-1">
         <slot name="actions" />
         <slot name="headerActions" />
@@ -124,11 +110,6 @@ const dismissGuard = useExtensionSafeDismiss();
       <slot />
     </div>
 
-    <!--
-      Design 3a's derived strip. It pins the number you are actually logging
-      (total, consumption) to the bottom edge so it stays readable while the
-      body scrolls. Opt-in: no `hint` slot, no strip.
-    -->
     <div
       v-if="$slots.hint"
       class="border-default bg-elevated sticky bottom-0 flex items-center justify-between gap-3 border-t px-5 py-3"
@@ -137,7 +118,6 @@ const dismissGuard = useExtensionSafeDismiss();
     </div>
   </div>
 
-  <!-- DESKTOP — unchanged; canvases 2a–2j keep the modal. -->
   <UModal
     v-else
     v-model:open="open"

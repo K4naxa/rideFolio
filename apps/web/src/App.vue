@@ -1,18 +1,10 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
-import VehicleFormModal from "./modals/VehicleFormModal.vue";
-import RefillModal from "./features/refill/dialogs/RefillModal.vue";
-import NoteModal from "./modals/NoteModal.vue";
-import TodoModal from "./features/todos/dialogs/TodoModal.vue";
-import GroupModal from "./modals/GroupModal.vue";
-import QuickLinkModal from "@/modals/QuickLinkModal.vue";
-import CreateMaintenanceModal from "@/modals/Maintenance/createMaintenanceModal.vue";
 import SettingsModal from "@/modals/Settings/SettingsModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
 import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
 import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
-import FeedbackModal from "@/modals/FeedbackModal.vue";
 import MyPlanModal from "@/modals/my-plan/MyPlanModal.vue";
 import { watch } from "vue";
 import { useToast } from "@nuxt/ui/composables";
@@ -57,19 +49,11 @@ const isMobile = useIsMobile();
     <RouterView />
 
     <!-- Modals -->
-    <VehicleFormModal />
-    <RefillModal />
-    <TodoModal />
-    <NoteModal />
-    <CreateMaintenanceModal />
-    <GroupModal />
-    <QuickLinkModal />
     <SettingsModal />
     <VehicleDetailsDialog />
     <RefillDetailsDialog />
     <MaintenanceDetailsDialog />
     <TodoDetailsDialog />
-    <FeedbackModal />
     <MyPlanModal />
   </UApp>
 </template>

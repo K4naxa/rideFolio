@@ -2,6 +2,13 @@ import { authClient } from "@/lib/authClient";
 import { createRouter, createWebHistory } from "vue-router";
 import { installNavigationTransition } from "@/lib/composables/useResponsiveFormNavigation.ts";
 import RefillFormView from "@/views/Refill/RefillFormView.vue";
+import NoteFormView from "@/views/Notes/NoteFormView.vue";
+import TodoFormView from "@/views/Todos/TodoFormView.vue";
+import MaintenanceFormView from "@/views/Maintenance/MaintenanceFormView.vue";
+import QuickLinkFormView from "@/views/QuickLinks/QuickLinkFormView.vue";
+import FeedbackFormView from "@/views/Feedback/FeedbackFormView.vue";
+import VehicleFormView from "@/views/Vehicles/VehicleFormView.vue";
+import GroupFormView from "@/views/Group/GroupFormView.vue";
 
 /**
  * META KEYS:
@@ -90,6 +97,24 @@ const router = createRouter({
           name: "Timeline",
           component: () => import("@/views/timeline/TimelineView.vue"),
         },
+        // VEHICLE FORMS
+        // Declared ahead of the `/vehicles/:vehicleId` layout for readability.
+        // Matching does not depend on the order: vue-router ranks a static
+        // segment above a dynamic one, so `/vehicles/new` cannot be swallowed
+        // as a vehicle whose id is "new".
+        {
+          path: "/vehicles/new",
+          name: "VehicleNew",
+          component: VehicleFormView,
+          meta: { isForm: true },
+        },
+        {
+          path: "/vehicles/:id/edit",
+          name: "VehicleEdit",
+          component: VehicleFormView,
+          props: true,
+          meta: { isForm: true },
+        },
         {
           path: "/vehicles/:vehicleId",
           name: "vehicle-layout",
@@ -135,6 +160,86 @@ const router = createRouter({
               meta: { isForm: true },
             },
           ],
+        },
+        // NOTE FORMS
+        // Declared flat rather than as children of a `/notes` group: `/notes`
+        // is already a page, and a second record on that path only invites
+        // questions about which one the matcher picks.
+        {
+          path: "/notes/new",
+          name: "NoteNew",
+          component: NoteFormView,
+          meta: { isForm: true },
+        },
+        {
+          path: "/notes/:id/edit",
+          name: "NoteEdit",
+          component: NoteFormView,
+          props: true,
+          meta: { isForm: true },
+        },
+
+        // TO-DO FORMS
+        {
+          path: "/todos/new",
+          name: "TodoNew",
+          component: TodoFormView,
+          meta: { isForm: true },
+        },
+        {
+          path: "/todos/:id/edit",
+          name: "TodoEdit",
+          component: TodoFormView,
+          props: true,
+          meta: { isForm: true },
+        },
+
+        // MAINTENANCE FORMS
+        // Create only — there is no edit path today (the one in
+        // MaintenanceDetailsDialog is commented out).
+        {
+          path: "/maintenance/new",
+          name: "MaintenanceNew",
+          component: MaintenanceFormView,
+          meta: { isForm: true },
+        },
+
+        // QUICK LINK FORMS
+        // Create only — the dashboard section edits nothing, it adds and deletes.
+        {
+          path: "/quick-links/new",
+          name: "QuickLinkNew",
+          component: QuickLinkFormView,
+          meta: { isForm: true },
+        },
+
+        // FEEDBACK FORM
+        // `/feedback/new`, not `/feedback` — `/admin/feedback` is the triage
+        // list and the two should not read as the same thing.
+        {
+          path: "/feedback/new",
+          name: "FeedbackNew",
+          component: FeedbackFormView,
+          meta: { isForm: true },
+        },
+
+        // GROUP FORMS
+        // Siblings of the `/groups` group rather than children of it: its
+        // `:groupId` child would otherwise read `/groups/new` as a group.
+        // Static outranks dynamic, so it does not, but declaring them apart
+        // keeps that from being something you have to know.
+        {
+          path: "/groups/new",
+          name: "GroupNew",
+          component: GroupFormView,
+          meta: { isForm: true },
+        },
+        {
+          path: "/groups/:id/edit",
+          name: "GroupEdit",
+          component: GroupFormView,
+          props: true,
+          meta: { isForm: true },
         },
         {
           path: "/groups",

@@ -1,5 +1,5 @@
 import { computed } from "vue";
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import type { IconProps } from "@/components/icons/Icon.vue";
 
 export interface ActionOption {
@@ -13,14 +13,14 @@ export interface ActionOption {
 }
 
 export function useActionOptions() {
-  const modalStore = useModalStore();
+  const router = useRouter();
 
   const actionOptions = computed<ActionOption[]>(() => [
     {
       label: "Fuel refill",
       description: "Log a fuel refill",
       icon: "droplets",
-      onClick: () => modalStore.onOpen("createRefill"),
+      onClick: () => void router.push({ name: "RefillNew" }),
       iconBg: "bg-refill/10",
       iconColor: "text-refill",
       cypressDataAttr: "create-refill-button",
@@ -29,7 +29,7 @@ export function useActionOptions() {
       label: "Maintenance",
       description: "Log a service",
       icon: "maintenance",
-      onClick: () => modalStore.onOpen("createMaintenance"),
+      onClick: () => void router.push({ name: "MaintenanceNew" }),
       iconBg: "bg-maintenance/10",
       iconColor: "text-maintenance",
       cypressDataAttr: "create-maintenance-button",
@@ -38,7 +38,7 @@ export function useActionOptions() {
       label: "Note",
       description: "Add a note",
       icon: "notes",
-      onClick: () => modalStore.onOpen("createNote"),
+      onClick: () => void router.push({ name: "NoteNew" }),
       iconBg: "bg-notes/10",
       iconColor: "text-notes",
       cypressDataAttr: "create-note-button",
@@ -47,7 +47,7 @@ export function useActionOptions() {
       label: "Todo",
       description: "Add a task",
       icon: "todo",
-      onClick: () => modalStore.onOpen("createTodo"),
+      onClick: () => void router.push({ name: "TodoNew" }),
       iconBg: "bg-todo/10",
       iconColor: "text-todo",
       cypressDataAttr: "create-todo-button",

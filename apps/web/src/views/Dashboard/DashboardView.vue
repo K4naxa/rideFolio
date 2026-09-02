@@ -10,7 +10,7 @@ import TodoPreviewSection from "@/features/todos/components/TodoPreviewSection.v
 
 import { useAuth } from "@/lib/authClient";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import { formatDate } from "@/lib/utils/date.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useEntitlements } from "@/lib/composables/useEntitlements";
@@ -19,7 +19,7 @@ import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/compon
 const { session } = useAuth();
 const { data: vehicles } = useVehicles();
 
-const modalStore = useModalStore();
+const router = useRouter();
 const { canCreateVehicle } = useEntitlements();
 
 // `dateStyle: undefined` clears formatDate's default — Intl rejects a preset
@@ -55,7 +55,7 @@ const greeting = computed(() => {
           color="neutral"
           variant="subtle"
           class="shrink-0"
-          @click="modalStore.onOpen('createVehicle')"
+          @click="router.push({ name: 'VehicleNew' })"
         >
           Add vehicle
         </UButton>

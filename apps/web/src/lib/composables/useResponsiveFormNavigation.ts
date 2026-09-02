@@ -1,10 +1,8 @@
 import { computed, readonly, ref, shallowRef } from "vue";
 import {
-  loadRouteLocation,
-  type RouteLocationNormalizedGeneric,
   type RouteLocationNormalizedLoaded,
   type Router,
-  useRouter,
+  useRoute,
 } from "vue-router";
 
 export type NavigationTransition = "nav-push" | "nav-pop" | "nav-none";
@@ -71,6 +69,30 @@ export const useResponsiveFormNavigation = (router: Router) => {
 };
 export function useNavigationTransition() {
   return { transition: readonly(transition) };
+}
+
+/**
+ * A route param, resolved against the background page whenever the live route
+ * is a stack form.
+ *
+ * Opening a form replaces the live route — `/vehicles/123` becomes
+ * `/refill/new` — so every `params.vehicleId` reader inside the background page
+ * that desktop keeps rendering goes undefined. Handing that page's location to
+ * its RouterView is not enough to fix it: vue-router 5 resolves `useRoute()`
+ * from an app-level singleton (`routeLocationKey`), while the `route` prop only
+ * overrides `routerViewLocationKey`. The prop therefore picks which components
+ * render, not the location they read.
+ *
+ * Self-gating, so callers need no `meta.isForm` check of their own:
+ * `backgroundRoute` is set only while a form route is open and cleared on the
+ * way out, so on an ordinary page this is exactly `route.params[name]`.
+ */
+export function useRouteParam(name: string) {
+  const route = useRoute();
+
+  return computed(
+    () => (route.params[name] ?? backgroundRoute.value?.params[name]) as string | undefined,
+  );
 }
 
 export function useStackRoute() {

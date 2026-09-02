@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { type RouteLocationRaw, useRouter } from "vue-router";
 import { type ModalType, useModalStore } from "@/stores/modal.ts";
 import { useUser, useUserStats } from "@/lib/queries/user/user-queries.ts";
 import { useAuth } from "@/lib/authClient.ts";
@@ -11,6 +12,7 @@ import MobileGroupsDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/
 const isOpen = ref(false);
 
 const modalStore = useModalStore();
+const router = useRouter();
 const { data: user } = useUser();
 const {
   hasUnreadNotifications,
@@ -27,6 +29,12 @@ const memberSinceYear = computed(() =>
 
 function handleModalOpen(modal: ModalType) {
   modalStore.onOpen(modal);
+  isOpen.value = false;
+}
+
+/** Same job as handleModalOpen, for the entries that are routes now. */
+function handleRouteOpen(to: RouteLocationRaw) {
+  void router.push(to);
   isOpen.value = false;
 }
 
@@ -131,7 +139,7 @@ function handleClose() {
           label="Send Feedback"
           description="Ideas, praise or a bug report"
           icon="feedback"
-          @click="handleModalOpen('feedback')"
+          @click="handleRouteOpen({ name: 'FeedbackNew' })"
         />
       </AppMenuList>
 

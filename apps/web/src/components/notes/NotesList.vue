@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { Note } from "@repo/validation";
 import { computed, ref } from "vue";
-import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import NoteItem from "@/components/notes/NoteItem.vue";
 
 const props = defineProps<{ notes: Note[] }>();
 
-const modalStore = useModalStore();
+const router = useRouter();
 
 const searchQuery = ref("");
 const filteredNotes = computed(() => {
@@ -20,7 +20,7 @@ const filteredNotes = computed(() => {
 });
 
 const selectNote = (note: Note) => {
-  modalStore.onOpen("createNote", note.id);
+  void router.push({ name: "NoteEdit", params: { id: note.id } });
 };
 </script>
 <template>

@@ -1,16 +1,23 @@
+<!--
+  QuickLinkFormView.vue — the quick-link form as a route.
+
+  Replaces QuickLinkModal. The reset watcher it used to carry is gone: a route
+  mounts per navigation, so the form is blank because it is new, not because
+  something emptied it on the way in.
+-->
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import { useQuicklinkCreate } from "@/lib/queries/quicklinks/quicklink-mutation";
-import { useModalStore } from "@/stores/modal";
+import { reactive, useTemplateRef } from "vue";
+import { useRouter } from "vue-router";
 import { quicklinkSchema, type QuicklinkInput } from "@repo/validation";
-import { computed, reactive, useTemplateRef, watch } from "vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useToast } from "@nuxt/ui/composables";
+import { useQuicklinkCreate } from "@/lib/queries/quicklinks/quicklink-mutation";
+import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 
-const modalStore = useModalStore();
-const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "quicklink");
-const handleClose = () => modalStore.onClose();
+const router = useRouter();
+const { goBack } = useResponsiveFormNavigation(router);
 
 const { mutateAsync: createQuicklink } = useQuicklinkCreate();
 const toast = useToast();
@@ -25,7 +32,7 @@ const formState = reactive<QuicklinkInput>({
 async function onSubmit(values: FormSubmitEvent<QuicklinkInput>) {
   await createQuicklink(values.data, {
     onSuccess: () => {
-      modalStore.onClose();
+      goBack();
     },
     onError: (error) => {
       toast.add({
@@ -37,24 +44,20 @@ async function onSubmit(values: FormSubmitEvent<QuicklinkInput>) {
     },
   });
 }
-
-watch(isModalOpen, () => {
-  Object.assign(formState, {
-    name: "",
-    url: "",
-    description: "",
-  });
-});
 </script>
 
 <template>
   <ResponsiveFormDialog
-    :open="isModalOpen"
-    @close="handleClose"
+    :open="true"
+    @close="goBack()"
     title="Add Quick Link"
+    eyebrow="Quick link"
     description="Save a URL for quick access from your dashboard."
     icon="link"
     content-class="max-w-lg"
+    submit-label="Save"
+    submit-data-cy="submit-btn"
+    @submit="formRef?.submit()"
   >
     <UForm
       ref="form"
@@ -84,11 +87,22 @@ watch(isModalOpen, () => {
       </UFormField>
 
       <UFormField name="description" label="Description">
-        <UInput v-model="formState.description" placeholder="Short description (optional)" class="w-full" />
+        <UInput
+          v-model="formState.description"
+          placeholder="Short description (optional)"
+          class="w-full"
+        />
       </UFormField>
     </UForm>
+
     <template #footer>
-      <UButton size="lg" @click="formRef?.submit()" data-cy="submit-btn" loadingAuto label="Create link" />
+      <UButton
+        size="lg"
+        @click="formRef?.submit()"
+        data-cy="submit-btn"
+        loadingAuto
+        label="Create link"
+      />
     </template>
   </ResponsiveFormDialog>
 </template>

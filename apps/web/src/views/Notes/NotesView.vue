@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import NotesList from "@/components/notes/NotesList.vue";
 import { useNotes } from "@/lib/queries/notes/note-queries.ts";
-import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import { computed } from "vue";
 
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
@@ -15,7 +15,7 @@ const { data: notes, isLoading } = useNotes();
 
 const { ownedVehicles } = useVehicleAccess();
 
-const modalStore = useModalStore();
+const router = useRouter();
 
 const typeFilters = [
   { type: "pinned", label: "Pinned" },
@@ -68,7 +68,7 @@ const filteredNotes = computed(() => {
     <header class="mb-4 flex items-center justify-between gap-4">
       <h1>Your Notes</h1>
 
-      <UButton :icon="AppIcons.plus" aria-label="Create note" @click="modalStore.onOpen('createNote')">
+      <UButton :icon="AppIcons.plus" aria-label="Create note" @click="router.push({ name: 'NoteNew' })">
         <span class="hidden md:inline">Create Note</span>
       </UButton>
     </header>
@@ -182,7 +182,7 @@ const filteredNotes = computed(() => {
             : {
                 label: 'Create your first note',
                 variant: 'subtle',
-                onClick: () => modalStore.onOpen('createNote'),
+                onClick: () => router.push({ name: 'NoteNew' }),
               },
         ]"
       />

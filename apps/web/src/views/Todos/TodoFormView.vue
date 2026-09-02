@@ -1,27 +1,45 @@
+<!--
+  TodoFormView.vue — the to-do form as a route.
+
+  Replaces TodoModal. The form body is carried over unchanged; what differs is
+  how it gets its state. A modal is mounted once and re-seeded by a watcher
+  every time it opens, so it had to cope with being reused. A route mounts
+  fresh per navigation, so the initial state is just the initial state, and the
+  only thing left to wait for is the server's copy on an edit.
+-->
 <script setup lang="ts">
-import { useTodoCreate, useTodoUpdate } from "../queries/todo-mutations";
-import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
-import { useModalStore } from "@/stores/modal.ts";
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
-import { useTodoById } from "@/features/todos/queries/todo-queries.ts";
+import { useRouter } from "vue-router";
 import { todoSchema, type TodoInput } from "@repo/validation";
+import type { FormSubmitEvent } from "@nuxt/ui";
+import { useToast } from "@nuxt/ui/composables";
+import { useTodoCreate, useTodoUpdate } from "@/features/todos/queries/todo-mutations";
+import { useTodoById } from "@/features/todos/queries/todo-queries.ts";
+import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import { useEagerValidation } from "@/lib/composables/useEagerValidation";
-import type { FormSubmitEvent } from "@nuxt/ui";
+import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import { useToast } from "@nuxt/ui/composables";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import VehicleSelect from "../../../components/vehicle-select/VehicleSelect.vue";
+import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
 
+/** The to-do to edit, from `/todos/:id/edit`. Absent on `/todos/new`. */
+const props = defineProps<{ id?: string }>();
+
+const router = useRouter();
+const { goBack } = useResponsiveFormNavigation(router);
+
+/*
+  Keyed off the route, not off the loaded record: while an edit is still
+  fetching there is no todo yet, and asking `!editableTodo` would call that a
+  create — wrong title, wrong button, wrong mutation if it submitted early.
+*/
+const creatingNew = computed(() => !props.id);
+
+const { data: editableTodo } = useTodoById(computed(() => props.id));
+
+// Reads the route's vehicle, or the one on the page this form was opened over.
 const { currentVehicle } = useCurrentVehicle();
-
-const modalStore = useModalStore();
-const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createTodo");
-
-const { data: editableTodo } = useTodoById(computed(() => (isModalOpen.value ? modalStore.itemId : undefined)));
-
-const creatingNew = computed(() => !editableTodo.value);
-const handleClose = () => modalStore.onClose();
 
 const { mutateAsync: createTodo } = useTodoCreate();
 const { mutateAsync: updateTodo } = useTodoUpdate();
@@ -29,7 +47,7 @@ const toast = useToast();
 
 const showDueOptions = ref(false);
 
-const initialState = (): TodoInput => ({
+const formState = reactive<TodoInput>({
   vehicleId: currentVehicle.value?.id || "",
   title: "",
   description: "",
@@ -37,41 +55,38 @@ const initialState = (): TodoInput => ({
   dueOdometer: undefined,
 });
 
-const formState = reactive<TodoInput>(initialState());
 const formRef = useTemplateRef("form");
 
 const { validateOn, onValidationError, resetValidation } = useEagerValidation();
 
 const { odometerUnit, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
-watch([isModalOpen, editableTodo], ([open, todo]) => {
-  if (!open) return;
-  if (todo) {
-    Object.assign(formState, {
-      vehicleId: todo.vehicleId,
-      title: todo.title,
-      description: todo.description,
-      dueDate: todo.dueDate?.date ?? null,
-      dueOdometer: todo.dueOdometer?.value,
-    });
-    showDueOptions.value = !!(todo.dueDate || todo.dueOdometer);
-  } else {
-    Object.assign(formState, initialState());
-    showDueOptions.value = false;
-  }
+// The vehicle can also arrive late, once the vehicles list resolves.
+watch(
+  () => currentVehicle.value?.id,
+  (vehicleId) => {
+    if (creatingNew.value && vehicleId && !formState.vehicleId) formState.vehicleId = vehicleId;
+  },
+);
+
+// On an edit the record arrives after mount.
+watch(editableTodo, (todo) => {
+  if (!todo) return;
+  Object.assign(formState, {
+    vehicleId: todo.vehicleId,
+    title: todo.title,
+    description: todo.description,
+    dueDate: todo.dueDate?.date ?? null,
+    dueOdometer: todo.dueOdometer?.value,
+  });
+  showDueOptions.value = !!(todo.dueDate || todo.dueOdometer);
   formRef.value?.clear();
   resetValidation();
 });
 
 async function onSubmit(event: FormSubmitEvent<TodoInput>) {
-  switch (creatingNew.value) {
-    case true:
-      await createNewTodo(event.data);
-      break;
-    case false:
-      await updateTodoData(event.data);
-      break;
-  }
+  if (creatingNew.value) await createNewTodo(event.data);
+  else await updateTodoData(event.data);
 }
 
 async function createNewTodo(data: TodoInput) {
@@ -81,7 +96,7 @@ async function createNewTodo(data: TodoInput) {
         title: "Todo created successfully",
         color: "success",
       });
-      handleClose();
+      goBack();
     },
     onError: (error) => {
       toast.add({
@@ -105,7 +120,7 @@ async function updateTodoData(data: TodoInput) {
           title: "Todo updated successfully",
           color: "success",
         });
-        handleClose();
+        goBack();
       },
       onError: (error) => {
         toast.add({
@@ -123,10 +138,13 @@ async function updateTodoData(data: TodoInput) {
 
 <template>
   <ResponsiveFormDialog
-    :open="isModalOpen"
-    @close="handleClose"
+    :open="true"
+    @close="goBack()"
     :title="creatingNew ? 'New to-do' : 'Edit to-do'"
     eyebrow="To-do"
+    :submit-label="creatingNew ? 'Create' : 'Save'"
+    submit-data-cy="submit-btn"
+    @submit="formRef?.submit()"
   >
     <UForm
       ref="form"
@@ -148,7 +166,12 @@ async function updateTodoData(data: TodoInput) {
         <UInput v-model="formState.title" placeholder="What needs to be done?" class="w-full" />
       </UFormField>
       <UFormField label="Description" name="description">
-        <UTextarea v-model="formState.description" placeholder="Add more details" autoresize class="w-full" />
+        <UTextarea
+          v-model="formState.description"
+          placeholder="Add more details"
+          autoresize
+          class="w-full"
+        />
       </UFormField>
 
       <UCheckbox v-model="showDueOptions" label="Set due information" size="lg" />

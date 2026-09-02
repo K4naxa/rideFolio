@@ -1,8 +1,16 @@
+<!--
+  VehicleFormView.vue — the vehicle form as a route.
+
+  Replaces VehicleFormModal. Fields are carried over unchanged. What differs is
+  where the form gets its identity: the modal asked the store whether it was
+  open and what id it held, and had to reseed itself on every open. A route
+  answers both from its own params and mounts fresh, so the only thing left to
+  wait for is the server's copy on an edit.
+-->
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
-import { useVehicle, useVehicles, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
-import { useModalStore } from "@/stores/modal";
+import { computed, reactive, useTemplateRef, watch } from "vue";
+import { useRouter } from "vue-router";
+import z from "zod";
 import {
   vehicleCreateSchema,
   type VehicleCreateInput,
@@ -10,32 +18,37 @@ import {
   getOdometerUnit,
   ODOMETER_TYPES,
 } from "@repo/validation";
-import { computed, reactive, watch } from "vue";
-import { useRouter } from "vue-router";
-import z from "zod";
+import type { FormSubmitEvent } from "@nuxt/ui";
+import { useToast } from "@nuxt/ui/composables";
+import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
+import { useVehicle, useVehicles, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
+import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
-import type { FormSubmitEvent } from "@nuxt/ui";
-import { AppIcons } from "../assets/AppIcons.ts";
-import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons.ts";
+
+/** The vehicle to edit, from `/vehicles/:id/edit`. Absent on `/vehicles/new`. */
+const props = defineProps<{ id?: string }>();
 
 const router = useRouter();
 const toast = useToast();
-// Modal logic
-const modalStore = useModalStore();
-const isModalOpen = computed(() => modalStore.isOpen && modalStore.type === "createVehicle");
-const { data: editableVehicle } = useVehicle(
-  computed(() => (isModalOpen.value ? modalStore.itemId : undefined)),
-);
-const isCreatingNew = computed(() => !modalStore.itemId);
-function handleClose() {
-  modalStore.onClose();
-}
+const { goBack } = useResponsiveFormNavigation(router);
+
+/*
+  Keyed off the route, not off the loaded record: an edit that is still
+  fetching has no vehicle yet, and `!editableVehicle` would call that a create
+  — which would enable the type and odometer-type selects that an existing
+  vehicle is not allowed to change.
+*/
+const isCreatingNew = computed(() => !props.id);
+
+const { data: editableVehicle } = useVehicle(computed(() => props.id));
 
 const { mutateAsync: createVehicleAsync } = useVehicleCreate();
 const { mutateAsync: updateVehicleAsync } = useVehicleUpdate();
 const { data: vehicles } = useVehicles();
-const { data: vehicleTypes } = useVehicleTypes({ enabled: isModalOpen });
+const { data: vehicleTypes } = useVehicleTypes();
 
 const clientSchema = vehicleCreateSchema.extend({
   licensePlate: z
@@ -47,15 +60,14 @@ const clientSchema = vehicleCreateSchema.extend({
 
         if (!vehicles) return true;
         return !vehicles.value?.find(
-          (vehicle) =>
-            vehicle.licensePlate === value && vehicle.id !== editableVehicle.value?.id,
+          (vehicle) => vehicle.licensePlate === value && vehicle.id !== editableVehicle.value?.id,
         );
       },
       { message: "License plate already exists" },
     ),
 });
 
-const initialState = (): VehicleCreateInput => ({
+const formState = reactive<VehicleCreateInput>({
   image: undefined,
   name: "",
   type: "",
@@ -69,7 +81,24 @@ const initialState = (): VehicleCreateInput => ({
   fuelType: "GASOLINE",
 });
 
-const formState = reactive<VehicleCreateInput>(initialState());
+const formRef = useTemplateRef("form");
+
+// On an edit the record arrives after mount.
+watch(editableVehicle, (vehicle) => {
+  if (!vehicle) return;
+  Object.assign(formState, {
+    name: vehicle.name,
+    type: vehicle.type.code,
+    make: vehicle.make || "",
+    model: vehicle.model || "",
+    year: vehicle.year || undefined,
+    odometerType: vehicle.odometerData?.type || undefined,
+    vin: vehicle.vin || "",
+    odometer: vehicle.odometerData?.value || undefined,
+    licensePlate: vehicle.licensePlate || "",
+    fuelType: vehicle.fuelType || undefined,
+  });
+});
 
 async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
   if (isCreatingNew.value) {
@@ -80,10 +109,11 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
           description: "Your vehicle has been successfully created.",
           color: "success",
         });
-        handleClose();
-        setTimeout(() => {
-          router.push(`/vehicles/${data.newVehicleId}`);
-        }, 100);
+        /*
+          `replace`, so Back from the new vehicle's page goes wherever the user
+          came from rather than back into the form that just created it.
+        */
+        void router.replace(`/vehicles/${data.newVehicleId}`);
       },
     });
   } else {
@@ -104,7 +134,7 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
             description: "Your vehicle has been successfully updated.",
             color: "success",
           });
-          handleClose();
+          goBack();
         },
         onError: () => {
           toast.add({
@@ -117,40 +147,24 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
     );
   }
 }
-
-watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
-  if (open && vehicle) {
-    Object.assign(formState, {
-      name: vehicle.name,
-      type: vehicle.type.code,
-      make: vehicle.make || "",
-      model: vehicle.model || "",
-      year: vehicle.year || undefined,
-      odometerType: vehicle.odometerData?.type || undefined,
-      vin: vehicle.vin || "",
-      odometer: vehicle.odometerData?.value || undefined,
-      licensePlate: vehicle.licensePlate || "",
-      fuelType: vehicle.fuelType || undefined,
-    });
-  } else if (open) {
-    Object.assign(formState, initialState());
-  }
-});
 </script>
 
 <template>
   <ResponsiveFormDialog
-    :open="isModalOpen"
-    @close="handleClose"
+    :open="true"
+    @close="goBack()"
     :title="isCreatingNew ? 'Create vehicle' : 'Edit vehicle'"
+    eyebrow="Vehicle"
     :description="
       isCreatingNew
         ? 'Fill in the details below to add a new vehicle to your garage.'
         : 'Edit the details of your vehicle.'
     "
     content-class="max-w-3xl"
+    :submit-label="isCreatingNew ? 'Create' : 'Save'"
+    @submit="formRef?.submit()"
   >
-    <UForm
+<UForm
       ref="form"
       :schema="clientSchema"
       :state="formState"
@@ -324,16 +338,16 @@ watch([isModalOpen, editableVehicle], ([open, vehicle]) => {
           </UFormField>
         </div>
       </div>
-
-      <div class="flex items-center justify-between gap-4">
-        <UButton
-          :label="isCreatingNew ? 'Create vehicle' : 'Update vehicle'"
-          type="submit"
-          data-testid="submit"
-          loading-auto
-          class="ml-auto w-full justify-center sm:w-fit"
-        />
-      </div>
     </UForm>
+
+    <template #footer>
+      <UButton
+        :label="isCreatingNew ? 'Create vehicle' : 'Update vehicle'"
+        data-testid="submit"
+        loading-auto
+        @click="formRef?.submit()"
+        class="ml-auto w-full justify-center sm:w-fit"
+      />
+    </template>
   </ResponsiveFormDialog>
 </template>

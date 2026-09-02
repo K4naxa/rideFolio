@@ -4,11 +4,23 @@ import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useEntitlements } from "@/lib/composables/useEntitlements";
 import { useUser } from "@/lib/queries/user/user-queries";
 import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import { cn } from "@/lib/utils.ts";
 
 const { data: user, isLoading: isLoadingUser } = useUser();
 const { entitlements } = useEntitlements();
 const modalStore = useModalStore();
+const router = useRouter();
+
+/*
+  This lives inside the settings modal. The vehicle form is a route now, so the
+  modal has to be dismissed on the way out — otherwise it stays open behind the
+  form the user just navigated to.
+*/
+function openCreateVehicle() {
+  modalStore.onClose();
+  void router.push({ name: "VehicleNew" });
+}
 </script>
 <template>
   <section v-if="isLoadingUser || !user || !entitlements" class="grid flex-1 place-items-center">
@@ -35,7 +47,7 @@ const modalStore = useModalStore();
             'border-primary border-dashed',
           )
         "
-        @click="modalStore.onOpen('createVehicle')"
+        @click="openCreateVehicle"
       >
         <Icon name="car" class="stroke-primary size-6 transition-all duration-200 lg:size-8" />
       </div>
@@ -49,7 +61,7 @@ const modalStore = useModalStore();
             'hover:border-primary hover:bg-primary/5 group cursor-pointer transition-all duration-200',
           )
         "
-        @click="modalStore.onOpen('createVehicle')"
+        @click="openCreateVehicle"
       >
         <Icon
           name="car"
@@ -91,7 +103,7 @@ const modalStore = useModalStore();
             'hover:border-primary hover:bg-primary/5 group cursor-pointer transition-all duration-200',
           )
         "
-        @click="modalStore.onOpen('createVehicle')"
+        @click="openCreateVehicle"
       >
         <Icon
           name="car"

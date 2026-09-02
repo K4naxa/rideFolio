@@ -12,17 +12,17 @@ import {
 } from "@/components/ui/empty";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { useGroupSummaries } from "@/lib/queries/groups/group-queries";
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import { computed, ref } from "vue";
 import { getGroupMemberRoleLabel } from "@repo/validation";
 
 const { data: groups, isLoading, isError } = useGroupSummaries();
-const modalStore = useModalStore();
+const router = useRouter();
 
 const isOpen = ref(false);
 
 function handleCreateGroupClick() {
-  modalStore.onOpen("group");
+  void router.push({ name: "GroupNew" });
   isOpen.value = false;
 }
 

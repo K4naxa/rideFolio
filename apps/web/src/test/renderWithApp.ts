@@ -12,7 +12,7 @@ type RenderOptions = Parameters<typeof render>[1];
  * (Pinia, Vue Query, Router) on every call — Pinia's testing guide insists on a
  * fresh store per test so state never leaks between them.
  *
- * Returns the render result augmented with `queryClient`, so a test can seed
+ * Returns the render result augmented with `queryClient` and `router`, so a test can seed
  * query data (`queryClient.setQueryData(...)`) and let the REAL composables
  * resolve it — instead of mocking the composable itself.
  *
@@ -47,5 +47,8 @@ export function renderWithApp(component: Component, options: RenderOptions = {})
     },
   });
 
-  return Object.assign(result, { queryClient });
+  // `router` comes back so a test can spy on `push` — the app navigates to
+  // form routes now rather than opening a store-driven modal, and this router
+  // only knows the catch-all.
+  return Object.assign(result, { queryClient, router });
 }

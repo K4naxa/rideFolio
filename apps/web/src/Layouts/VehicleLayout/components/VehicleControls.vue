@@ -47,7 +47,7 @@ async function handleConfirmDelete() {
       },
       {
         label: 'Edit',
-        action: () => modalStore.onOpen('createVehicle', currentVehicleId),
+        action: () => router.push({ name: 'VehicleEdit', params: { id: currentVehicleId } }),
         icon: 'edit',
         disabled: !isOwner,
       },

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, type Component } from "vue";
-import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import AppLogo from "../icons/AppLogo.vue";
 import { useGroupSummaries } from "@/lib/queries/groups/group-queries.ts";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
@@ -25,7 +25,7 @@ const { data: groups } = useGroupSummaries();
 const { canCreateVehicle } = useEntitlements();
 
 const isMobile = useIsMobile();
-const modalStore = useModalStore();
+const router = useRouter();
 
 const handleCreateVehicleClick = () => {
   if (!canCreateVehicle.value) {
@@ -38,11 +38,11 @@ const handleCreateVehicleClick = () => {
 
     return;
   }
-  modalStore.onOpen("createVehicle");
+  void router.push({ name: "VehicleNew" });
 };
 
 const handleCreateGroupClick = () => {
-  modalStore.onOpen("group");
+  void router.push({ name: "GroupNew" });
 };
 
 interface NavItem {
@@ -190,7 +190,7 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
         <SidebarNavItem
           label="Send Feedback"
           :icon="AppIcons.feedback"
-          @select="modalStore.onOpen('feedback')"
+          @select="router.push({ name: 'FeedbackNew' })"
         />
         <SidebarNavItem
           v-for="item in utilityItems"

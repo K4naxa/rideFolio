@@ -6,7 +6,7 @@ import { useTodoDelete, useTodoToggle } from "@/features/todos/queries/todo-muta
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { cn } from "@/lib/utils.ts";
-import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import { useTodoDueFormatting } from "@/features/todos/composables/useTodoDueFormatting.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay.ts";
 import Icon from "@/components/icons/Icon.vue";
@@ -21,7 +21,7 @@ function closeMenu() {
 }
 
 const isMobile = useIsMobile();
-const modalStore = useModalStore();
+const router = useRouter();
 
 const { mutateAsync: toggleTodo } = useTodoToggle();
 const isCompleted = computed(() => props.todo.isCompleted);
@@ -41,7 +41,7 @@ const menuOptions = computed<DropdownMenuItem[]>(() => [
     icon: AppIcons.edit,
     iconClass: "text-toned bg-primary/10",
     onSelect: () => {
-      modalStore.onOpen("createTodo", props.todo.id);
+      void router.push({ name: "TodoEdit", params: { id: props.todo.id } });
       closeMenu();
     },
   },
