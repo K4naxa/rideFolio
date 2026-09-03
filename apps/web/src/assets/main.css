@@ -890,3 +890,109 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Mobile stack navigation ─────────────────────────────────────────────────
+   Native-style push/pop for `meta.isForm` routes, driven by
+   <Transition name="nav-push" | "nav-pop"> in AuthLayout. The arriving page
+   travels a full screen width while the one behind it parallaxes back only a
+   quarter of one and dims. That partial travel is the whole trick: matched
+   speeds read as a carousel, mismatched ones read as a card lifting onto a
+   stack, which is what a back gesture then implies.
+*/
+.nav-pane {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* Two panes are siblings only mid-transition, and the arriving one waits a full
+   width off to the right — clip while that is true so it cannot pan the page.
+   `clip` rather than `hidden`: it does not make a scroll container, so the
+   sticky headers inside the panes keep resolving against the viewport. */
+#authLayout main:has(> .nav-pane + .nav-pane) {
+  overflow-x: clip;
+}
+
+.nav-push-enter-active,
+.nav-push-leave-active,
+.nav-pop-enter-active,
+.nav-pop-leave-active {
+  transition: transform 350ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+
+/* Out of flow, so the arriving pane alone decides the document height. Fixed
+   also keeps the pane still while vue-router resets the scroll underneath it;
+   AuthLayout's `pinLeavingPane` supplies the matching offset. */
+.nav-push-leave-active,
+.nav-pop-leave-active {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.nav-push-enter-active,
+.nav-pop-enter-active {
+  position: relative;
+}
+
+/* The pane underneath. */
+.nav-push-leave-active,
+.nav-pop-enter-active {
+  z-index: 1;
+}
+
+/* The travelling pane, and the edge shadow that lifts it off the one below. */
+.nav-push-enter-active,
+.nav-pop-leave-active {
+  z-index: 2;
+  box-shadow: -8px 0 24px -4px rgb(0 0 0 / 0.18);
+}
+
+/* Scrim over the pane underneath. Above the sticky headers those panes carry
+   (z-20), or the dimming would stop short at the top of the page. */
+.nav-push-leave-active::after,
+.nav-pop-enter-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / 0.08);
+  pointer-events: none;
+  transition: opacity 350ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.nav-push-leave-from::after,
+.nav-pop-enter-to::after {
+  opacity: 0;
+}
+
+.nav-push-enter-from {
+  transform: translateX(100%);
+}
+
+.nav-push-leave-to {
+  transform: translateX(-25%);
+}
+
+.nav-pop-enter-from {
+  transform: translateX(-25%);
+}
+
+.nav-pop-leave-to {
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-push-enter-active,
+  .nav-push-leave-active,
+  .nav-pop-enter-active,
+  .nav-pop-leave-active,
+  .nav-push-leave-active::after,
+  .nav-pop-enter-active::after {
+    transition-duration: 0.01ms !important;
+  }
+}

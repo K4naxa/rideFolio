@@ -23,6 +23,21 @@ const route = useRoute();
 const showRouteModal = computed<boolean>(
   () => !!route?.meta.isForm && !isMobile.value && !!backgroundRoute.value,
 );
+
+/*
+  A leaving pane is taken out of flow (`position: fixed`, see main.css) so the
+  arriving one owns the document height on its own. Fixed anchors it to the top
+  of the viewport, though, which would show the page the user is leaving from
+  its own top rather than from wherever they had scrolled to — and vue-router
+  resets the scroll on the way in regardless. Pulling the pane up by the offset
+  it is losing leaves it under the eye, exactly where it was when it was tapped.
+*/
+function pinLeavingPane(el: Element) {
+  const offset = window.scrollY;
+  const pane = el as HTMLElement;
+  pane.style.marginTop = `-${offset}px`;
+  pane.style.height = `calc(100svh + ${offset}px)`;
+}
 </script>
 
 <template>
@@ -33,8 +48,22 @@ const showRouteModal = computed<boolean>(
     <!-- Each route renders its own header. -->
     <main class="relative flex w-full min-w-0 flex-col">
       <!--      Main RouterView element, used to render normal navigation AND background state for desktop route modals-->
-      <RouterView :route="showRouteModal ? backgroundRoute : undefined" v-slot="{ Component }">
-        <component :is="Component" />
+      <!--
+        Stack routes animate, everything else swaps instantly: the name is
+        `nav-none` for a tab-to-tab move, and the key only flips between a form
+        and a page, so an ordinary page-to-page navigation reuses this very
+        element and its component swaps inside without a transition firing.
+        Desktop renders forms in the modal RouterView below and never pushes.
+      -->
+      <RouterView
+        :route="showRouteModal ? backgroundRoute : undefined"
+        v-slot="{ Component, route: paneRoute }"
+      >
+        <Transition :name="isMobile ? transition : 'nav-none'" @before-leave="pinLeavingPane">
+          <div class="nav-pane" :key="paneRoute.meta.isForm ? 'form' : 'page'">
+            <component :is="Component" />
+          </div>
+        </Transition>
       </RouterView>
 
       <RouterView v-if="showRouteModal" v-slot="{ Component }">
