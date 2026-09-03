@@ -301,7 +301,14 @@ export default defineConfig({
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
             header: "shrink-0",
-            body: "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+            /*
+              `overflow-x-hidden` because `overflow-y-auto` alone does not stay on
+              one axis: CSS promotes the other from `visible` to `auto`, so the body
+              silently becomes a horizontal scroll container too. Unlike the
+              container it has no `p-4` to absorb a child that bleeds outward, so an
+              8px negative margin is enough to make the drawer pan sideways.
+            */
+            body: "min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain",
             /*
               `-mx-4` cancels the container's default `p-4` so the top border
               spans the full width. A drawer that sets `container: p-0` must

@@ -57,7 +57,11 @@ function handleClose() {
   <UDrawer
     v-model:open="isOpen"
     handleOnly
-    :ui="{ body: 'flex flex-col gap-4', footer: 'border-t -mx-4 px-4 pt-4' }"
+    :ui="{
+      body: 'flex flex-col gap-4 min-w-0',
+      header: 'min-w-0',
+      footer: 'border-t -mx-4 px-4 pt-4',
+    }"
   >
     <UButton size="xl" variant="link" color="neutral" class="">
       <UChip :show="hasUnreadNotifications" inset :ui="{ base: 'bg-success size-2.5' }">
@@ -83,9 +87,14 @@ function handleClose() {
           root: ' rounded-full overflow-hidden bg-primary/10',
         }"
       />
-      <div class="flex flex-col ml-3">
-        <span class="font-medium text-xl">{{ user?.name }}</span>
-        <AppMonoLabel class="text-2xs">{{ user?.email }}</AppMonoLabel>
+      <!--
+        min-w-0 because a flex item will not shrink below its longest
+        unbreakable word, and an email address is exactly that. The theme's own
+        `wrapper` slot carries this; writing the block by hand opts out of it.
+      -->
+      <div class="ml-3 flex min-w-0 flex-col">
+        <span class="truncate font-medium text-xl">{{ user?.name }}</span>
+        <AppMonoLabel class="truncate text-2xs">{{ user?.email }}</AppMonoLabel>
       </div>
       <UBadge v-if="user" variant="soft" color="primary" class="ml-auto text-brand" size="md">
         {{ capitalize(user?.subscriptionPlan.name.toLowerCase()) }}
