@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Refill } from "@repo/validation";
 import Icon from "@/components/icons/Icon.vue";
-import { useModalStore } from "@/stores/modal.ts";
 import RefillDetailsSection from "@/features/refill/dialogs/components/RefillDetailsSection.vue";
 
 const props = defineProps<{
@@ -9,7 +8,10 @@ const props = defineProps<{
   refill: Refill;
 }>();
 
-const modalStore = useModalStore();
+
+const emit = defineEmits<{
+  (e: "close"): void;
+}>();
 </script>
 
 <template>
@@ -36,7 +38,7 @@ const modalStore = useModalStore();
         size="lg"
         class="w-full justify-center"
         label="Done"
-        @click="modalStore.onClose()"
+        @click="emit('close')"
       />
     </div>
   </section>

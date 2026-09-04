@@ -3,12 +3,12 @@ import RefillForm from "@/features/refill/dialogs/components/RefillForm.vue";
 import Icon from "@/components/icons/Icon.vue";
 import type { Refill } from "@repo/validation";
 import { computed, ref, useTemplateRef } from "vue";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation";
 import { useRoute, useRouter } from "vue-router";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 import RefillModalSuccess from "@/features/refill/dialogs/components/RefillModalSuccess.vue";
-import { useRefill } from "@/features/refill/queries/refill-queries.ts";
+import { useRefill } from "@/features/refill/queries/refill-queries";
 
 const router = useRouter();
 const route = useRoute();
