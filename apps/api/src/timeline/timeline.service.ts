@@ -3,21 +3,18 @@ import { PrismaService } from "../prisma/prisma.service";
 import { TimelineItem } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { VehicleRepository } from "../vehicles/vehicleRepository";
-import { RefillsTransformerService } from "../refill/refills.transformer.service";
-import { MaintenanceTransformerService } from "../logs/maintenance/maintenance.transformer.service";
-import { TodoFormatterService } from "../todos/todoFormatter.service";
 import { UserRepository } from "src/user/user.repository.service";
-
-import { Prisma } from "prisma/generated/client";
+import {
+  TimelineTransformerService,
+  type UserUnits,
+} from "./timelineTransformer.service";
 
 @Injectable()
 export class TimelineService {
   constructor(
     private prisma: PrismaService,
     private vehicleRepo: VehicleRepository,
-    private refillTransformer: RefillsTransformerService,
-    private maintenanceTransformer: MaintenanceTransformerService,
-    private todoTransformer: TodoFormatterService,
+    private timelineTransformer: TimelineTransformerService,
     private userRepo: UserRepository,
   ) {}
 
@@ -36,10 +33,7 @@ export class TimelineService {
   // Fetch the events and push them into a single items array with correct formatting
   private async fetchTimelineItems(
     vehicles: string[],
-    userPreferences: Pick<
-      Prisma.UserModel,
-      "volumeUnit" | "consumptionUnitCode_distance" | "consumptionUnitCode_hour"
-    >,
+    userPreferences: UserUnits,
   ): Promise<TimelineItem[]> {
     const items: TimelineItem[] = [];
 
@@ -47,46 +41,40 @@ export class TimelineService {
     const [refills, maintenances, completedTodos] = await Promise.all([
       this.prisma.refill.findMany({
         where: { vehicleId: { in: vehicles } },
-        include: this.refillTransformer.DB_refill_include(),
+        select: this.timelineTransformer.DBSelect_refill(),
         orderBy: { date: "desc" },
       }),
       this.prisma.maintenance.findMany({
         where: { vehicleId: { in: vehicles } },
         orderBy: { date: "desc" },
-        include: this.maintenanceTransformer.DB_ClientMaintenance_include(),
+        select: this.timelineTransformer.DBSelect_maintenance(),
       }),
       this.prisma.todo.findMany({
         where: {
           AND: { vehicleId: { in: vehicles }, completedAt_date: { not: null } },
         },
         orderBy: { completedAt_date: "desc" },
-        include: this.todoTransformer.DB_include_baseTodo(),
+        select: this.timelineTransformer.DBSelect_todo(),
       }),
     ]);
 
     // Push each event type into the items array with the correct formatting
     items.push(
-      ...refills.map((refill) => ({
-        type: "refill" as const,
-        timestamp: refill.date,
-        data: this.refillTransformer.toClientRefill(refill, userPreferences),
-      })),
+      ...refills.map((refill) =>
+        this.timelineTransformer.toRefillItem(refill, userPreferences),
+      ),
     );
 
     items.push(
-      ...maintenances.map((maintenance) => ({
-        type: "maintenance" as const,
-        timestamp: maintenance.date,
-        data: this.maintenanceTransformer.toClientFormat(maintenance),
-      })),
+      ...maintenances.map((maintenance) =>
+        this.timelineTransformer.toMaintenanceItem(maintenance),
+      ),
     );
 
     items.push(
-      ...completedTodos.map((todo) => ({
-        type: "todo" as const,
-        timestamp: todo.completedAt_date!,
-        data: this.todoTransformer.toBaseTodo(todo),
-      })),
+      ...completedTodos.map((todo) =>
+        this.timelineTransformer.toTodoItem(todo),
+      ),
     );
 
     // Sort all items by timestamp descending

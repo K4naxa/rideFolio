@@ -61,7 +61,7 @@ const entry = computed<Entry>(() => {
 
   switch (item.type) {
     case "refill": {
-      const { fuelVolume, odometer, consumption, costTotal } = item.data;
+      const { fuelVolume, odometer, consumption, cost } = item;
       return {
         tag: "Refill",
         accent: true,
@@ -69,37 +69,36 @@ const entry = computed<Entry>(() => {
         meta: [distance(odometer)].filter((part): part is string => part != null),
         metric:
           consumption?.value != null ? `${consumption.value.toFixed(1)} ${consumption.unit}` : null,
-        cost: money(costTotal),
+        cost: money(cost),
         done: false,
       };
     }
 
     case "maintenance": {
-      const { title, odometerData, serviceProvider, parts, costTotal } = item.data;
+      const { title, odometer, serviceProvider, partCount, cost } = item;
       return {
         tag: "Service",
         accent: false,
         headline: title,
         meta: [
-          distance(odometerData),
+          distance(odometer),
           serviceProvider,
-          parts.length ? `${parts.length} ${parts.length === 1 ? "part" : "parts"}` : null,
+          partCount ? `${partCount} ${partCount === 1 ? "part" : "parts"}` : null,
         ].filter((part): part is string => part != null),
         metric: null,
-        cost: money(costTotal),
+        cost: money(cost),
         done: false,
       };
     }
 
     case "todo": {
-      const { title, completedData } = item.data;
+      // No metadata of its own: a completed todo's timestamp *is* its
+      // completion, so the date column beside this already prints it.
       return {
         tag: "Todo",
         accent: false,
-        headline: title,
-        meta: completedData?.date
-          ? [`Done ${formatDate(completedData.date, { dateStyle: "medium" })}`]
-          : [],
+        headline: item.title,
+        meta: [],
         metric: "Done",
         cost: null,
         done: true,
@@ -111,13 +110,13 @@ const entry = computed<Entry>(() => {
 function openDetails() {
   switch (props.item.type) {
     case "refill":
-      modalStore.onOpen("refillDetails", props.item.data.id);
+      modalStore.onOpen("refillDetails", props.item.id);
       break;
     case "maintenance":
-      modalStore.onOpen("maintenanceDetails", props.item.data.id);
+      modalStore.onOpen("maintenanceDetails", props.item.id);
       break;
     case "todo":
-      modalStore.onOpen("todoDetails", props.item.data.id);
+      modalStore.onOpen("todoDetails", props.item.id);
       break;
   }
 }

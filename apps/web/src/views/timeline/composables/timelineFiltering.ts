@@ -38,7 +38,7 @@ const instantOf = (item: TimelineItem) => new Date(item.timestamp).getTime();
 /** An empty selection is the canonical "everything", on both dimensions. */
 export function matchesVehicle(item: TimelineItem, filters: TimelineFilters): boolean {
   const ids = filters.vehicleIds ?? [];
-  return ids.length === 0 || ids.includes(item.data.vehicleId);
+  return ids.length === 0 || ids.includes(item.vehicleId);
 }
 
 export function matchesEventType(item: TimelineItem, filters: TimelineFilters): boolean {
@@ -61,15 +61,21 @@ export function matchesDateRange(item: TimelineItem, filters: TimelineFilters): 
   return true;
 }
 
-/** The prose each type carries — the same fields the server used to search. */
+/**
+ * The prose each type carries — the same fields the server used to search.
+ *
+ * Refill notes and a todo's description are on the item for this and nothing
+ * else: no row prints them. They are the one part of the payload that is paid
+ * for by search rather than by the ledger.
+ */
 function searchableText(item: TimelineItem): (string | null | undefined)[] {
   switch (item.type) {
     case "refill":
-      return [item.data.notes];
+      return [item.notes];
     case "maintenance":
-      return [item.data.title, item.data.serviceProvider, item.data.notes];
+      return [item.title, item.serviceProvider, item.notes];
     case "todo":
-      return [item.data.title, item.data.description];
+      return [item.title, item.description];
   }
 }
 
@@ -123,7 +129,7 @@ export function buildTimelineFacets(
 
     if (matchesVehicle(item, filters)) byType[item.type] += 1;
     if (matchesEventType(item, filters)) {
-      byVehicle[item.data.vehicleId] = (byVehicle[item.data.vehicleId] ?? 0) + 1;
+      byVehicle[item.vehicleId] = (byVehicle[item.vehicleId] ?? 0) + 1;
     }
   }
 

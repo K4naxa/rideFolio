@@ -30,7 +30,7 @@ const { isLoading } = useTimeline();
 const groups = useTimelineGroups(filteredItems);
 
 // Resolved once for the whole list — `useVehicleLookup` can't be called per row.
-const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.data.vehicleId);
+const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
 
 /**
  * The bar reports its own height, which the card republishes as
@@ -193,7 +193,7 @@ function groupSummary(group: TimelineGroup) {
             <ul>
               <TimelineRow
                 v-for="item in group.items"
-                :key="`${item.data.id}`"
+                :key="item.id"
                 :item="item"
                 :vehicle-name="vehicleNameFor(item)"
               />

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { nextTick, type Ref } from "vue";
-import type { Maintenance, Refill, TimelineItem, Todo, Vehicle } from "@repo/validation";
+import type { TimelineItem, Vehicle } from "@repo/validation";
 import { useTimelineFilters } from "./useTimelineFilters.ts";
 
 /**
@@ -39,15 +39,20 @@ const BMW = vehicle("bmw", "BMW E30");
  * Timestamps are strings here on purpose: nothing revives dates on the way in
  * from the API, so that is what the filters really receive. They sit at midday
  * UTC so a date bound lands on the same calendar day in any runner's zone.
+ *
+ * Only the fields the filters read are built — a timeline item is a projection,
+ * and these are the parts of it this module has an opinion about.
  */
 const at = (day: string) => `${day}T12:00:00.000Z` as unknown as Date;
 
 const refill = (id: string, vehicleId: string, day: string, notes: string | null = null) =>
   ({
     type: "refill",
+    id,
+    vehicleId,
     timestamp: at(day),
-    data: { id, vehicleId, notes } as unknown as Refill,
-  }) satisfies TimelineItem;
+    notes,
+  }) as TimelineItem;
 
 const service = (
   id: string,
@@ -58,16 +63,23 @@ const service = (
 ) =>
   ({
     type: "maintenance",
+    id,
+    vehicleId,
     timestamp: at(day),
-    data: { id, vehicleId, title, serviceProvider, notes: null } as unknown as Maintenance,
-  }) satisfies TimelineItem;
+    title,
+    serviceProvider,
+    notes: null,
+  }) as TimelineItem;
 
 const todo = (id: string, vehicleId: string, day: string, title: string, description = "") =>
   ({
     type: "todo",
+    id,
+    vehicleId,
     timestamp: at(day),
-    data: { id, vehicleId, title, description } as unknown as Todo,
-  }) satisfies TimelineItem;
+    title,
+    description,
+  }) as TimelineItem;
 
 /**
  * Newest first, the order the API returns. Three types over two vehicles, with
@@ -89,7 +101,7 @@ const optionIds = (options: { id: string }[]) => options.map((o) => o.id);
 const activeIds = (options: { id: string; isActive: boolean }[]) =>
   options.filter((o) => o.isActive).map((o) => o.id);
 const counts = (options: { count?: number | undefined }[]) => options.map((o) => o.count);
-const itemIds = (list: TimelineItem[]) => list.map((item) => item.data.id);
+const itemIds = (list: TimelineItem[]) => list.map((item) => item.id);
 
 // `filters` and `searchInput` live at module scope so the rail and the drawer
 // share one state — which also means they survive between tests unless they are
@@ -262,7 +274,7 @@ describe("vehicles", () => {
 
     vehicleOptions.value.find((o) => o.id === "bmw")!.onSelect();
 
-    expect(filteredItems.value.every((item) => item.data.vehicleId === "bmw")).toBe(true);
+    expect(filteredItems.value.every((item) => item.vehicleId === "bmw")).toBe(true);
     expect(filteredItems.value).toHaveLength(3);
   });
 

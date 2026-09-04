@@ -15,16 +15,6 @@ export type TimelineGroup = {
   cost: number | null;
 };
 
-function costOf(item: TimelineItem): number | null {
-  switch (item.type) {
-    case "refill":
-    case "maintenance":
-      return item.data.costTotal;
-    case "todo":
-      return null;
-  }
-}
-
 /**
  * Buckets a flat, newest-first timeline into month headings.
  *
@@ -59,8 +49,7 @@ export function useTimelineGroups(
 
       const current = groups.get(key)!;
       current.items.push(item);
-      const cost = costOf(item);
-      if (cost != null) current.cost = (current.cost ?? 0) + cost;
+      if (item.cost != null) current.cost = (current.cost ?? 0) + item.cost;
     }
 
     return Array.from(groups.values());
