@@ -53,8 +53,6 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: "Dashboard", icon: AppIcons.home, to: "/dashboard" },
-  { label: "Notes", icon: AppIcons.notes, to: "/notes" },
-  { label: "To-dos", icon: AppIcons.todo, to: "/todos" },
   { label: "Timeline", icon: AppIcons.timeline, to: "/timeline" },
 ];
 
@@ -133,10 +131,7 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
               >
                 {{ vehicle.name }}
               </span>
-              <span
-                v-if="vehicle.licensePlate"
-                class="text-muted truncate font-mono text-xs"
-              >
+              <span v-if="vehicle.licensePlate" class="text-muted truncate font-mono text-xs">
                 {{ vehicle.licensePlate }}
               </span>
             </span>
