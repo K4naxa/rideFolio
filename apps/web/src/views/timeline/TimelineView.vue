@@ -1,30 +1,33 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
-import { useTimeline } from "@/lib/queries/timeline/timeline-query.ts";
+import { useTimeline } from "@/lib/queries/timeline/timeline-query";
 import type { TimelineItem } from "@repo/validation";
-import { computed, ref } from "vue";
+import { ref } from "vue";
 
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { Spinner } from "@/components/ui/spinner";
 import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
-import { AppIcons } from "@/assets/AppIcons.ts";
+import { AppIcons } from "@/assets/AppIcons";
 import TimelineRow from "./components/TimelineRow.vue";
-import { useTimelineGroups, type TimelineGroup } from "./composables/useTimelineGroups.ts";
+import { useTimelineGroups, type TimelineGroup } from "./composables/useTimelineGroups";
 import TimelineFilterBar from "@/views/timeline/components/TimelineFilterBar.vue";
-import { useTimelineFilters } from "@/views/timeline/composables/useTimelineFilters.ts";
+import { useTimelineFilters } from "@/views/timeline/composables/useTimelineFilters";
 
 // ─── Query ───────────────────────────────────────────────────────────────────
 
 const { currencySymbol } = useUserPreferences();
 const { getVehicleName } = useVehicleLookup();
-const { activeFilterCount, reset, queryInput, searchInput, totalEventCount } = useTimelineFilters();
-const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useTimeline(queryInput);
+const { activeFilterCount, reset, searchInput, filteredItems, matchingCount } =
+  useTimelineFilters();
 
-const allItems = computed<TimelineItem[]>(() => data.value?.pages.flatMap((p) => p.items) ?? []);
+// The list itself comes back through `useTimelineFilters` — one query, filtered
+// on device — so this is only here for the first-paint spinner. vue-query hands
+// both callers the same cache entry.
+const { isLoading } = useTimeline();
 
 // ─── Grouping ────────────────────────────────────────────────────────────────
 
-const groups = useTimelineGroups(allItems, () => queryInput.value.timeZone);
+const groups = useTimelineGroups(filteredItems);
 
 // Resolved once for the whole list — `useVehicleLookup` can't be called per row.
 const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.data.vehicleId);
@@ -56,7 +59,9 @@ function groupSummary(group: TimelineGroup) {
       -->
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div>
-          <AppMonoLabel>{{ totalEventCount }} entries</AppMonoLabel>
+          <!-- Counts what is in the list below, so it tracks the filters. The
+               dash holds the line's height while the list is still loading. -->
+          <AppMonoLabel>{{ matchingCount ?? "—" }} entries</AppMonoLabel>
           <h1 class="leading-tight">Timeline</h1>
         </div>
 
@@ -131,7 +136,7 @@ function groupSummary(group: TimelineGroup) {
 
         <!-- ── Empty state ──────────────────────────────────────────── -->
         <div
-          v-else-if="allItems.length === 0"
+          v-else-if="filteredItems.length === 0"
           key="empty"
           class="flex flex-col items-center justify-center py-20 text-center"
         >
@@ -194,19 +199,6 @@ function groupSummary(group: TimelineGroup) {
               />
             </ul>
           </section>
-
-          <!-- Load more / End indicator -->
-          <div class="border-muted flex justify-center border-t py-6">
-            <UButton
-              v-if="hasNextPage"
-              variant="outline"
-              color="neutral"
-              :loading="isFetchingNextPage"
-              :label="isFetchingNextPage ? 'Loading…' : 'Load older'"
-              @click="fetchNextPage()"
-            />
-            <AppMonoLabel v-else>All events loaded</AppMonoLabel>
-          </div>
         </div>
       </Transition>
     </div>

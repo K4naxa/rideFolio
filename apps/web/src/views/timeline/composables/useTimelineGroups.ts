@@ -1,6 +1,6 @@
 import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from "vue";
 import type { TimelineItem } from "@repo/validation";
-import { formatMonthYear, getClientTimeZone } from "@/lib/utils/date.ts";
+import { formatMonthYear, getClientTimeZone } from "@/lib/utils/date";
 
 import { format } from "date-fns";
 import { TZDate } from "@date-fns/tz";
@@ -28,12 +28,12 @@ function costOf(item: TimelineItem): number | null {
 /**
  * Buckets a flat, newest-first timeline into month headings.
  *
- * `timeZone` MUST be the same value sent as the `tz` param on the timeline
- * request — the server aligns its page windows to month boundaries in that
- * zone, so grouping in any other zone would split a page across headings.
+ * The whole history arrives in one response and is filtered on the client, so
+ * every group here is complete by construction — there is no page boundary left
+ * to split a month across, and no partial trailing group.
  *
- * Because those windows are month-aligned on both ends, every loaded month is
- * complete; there is no partial trailing group. See docs/adr/0001.
+ * `timeZone` decides which month an instant falls in; it defaults to the
+ * viewer's. All event datetimes are UTC instants — see docs/adr/0001.
  */
 export function useTimelineGroups(
   items: MaybeRefOrGetter<TimelineItem[]>,

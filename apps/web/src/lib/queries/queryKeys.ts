@@ -26,8 +26,6 @@ export const queryKeys = {
   // ============ TIMELINES DOMAIN (Cross-cutting) ============
   timelines: {
     all: ["timelines"] as const,
-    filtered: (query: object) => ["timelines", "filtered", query] as const,
-    facets: (query: object) => ["timelines", "facets", query] as const,
   },
 
   refills: {

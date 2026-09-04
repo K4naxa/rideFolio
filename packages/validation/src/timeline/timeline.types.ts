@@ -28,17 +28,3 @@ export type TimelineItem =
   | TimelineRefillItem
   | TimelineMaintenanceItem
   | TimelineTodoCompletedItem;
-
-export type TimelineResponse = {
-  items: TimelineItem[];
-  nextCursor: Date | null;
-  hasMore: boolean;
-};
-
-
-
-export type TimelineFacets = {
-  total: number;
-  byType: Record<TimelineEventType, number>;
-  byVehicle: Record<string, number>;
-};

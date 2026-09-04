@@ -1,12 +1,21 @@
-import type { TimelineQueryInput } from "@repo/validation";
 import { TimelineEventTypes, type TimelineEventType } from "@repo/validation";
 import { computed, ref } from "vue";
-import { getClientTimeZone } from "@/lib/utils/date.ts";
-import { useSearch } from "@/lib/composables/useSearch.ts";
-import { useTimelineFacets } from "@/lib/queries/timeline/timeline-query.ts";
-import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
+import { useSearch } from "@/lib/composables/useSearch";
+import { useTimeline } from "@/lib/queries/timeline/timeline-query";
+import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
+import { buildTimelineFacets, filterTimelineItems } from "./timelineFiltering";
 
-export type TimelineFilters = Omit<TimelineQueryInput, "timeZone">;
+// Used to filter timeline items from the timeline query.
+// The filtering is done on device rather than on server to reduce the number of queries and to allow for a more responsive UI.
+// The timeline query fetches all items and the filters are applied on the client side.
+export type TimelineFilters = {
+  vehicleIds: string[];
+  eventTypes: TimelineEventType[];
+  startDate: Date | null;
+  endDate: Date | null;
+  search?: string;
+};
+
 const empty = (): TimelineFilters => ({
   vehicleIds: [],
   eventTypes: [],
@@ -57,13 +66,34 @@ const { searchInput } = useSearch(filters);
 const customRangeSticky = ref(false);
 
 export function useTimelineFilters() {
-  // Query input format for requesting facets and timeline items
-  const queryInput = computed<TimelineQueryInput>(() => ({
-    ...filters.value,
-    timeZone: getClientTimeZone(),
-  }));
+  const { data: timelineItems } = useTimeline();
+  const { data: vehicles } = useVehicles();
 
-  const { data: facets } = useTimelineFacets(queryInput);
+  /**
+   * The option counts, read off the one list the client already holds.
+   *
+   * They used to be a `/timeline/facets` request keyed on the filters, which
+   * made every pill press cost a round trip alongside the one refetching the
+   * page itself. Counting an array the app has in memory is what lets the rail
+   * respond on the same frame as the tap on a slow connection.
+   *
+   * `undefined` until the list lands, which is the difference between "no count
+   * yet" — the rail renders an em dash — and a confident zero.
+   */
+  const facets = computed(() =>
+    timelineItems.value
+      ? buildTimelineFacets(
+          timelineItems.value,
+          filters.value,
+          (vehicles.value ?? []).map((vehicle) => vehicle.id),
+        )
+      : undefined,
+  );
+
+  /** What the ledger renders: every dimension applied, newest first. */
+  const filteredItems = computed(() =>
+    filterTimelineItems(timelineItems.value ?? [], filters.value),
+  );
 
   const patch = (p: Partial<TimelineFilters>) => {
     filters.value = { ...filters.value, ...p };
@@ -100,16 +130,13 @@ export function useTimelineFilters() {
   });
 
   /**
-   * What "Show N entries" promises. Facets deliberately leave `eventTypes` out
-   * of `total` so the per-type counts stay stable while you tick them, which
-   * means the selected types have to be added back up here.
+   * What "Show N entries" promises — and, unlike a facet, every dimension
+   * applied, so it is simply the length of what is about to be rendered.
+   * Undefined until the list lands, so the label can say so.
    */
-  const matchingCount = computed(() => {
-    const selected = filters.value.eventTypes ?? [];
-    if (!facets.value) return undefined;
-    if (!selected.length) return facets.value.total;
-    return selected.reduce((sum, type) => sum + (facets.value?.byType[type] ?? 0), 0);
-  });
+  const matchingCount = computed(() =>
+    timelineItems.value ? filteredItems.value.length : undefined,
+  );
 
   const eventTypes = computed<FilterOption[]>(() => [
     {
@@ -137,7 +164,6 @@ export function useTimelineFilters() {
   ]);
 
   // VEHICLE FILTERS
-  const { data: vehicles } = useVehicles();
   const isVehicleActive = (id: string) => (filters.value.vehicleIds ?? []).includes(id);
   const setAllVehicles = () => patch({ vehicleIds: [] });
   const allVehiclesActive = computed(() => (filters.value.vehicleIds?.length ?? 0) == 0);
@@ -174,13 +200,12 @@ export function useTimelineFilters() {
     filters,
     searchInput,
     customRangeSticky,
-    queryInput,
     allTypesActive,
     activeFilterCount,
     eventTypes,
 
     vehicleOptions,
-    totalEventCount: computed(() => facets.value?.total),
+    filteredItems,
     matchingCount,
 
     patch,
