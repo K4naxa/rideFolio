@@ -2,8 +2,7 @@
 import type { TimelineItem } from "@repo/validation";
 
 import { computed } from "vue";
-import { formatDate, formatDateMonth, formatDay } from "@/lib/utils/date.ts";
-import { formatDateTime } from "@/lib/utils/date.ts";
+import { formatDate, formatDateMonth, formatDay, formatDateTime } from "@/lib/utils/date.ts";
 
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { useModalStore } from "@/stores/modal.ts";
@@ -136,7 +135,7 @@ const label = computed(() =>
     <button
       type="button"
       :aria-label="label"
-      class="hover:bg-muted focus-visible:ring-primary flex w-full cursor-pointer gap-3 rounded px-2 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:items-center sm:gap-4"
+      class="hover:bg-accented focus-visible:ring-primary flex w-full cursor-pointer gap-3 px-[var(--row-px,1rem)] py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:items-center sm:gap-4"
       @click="openDetails"
     >
       <!-- ── Date ─────────────────────────────────────────────────── -->

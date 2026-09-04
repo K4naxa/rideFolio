@@ -46,6 +46,16 @@ const filters = ref<TimelineFilters>(empty());
  */
 const { searchInput } = useSearch(filters);
 
+/**
+ * "Custom" is whatever the date presets cannot describe. It is sticky once
+ * chosen, so the date inputs do not vanish under you the moment a hand-picked
+ * start happens to land on midnight of a preset boundary.
+ *
+ * Module scoped for the same reason `searchInput` is: the bar and the drawer
+ * are two faces of one filter, and Reset lives in both of them.
+ */
+const customRangeSticky = ref(false);
+
 export function useTimelineFilters() {
   // Query input format for requesting facets and timeline items
   const queryInput = computed<TimelineQueryInput>(() => ({
@@ -73,6 +83,7 @@ export function useTimelineFilters() {
   const reset = () => {
     filters.value = empty();
     searchInput.value = "";
+    customRangeSticky.value = false;
   };
 
   // Every selection is one filter, whichever dimension it came from — three
@@ -162,6 +173,7 @@ export function useTimelineFilters() {
   return {
     filters,
     searchInput,
+    customRangeSticky,
     queryInput,
     allTypesActive,
     activeFilterCount,
@@ -181,6 +193,6 @@ export function useTimelineFilters() {
 
 const TYPE_LABELS: Record<TimelineEventType, string> = {
   refill: "Refill",
-  maintenance: "Maintenance",
+  maintenance: "Service",
   todo: "Todo",
 };
