@@ -36,7 +36,7 @@ function handleNotificationClick(notification: Notification) {
       class="listHover grid grid-cols-[1fr_1rem] items-center gap-2 rounded-md p-2 px-3"
       :class="[
         notification.requiresAction ? 'cursor-pointer' : 'cursor-default',
-        notification.isRead ? '' : 'bg-sidebar-accent',
+        notification.isRead ? '' : 'bg-elevated',
       ]"
       @click="handleNotificationClick(notification)"
       @keydown.enter="handleNotificationClick(notification)"
@@ -44,7 +44,7 @@ function handleNotificationClick(notification: Notification) {
     >
       <div>
         <h3>{{ notification.title }}</h3>
-        <p class="text-muted-foreground text-sm">{{ notification.message }}</p>
+        <p class="text-muted text-sm">{{ notification.message }}</p>
       </div>
       <span v-if="!notification.isRead" class="relative flex size-3">
         <span
@@ -54,7 +54,7 @@ function handleNotificationClick(notification: Notification) {
       </span>
     </li>
   </ul>
-  <p v-else class="text-muted-foreground my-4 px-4 text-center text-sm">No pending notifications</p>
+  <p v-else class="text-muted my-4 px-4 text-center text-sm">No pending notifications</p>
 
   <GroupInvitationModal
     v-if="groupInviteModalData"

@@ -22,7 +22,13 @@ import Badge from "@/components/ui/badge/Badge.vue";
 import GroupErrorState from "./components/GroupErrorState.vue";
 import CardDescription from "@/components/ui/card/CardDescription.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 import {
   useGroupInviteCancel,
@@ -122,7 +128,10 @@ async function handleRoleUpdate(userId: string, role: GroupMemberRoleCode) {
 async function handleRemoveVehicle() {
   if (pendingVehicleRemoval.value) {
     await removeVehicleFromGroup(
-      { groupId: pendingVehicleRemoval.value.groupId, vehicleId: pendingVehicleRemoval.value.vehicleId },
+      {
+        groupId: pendingVehicleRemoval.value.groupId,
+        vehicleId: pendingVehicleRemoval.value.vehicleId,
+      },
       {
         onSuccess: () => {
           toast.add({
@@ -148,7 +157,10 @@ async function handleRemoveVehicle() {
 async function handleRemoveMember() {
   if (pendingMemberRemoval.value) {
     await removeMemberFromGroup(
-      { groupId: pendingMemberRemoval.value.groupId, userId: pendingMemberRemoval.value.member.user.id },
+      {
+        groupId: pendingMemberRemoval.value.groupId,
+        userId: pendingMemberRemoval.value.member.user.id,
+      },
       {
         onSuccess: () => {
           toast.add({
@@ -176,7 +188,7 @@ async function handleRemoveMember() {
   <UContainer>
     <!-- Loading State -->
     <div v-if="isLoading" class="flex flex-col items-center py-20">
-      <Spinner class="text-muted-foreground size-8" />
+      <Spinner class="text-muted size-8" />
     </div>
 
     <!-- Error State -->
@@ -202,7 +214,12 @@ async function handleRemoveMember() {
         <section>
           <div class="mb-3 flex items-center justify-between gap-4">
             <h2 class="flex items-center gap-2"><Icon name="users" /> Members</h2>
-            <Button v-if="canManageGroup" variant="outline" size="sm" @click="showInviteModal = true">
+            <Button
+              v-if="canManageGroup"
+              variant="outline"
+              size="sm"
+              @click="showInviteModal = true"
+            >
               <Icon name="userPlus" class="mr-1.5" />
               Invite
             </Button>
@@ -211,13 +228,19 @@ async function handleRemoveMember() {
           <!-- ── Mobile: stacked member cards ── -->
           <ul v-if="isMobile" class="gaps-sm flex flex-col">
             <!-- Active members -->
-            <li v-for="member in data?.members" :key="member.user.id" class="card gaps-sm flex flex-col px-4 py-3">
+            <li
+              v-for="member in data?.members"
+              :key="member.user.id"
+              class="card gaps-sm flex flex-col px-4 py-3"
+            >
               <div class="flex items-center gap-3">
                 <UserAvatar :name="member.user.name" :image="member.user.image" />
 
                 <div class="min-w-0 flex-1">
                   <p class="truncate font-medium">{{ member.user.name }}</p>
-                  <p v-if="member.user.email" class="text-muted-foreground truncate text-xs">{{ member.user.email }}</p>
+                  <p v-if="member.user.email" class="text-muted truncate text-xs">
+                    {{ member.user.email }}
+                  </p>
                 </div>
 
                 <!-- Mobile member actions -->
@@ -236,14 +259,14 @@ async function handleRemoveMember() {
 
                             <div class="min-w-0 flex-1">
                               <p class="truncate font-medium">{{ member.user.name }}</p>
-                              <p v-if="member.user.email" class="text-muted-foreground truncate text-xs">
+                              <p v-if="member.user.email" class="text-muted truncate text-xs">
                                 {{ member.user.email }}
                               </p>
                             </div>
                           </div>
 
                           <div class="flex items-center gap-2 text-sm">
-                            <span class="text-muted-foreground text-sm font-medium">Joined:</span>
+                            <span class="text-muted text-sm font-medium">Joined:</span>
                             {{
                               new Date(member.createdAt).toLocaleDateString(undefined, {
                                 day: "numeric",
@@ -259,14 +282,18 @@ async function handleRemoveMember() {
                         <Drawer v-slot="{ onOpenChange: onRoleDrawerOpenChange }">
                           <DrawerTrigger asChild>
                             <Button variant="menu" class="justify-between">
-                              <span class="flex items-center gap-2.5"><Icon name="user" /> Update role</span>
+                              <span class="flex items-center gap-2.5"
+                                ><Icon name="user" /> Update role</span
+                              >
                               <span class="text-sm">{{ capitalize(member.role) }}</span>
                             </Button>
                           </DrawerTrigger>
                           <DrawerContent>
                             <DrawerHeader>
                               <DrawerTitle> Update role </DrawerTitle>
-                              <DrawerDescription> Update the role of the member. </DrawerDescription>
+                              <DrawerDescription>
+                                Update the role of the member.
+                              </DrawerDescription>
                             </DrawerHeader>
                             <div>
                               <Button
@@ -277,7 +304,10 @@ async function handleRemoveMember() {
                                 variant="menu"
                                 class="justify-between"
                                 @click="
-                                  handleUpdateRoleClick(member.user.id, role.code as GroupMemberRoleCode);
+                                  handleUpdateRoleClick(
+                                    member.user.id,
+                                    role.code as GroupMemberRoleCode,
+                                  );
                                   onRoleDrawerOpenChange(false);
                                   onOpenChange(false);
                                 "
@@ -306,28 +336,44 @@ async function handleRemoveMember() {
             </li>
 
             <!-- Pending invites (mobile) -->
-            <li v-for="invite in data?.invites" :key="invite.id" class="card gaps-sm flex flex-col px-4 py-3">
+            <li
+              v-for="invite in data?.invites"
+              :key="invite.id"
+              class="card gaps-sm flex flex-col px-4 py-3"
+            >
               <div class="flex items-center gap-3">
                 <UserAvatar :name="invite.email" />
 
                 <div class="min-w-0 flex-1">
-                  <p class="text-muted-foreground truncate text-sm">{{ invite.email }}</p>
+                  <p class="text-muted truncate text-sm">{{ invite.email }}</p>
                 </div>
                 <div v-if="canManageGroup">
                   <ResponsiveDropdown
                     title="Invite actions"
                     description="Manage invite"
-                    :items="[{ label: 'Cancel Invite', icon: 'close', action: () => cancelGroupInvite(invite.id) }]"
+                    :items="[
+                      {
+                        label: 'Cancel Invite',
+                        icon: 'close',
+                        action: () => cancelGroupInvite(invite.id),
+                      },
+                    ]"
                   >
                     <template #trigger>
-                      <Button variant="ghost" size="icon" class="h-8 w-8 shrink-0"><Icon name="dotsVertical" /></Button>
+                      <Button variant="ghost" size="icon" class="h-8 w-8 shrink-0"
+                        ><Icon name="dotsVertical"
+                      /></Button>
                     </template>
                   </ResponsiveDropdown>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <Badge variant="secondary" class="text-xs">{{ getGroupMemberRoleLabel(invite.roleToGrant) }}</Badge>
-                <Badge variant="muted" class="text-xs">{{ getGroupInviteStateLabel(invite.state) }}…</Badge>
+                <Badge variant="secondary" class="text-xs">{{
+                  getGroupMemberRoleLabel(invite.roleToGrant)
+                }}</Badge>
+                <Badge variant="muted" class="text-xs"
+                  >{{ getGroupInviteStateLabel(invite.state) }}…</Badge
+                >
               </div>
             </li>
 
@@ -353,7 +399,7 @@ async function handleRemoveMember() {
                     ? 'grid-cols-[2rem_minmax(15rem,1fr)_7rem_9rem_3rem]'
                     : 'grid-cols-[2rem_minmax(12rem,1fr)_9rem]',
                 ]"
-                class="bg-table-header-background text-table-header-foreground gaps-md grid min-w-fit px-3 py-1.5"
+                class="bg-elevated text-muted gaps-md grid min-w-fit px-3 py-1.5"
               >
                 <div />
                 <Label class="py-1 text-sm">User</Label>
@@ -377,10 +423,10 @@ async function handleRemoveMember() {
 
                 <div>
                   <p>{{ member.user.name }}</p>
-                  <p v-if="member.user.email" class="text-muted-foreground text-sm">{{ member.user.email }}</p>
+                  <p v-if="member.user.email" class="text-muted text-sm">{{ member.user.email }}</p>
                 </div>
 
-                <span v-if="canManageGroup" class="text-muted-foreground text-sm">
+                <span v-if="canManageGroup" class="text-muted text-sm">
                   {{ useTimeAgoIntl(member.createdAt) }}
                 </span>
 
@@ -404,7 +450,8 @@ async function handleRemoveMember() {
                           variant: role.code === member.role ? 'subtle' : 'outline',
                           color: role.code === member.role ? 'primary' : undefined,
                           class: 'w-full',
-                          onSelect: () => handleUpdateRoleClick(member.user.id, role.code as GroupMemberRoleCode),
+                          onSelect: () =>
+                            handleUpdateRoleClick(member.user.id, role.code as GroupMemberRoleCode),
                         }))
                     "
                     :modelValue="member.role"
@@ -418,7 +465,7 @@ async function handleRemoveMember() {
                       :trailingIcon="AppIcons.chevronDown"
                     />
                   </UDropdownMenu>
-                  <span v-else class="text-muted-foreground text-sm">
+                  <span v-else class="text-muted text-sm">
                     {{ getGroupMemberRoleLabel(member.role) }}
                   </span>
                 </div>
@@ -444,11 +491,15 @@ async function handleRemoveMember() {
                     </template>
                     <template #header>
                       <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                        <UserAvatar class="size-10" :name="member.user.name" :image="member.user.image" />
+                        <UserAvatar
+                          class="size-10"
+                          :name="member.user.name"
+                          :image="member.user.image"
+                        />
 
                         <div class="grid flex-1 text-left text-sm leading-tight">
                           <span class="truncate font-medium">{{ member?.user?.name }}</span>
-                          <span class="text-muted-foreground truncate text-xs">{{ member?.user?.email }}</span>
+                          <span class="text-muted truncate text-xs">{{ member?.user?.email }}</span>
                         </div>
                       </div>
                     </template>
@@ -464,7 +515,7 @@ async function handleRemoveMember() {
               >
                 <UserAvatar :name="invite.email" />
 
-                <p class="text-muted-foreground text-sm">{{ invite.email }}</p>
+                <p class="text-muted text-sm">{{ invite.email }}</p>
 
                 <Badge class="w-fit px-2 text-xs" variant="muted"
                   >{{ getGroupInviteStateLabel(invite.state) }}…</Badge
@@ -473,7 +524,10 @@ async function handleRemoveMember() {
                 <div class="w-36">
                   <Select v-if="canManageGroup" disabled>
                     <SelectTrigger class="w-full">
-                      <SelectValue class="text-sm" :placeholder="getGroupMemberRoleLabel(invite.roleToGrant)" />
+                      <SelectValue
+                        class="text-sm"
+                        :placeholder="getGroupMemberRoleLabel(invite.roleToGrant)"
+                      />
                     </SelectTrigger>
                   </Select>
                   <Badge v-else variant="outline" class="text-sm">
@@ -485,7 +539,13 @@ async function handleRemoveMember() {
                   <ResponsiveDropdown
                     title="Invite actions"
                     description="Manage invite"
-                    :items="[{ label: 'Cancel Invite', icon: 'close', action: () => cancelGroupInvite(invite.id) }]"
+                    :items="[
+                      {
+                        label: 'Cancel Invite',
+                        icon: 'close',
+                        action: () => cancelGroupInvite(invite.id),
+                      },
+                    ]"
                   >
                     <template #trigger>
                       <Button variant="ghost" size="sm"><Icon name="dotsVertical" /></Button>
@@ -544,7 +604,7 @@ async function handleRemoveMember() {
                   pendingVehicleRemoval = { groupId: data.id, vehicleId: vehicle.id };
                 "
               >
-                <Icon name="trash" class="text-muted-foreground size-4" />
+                <Icon name="trash" class="text-muted size-4" />
               </Button>
             </li>
           </ul>
@@ -596,11 +656,14 @@ async function handleRemoveMember() {
       <div class="space-y-2">
         <p>You are about to remove the following member:</p>
         <div class="flex items-center gap-2 rounded border px-1 py-1.5 text-left text-sm">
-          <UserAvatar :name="pendingMemberRemoval?.member.user.name" :image="pendingMemberRemoval?.member.user.image" />
+          <UserAvatar
+            :name="pendingMemberRemoval?.member.user.name"
+            :image="pendingMemberRemoval?.member.user.image"
+          />
 
           <div class="grid flex-1 text-left text-sm leading-tight">
             <span class="truncate font-medium">{{ pendingMemberRemoval?.member.user.name }}</span>
-            <span class="text-muted-foreground truncate text-xs">
+            <span class="text-muted truncate text-xs">
               {{ pendingMemberRemoval?.member.user.email }}
             </span>
           </div>

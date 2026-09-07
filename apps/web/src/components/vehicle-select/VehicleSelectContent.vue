@@ -38,7 +38,7 @@ const emit = defineEmits<{
       v-for="vehicle in vehicles"
       v-bind:key="vehicle.id"
       @click="emit('select', vehicle.id)"
-      class="hover:bg-sidebar-accent flex cursor-pointer items-center justify-between rounded select-none"
+      class="hover:bg-elevated flex cursor-pointer items-center justify-between rounded select-none"
     >
       <VehicleItem
         variant="small"
@@ -47,11 +47,7 @@ const emit = defineEmits<{
         :vehicle="vehicle"
         class=""
       />
-      <Icon
-        name="check"
-        v-if="selectedVehicle?.id === vehicle.id"
-        class="text-muted-foreground mr-2"
-      />
+      <Icon name="check" v-if="selectedVehicle?.id === vehicle.id" class="text-muted mr-2" />
     </li>
   </ul>
 </template>

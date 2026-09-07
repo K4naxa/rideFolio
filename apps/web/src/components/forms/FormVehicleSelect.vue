@@ -13,9 +13,13 @@ const props = defineProps<{
   class?: HTMLAttributes["class"];
 }>();
 
-const { value, errorMessage, setErrors } = useField<string | undefined>(() => props.name, undefined, {
-  validateOnValueUpdate: false,
-});
+const { value, errorMessage, setErrors } = useField<string | undefined>(
+  () => props.name,
+  undefined,
+  {
+    validateOnValueUpdate: false,
+  },
+);
 
 function handleChange(val: string) {
   value.value = val;
@@ -25,7 +29,11 @@ function handleChange(val: string) {
 
 <template>
   <div :aria-invalid="!!errorMessage" :class="['group', props.class]">
-    <Label for="form-vehicle-select" v-if="label" class="group-aria-invalid:text-destructive mb-1 ml-1 font-medium">
+    <Label
+      for="form-vehicle-select"
+      v-if="label"
+      class="group-aria-invalid:text-error mb-1 ml-1 font-medium"
+    >
       {{ label }}
     </Label>
     <VehicleSelect
@@ -35,7 +43,7 @@ function handleChange(val: string) {
       :disabled="props.disabled"
       @value-change="handleChange"
     />
-    <p v-if="errorMessage" role="alert" class="text-destructive mt-1 ml-2 text-sm">
+    <p v-if="errorMessage" role="alert" class="text-error mt-1 ml-2 text-sm">
       {{ errorMessage }}
     </p>
   </div>

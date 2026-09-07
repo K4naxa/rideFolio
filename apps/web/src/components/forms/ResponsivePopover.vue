@@ -66,7 +66,7 @@ defineExpose({ close, isOpen });
       <slot name="header" :close="close" :is-open="isOpen">
         <div>
           <Label class="text-lg font-semibold">{{ props.title }}</Label>
-          <p v-if="props.description" class="text-muted-foreground text-sm">{{ props.description }}</p>
+          <p v-if="props.description" class="text-muted text-sm">{{ props.description }}</p>
         </div>
       </slot>
 

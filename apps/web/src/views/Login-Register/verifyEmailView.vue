@@ -97,7 +97,9 @@ async function resendEmail() {
       <UIcon :name="AppIcons.mail" class="text-brand bg-primary/10 size-14 rounded p-3" />
       <h1>Verify your email</h1>
       <div class="w-full space-y-2 text-center">
-        <p class="text-muted">We have sent you an email with a link to verify your email address.</p>
+        <p class="text-muted">
+          We have sent you an email with a link to verify your email address.
+        </p>
 
         <p class="text-default" :title="email" data-cy="verify-email-address">
           {{ email }}
@@ -107,7 +109,7 @@ async function resendEmail() {
       <USeparator />
 
       <div class="flex flex-col items-center">
-        <p class="text-muted-foreground text-sm">Didn't receive the link?</p>
+        <p class="text-muted text-sm">Didn't receive the link?</p>
         <UButton
           variant="ghost"
           class="w-full"
@@ -122,10 +124,11 @@ async function resendEmail() {
     </UContainer>
     <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
-        class="text-muted-foreground [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="text-muted [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
-        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+        <RouterLink to="/terms">Terms of Service</RouterLink> and
+        <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </div>
   </main>

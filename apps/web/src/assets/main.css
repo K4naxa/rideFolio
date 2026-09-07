@@ -42,7 +42,8 @@
   --color-ash-700: hsl(34.3 5.3% 25.7%);
   --color-ash-800: hsl(45 5% 15.7%); /* dark accented */
   --color-ash-900: hsl(30 3.2% 12.2%); /* dark card / elevated */
-  --color-ash-925: hsl(30 4% 9.8%); /* dark floating panel — between page and card */
+  --color-ash-925: hsl(30 4% 9%); /* dark floating panel — between page and card */
+  --color-ash-940: hsl(30 4% 8.2%); /* dark sheet / modal */
   --color-ash-950: hsl(30 6.2% 6.3%); /* dark page bg */
 
   /* Success — "sage" (#8FA98B in the design) */
@@ -76,16 +77,27 @@ html {
   @apply scrollbar-none md:scrollbar-thin;
 }
 
+/* Global values */
 :root {
-  --ui-primary: hsl(33.3 84.7% 50.6%);
-
   --ui-radius: 0.5rem;
   --ui-header-height: 3.5rem;
 
-  /* Nuxt UI parks this in @layer theme, so it has to be set unlayered like the
-     rest of this block to win. UContainer takes `max-w-wide` directly, but
-     other Nuxt UI components read this variable — keep the two in agreement. */
   --ui-container: var(--container-wide);
+
+  * {
+    border-color: var(--ui-border);
+  }
+}
+
+/* Light mode */
+:root {
+  --ui-primary: hsl(33.3 84.7% 50.6%);
+  --ui-bg: var(--color-ash-25); /* page background */
+  --ui-bg-muted: var(--color-ash-100); /* muted surfaces, e.g. table header */
+  --ui-bg-elevated: white;
+  --ui-bg-accented: var(--color-ash-200); /* hover / active surfaces, e.g. row hover */
+  --ui-bg-inverted: var(--color-ash-900); /* inverted surfaces, e.g. popover bg in dark mode */
+  --color-panel: var(--ui-bg-elevated);
 }
 
 .dark {
@@ -97,7 +109,7 @@ html {
   --ui-bg-accented: var(--color-ash-800); /* hover / active surfaces, e.g. row hover */
   --ui-bg-inverted: var(--color-ash-50); /* inverted surfaces, e.g. popover bg in dark mode */
 
-  --ui-bg-panel: var(--color-ash-925);
+  --color-panel: var(--color-ash-950);
 }
 
 @theme {
@@ -141,67 +153,12 @@ html {
    ────────────────────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Surfaces */
-  --color-background: var(--ui-bg);
-  --color-background-light: var(--ui-bg-elevated);
-  --color-card: var(--ui-bg-elevated);
-  --color-card-hover: var(--ui-bg-accented);
-  --color-popover: var(--ui-bg-elevated);
-  --color-popover-hover: var(--ui-bg-accented);
-  --color-muted: var(--ui-bg-muted);
-  --color-input: var(--ui-bg-elevated);
-
-  /* `bg-accent` is used as a subtle hover surface by the shadcn components
-     (dropdown item, skeleton, toggle) — a surface, not the brand color. */
-  --color-accent: var(--ui-bg-accented);
-  --color-accent-foreground: var(--ui-text-highlighted);
-
-  --color-secondary: var(--ui-bg-accented);
-  --color-secondary-foreground: var(--ui-text-highlighted);
-  --color-secondary-hover: var(--ui-bg-muted);
-
-  --color-sidebar-accent: var(--ui-bg-accented);
-  --color-sidebar-accent-foreground: var(--ui-text-highlighted);
-
-  --color-table-header-background: var(--ui-bg-elevated);
-  --color-table-header-foreground: var(--ui-text-muted);
-  --color-table-row-hover: var(--ui-bg-accented);
-
-  /* Text */
-  --color-foreground: var(--ui-text);
-  --color-card-foreground: var(--ui-text);
-  --color-popover-foreground: var(--ui-text);
-  --color-muted-foreground: var(--ui-text-muted);
-
-  /* Lines */
-  --color-border: var(--ui-border);
-  --color-ring: var(--color-primary);
-
-  /* Light primary is olive (#8C8351) → near-white text, per the design.
-     Dark primary is bone (#D7D1B0) → ink text. */
-  --color-primary-foreground: var(--color-ash-50);
-
-  /* Status — repointed at the design's sage / clay / olive.
-     status-fg is now ink, not white: white on #8FA98B is ~2.3:1 and fails
-     contrast, ink is ~8:1. */
-  --color-success: var(--color-sage-700);
-  --color-warning: var(--color-olive-600);
-  --color-destructive: var(--color-clay-700);
-  --color-status-fg: var(--color-ash-950);
-
   /* Scrollbar */
   --color-scrollbar-thumb: var(--color-ash-300);
   --color-scrollbar-track: var(--ui-bg);
 }
 
 .dark {
-  --color-primary-foreground: var(--color-ash-950);
-
-  --color-success: var(--color-sage-500);
-  --color-warning: var(--color-olive-400);
-  --color-destructive: var(--color-clay-500);
-  --color-status-fg: var(--color-ash-950);
-
   --color-scrollbar-thumb: var(--color-ash-700);
   --color-scrollbar-track: var(--ui-bg);
 }
@@ -308,7 +265,7 @@ img {
 
   .inputField {
     @apply file:text-default placeholder:text-muted selection:bg-primary selection:text-primary bg-elevated
-    focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-destructive
+    focus-visible:border-primary focus-visible:ring-primary/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-error
     border-default flex h-12! w-full min-w-0 appearance-none rounded-md px-3 py-2 text-base transition-[color] outline-none file:inline-flex file:h-7
     file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
   }
@@ -370,8 +327,8 @@ img {
    --hatch-angle / --hatch-fg / --hatch-bg inline for a variant. */
 @utility hatch-surface {
   --hatch-angle: 115deg;
-  --hatch-bg: var(--ui-bg);
-  --hatch-fg: var(--ui-bg-muted);
+  --hatch-bg: var(--ui-bg-muted);
+  --hatch-fg: var(--ui-bg-elevated);
 
   --hatch-size: 5px;
 

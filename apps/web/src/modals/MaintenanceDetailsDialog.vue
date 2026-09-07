@@ -48,13 +48,13 @@ const { currencySymbol } = useUserPreferences();
         <div
           class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent"
         />
-        <span class="text-muted-foreground text-sm">Loading details...</span>
+        <span class="text-muted text-sm">Loading details...</span>
       </div>
 
       <template v-else-if="maintenance">
         <!-- Title + provider -->
         <div class="flex flex-col gap-1.5">
-          <h2 class="text-foreground text-lg font-medium">{{ maintenance.title }}</h2>
+          <h2 class="text-default text-lg font-medium">{{ maintenance.title }}</h2>
           <div
             v-if="maintenance.serviceProvider"
             class="text-toned inline-flex items-center gap-1.5 text-sm"
@@ -67,19 +67,19 @@ const { currencySymbol } = useUserPreferences();
         <!-- Metric tiles -->
         <div class="flex flex-wrap gap-2">
           <div
-            class="border-border flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5"
+            class="border-default flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5"
           >
             <span
-              class="text-muted-foreground inline-flex items-center gap-1 text-xs font-medium tracking-wide uppercase"
+              class="text-muted inline-flex items-center gap-1 text-xs font-medium tracking-wide uppercase"
             >
               <Icon name="odoDistance" size="sm" />
               Odometer
             </span>
             <span
-              class="text-foreground inline-flex items-baseline gap-1 text-base font-medium tracking-tight"
+              class="text-default inline-flex items-baseline gap-1 text-base font-medium tracking-tight"
             >
               {{ maintenance.odometerData.value?.toLocaleString() ?? "N/A" }}
-              <span class="text-muted-foreground text-xs font-medium">{{
+              <span class="text-muted text-xs font-medium">{{
                 maintenance.odometerData.unit
               }}</span>
             </span>
@@ -87,16 +87,16 @@ const { currencySymbol } = useUserPreferences();
 
           <div
             v-if="maintenance.costTotal != null"
-            class="border-border bg-card flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5"
+            class="border-default bg-elevated flex min-w-fit flex-1 shrink-0 flex-col gap-1 rounded-md border px-3 py-2.5"
           >
             <span
-              class="text-muted-foreground inline-flex items-center gap-1 text-xs font-medium tracking-wide uppercase"
+              class="text-muted inline-flex items-center gap-1 text-xs font-medium tracking-wide uppercase"
             >
               <Icon name="billing" size="sm" />
               Total cost
             </span>
             <span
-              class="text-foreground inline-flex items-baseline gap-1 text-base font-medium tracking-tight"
+              class="text-default inline-flex items-baseline gap-1 text-base font-medium tracking-tight"
             >
               {{ maintenance.costTotal.toFixed(2) }} {{ currencySymbol }}
             </span>
@@ -106,19 +106,17 @@ const { currencySymbol } = useUserPreferences();
         <!-- Parts -->
         <section v-if="maintenance.parts.length > 0" class="flex flex-col gap-2">
           <SectionHeader>Parts</SectionHeader>
-          <ul class="border-border divide-border/70 flex flex-col divide-y rounded-md border">
+          <ul class="border-default divide-border/70 flex flex-col divide-y rounded-md border">
             <li
               v-for="part in maintenance.parts"
               :key="part.groupId"
               class="flex items-center justify-between gap-3 px-3 py-2.5"
             >
               <div class="flex min-w-0 flex-col gap-0.5">
-                <span class="text-foreground truncate text-sm font-medium">
+                <span class="text-default truncate text-sm font-medium">
                   {{ part.customName ?? part.name ?? "Unknown part" }}
                 </span>
-                <span v-if="part.label" class="text-muted-foreground text-sm">{{
-                  part.label
-                }}</span>
+                <span v-if="part.label" class="text-muted text-sm">{{ part.label }}</span>
               </div>
 
               <div v-if="part.locations.length" class="ml-auto flex flex-wrap justify-end gap-1">

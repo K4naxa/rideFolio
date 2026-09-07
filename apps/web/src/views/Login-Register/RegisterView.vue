@@ -9,13 +9,15 @@ import type { FormSubmitEvent } from "@nuxt/ui";
 import FormError from "@/components/forms/FormError.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
-const refinedSchema = userRegisterSchema.safeExtend({
-  password: z.string("required").min(8, "Password must be at least 8 characters long"),
-  confirmPassword: z.string("required").min(8, "Password must be at least 8 characters long"),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords do not match",
-  path: ["confirmPassword"],
-});
+const refinedSchema = userRegisterSchema
+  .safeExtend({
+    password: z.string("required").min(8, "Password must be at least 8 characters long"),
+    confirmPassword: z.string("required").min(8, "Password must be at least 8 characters long"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 const router = useRouter();
 const toast = useToast();
@@ -85,7 +87,7 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
       <div class="w-full max-w-md space-y-6">
         <header class="flex flex-col items-center gap-2 text-center">
           <h1>Create your account</h1>
-          <p class="text-muted-foreground">Enter your details to create your account</p>
+          <p class="text-muted">Enter your details to create your account</p>
         </header>
 
         <FormError :message="authError" v-if="authError" />
@@ -152,7 +154,7 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 
     <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
-        class="text-muted-foreground [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="text-muted [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
         <RouterLink to="/terms">Terms of Service</RouterLink> and

@@ -115,7 +115,7 @@ function handleEditGroup() {
     <template #header>
       <div>
         <h1>{{ props.details?.name }}</h1>
-        <p class="text-muted-foreground text-sm">{{ props.details?.description }}</p>
+        <p class="text-muted text-sm">{{ props.details?.description }}</p>
       </div>
     </template>
   </ResponsiveDropdown>
@@ -128,7 +128,8 @@ function handleEditGroup() {
     confirmColor="error"
   >
     <p>
-      Are you sure you want to delete the following group: <strong>{{ props.details?.name }}</strong>
+      Are you sure you want to delete the following group:
+      <strong>{{ props.details?.name }}</strong>
     </p>
 
     <p class="">This action cannot be undone.</p>

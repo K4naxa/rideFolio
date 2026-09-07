@@ -48,7 +48,7 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
       veil is switched off and the container carries a plain blur itself.
     -->
     <div
-      class="fade-backdrop lg:fade-backdrop-none lg:bg-background/50 sticky top-0 z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm"
+      class="fade-backdrop lg:fade-backdrop-none lg:bg-default/50 sticky top-0 z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm"
     >
       <!-- Vehicle navigation tabs -->
       <nav>

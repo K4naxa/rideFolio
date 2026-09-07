@@ -52,7 +52,7 @@ watch(isOpen, (open) => {
       </div>
 
       <button
-        class="bg-background/80 hover:bg-background fixed top-4 right-4 z-50 flex size-9 items-center justify-center rounded-full backdrop-blur-sm transition-colors"
+        class="bg-default/80 hover:bg-default fixed top-4 right-4 z-50 flex size-9 items-center justify-center rounded-full backdrop-blur-sm transition-colors"
         aria-label="Close preview"
         @click="close"
       >

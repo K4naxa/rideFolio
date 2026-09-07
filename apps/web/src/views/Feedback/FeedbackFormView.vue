@@ -108,8 +108,8 @@ const onSubmit = handleSubmit(async (formValues) => {
           <Spinner class="text-brand size-7" />
         </div>
         <div class="text-center">
-          <p class="text-foreground text-lg font-medium">Sending your feedback</p>
-          <p class="text-muted-foreground mt-1 text-sm">This will only take a moment...</p>
+          <p class="text-default text-lg font-medium">Sending your feedback</p>
+          <p class="text-muted mt-1 text-sm">This will only take a moment...</p>
         </div>
       </div>
     </template>
@@ -121,8 +121,8 @@ const onSubmit = handleSubmit(async (formValues) => {
           <Icon name="circleCheck" class="size-8 text-green-500" />
         </div>
         <div class="text-center">
-          <p class="text-foreground text-lg font-medium">Thank you for your feedback</p>
-          <p class="text-muted-foreground mt-1 text-sm">
+          <p class="text-default text-lg font-medium">Thank you for your feedback</p>
+          <p class="text-muted mt-1 text-sm">
             We appreciate you taking the time to help us improve.
           </p>
         </div>

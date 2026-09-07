@@ -117,15 +117,16 @@ defineExpose({
     >
       <Icon name="alert" class="stroke-destructive" />
       <span>
-        <strong>Character limit reached!</strong> You've used all {{ CHARACTER_LIMIT.toLocaleString() }} characters.
+        <strong>Character limit reached!</strong> You've used all
+        {{ CHARACTER_LIMIT.toLocaleString() }} characters.
       </span>
     </div>
 
     <div
       :class="
         cn(
-          'scrollbar bg-input [&_input]: [&_input]: flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-y-auto rounded border-0 p-4 [&_input]:focus-visible:ring-0! [&_input]:focus-visible:outline-0! ' +
-            '[&_input]:text-foreground/90',
+          'scrollbar bg-elevated [&_input]: [&_input]: flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-y-auto rounded border-0 p-4 [&_input]:focus-visible:ring-0! [&_input]:focus-visible:outline-0! ' +
+            '[&_input]:text-default/90',
           characterCountIsAtLimit ? 'border-destructive rounded border' : '',
           props.class,
         )
@@ -134,8 +135,8 @@ defineExpose({
       <!-- Free slot inside the editor container ( used for title ) -->
       <slot :focus="focus" />
 
-      <editor-content :editor="editor" class="text-foreground/80 flex w-full flex-1" />
-      <span v-if="error" class="text-destructive mt-2 text-sm">{{ error }}</span>
+      <editor-content :editor="editor" class="text-default/80 flex w-full flex-1" />
+      <span v-if="error" class="text-error mt-2 text-sm">{{ error }}</span>
     </div>
   </div>
 </template>

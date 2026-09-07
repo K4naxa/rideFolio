@@ -183,7 +183,7 @@ watch(
             </DialogHeader>
 
             <!-- Invitation card -->
-            <div class="bg-card flex flex-col gap-4 rounded-lg p-4">
+            <div class="bg-elevated flex flex-col gap-4 rounded-lg p-4">
               <div class="flex flex-col gap-2">
                 <div class="flex items-start justify-between gap-3">
                   <h2 class="min-w-0 truncate">{{ notification.metadata.groupName }}</h2>
@@ -193,7 +193,7 @@ watch(
                 </div>
                 <p
                   v-if="notification.metadata.groupDescription"
-                  class="text-muted-foreground text-sm leading-relaxed"
+                  class="text-muted text-sm leading-relaxed"
                 >
                   {{ notification.metadata.groupDescription }}
                 </p>
@@ -203,15 +203,15 @@ watch(
 
               <div class="flex items-center gap-4">
                 <div class="flex items-center gap-1.5">
-                  <Icon name="users" class="text-muted-foreground size-3.5" />
-                  <span class="text-muted-foreground text-xs">
+                  <Icon name="users" class="text-muted size-3.5" />
+                  <span class="text-muted text-xs">
                     {{ notification.metadata.memberCount }}
                     {{ notification.metadata.memberCount === 1 ? "member" : "members" }}
                   </span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <Icon name="car" class="text-muted-foreground size-3.5" />
-                  <span class="text-muted-foreground text-xs">
+                  <Icon name="car" class="text-muted size-3.5" />
+                  <span class="text-muted text-xs">
                     {{ notification.metadata.vehicleCount }}
                     {{ notification.metadata.vehicleCount === 1 ? "vehicle" : "vehicles" }}
                   </span>
@@ -223,9 +223,9 @@ watch(
             <div class="flex items-center gap-2">
               <UserAvatar :name="notification.metadata.sender.name" />
 
-              <p class="text-muted-foreground text-xs">
+              <p class="text-muted text-xs">
                 Invited by
-                <span class="text-foreground font-medium">{{
+                <span class="text-default font-medium">{{
                   notification.metadata.sender.name
                 }}</span>
               </p>
@@ -250,11 +250,11 @@ watch(
                 <div
                   class="bg-success flex size-6 shrink-0 items-center justify-center rounded-full"
                 >
-                  <Icon name="check" class="text-status-fg size-3.5" />
+                  <Icon name="check" class="text-inverted size-3.5" />
                 </div>
-                <span class="text-muted-foreground text-sm">
+                <span class="text-muted text-sm">
                   Joined
-                  <span class="text-foreground font-medium">{{
+                  <span class="text-default font-medium">{{
                     notification.metadata.groupName
                   }}</span>
                 </span>
@@ -284,7 +284,7 @@ watch(
                     'listHover flex cursor-pointer items-center gap-3 rounded-lg border p-2',
                     values.vehicleIds?.includes(vehicle.id)
                       ? 'border-primary bg-primary/5'
-                      : 'border-border',
+                      : 'border-default',
                   )
                 "
               >
@@ -339,7 +339,7 @@ watch(
 
               <div class="flex flex-col gap-5 px-4 pb-2">
                 <!-- Invitation card -->
-                <div class="bg-background flex flex-col gap-4 rounded-lg border p-4">
+                <div class="bg-default flex flex-col gap-4 rounded-lg border p-4">
                   <div class="flex flex-col gap-2">
                     <div class="flex items-start justify-between gap-3">
                       <h2 class="min-w-0 truncate">{{ notification.metadata.groupName }}</h2>
@@ -351,7 +351,7 @@ watch(
                     </div>
                     <p
                       v-if="notification.metadata.groupDescription"
-                      class="text-muted-foreground text-sm leading-relaxed"
+                      class="text-muted text-sm leading-relaxed"
                     >
                       {{ notification.metadata.groupDescription }}
                     </p>
@@ -361,15 +361,15 @@ watch(
 
                   <div class="flex items-center gap-4">
                     <div class="flex items-center gap-1.5">
-                      <Icon name="users" class="text-muted-foreground size-3.5" />
-                      <span class="text-muted-foreground text-xs">
+                      <Icon name="users" class="text-muted size-3.5" />
+                      <span class="text-muted text-xs">
                         {{ notification.metadata.memberCount }}
                         {{ notification.metadata.memberCount === 1 ? "member" : "members" }}
                       </span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                      <Icon name="car" class="text-muted-foreground size-3.5" />
-                      <span class="text-muted-foreground text-xs">
+                      <Icon name="car" class="text-muted size-3.5" />
+                      <span class="text-muted text-xs">
                         {{ notification.metadata.vehicleCount }}
                         {{ notification.metadata.vehicleCount === 1 ? "vehicle" : "vehicles" }}
                       </span>
@@ -381,9 +381,9 @@ watch(
                 <div class="flex items-center gap-2">
                   <UserAvatar :name="notification.metadata.sender.name" />
 
-                  <p class="text-muted-foreground text-sm">
+                  <p class="text-muted text-sm">
                     Invited by
-                    <span class="text-foreground font-medium">{{
+                    <span class="text-default font-medium">{{
                       notification.metadata.sender.name
                     }}</span>
                   </p>
@@ -412,11 +412,11 @@ watch(
                       <div
                         class="bg-success flex size-5 shrink-0 items-center justify-center rounded-full"
                       >
-                        <Icon name="check" class="text-status-fg size-3" />
+                        <Icon name="check" class="text-inverted size-3" />
                       </div>
-                      <span class="text-muted-foreground text-xs">
+                      <span class="text-muted text-xs">
                         Joined
-                        <span class="text-foreground font-medium">{{
+                        <span class="text-default font-medium">{{
                           notification.metadata.groupName
                         }}</span>
                       </span>
@@ -452,7 +452,7 @@ watch(
                       'listHover flex cursor-pointer items-center gap-3 rounded-lg border p-2',
                       values.vehicleIds?.includes(vehicle.id)
                         ? 'border-primary bg-primary/5'
-                        : 'border-border',
+                        : 'border-default',
                     )
                   "
                 >

@@ -31,7 +31,7 @@ function choose(onClick: () => void) {
 </script>
 
 <template>
-  <UPopover v-model:open="isOpen" :content="{ side: 'right', align: 'start' }">
+  <UPopover v-model:open="isOpen">
     <UButton
       :icon="AppIcons.plus"
       label="New activity"
@@ -43,15 +43,16 @@ function choose(onClick: () => void) {
 
     <template #content>
       <div class="flex w-64 flex-col gap-2 p-2">
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-0.5">
           <UButton
             variant="ghost"
+            color="neutral"
             v-for="option in actionOptions"
             :key="option.label"
             type="button"
             :data-cy="option.cypressDataAttr"
             @click="choose(option.onClick)"
-            class="gap-3 h-10 hover:bg-sidebar-accent"
+            class="gap-3 py-2 hover:bg-muted"
           >
             <Icon :name="option.icon" class="text-toned size-4 group-hover:text-brand" />
             <span class="flex min-w-0 flex-col gap-0.5">

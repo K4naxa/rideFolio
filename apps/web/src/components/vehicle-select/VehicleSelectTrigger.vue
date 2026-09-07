@@ -21,8 +21,8 @@ const props = defineProps<{
       <VehicleItem :vehicle="props.selectedVehicle" variant="small" />
     </template>
     <template v-else>
-      <span class="text-muted-foreground py-2">{{ props.placeholder }}</span>
+      <span class="text-muted py-2">{{ props.placeholder }}</span>
     </template>
-    <Icon name="chevronDown" :class="['text-muted-foreground', props.selectedVehicle && 'mr-2']" />
+    <Icon name="chevronDown" :class="['text-muted', props.selectedVehicle && 'mr-2']" />
   </button>
 </template>

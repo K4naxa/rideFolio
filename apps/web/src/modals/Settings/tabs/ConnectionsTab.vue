@@ -132,25 +132,28 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
 <template>
   <div class="flex flex-col gap-6">
     <!-- Intro -->
-    <p class="text-muted-foreground -mt-2 max-w-lg text-sm">
-      Link a third-party account to sign in faster. You'll be able to use either method as long as the email matches
-      your rideFolio account.
+    <p class="text-muted -mt-2 max-w-lg text-sm">
+      Link a third-party account to sign in faster. You'll be able to use either method as long as
+      the email matches your rideFolio account.
     </p>
 
     <!-- Loading -->
-    <div v-if="accountsQuery.isLoading.value" class="text-muted-foreground flex items-center gap-2 py-10 text-sm">
+    <div
+      v-if="accountsQuery.isLoading.value"
+      class="text-muted flex items-center gap-2 py-10 text-sm"
+    >
       <Spinner /> Loading connections…
     </div>
 
     <!-- Error -->
     <div
       v-else-if="accountsQuery.isError.value"
-      class="border-destructive/30 bg-destructive/5 text-destructive flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm"
+      class="border-destructive/30 bg-destructive/5 text-error flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm"
     >
       <Icon name="error" class="mt-0.5 size-4 shrink-0" />
       <div>
         <p class="font-medium">We couldn't load your linked accounts.</p>
-        <p class="text-destructive/80 mt-0.5 text-xs">Please try again in a moment.</p>
+        <p class="text-error/80 mt-0.5 text-xs">Please try again in a moment.</p>
       </div>
     </div>
 
@@ -159,16 +162,21 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
       <li
         v-for="provider in providers"
         :key="provider.id"
-        class="bg-card group/row"
-        :class="expandedProvider === provider.id ? 'bg-background-light' : ''"
+        class="bg-elevated group/row"
+        :class="expandedProvider === provider.id ? 'bg-default-light' : ''"
       >
         <div class="flex items-center gap-4 px-4 py-3.5">
           <!-- Provider mark -->
           <div
-            class="bg-elevated border-border grid size-11 shrink-0 place-items-center rounded-lg border"
+            class="bg-elevated border-default grid size-11 shrink-0 place-items-center rounded-lg border"
             :class="findAccount(provider.id) ? '' : 'opacity-60 saturate-75'"
           >
-            <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" class="size-6" aria-hidden="true">
+            <svg
+              viewBox="0 0 32 32"
+              xmlns="http://www.w3.org/2000/svg"
+              class="size-6"
+              aria-hidden="true"
+            >
               <path
                 d="M23.75,16A7.7446,7.7446,0,0,1,8.7177,18.6259L4.2849,22.1721A13.244,13.244,0,0,0,29.25,16"
                 fill="#00ac47"
@@ -192,16 +200,18 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
           <!-- Identity + status -->
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <span class="text-foreground text-sm font-medium">{{ provider.label }}</span>
+              <span class="text-default text-sm font-medium">{{ provider.label }}</span>
               <UBadge variant="soft" color="success" v-if="findAccount(provider.id)">
                 <span class="relative flex size-1.5">
-                  <span class="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-60" />
+                  <span
+                    class="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-60"
+                  />
                   <span class="bg-success relative inline-flex size-1.5 rounded-full" />
                 </span>
                 Connected
               </UBadge>
             </div>
-            <p class="text-muted-foreground mt-1 truncate text-xs">
+            <p class="text-muted mt-1 truncate text-xs">
               <template v-if="findAccount(provider.id)">
                 Linked {{ formatDate(findAccount(provider.id)?.createdAt) }}
               </template>
@@ -232,7 +242,11 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
                 color="neutral"
                 @click="toggleDetails(provider.id)"
                 :aria-expanded="expandedProvider === provider.id"
-                :aria-label="expandedProvider === provider.id ? 'Hide connection details' : 'Show connection details'"
+                :aria-label="
+                  expandedProvider === provider.id
+                    ? 'Hide connection details'
+                    : 'Show connection details'
+                "
               >
                 <span class="hidden sm:inline">Details</span>
                 <Icon
@@ -241,7 +255,12 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
                   :class="expandedProvider === provider.id && 'rotate-180'"
                 />
               </UButton>
-              <UButton color="error" variant="ghost" type="button" @click="pendingUnlink = provider.id">
+              <UButton
+                color="error"
+                variant="ghost"
+                type="button"
+                @click="pendingUnlink = provider.id"
+              >
                 Disconnect
               </UButton>
             </template>
@@ -259,35 +278,39 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
         >
           <div v-if="findAccount(provider.id) && expandedProvider === provider.id" class="grid">
             <div class="overflow-hidden">
-              <div class="border-border/70 border-t px-4 pb-5">
-                <dl class="grid grid-cols-1 gap-x-8 gap-y-4 pt-4 sm:grid-cols-[max-content_minmax(0,1fr)]">
-                  <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Provider</dt>
-                  <dd class="text-foreground -mt-3 text-sm sm:mt-0">
+              <div class="border-default/70 border-t px-4 pb-5">
+                <dl
+                  class="grid grid-cols-1 gap-x-8 gap-y-4 pt-4 sm:grid-cols-[max-content_minmax(0,1fr)]"
+                >
+                  <dt class="text-muted text-xs font-medium tracking-wide uppercase">Provider</dt>
+                  <dd class="text-default -mt-3 text-sm sm:mt-0">
                     {{ findAccount(provider.id)?.providerId }}
                   </dd>
 
-                  <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Account ID</dt>
+                  <dt class="text-muted text-xs font-medium tracking-wide uppercase">Account ID</dt>
                   <dd class="-mt-3 sm:mt-0">
                     <code
-                      class="bg-muted text-foreground/90 inline-block max-w-full truncate rounded px-1.5 py-0.5 font-mono text-xs"
+                      class="bg-muted text-default/90 inline-block max-w-full truncate rounded px-1.5 py-0.5 font-mono text-xs"
                       :title="findAccount(provider.id)?.accountId"
                     >
                       {{ findAccount(provider.id)?.accountId }}
                     </code>
                   </dd>
 
-                  <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Linked on</dt>
-                  <dd class="text-foreground -mt-3 text-sm sm:mt-0">
+                  <dt class="text-muted text-xs font-medium tracking-wide uppercase">Linked on</dt>
+                  <dd class="text-default -mt-3 text-sm sm:mt-0">
                     {{ formatDate(findAccount(provider.id)?.createdAt) }}
                   </dd>
 
-                  <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase">Last refreshed</dt>
-                  <dd class="text-foreground -mt-3 text-sm sm:mt-0">
+                  <dt class="text-muted text-xs font-medium tracking-wide uppercase">
+                    Last refreshed
+                  </dt>
+                  <dd class="text-default -mt-3 text-sm sm:mt-0">
                     {{ formatDate(findAccount(provider.id)?.updatedAt) }}
                   </dd>
 
                   <template v-if="findAccount(provider.id)?.scopes?.length">
-                    <dt class="text-muted-foreground self-start text-xs font-medium tracking-wide uppercase">
+                    <dt class="text-muted self-start text-xs font-medium tracking-wide uppercase">
                       Permissions
                     </dt>
                     <dd class="-mt-3 sm:mt-0">
@@ -295,13 +318,13 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
                         <li
                           v-for="scope in findAccount(provider.id)?.scopes"
                           :key="scope"
-                          class="bg-muted text-foreground/80 rounded-full px-2 py-0.5 text-[11px]"
+                          class="bg-muted text-default/80 rounded-full px-2 py-0.5 text-[11px]"
                           :title="scope"
                         >
                           {{ scopeLabel(scope) }}
                         </li>
                       </ul>
-                      <p class="text-muted-foreground mt-2 text-xs">
+                      <p class="text-muted mt-2 text-xs">
                         These are the scopes {{ provider.label }} granted rideFolio during sign-in.
                       </p>
                     </dd>
@@ -315,8 +338,12 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
     </ul>
 
     <!-- Footnote -->
-    <p v-if="!accountsQuery.isLoading.value && !accountsQuery.isError.value" class="text-muted-foreground text-xs">
-      {{ connectedCount }} of {{ providers.length }} providers connected · More sign-in options are on the way.
+    <p
+      v-if="!accountsQuery.isLoading.value && !accountsQuery.isError.value"
+      class="text-muted text-xs"
+    >
+      {{ connectedCount }} of {{ providers.length }} providers connected · More sign-in options are
+      on the way.
     </p>
 
     <AlertDialog
@@ -327,8 +354,9 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
       @cancel="pendingUnlink = null"
       confirmText="Disconnect"
     >
-      <p class="text-foreground">
-        You won't be able to sign in with {{ pendingUnlink ? labelFor(pendingUnlink) : "" }} until you reconnect it.
+      <p class="text-default">
+        You won't be able to sign in with {{ pendingUnlink ? labelFor(pendingUnlink) : "" }} until
+        you reconnect it.
         <br />
         Make sure you have another way to access your account.
       </p>

@@ -78,7 +78,7 @@ const {
           v-if="props.vehicleId && vehicleUrl"
           @click="open = false"
           :to="vehicleUrl"
-          class="hover:text-foreground inline-flex min-w-0 flex-1 items-center gap-1.5 transition-colors"
+          class="hover:text-default inline-flex min-w-0 flex-1 items-center gap-1.5 transition-colors"
         >
           <span class="text-toned truncate font-medium">{{ vehicleName }}</span>
           <span v-if="vehicleSubtitle" class="truncate">· {{ vehicleSubtitle }}</span>
@@ -145,7 +145,7 @@ const {
         <RouterLink
           v-if="props.vehicleId && vehicleUrl"
           :to="vehicleUrl"
-          class="hover:text-foreground inline-flex min-w-0 flex-1 items-center gap-1.5 text-sm transition-colors"
+          class="hover:text-default inline-flex min-w-0 flex-1 items-center gap-1.5 text-sm transition-colors"
         >
           <span class="text-toned truncate font-medium">{{ vehicleName }}</span>
           <span v-if="vehicleSubtitle" class="truncate">· {{ vehicleSubtitle }}</span>

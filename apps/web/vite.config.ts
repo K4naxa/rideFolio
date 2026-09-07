@@ -160,7 +160,7 @@ export default defineConfig({
 
         input: {
           slots: {
-            base: " ring-0! border border-default rounded-lg",
+            base: " ring-0! border border-default bg-elevated! rounded-lg",
           },
           defaultVariants: {
             size: "xl",
@@ -319,7 +319,7 @@ export default defineConfig({
         },
         popover: {
           slots: {
-            content: "rounded-lg bg-elevated border border-default ring-0",
+            content: "rounded-lg bg-panel border border-default ring-0",
           },
         },
         tooltip: {

@@ -41,7 +41,7 @@ function pinLeavingPane(el: Element) {
 </script>
 
 <template>
-  <div class="bg-background flex min-h-svh flex-col lg:flex-row" id="authLayout">
+  <div class="bg-default flex min-h-svh flex-col lg:flex-row" id="authLayout">
     <AppSidebar />
     <ResponsiveNotification />
 

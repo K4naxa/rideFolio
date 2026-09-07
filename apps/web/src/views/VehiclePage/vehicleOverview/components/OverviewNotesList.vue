@@ -51,7 +51,7 @@ const isMobile = useIsMobile();
 
     <div class="scrollbar-macos w-full min-w-0 overflow-x-auto">
       <div v-if="isNotesLoading" class="grid flex-1 place-items-center">
-        <Spinner class="text-muted-foreground size-10" />
+        <Spinner class="text-muted size-10" />
       </div>
       <FetchError v-else-if="isNotesError" title="Failed to load notes" :refetch :isFetching />
 

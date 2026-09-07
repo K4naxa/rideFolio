@@ -247,7 +247,7 @@ defineExpose({
             <UButton
               color="neutral"
               variant="ghost"
-              class="border bg-input"
+              class="border bg-elevated"
               :icon="AppIcons.chevronDown"
               square
             />

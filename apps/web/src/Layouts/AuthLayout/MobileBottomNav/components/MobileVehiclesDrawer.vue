@@ -83,11 +83,11 @@ const isVehiclePage = computed(() =>
       <!-- Error state -->
       <div v-else-if="isError" class="flex flex-col items-center gap-3 px-6 py-10 text-center">
         <div class="bg-destructive/10 flex size-12 items-center justify-center rounded-full">
-          <Icon name="alert" class="text-destructive size-6" />
+          <Icon name="alert" class="text-error size-6" />
         </div>
         <div>
-          <p class="text-foreground font-medium">Couldn't load vehicles</p>
-          <p class="text-muted-foreground mt-1 text-sm">
+          <p class="text-default font-medium">Couldn't load vehicles</p>
+          <p class="text-muted mt-1 text-sm">
             Something went wrong. Pull down to refresh or try again later.
           </p>
         </div>
@@ -109,7 +109,7 @@ const isVehiclePage = computed(() =>
             <Icon name="plus" class="size-4" />
             Add your first vehicle
           </Button>
-          <p v-else class="text-muted-foreground text-xs">
+          <p v-else class="text-muted text-xs">
             You've reached your vehicle limit. Upgrade your plan to get started.
           </p>
         </EmptyContent>

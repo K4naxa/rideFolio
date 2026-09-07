@@ -44,13 +44,17 @@ const open = ref(false);
 const isMobile = useIsMobile();
 
 const selectedDate = ref(
-  props.modelValue ? toCalendarDate(fromDate(new Date(props.modelValue), getLocalTimeZone())) : undefined,
+  props.modelValue
+    ? toCalendarDate(fromDate(new Date(props.modelValue), getLocalTimeZone()))
+    : undefined,
 ) as Ref<DateValue | undefined>;
 
 watch(
   () => props.modelValue,
   (newVal) => {
-    selectedDate.value = newVal ? toCalendarDate(fromDate(new Date(newVal), getLocalTimeZone())) : undefined;
+    selectedDate.value = newVal
+      ? toCalendarDate(fromDate(new Date(newVal), getLocalTimeZone()))
+      : undefined;
   },
 );
 
@@ -75,14 +79,16 @@ const formattedDate = computed(() => (props.modelValue ? df.value.format(props.m
 
 <template>
   <div class="">
-    <Label v-if="label" class="group-aria-invalid:text-destructive mb-1 ml-1 font-medium">{{ label }}</Label>
+    <Label v-if="label" class="group-aria-invalid:text-error mb-1 ml-1 font-medium">{{
+      label
+    }}</Label>
 
     <Popover v-if="!isMobile" v-model:open="open" key="DateInput">
       <PopoverTrigger as-child>
         <button class="inputField items-center gap-2">
           <CalendarIcon :class="['mr-2 h-4 w-4', modelValue ? '' : 'stroke-muted-foreground']" />
           <span v-if="modelValue">{{ formattedDate }}</span>
-          <span v-else class="text-muted-foreground">{{ placeholder || "Pick a date" }}</span>
+          <span v-else class="text-muted">{{ placeholder || "Pick a date" }}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent class="w-auto p-0" key="DateInputContent">
@@ -100,7 +106,7 @@ const formattedDate = computed(() => (props.modelValue ? df.value.format(props.m
         <button class="inputField items-center gap-2">
           <CalendarIcon :class="['mr-2 h-4 w-4', modelValue ? '' : 'stroke-muted-foreground']" />
           <span v-if="modelValue">{{ formattedDate }}</span>
-          <span v-else class="text-muted-foreground">{{ placeholder || "Pick a date" }}</span>
+          <span v-else class="text-muted">{{ placeholder || "Pick a date" }}</span>
         </button>
       </DrawerTrigger>
       <DrawerContent>

@@ -78,7 +78,7 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
 
   <UContainer class="pb-6">
     <div
-      class="-mx-4 bg-elevated [--filter-bar-h:3.5rem] [--row-px:1rem] sm:-mx-6 sm:[--row-px:1.5rem] lg:mx-0 lg:rounded-xl lg:border lg:overflow-clip lg:[--filter-bar-h:3.25rem] lg:[--row-px:1rem]"
+      class="-mx-4 lg:bg-elevated [--filter-bar-h:3.5rem] [--row-px:1rem] sm:-mx-6 sm:[--row-px:1.5rem] lg:mx-0 lg:rounded-xl lg:border border-default lg:overflow-clip lg:[--filter-bar-h:3.25rem] lg:[--row-px:1rem]"
     >
       <Transition
         enter-active-class="transition-opacity duration-200 ease-out"

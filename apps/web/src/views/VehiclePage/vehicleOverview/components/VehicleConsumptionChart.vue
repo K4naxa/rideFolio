@@ -73,11 +73,11 @@ const chartFilterOptions = [
             <!--    Consumption info      -->
 
             <span class="items-baseline flex gap-2">
-              <span class="text-foreground font-medium text-3xl font-mono">
+              <span class="text-default font-medium text-3xl font-mono">
                 {{ averageConsumption?.value ?? "N/A" }}
               </span>
 
-              <span v-if="averageConsumption?.value != null" class="text-muted-foreground text-xs">
+              <span v-if="averageConsumption?.value != null" class="text-muted text-xs">
                 {{ averageConsumption.unit }}
               </span>
             </span>
@@ -103,16 +103,16 @@ const chartFilterOptions = [
         <Transition name="fade">
           <div
             v-if="isLoading || isFetching"
-            class="bg-card/30 absolute inset-0 z-10 grid place-items-center"
+            class="bg-elevated/30 absolute inset-0 z-10 grid place-items-center"
           >
-            <span class="text-muted-foreground animate-pulse"> <Spinner class="size-12" /> </span>
+            <span class="text-muted animate-pulse"> <Spinner class="size-12" /> </span>
           </div>
           <FetchError
             v-else-if="isError"
             title="Failed to load consumption data"
             :refetch="refetch"
             :isFetching="isFetching"
-            class="bg-background/80 absolute inset-0 z-10"
+            class="bg-default/80 absolute inset-0 z-10"
           />
           <Empty
             v-else-if="chartData && chartData.length < 1"
@@ -120,7 +120,7 @@ const chartFilterOptions = [
           >
             <EmptyContent>
               <EmptyTitle>Not enough data</EmptyTitle>
-              <p class="text-muted-foreground m-auto text-center">
+              <p class="text-muted m-auto text-center">
                 Not enough data to display consumption chart.
               </p>
             </EmptyContent>

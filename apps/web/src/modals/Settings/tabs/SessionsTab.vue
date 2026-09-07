@@ -27,7 +27,9 @@ async function refreshSessions() {
     isRefreshing.value = true;
     const result = await authClient.listSessions();
     const curSession = authClient.useSession();
-    otherSessions.value = result.data?.filter((session) => session.token !== curSession.value?.data?.session.token);
+    otherSessions.value = result.data?.filter(
+      (session) => session.token !== curSession.value?.data?.session.token,
+    );
     currentSession.value = curSession.value?.data?.session || null;
   } catch {
     toast.add({
@@ -72,7 +74,7 @@ function handleSessionRevoke(sessionToken: string) {
     <section>
       <header class="mb-5">
         <h3>Current session</h3>
-        <p class="text-muted-foreground mt-0.5 text-sm">The device you're using right now</p>
+        <p class="text-muted mt-0.5 text-sm">The device you're using right now</p>
       </header>
 
       <SessionItem v-if="currentSession" :session="currentSession" :isCurrent="true" />
@@ -81,7 +83,7 @@ function handleSessionRevoke(sessionToken: string) {
     <section v-if="otherSessions && otherSessions.length > 0">
       <header class="mb-5">
         <h3>Other sessions</h3>
-        <p class="text-muted-foreground mt-0.5 text-sm">Other devices logged in to your account</p>
+        <p class="text-muted mt-0.5 text-sm">Other devices logged in to your account</p>
       </header>
 
       <TransitionGroup

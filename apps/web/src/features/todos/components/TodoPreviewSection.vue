@@ -52,7 +52,7 @@ const { visibleTodos, loadMore, canLoadMore, openTodos } = useTodoPreviewPaginat
     <!--    </header>-->
 
     <div v-if="isLoading" class="grid min-h-0 flex-1 place-items-center">
-      <Spinner class="text-muted-foreground size-8" />
+      <Spinner class="text-muted size-8" />
     </div>
     <FetchError
       v-else-if="isError"

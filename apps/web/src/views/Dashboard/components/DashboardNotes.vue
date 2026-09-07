@@ -40,7 +40,7 @@ const isMobile = useIsMobile();
     </header>
 
     <div v-if="isLoading" class="grid flex-1 place-items-center">
-      <Spinner class="text-muted-foreground size-10" />
+      <Spinner class="text-muted size-10" />
     </div>
     <FetchError v-else-if="isError" title="Failed to load notes" :refetch :isFetching />
 

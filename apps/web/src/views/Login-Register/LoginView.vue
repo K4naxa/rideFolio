@@ -73,7 +73,7 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
       <div class="w-full max-w-md space-y-6">
         <header class="flex flex-col items-center gap-2 text-center">
           <h1 class="text-2xl"><AppLogo /> Sign in</h1>
-          <p class="text-muted-foreground">Enter your credentials to sign in</p>
+          <p class="text-muted">Enter your credentials to sign in</p>
         </header>
         <FormError :message="authError" v-if="authError" />
 
@@ -132,7 +132,7 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
           data-testid="google-login"
         />
 
-        <p class="text-muted-foreground text-center text-sm">
+        <p class="text-muted text-center text-sm">
           New to Ridefolio?
           <UButton variant="link" to="/register" label="Create an account" />
         </p>
@@ -141,7 +141,7 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
 
     <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
-        class="text-muted-foreground [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="text-muted [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
         <RouterLink to="/terms">Terms of Service</RouterLink> and

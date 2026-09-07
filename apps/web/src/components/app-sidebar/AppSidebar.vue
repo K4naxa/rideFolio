@@ -66,7 +66,7 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
 </script>
 
 <template>
-  <USidebar v-if="!isMobile">
+  <USidebar v-if="!isMobile" class="bg-elevated">
     <template #default>
       <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-2.5">
@@ -115,7 +115,7 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
         >
           <a
             :href="href"
-            :class="cn(ROW_BASE, 'gap-2.5 p-2', isActive ? 'bg-elevated' : 'hover:bg-elevated/60')"
+            :class="cn(ROW_BASE, 'gap-2.5 p-2', isActive ? 'bg-accented' : 'hover:bg-muted')"
             @click="navigate"
           >
             <VehicleAvatar

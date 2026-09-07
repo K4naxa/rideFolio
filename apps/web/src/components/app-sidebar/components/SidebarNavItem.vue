@@ -37,8 +37,8 @@ const emit = defineEmits<{ select: [] }>();
 
 const BASE =
   "flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-75 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50";
-const ACTIVE = "bg-elevated text-highlighted";
-const IDLE = "text-muted hover:bg-elevated/60 hover:text-default";
+const ACTIVE = "bg-accented text-highlighted";
+const IDLE = "text-muted hover:bg-muted hover:text-default";
 </script>
 
 <template>

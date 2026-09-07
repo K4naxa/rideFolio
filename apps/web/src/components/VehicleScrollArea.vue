@@ -56,7 +56,7 @@ const { canCreateVehicle } = useEntitlements();
       :key="vehicle.id"
       :class="
         cn(
-          'group border-default focus-visible:ring-ring/50 relative flex  shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border transition-shadow duration-200 outline-none hover:shadow-md focus-visible:ring-[3px] aspect-video',
+          'group border-default focus-visible:ring-primary/50 relative flex  shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border transition-shadow duration-200 outline-none hover:shadow-md focus-visible:ring-[3px] aspect-video',
           props.size === 'sm' && 'w-40',
           props.size === 'md' && 'w-56',
           props.size === 'lg' && 'w-64 sm:w-75',
@@ -108,7 +108,7 @@ const { canCreateVehicle } = useEntitlements();
       :disabled="!canCreateVehicle"
       :class="
         cn(
-          'border-default text-dimmed disabled:cursor-not-allowed hover:border-accented hover:text-default focus-visible:ring-ring/50 flex aspect-3/2 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed transition-colors outline-none focus-visible:ring-[3px]',
+          'border-default text-dimmed disabled:cursor-not-allowed hover:border-accented hover:text-default focus-visible:ring-primary/50 flex aspect-3/2 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed transition-colors outline-none focus-visible:ring-[3px]',
           props.size === 'sm' && 'w-24',
           props.size === 'md' && 'w-32',
           props.size === 'lg' && 'w-36',

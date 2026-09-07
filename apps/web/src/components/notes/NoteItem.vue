@@ -40,13 +40,13 @@ const selectNote = (note: Note) => {
     <!--      Content-->
     <span
       v-if="props.note.content"
-      class="text-muted-foreground line-clamp-5 overflow-hidden text-start text-sm break-all"
+      class="text-muted line-clamp-5 overflow-hidden text-start text-sm break-all"
     >
       {{ getTextSnippet(String(note.content), 500) }}
     </span>
 
     <!--      footer-->
-    <span class="text-muted-foreground mt-3 ml-auto text-xs"
+    <span class="text-muted mt-3 ml-auto text-xs"
       >Last edited: {{ formatDate(note.updatedAt) }}</span
     >
   </AppCard>

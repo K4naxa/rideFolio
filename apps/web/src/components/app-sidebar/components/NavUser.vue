@@ -38,7 +38,7 @@ const isOpen = ref(false);
 
         <div class="grid flex-1 text-left text-sm leading-tight">
           <span class="truncate font-medium">{{ user?.name }}</span>
-          <span class="text-muted-foreground truncate text-xs">
+          <span class="text-muted truncate text-xs">
             {{ user?.subscriptionPlan.name }}
           </span>
         </div>
@@ -50,8 +50,8 @@ const isOpen = ref(false);
           <UserAvatar class="size-9" :name="user?.name" :image="user?.image" />
 
           <div class="grid flex-1 text-left text-sm leading-tight">
-            <span class="text-foreground truncate font-medium">{{ user?.name }}</span>
-            <span class="text-muted-foreground truncate text-xs"> {{ user?.email }} </span>
+            <span class="text-default truncate font-medium">{{ user?.name }}</span>
+            <span class="text-muted truncate text-xs"> {{ user?.email }} </span>
           </div>
         </div>
       </DropdownMenuLabel>

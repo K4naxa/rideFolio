@@ -2,12 +2,24 @@
 import { useModalStore } from "@/stores/modal.ts";
 import { computed, ref, watch } from "vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import { cn } from "@/lib/utils.ts";
 import RedeemCodeTab from "@/modals/my-plan/tabs/RedeemCodeTab.vue";
 import AnimatedSize from "@/components/ui/AnimatedSize.vue";
-import { Dialog, DialogDescription, DialogHeader, DialogScrollContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogDescription,
+  DialogHeader,
+  DialogScrollContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const isMobile = useIsMobile();
 
@@ -79,17 +91,17 @@ watch(
               :key="tab?.id"
               @click="activeTab = tab"
               :disabled="tab.disabled"
-              class="hover:bg-sidebar-accent active:bg-muted flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors disabled:opacity-50"
+              class="hover:bg-elevated active:bg-muted flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors disabled:opacity-50"
               :class="cn()"
             >
               <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
                 <Icon :name="tab.icon" class="text-brand size-4.5" />
               </div>
               <div class="min-w-0 flex-1">
-                <p class="text-foreground text-sm font-medium">{{ tab.label }}</p>
-                <p class="text-muted-foreground text-xs">{{ tab.description }}</p>
+                <p class="text-default text-sm font-medium">{{ tab.label }}</p>
+                <p class="text-muted text-xs">{{ tab.description }}</p>
               </div>
-              <Icon name="chevronRight" class="text-muted-foreground/60 size-4 shrink-0" />
+              <Icon name="chevronRight" class="text-muted/60 size-4 shrink-0" />
             </button>
           </section>
 
@@ -115,7 +127,10 @@ watch(
   </Drawer>
 
   <Dialog v-else :open="isOpen" @update:open="handleOpenChange">
-    <DialogScrollContent class="w-full max-w-5xl gap-0 overflow-hidden md:h-[min(48rem,85vh)]" noPadding>
+    <DialogScrollContent
+      class="w-full max-w-5xl gap-0 overflow-hidden md:h-[min(48rem,85vh)]"
+      noPadding
+    >
       <div class="flex h-full flex-1">
         <!--      Sidebar -->
         <div class="flex w-60 shrink-0 flex-col border-r px-3 py-3">
@@ -132,7 +147,7 @@ watch(
                   'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm',
                   activeTab?.id === tab.id
                     ? 'sidebar-active-item font-medium'
-                    : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
+                    : 'text-muted hover:bg-elevated hover:text-default',
                 )
               "
             >

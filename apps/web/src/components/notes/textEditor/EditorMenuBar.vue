@@ -53,9 +53,12 @@ const editorState = computed(() => {
     isBulletList: props.editor.isActive("bulletList"),
     isOrderedList: props.editor.isActive("orderedList"),
     textAlign:
-      (["left", "center", "right", "justify"] as const).find((align) => props.editor?.isActive({ textAlign: align })) ||
-      "left",
-    headingLevel: ([1, 2, 3] as const).find((level) => props.editor?.isActive("heading", { level })),
+      (["left", "center", "right", "justify"] as const).find((align) =>
+        props.editor?.isActive({ textAlign: align }),
+      ) || "left",
+    headingLevel: ([1, 2, 3] as const).find((level) =>
+      props.editor?.isActive("heading", { level }),
+    ),
     paragraph: props.editor.isActive("paragraph"),
   };
 });
@@ -123,7 +126,8 @@ const menuOptions = computed<MenuOptions[]>(() => {
       icon: Highlighter,
       level: 0,
       label: "Highlight",
-      onClick: () => props.editor?.chain().focus().toggleHighlight({ color: "var(--color-primary)" }).run(),
+      onClick: () =>
+        props.editor?.chain().focus().toggleHighlight({ color: "var(--color-primary)" }).run(),
       isActive: editorState.value.isHighlight,
     },
     {
@@ -175,7 +179,9 @@ const menuOptions = computed<MenuOptions[]>(() => {
   <ScrollableNav class="mb-2">
     <div
       v-if="props.editor"
-      :class="cn('bg-background flex w-full min-w-fit items-center gap-1.5 rounded border p-1', props.class)"
+      :class="
+        cn('bg-default flex w-full min-w-fit items-center gap-1.5 rounded border p-1', props.class)
+      "
     >
       <Toggle
         v-for="option in menuOptions"

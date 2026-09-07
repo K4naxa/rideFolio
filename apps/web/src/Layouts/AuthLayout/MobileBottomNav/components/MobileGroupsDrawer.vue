@@ -63,10 +63,10 @@ const groupsDescription = computed(() =>
       <!-- Error -->
       <div v-else-if="isError" class="flex flex-col items-center gap-3 px-6 py-10 text-center">
         <div class="bg-destructive/10 flex size-12 items-center justify-center rounded-full">
-          <Icon name="alert" class="text-destructive size-6" />
+          <Icon name="alert" class="text-error size-6" />
         </div>
-        <p class="text-foreground font-medium">Couldn't load groups</p>
-        <p class="text-muted-foreground text-sm">Pull down to refresh or try again later.</p>
+        <p class="text-default font-medium">Couldn't load groups</p>
+        <p class="text-muted text-sm">Pull down to refresh or try again later.</p>
       </div>
 
       <!-- Empty -->

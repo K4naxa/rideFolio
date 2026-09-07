@@ -142,26 +142,42 @@ const onSubmit = handleSubmit(async (values) => {
       <!-- Group info -->
       <div class="flex flex-col gap-4">
         <!-- name / type -->
-        <FormInput name="name" type="text" label="Name" placeholder="Family Group" maxlength="50" required />
+        <FormInput
+          name="name"
+          type="text"
+          label="Name"
+          placeholder="Family Group"
+          maxlength="50"
+          required
+        />
 
         <!-- description -->
-        <Textarea name="description" placeholder="Describe your group" :maxlength="200" label="Description" />
+        <Textarea
+          name="description"
+          placeholder="Describe your group"
+          :maxlength="200"
+          label="Description"
+        />
       </div>
 
       <!-- Member permissions -->
       <div class="overflow-hidden">
-        <Label class="text-muted-foreground mb-1">Member Permissions</Label>
+        <Label class="text-muted mb-1">Member Permissions</Label>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field v-slot="{ value, handleChange }" name="membersCanAddVehicles">
-            <label class="flex items-center gap-4 rounded border p-3" data-cy="membersCanAddVehicles-checkbox">
+            <label
+              class="flex items-center gap-4 rounded border p-3"
+              data-cy="membersCanAddVehicles-checkbox"
+            >
               <Checkbox :model-value="value" @update:model-value="handleChange" />
               <div>
                 <h4>Allow members to add vehicles</h4>
-                <p class="text-muted-foreground text-sm">
-                  Members can add their own vehicles to the group. Only group admins can remove vehicles
+                <p class="text-muted text-sm">
+                  Members can add their own vehicles to the group. Only group admins can remove
+                  vehicles
                 </p>
               </div>
-              <ErrorMessage name="membersCanAddVehicles" class="text-destructive mt-1 ml-2 text-sm" />
+              <ErrorMessage name="membersCanAddVehicles" class="text-error mt-1 ml-2 text-sm" />
             </label>
           </Field>
         </div>
@@ -170,23 +186,27 @@ const onSubmit = handleSubmit(async (values) => {
       <!-- Vehicles -->
       <div>
         <header class="mb-1 px-0">
-          <Label v-if="!isEditing" class="text-muted-foreground">Add vehicles</Label>
-          <Label v-else class="text-muted-foreground">Manage vehicles</Label>
+          <Label v-if="!isEditing" class="text-muted">Add vehicles</Label>
+          <Label v-else class="text-muted">Manage vehicles</Label>
         </header>
 
         <div class="">
           <Empty v-if="ownedVehicles.length < 1 && !isEditing" class="h-24">
             <EmptyTitle>No vehicles available</EmptyTitle>
             <EmptyDescription>
-              You don't have any vehicles to add to this group. Create a vehicle first to add it to the group.
+              You don't have any vehicles to add to this group. Create a vehicle first to add it to
+              the group.
             </EmptyDescription>
           </Empty>
 
           <Field v-else v-slot="{ value, handleChange }" name="vehicleIds" class="">
-            <ErrorMessage name="vehicleIds" class="text-destructive mt-1 ml-2 text-sm" />
+            <ErrorMessage name="vehicleIds" class="text-error mt-1 ml-2 text-sm" />
 
             <!-- Add own vehicles if creating -->
-            <ul v-if="!isEditing" class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3">
+            <ul
+              v-if="!isEditing"
+              class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3"
+            >
               <li
                 v-for="vehicle in ownedVehicles"
                 :key="vehicle.id"
@@ -200,12 +220,16 @@ const onSubmit = handleSubmit(async (values) => {
                 :class="
                   cn(
                     'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
-                    value?.includes(vehicle.id) ? 'border-primary!' : 'border-border',
+                    value?.includes(vehicle.id) ? 'border-primary!' : 'border-default',
                   )
                 "
               >
                 <VehicleItem :vehicle="vehicle" variant="small" />
-                <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(vehicle.id)" />
+                <Icon
+                  name="check"
+                  class="text-brand mr-2 ml-auto"
+                  v-show="value?.includes(vehicle.id)"
+                />
               </li>
             </ul>
 
@@ -224,12 +248,16 @@ const onSubmit = handleSubmit(async (values) => {
                 :class="
                   cn(
                     'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
-                    value?.includes(vehicle.id) ? 'border-primary!' : 'border-border',
+                    value?.includes(vehicle.id) ? 'border-primary!' : 'border-default',
                   )
                 "
               >
                 <VehicleItem :vehicle="vehicle" variant="small" />
-                <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(vehicle.id)" />
+                <Icon
+                  name="check"
+                  class="text-brand mr-2 ml-auto"
+                  v-show="value?.includes(vehicle.id)"
+                />
               </li>
             </ul>
           </Field>

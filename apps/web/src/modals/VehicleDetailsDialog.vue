@@ -82,7 +82,7 @@ const lifeTimeConsumption = computed(() => {
     <!-- Loading state -->
     <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
       <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-      <span class="text-muted-foreground text-sm">Loading details...</span>
+      <span class="text-muted text-sm">Loading details...</span>
     </div>
 
     <div class="space-y-6" v-else-if="details">
@@ -98,26 +98,24 @@ const lifeTimeConsumption = computed(() => {
           <div class="flex flex-wrap items-center gap-1.5">
             <Badge
               v-if="vehicle?.make"
-              class="bg-muted text-foreground rounded-md text-xs font-normal"
+              class="bg-muted text-default rounded-md text-xs font-normal"
             >
               {{ vehicle.make }}
             </Badge>
             <Badge
               v-if="vehicle?.model"
-              class="bg-muted text-foreground rounded-md text-xs font-normal"
+              class="bg-muted text-default rounded-md text-xs font-normal"
             >
               {{ vehicle.model }}
             </Badge>
             <Badge
               v-if="vehicle?.year"
-              class="bg-muted text-foreground rounded-md text-xs font-normal"
+              class="bg-muted text-default rounded-md text-xs font-normal"
             >
               {{ vehicle.year }}
             </Badge>
           </div>
-          <span class="text-muted-foreground text-xs">
-            Owned by {{ details.vehicle.owner.name }}
-          </span>
+          <span class="text-muted text-xs"> Owned by {{ details.vehicle.owner.name }} </span>
         </div>
       </div>
 

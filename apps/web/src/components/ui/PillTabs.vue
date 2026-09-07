@@ -117,7 +117,7 @@ onBeforeUnmount(() => observer?.disconnect());
       :disabled="item.disabled"
       class="focus-visible:ring-primary/50 relative z-1 inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-75"
       :class="[
-        index === activeIndex ? 'text-primary-foreground' : 'text-muted hover:text-default',
+        index === activeIndex ? 'text-inverted' : 'text-muted hover:text-default',
         grow ? 'flex-1' : 'flex-initial',
       ]"
       @click="select(item)"

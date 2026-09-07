@@ -26,8 +26,7 @@ const { mutateAsync: addVehiclesToGroup } = useGroupAddVehicles();
 
 const filteredVehicles = computed(() =>
   ownedVehicles.value.filter(
-    (candidate) =>
-      !props.group.vehicles.some(({ vehicle }) => vehicle.id === candidate.id),
+    (candidate) => !props.group.vehicles.some(({ vehicle }) => vehicle.id === candidate.id),
   ),
 );
 
@@ -68,7 +67,13 @@ function handleClose(value: boolean | undefined) {
     description="Add vehicles to your group"
   >
     <template #default>
-      <FormInput type="text" name="groupId" :initial-value="props.group.id" hidden autocomplete="off" />
+      <FormInput
+        type="text"
+        name="groupId"
+        :initial-value="props.group.id"
+        hidden
+        autocomplete="off"
+      />
 
       <div class="grid min-h-36">
         <div v-if="filteredVehicles.length < 1" class="place-self-center">
@@ -76,7 +81,7 @@ function handleClose(value: boolean | undefined) {
         </div>
 
         <Field v-else v-slot="{ value, handleChange }" name="vehicleIds" class="">
-          <ErrorMessage name="vehicleIds" class="text-destructive mt-1 ml-2 text-sm" />
+          <ErrorMessage name="vehicleIds" class="text-error mt-1 ml-2 text-sm" />
           <ul class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3">
             <li
               v-for="vehicle in filteredVehicles"
@@ -91,12 +96,16 @@ function handleClose(value: boolean | undefined) {
               :class="
                 cn(
                   'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
-                  value?.includes(vehicle.id) ? 'border-primary!' : 'border-border',
+                  value?.includes(vehicle.id) ? 'border-primary!' : 'border-default',
                 )
               "
             >
               <VehicleItem :vehicle="vehicle" variant="small" />
-              <Icon name="check" class="text-brand mr-2 ml-auto" v-show="value?.includes(vehicle.id)" />
+              <Icon
+                name="check"
+                class="text-brand mr-2 ml-auto"
+                v-show="value?.includes(vehicle.id)"
+              />
             </li>
           </ul>
         </Field>
@@ -104,7 +113,12 @@ function handleClose(value: boolean | undefined) {
     </template>
     <template #footer>
       <Button variant="outline" type="button" @click="emit('update:open', false)"> Cancel </Button>
-      <Button v-if="filteredVehicles.length > 0" type="button" @click="submit()" :disabled="isSubmitting">
+      <Button
+        v-if="filteredVehicles.length > 0"
+        type="button"
+        @click="submit()"
+        :disabled="isSubmitting"
+      >
         <span v-if="isSubmitting" class="flex items-center gap-2"> <Spinner /> Adding... </span>
         <span v-else>Add Vehicles</span>
       </Button>

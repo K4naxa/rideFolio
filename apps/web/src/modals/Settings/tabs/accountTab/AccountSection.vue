@@ -61,15 +61,22 @@ async function onUsernameSubmit(event: FormSubmitEvent<UserNameInput>) {
     <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Username</Label>
-        <span class="text-muted-foreground text-sm">{{ user?.name }}</span>
+        <span class="text-muted text-sm">{{ user?.name }}</span>
       </div>
-      <UButton color="neutral" variant="outline" @click="showUsernameChangeDialog = true" label="Change" />
+      <UButton
+        color="neutral"
+        variant="outline"
+        @click="showUsernameChangeDialog = true"
+        label="Change"
+      />
     </div>
 
     <!-- Username dialog -->
     <ResponsiveFormDialog
       :open="showUsernameChangeDialog"
-      @update:open="(val) => (val ? (showUsernameChangeDialog = val) : (showUsernameChangeDialog = false))"
+      @update:open="
+        (val) => (val ? (showUsernameChangeDialog = val) : (showUsernameChangeDialog = false))
+      "
       title="Change Username"
       description="Update your account username."
     >
@@ -81,7 +88,12 @@ async function onUsernameSubmit(event: FormSubmitEvent<UserNameInput>) {
         class="flex flex-col gap-4"
       >
         <UFormField name="name" label="Username" required>
-          <UInput v-model="usernameState.name" type="text" :placeholder="user?.name" class="w-full" />
+          <UInput
+            v-model="usernameState.name"
+            type="text"
+            :placeholder="user?.name"
+            class="w-full"
+          />
         </UFormField>
       </UForm>
 

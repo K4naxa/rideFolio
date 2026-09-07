@@ -29,10 +29,10 @@ function openCreateVehicle() {
   <section v-else-if="user" class="flex flex-1 flex-col gap-4">
     <header>
       <h3>Vehicle slots</h3>
-      <p v-if="entitlements.maxVehicles > 0" class="text-muted-foreground mt-0.5 text-sm">
+      <p v-if="entitlements.maxVehicles > 0" class="text-muted mt-0.5 text-sm">
         {{ entitlements.maxVehicles - entitlements.usedVehicles }} slots left in your plan
       </p>
-      <p v-else class="text-muted-foreground mt-0.5 text-sm">You have unlimited vehicle slots in your plan</p>
+      <p v-else class="text-muted mt-0.5 text-sm">You have unlimited vehicle slots in your plan</p>
     </header>
 
     <!-- Unlimited Vehicles -->

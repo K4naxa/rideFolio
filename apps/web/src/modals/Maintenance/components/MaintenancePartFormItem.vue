@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import type { MaintenanceCategoryWithParts, MaintenancePartInput, PartLocation } from "@repo/validation";
+import type {
+  MaintenanceCategoryWithParts,
+  MaintenancePartInput,
+  PartLocation,
+} from "@repo/validation";
 import { Badge } from "@/components/ui/badge";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -16,7 +20,8 @@ const emit = defineEmits<{
 
 function getPossibleLocations(part: MaintenancePartInput): PartLocation[] {
   return (
-    props.partCategories?.flatMap((category) => category.parts).find((p) => p.id === part.partId)?.validLocations || []
+    props.partCategories?.flatMap((category) => category.parts).find((p) => p.id === part.partId)
+      ?.validLocations || []
   );
 }
 
@@ -26,10 +31,10 @@ function isLocationSelected(location: PartLocation, part: MaintenancePartInput):
 </script>
 
 <template>
-  <div class="bg-card mr-1 rounded border p-2.5">
+  <div class="bg-elevated mr-1 rounded border p-2.5">
     <div class="flex w-full items-center gap-3">
       <h3 class="truncate">{{ part.partName }}</h3>
-      <Badge variant="outline" class="bg-muted text-muted-foreground border-none text-sm">
+      <Badge variant="outline" class="bg-muted text-muted border-none text-sm">
         {{ part.categoryName }}
       </Badge>
 
@@ -55,7 +60,7 @@ function isLocationSelected(location: PartLocation, part: MaintenancePartInput):
       />
     </div>
     <div class="mt-4 flex flex-col" v-if="getPossibleLocations(part).length > 0">
-      <span class="text-muted-foreground text-sm"> Select locations:</span>
+      <span class="text-muted text-sm"> Select locations:</span>
       <div class="mt-2 flex justify-between gap-2">
         <UButton
           v-for="loc in getPossibleLocations(part)"

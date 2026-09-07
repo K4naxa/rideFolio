@@ -61,9 +61,9 @@ const dismissGuard = useExtensionSafeDismiss();
   <!--
     MOBILE — a full-screen page
   -->
-  <div v-if="isMobile && open" class="bg-background flex min-h-svh flex-1 flex-col">
+  <div v-if="isMobile && open" class="bg-default flex min-h-svh flex-1 flex-col">
     <header
-      class="border-default bg-background sticky top-0 z-20 flex items-center gap-2.5 border-b px-5 pt-2.5 pb-3.5"
+      class="border-default bg-default sticky top-0 z-20 flex items-center gap-2.5 border-b px-5 pt-2.5 pb-3.5"
     >
       <!-- Back, not close: a page is left, not dismissed. -->
       <UButton

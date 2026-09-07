@@ -37,7 +37,9 @@ function withAlpha(color: string, alpha: number): string {
 
 // Chart options
 const chartOptions = computed((): EChartsOption => {
-  const filtered = (props.chartData ?? []).filter((item) => typeof item.consumption?.value === "number");
+  const filtered = (props.chartData ?? []).filter(
+    (item) => typeof item.consumption?.value === "number",
+  );
 
   const xAxisData = filtered.map((item) => {
     const date = new Date(item.date);
@@ -186,9 +188,9 @@ onClickOutside(chartEl, () => {
   <div class="h-full w-full">
     <VChart :option="chartOptions" autoresize ref="chart">
       <template #tooltip="params: any">
-        <div class="bg-background/90 text-foreground rounded p-2 text-sm shadow-lg">
+        <div class="bg-default/90 text-default rounded p-2 text-sm shadow-lg">
           <div v-for="({ data }, i) in params" :key="i" class="flex flex-col gap-2">
-            <Label class="text-muted-foreground">
+            <Label class="text-muted">
               {{
                 new Date(data.itemData?.date).toLocaleDateString(undefined, {
                   year: "numeric",
@@ -199,7 +201,7 @@ onClickOutside(chartEl, () => {
             </Label>
             <p>
               <span class="text-base font-medium">{{ data.itemData?.consumption?.value }} </span>
-              <span class="text-muted-foreground ml-1 text-sm">{{ data.itemData?.consumption?.unit }}</span>
+              <span class="text-muted ml-1 text-sm">{{ data.itemData?.consumption?.unit }}</span>
             </p>
           </div>
         </div>

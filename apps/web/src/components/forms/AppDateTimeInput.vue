@@ -136,7 +136,7 @@ useSwipe(swipeAreaEl, {
       :trailing-icon="AppIcons.chevronDown"
       :label="formattedDate ?? props.placeholder"
       :size="props.size"
-      class="font-normal [&_svg]:size-5 border bg-input"
+      class="font-normal [&_svg]:size-5 border bg-elevated"
     >
       <template #trailing>
         <UIcon :name="AppIcons.chevronDown" class="text-muted ml-auto size-5" />
@@ -168,7 +168,7 @@ useSwipe(swipeAreaEl, {
       :trailing-icon="AppIcons.chevronDown"
       :label="formattedDate ?? props.placeholder"
       :size="props.size"
-      class="font-normal [&_svg]:size-5 border bg-input"
+      class="font-normal [&_svg]:size-5 border bg-elevated"
     >
       <template #trailing>
         <UIcon :name="AppIcons.chevronDown" class="text-muted ml-auto size-6" />

@@ -14,7 +14,7 @@ const isOpen = ref(false);
       aria-label="Create new"
       class="bg-primary mx-auto flex size-12 items-center justify-center rounded-full shadow-lg transition-transform duration-100 active:scale-95"
     >
-      <Icon name="plus" class="text-primary-foreground size-6" />
+      <Icon name="plus" class="text-inverted size-6" />
     </button>
 
     <template #body>
@@ -23,7 +23,7 @@ const isOpen = ref(false);
           v-for="option in actionOptions"
           :key="option.label"
           :data-cy="option.cypressDataAttr"
-          class="flex items-center gap-4 py-3 px-2.5 rounded-lg active:bg-accent w-full"
+          class="flex items-center gap-4 py-3 px-2.5 rounded-lg active:bg-accented w-full"
           @click="
             option.onClick();
             isOpen = false;

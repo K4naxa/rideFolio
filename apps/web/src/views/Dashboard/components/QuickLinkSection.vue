@@ -82,7 +82,7 @@ const { style } = useScrollShadow(wrapperEl);
             :key="link.url"
             :href="link.url"
             target="_blank"
-            class="hover:bg-popover-hover! group flex items-center justify-between gap-2.5 rounded p-1"
+            class="hover:bg-elevated-hover! group flex items-center justify-between gap-2.5 rounded p-1"
           >
             <div class="flex items-center gap-2 text-base font-medium">
               <img
@@ -93,9 +93,7 @@ const { style } = useScrollShadow(wrapperEl);
               />
               <span class="flex items-center gap-4 text-start">
                 <span> {{ link.name }}</span>
-                <span
-                  class="text-muted-foreground text-xs font-normal group-hover:opacity-100 md:opacity-0"
-                >
+                <span class="text-muted text-xs font-normal group-hover:opacity-100 md:opacity-0">
                   {{ link.description }}
                 </span>
               </span>
@@ -103,20 +101,20 @@ const { style } = useScrollShadow(wrapperEl);
 
             <button
               size="icon-sm"
-              class="text-muted-foreground hover:text-destructive group-hover:flex hover:cursor-pointer md:hidden"
+              class="text-muted hover:text-error group-hover:flex hover:cursor-pointer md:hidden"
               @click.prevent="handleDeleteQuicklink(link.id)"
             >
               <Icon name="trash" class="size-4" />
             </button>
             <ExternalLinkIcon
               v-if="!isEditing"
-              class="text-muted-foreground/70 hidden size-4 shrink-0 group-hover:hidden md:inline"
+              class="text-muted/70 hidden size-4 shrink-0 group-hover:hidden md:inline"
             />
           </a>
 
           <div
             v-if="!isEditing"
-            class="text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 transition-colors duration-100"
+            class="text-muted hover:text-default flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 transition-colors duration-100"
             @click="handleNewQuickLink"
           >
             <Icon name="plus" class="size-4" />

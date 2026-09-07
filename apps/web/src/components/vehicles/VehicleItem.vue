@@ -29,7 +29,7 @@ defineEmits<{
       <h3 :class="cn('truncate text-start text-base leading-tight font-medium')">
         {{ props.vehicle?.name }}
       </h3>
-      <div :class="cn('text-muted-foreground flex text-xs')">
+      <div :class="cn('text-muted flex text-xs')">
         <AppMonoLabel v-if="props.vehicle?.make" class="truncate">
           {{ props.vehicle?.make }}
 

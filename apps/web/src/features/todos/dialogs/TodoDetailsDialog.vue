@@ -20,7 +20,9 @@ function handleOpenChange(value: boolean | undefined) {
 const { mutateAsync: toggleTodo } = useTodoToggle();
 const { data: todo, isLoading } = useTodoById(todoId);
 
-const referenceDate = computed(() => todo.value?.completedData?.date ?? todo.value?.createdData?.date ?? undefined);
+const referenceDate = computed(
+  () => todo.value?.completedData?.date ?? todo.value?.createdData?.date ?? undefined,
+);
 
 const dueDateFormatted = computed(() => {
   if (!todo.value?.dueDate?.date) return null;
@@ -35,7 +37,9 @@ const dueOdometerText = computed(() => {
   const d = todo.value?.dueOdometer;
   if (!d) return null;
   if (todo.value?.isCompleted) return `${d.value?.toLocaleString() ?? "N/A"} ${d.unit}`;
-  return d.overdue ? `${Math.abs(Number(d.remaining))} ${d.unit} ago` : `in ${d.remaining} ${d.unit}`;
+  return d.overdue
+    ? `${Math.abs(Number(d.remaining))} ${d.unit} ago`
+    : `in ${d.remaining} ${d.unit}`;
 });
 
 function handleEdit() {
@@ -71,20 +75,29 @@ function handleCompletedToggle(bool: boolean) {
     :vehicleId="todo?.vehicleId"
   >
     <template #actions>
-      <UButton variant="ghost" color="neutral" :icon="AppIcons.edit" class="text-muted" square @click="handleEdit" />
+      <UButton
+        variant="ghost"
+        color="neutral"
+        :icon="AppIcons.edit"
+        class="text-muted"
+        square
+        @click="handleEdit"
+      />
     </template>
 
     <template #body>
       <!-- Loading -->
       <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
-        <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-        <span class="text-muted-foreground text-sm">Loading details...</span>
+        <div
+          class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent"
+        />
+        <span class="text-muted text-sm">Loading details...</span>
       </div>
 
       <div v-else-if="todo" class="flex flex-col gap-4">
         <!-- Title + description -->
         <div class="flex flex-col gap-1">
-          <h2 class="text-foreground text-lg leading-tight font-medium">{{ todo.title }}</h2>
+          <h2 class="text-default text-lg leading-tight font-medium">{{ todo.title }}</h2>
           <p v-if="todo.description" class="text-toned text-sm leading-relaxed">
             {{ todo.description }}
           </p>
@@ -92,22 +105,27 @@ function handleCompletedToggle(bool: boolean) {
 
         <!-- Due / Completed metric tiles -->
 
-        <div v-if="!todo.isCompleted && (dueDateFormatted || dueOdometerText)" class="grid grid-cols-2 gap-2">
+        <div
+          v-if="!todo.isCompleted && (dueDateFormatted || dueOdometerText)"
+          class="grid grid-cols-2 gap-2"
+        >
           <div
             v-if="dueDateFormatted"
-            class="border-border flex flex-col gap-1 rounded-md border px-3 py-2.5"
-            :class="todo.dueDate?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'"
+            class="border-default flex flex-col gap-1 rounded-md border px-3 py-2.5"
+            :class="
+              todo.dueDate?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'
+            "
           >
             <span
-              class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
-              :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-destructive/80'"
+              class="text-muted inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
+              :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-error/80'"
             >
               <Icon name="calendar" size="sm" />
               Due date
             </span>
             <span
-              class="text-foreground text-sm font-semibold tracking-tight"
-              :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-destructive'"
+              class="text-default text-sm font-semibold tracking-tight"
+              :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-error'"
             >
               {{ dueDateFormatted }}
             </span>
@@ -115,19 +133,23 @@ function handleCompletedToggle(bool: boolean) {
 
           <div
             v-if="dueOdometerText"
-            class="border-border flex flex-col gap-1 rounded-md border px-3 py-2.5"
-            :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'"
+            class="border-default flex flex-col gap-1 rounded-md border px-3 py-2.5"
+            :class="
+              todo.dueOdometer?.overdue &&
+              !todo.isCompleted &&
+              'border-destructive/40 bg-destructive/5'
+            "
           >
             <span
-              class="text-muted-foreground inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
-              :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-destructive/80'"
+              class="text-muted inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
+              :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-error/80'"
             >
               <Icon name="odoDistance" size="sm" />
               Due odometer
             </span>
             <span
-              class="text-foreground text-sm font-semibold tracking-tight"
-              :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-destructive'"
+              class="text-default text-sm font-semibold tracking-tight"
+              :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-error'"
             >
               {{ dueOdometerText }}
             </span>

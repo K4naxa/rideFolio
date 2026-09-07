@@ -22,7 +22,7 @@ const statusConfig: Record<FeedbackStatus, { label: string; class: string }> = {
   PENDING: { label: "Pending", class: "bg-warning/15 text-warning" },
   REVIEWED: { label: "Reviewed", class: "bg-primary/15 text-brand" },
   RESOLVED: { label: "Resolved", class: "bg-success/15 text-success" },
-  CLOSED: { label: "Closed", class: "bg-muted text-muted-foreground" },
+  CLOSED: { label: "Closed", class: "bg-muted text-muted" },
 };
 
 function formatDate(date: string | Date) {
@@ -68,7 +68,7 @@ function otherFiles(files?: MediaAsset[]) {
     <SectionHeader class="mb-4">Feedback</SectionHeader>
 
     <div v-if="isLoading" class="grid h-32 place-items-center">
-      <Spinner class="text-muted-foreground size-8" />
+      <Spinner class="text-muted size-8" />
     </div>
 
     <FetchError v-else-if="isError" title="Failed to load feedback" :refetch :isFetching />
@@ -92,7 +92,7 @@ function otherFiles(files?: MediaAsset[]) {
           >
             {{ statusConfig[feedback.status].label }}
           </span>
-          <span class="text-muted-foreground text-xs">{{ formatDate(feedback.createdAt) }}</span>
+          <span class="text-muted text-xs">{{ formatDate(feedback.createdAt) }}</span>
         </div>
 
         <!-- Message -->
@@ -158,7 +158,7 @@ function otherFiles(files?: MediaAsset[]) {
           <Button
             variant="ghost"
             size="sm"
-            class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            class="text-error hover:bg-destructive/10 hover:text-error"
             @click="deleteFeedback(feedback.id)"
           >
             <Icon name="trash" class="size-3.5" />

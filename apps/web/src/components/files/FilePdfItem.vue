@@ -18,17 +18,23 @@ function openPdf(url: string) {
 
 <template>
   <div class="group bg-muted/40 flex h-10 items-center gap-2.5 rounded-lg border px-3">
-    <button type="button" class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5" @click="openPdf(src)">
-      <div class="bg-destructive/10 text-destructive flex size-6 shrink-0 items-center justify-center rounded-full">
+    <button
+      type="button"
+      class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5"
+      @click="openPdf(src)"
+    >
+      <div
+        class="bg-destructive/10 text-error flex size-6 shrink-0 items-center justify-center rounded-full"
+      >
         <Icon name="fileText" class="size-3" />
       </div>
-      <span class="text-muted-foreground min-w-0 flex-1 truncate text-left text-xs">{{ name }}</span>
+      <span class="text-muted min-w-0 flex-1 truncate text-left text-xs">{{ name }}</span>
     </button>
 
     <button
       v-if="removable"
       type="button"
-      class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-0 transition-all group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+      class="text-muted hover:bg-destructive/10 hover:text-error flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-0 transition-all group-hover:opacity-100 [@media(hover:none)]:opacity-100"
       aria-label="Remove PDF"
       @click.stop="emit('remove')"
     >

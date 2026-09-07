@@ -108,8 +108,8 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
           <Icon name="check" class="text-brand size-8" />
         </div>
         <div>
-          <h3 class="text-foreground text-xl font-semibold">{{ redeemedGrant.name }}</h3>
-          <p class="text-muted-foreground mt-2 text-sm">
+          <h3 class="text-default text-xl font-semibold">{{ redeemedGrant.name }}</h3>
+          <p class="text-muted mt-2 text-sm">
             {{ redeemedGrant.description || "Code successfully redeemed!" }}
           </p>
         </div>
@@ -121,8 +121,8 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
             redeemedGrant.grantedValues.extraFileStorageBytes
           "
         >
-          <h4 class="text-foreground mb-3 text-sm font-medium">Rewards unlocked:</h4>
-          <ul class="text-muted-foreground space-y-2 text-sm">
+          <h4 class="text-default mb-3 text-sm font-medium">Rewards unlocked:</h4>
+          <ul class="text-muted space-y-2 text-sm">
             <li v-if="redeemedGrant.grantedValues.extraVehicles" class="flex items-center gap-2">
               <Icon name="plus" class="size-4" />
               {{ redeemedGrant.grantedValues.extraVehicles }} Extra Vehicles
@@ -136,7 +136,7 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
               Storage Space
             </li>
           </ul>
-          <div class="text-muted-foreground mt-4 flex items-center gap-2 text-sm">
+          <div class="text-muted mt-4 flex items-center gap-2 text-sm">
             <Icon name="calendar" class="size-4" />
             <span v-if="redeemedGrant.expiresAt">
               Valid until

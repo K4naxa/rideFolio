@@ -59,7 +59,7 @@ async function onSubmit(event: FormSubmitEvent<UserEmailInput>) {
       <div class="w-full max-w-md space-y-6 lg:space-y-8">
         <header class="flex flex-col items-center gap-2 text-center">
           <h1>Forgot Password?</h1>
-          <p class="text-muted-foreground">Enter your email address to reset your password.</p>
+          <p class="text-muted">Enter your email address to reset your password.</p>
         </header>
         <UForm :state="formState" :schema="userEmailSchema" @submit="onSubmit" class="space-y-4">
           <UFormField name="email" label="Email">
@@ -75,7 +75,9 @@ async function onSubmit(event: FormSubmitEvent<UserEmailInput>) {
             class="w-full justify-center"
           >
             <template #trailing>
-              <span v-if="countdownIsActive" class="text-muted-foreground text-sm"> {{ remainingCountdown }}s </span>
+              <span v-if="countdownIsActive" class="text-muted text-sm">
+                {{ remainingCountdown }}s
+              </span>
             </template>
           </UButton>
         </UForm>
