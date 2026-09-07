@@ -20,9 +20,8 @@ export default defineConfig({
       },
       ui: {
         colors: {
-          primary: "bone",
-          neutral: "ash" as "neutral",
-          secondary: "olive",
+          primary: "amber",
+          neutral: "neutral",
           success: "sage",
           warning: "olive",
           error: "clay",
@@ -161,7 +160,7 @@ export default defineConfig({
 
         input: {
           slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
+            base: " ring-0! border border-default rounded-lg",
           },
           defaultVariants: {
             size: "xl",
@@ -320,7 +319,7 @@ export default defineConfig({
         },
         popover: {
           slots: {
-            content: "rounded-lg bg-panel border border-default ring-0",
+            content: "rounded-lg bg-elevated border border-default ring-0",
           },
         },
         tooltip: {

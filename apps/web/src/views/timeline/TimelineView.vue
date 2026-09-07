@@ -2,20 +2,16 @@
 import Icon from "@/components/icons/Icon.vue";
 import { useTimeline } from "@/lib/queries/timeline/timeline-query";
 import type { TimelineItem } from "@repo/validation";
-import { ref } from "vue";
 
-import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { Spinner } from "@/components/ui/spinner";
 import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
 import { AppIcons } from "@/assets/AppIcons";
 import TimelineRow from "./components/TimelineRow.vue";
-import { useTimelineGroups, type TimelineGroup } from "./composables/useTimelineGroups";
 import TimelineFilterBar from "@/views/timeline/components/TimelineFilterBar.vue";
 import { useTimelineFilters } from "@/views/timeline/composables/useTimelineFilters";
 
 // ─── Query ───────────────────────────────────────────────────────────────────
 
-const { currencySymbol } = useUserPreferences();
 const { getVehicleName } = useVehicleLookup();
 const { activeFilterCount, reset, searchInput, filteredItems, matchingCount } =
   useTimelineFilters();
@@ -27,25 +23,8 @@ const { isLoading } = useTimeline();
 
 // ─── Grouping ────────────────────────────────────────────────────────────────
 
-const groups = useTimelineGroups(filteredItems);
-
 // Resolved once for the whole list — `useVehicleLookup` can't be called per row.
 const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
-
-/**
- * The bar reports its own height, which the card republishes as
- * `--filter-bar-h` for the month bands to rest on. The class below carries a
- * static fallback for the first paint, before anything has been measured.
- */
-const filterBarHeight = ref(0);
-
-function groupSummary(group: TimelineGroup) {
-  const count = group.items.length;
-  const cost = group.cost;
-  const entries = `${count} ${count === 1 ? "entry" : "entries"}`;
-
-  return cost == null ? entries : `${entries} · ${cost.toFixed(2)} ${currencySymbol.value}`;
-}
 </script>
 
 <template>
@@ -57,71 +36,50 @@ function groupSummary(group: TimelineGroup) {
         title because it is typed once and then read against, unlike the filters
         you toggle while scanning.
       -->
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+      <div class="flex flex-col gap-4">
         <div>
           <!-- Counts what is in the list below, so it tracks the filters. The
                dash holds the line's height while the list is still loading. -->
           <AppMonoLabel>{{ matchingCount ?? "—" }} entries</AppMonoLabel>
           <h1 class="leading-tight">Timeline</h1>
+          <span class="text-muted text-sm">
+            A chronological record of your activity, including refills, maintenance, and other
+            events.
+          </span>
         </div>
 
-        <UInput
-          v-model="searchInput"
-          class="w-full lg:w-80"
-          :leading-icon="AppIcons.search"
-          placeholder="Search titles, notes, providers…"
-          aria-label="Search the timeline"
-          size="lg"
-        >
-          <template #trailing>
-            <UButton
-              v-if="searchInput"
-              variant="link"
-              color="neutral"
-              size="xs"
-              :icon="AppIcons.close"
-              aria-label="Clear search"
-              @click="searchInput = ''"
-            />
-          </template>
-        </UInput>
+        <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-4">
+          <UInput
+            v-model="searchInput"
+            class="w-full lg:w-96"
+            :leading-icon="AppIcons.search"
+            placeholder="Search titles, notes, providers…"
+            aria-label="Search the timeline"
+            size="lg"
+          >
+            <template #trailing>
+              <UButton
+                v-if="searchInput"
+                variant="link"
+                color="neutral"
+                size="xs"
+                :icon="AppIcons.close"
+                aria-label="Clear search"
+                @click="searchInput = ''"
+              />
+            </template>
+          </UInput>
+
+          <TimelineFilterBar />
+        </div>
       </div>
     </UContainer>
   </header>
 
-  <UContainer>
-    <!--
-      Desktop puts the ledger in a card; mobile bleeds it to both screen edges
-      and lets the page be the surface, since a container inside a container is
-      what made the list read as boxed-in on a phone.
-
-      `--row-px` is the single source of truth for the horizontal rhythm — the
-      filter bar, the month bands and every row in TimelineRow read it, so the
-      columns line up on whichever surface they land.
-
-      `--filter-bar-h` is the second: the bar measures itself and reports its
-      height here, so the month bands can offset their sticky top by exactly it
-      and come to rest underneath the bar instead of behind it. It lives on the
-      card because that is the nearest thing that owns both — the way
-      VehicleLayout publishes its nav height for the pages under it. The class
-      below is only the pre-measurement fallback; the style wins once the bar
-      has reported.
-
-      Clipped with `overflow-clip`, which is the only one of the three that does
-      the right thing here. `overflow-hidden` would turn the card into a scroll
-      container and both sticky tiers would have nowhere to travel; `clip-path`
-      clips at the border-box, so the filter bar's opaque background painted
-      over the border at the top two corners. `clip` clips at the padding box —
-      inside the border, curved by its inner radius — and does not create a
-      scroll container, the same reason main.css reaches for it on the
-      navigation panes.
-    -->
+  <UContainer class="pb-6">
     <div
-      class="-mx-4 [--filter-bar-h:3.5rem] [--row-px:1rem] sm:-mx-6 sm:[--row-px:1.5rem] lg:bg-panel lg:mx-0 lg:rounded-xl lg:border lg:overflow-clip lg:[--filter-bar-h:3.25rem] lg:[--row-px:1rem]"
-      :style="filterBarHeight ? { '--filter-bar-h': `${filterBarHeight}px` } : undefined"
+      class="-mx-4 bg-elevated [--filter-bar-h:3.5rem] [--row-px:1rem] sm:-mx-6 sm:[--row-px:1.5rem] lg:mx-0 lg:rounded-xl lg:border lg:overflow-clip lg:[--filter-bar-h:3.25rem] lg:[--row-px:1rem]"
     >
-      <TimelineFilterBar @height-change="filterBarHeight = $event" />
-
       <Transition
         enter-active-class="transition-opacity duration-200 ease-out"
         leave-active-class="transition-opacity duration-200 ease-in"
@@ -163,7 +121,7 @@ function groupSummary(group: TimelineGroup) {
                TimelineRow's — the two have to move together. Decorative:
                every row already spells its own values out for screen readers. -->
           <div
-            class="border-muted hidden items-baseline gap-4 border-b px-(--row-px) py-3 lg:flex"
+            class="bg-muted sticky top-0 z-10 hidden items-baseline border-default border-b gap-4 px-(--row-px) py-3 lg:flex"
             aria-hidden="true"
           >
             <span class="mono-label w-18 shrink-0">Date</span>
@@ -173,32 +131,14 @@ function groupSummary(group: TimelineGroup) {
             <span class="mono-label w-20 shrink-0 text-right">Cost</span>
           </div>
 
-          <section v-for="(group, index) in groups" :key="group.key" :data-month="group.key">
-            <!-- The month band is the ledger's second structural rule: it stays
-                 put while its own entries scroll past, so you always know where
-                 you are without a date on every row. It parks under the filter
-                 bar rather than at the viewport edge — two tiers of one
-                 document, not two things competing for the same line. On
-                 desktop the column header above already draws the first line,
-                 so the band drops its own top hairline there. -->
-            <h2
-              class="bg-muted border-muted sticky top-(--filter-bar-h) z-10 flex items-baseline gap-3 border-y px-(--row-px) py-2.5"
-              :class="{ 'lg:border-t-0': index === 0 }"
-            >
-              <AppMonoLabel size="sm" tone="primary">{{ group.label }}</AppMonoLabel>
-              <span class="bg-border h-px flex-1" aria-hidden="true" />
-              <AppMonoLabel v-if="groupSummary(group)">{{ groupSummary(group) }}</AppMonoLabel>
-            </h2>
-
-            <ul>
-              <TimelineRow
-                v-for="item in group.items"
-                :key="item.id"
-                :item="item"
-                :vehicle-name="vehicleNameFor(item)"
-              />
-            </ul>
-          </section>
+          <ul>
+            <TimelineRow
+              v-for="item in filteredItems"
+              :key="item.id"
+              :item="item"
+              :vehicle-name="vehicleNameFor(item)"
+            />
+          </ul>
         </div>
       </Transition>
     </div>

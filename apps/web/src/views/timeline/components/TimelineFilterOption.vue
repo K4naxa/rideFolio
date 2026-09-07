@@ -28,7 +28,7 @@ defineProps<{ option: FilterOption }>();
       class="hover:bg-accented focus-visible:ring-primary flex w-full cursor-pointer items-center gap-3 px-(--row-px) py-2.5 text-left transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-inset"
       @click="option.onSelect()"
     >
-      <span class="text-brand flex w-4 shrink-0 justify-center" aria-hidden="true">
+      <span class="text-primary flex w-4 shrink-0 justify-center" aria-hidden="true">
         <Icon v-if="option.isActive" name="check" size="sm" />
       </span>
 
@@ -45,7 +45,7 @@ defineProps<{ option: FilterOption }>();
       <!-- Mirrors TimelineRow's numeric columns — tabular, right-aligned, 13px. -->
       <span
         class="mono-data w-10 shrink-0 text-right text-[13px]"
-        :class="option.isActive ? 'text-brand' : 'text-dimmed'"
+        :class="option.isActive ? 'text-primary' : 'text-dimmed'"
       >
         <template v-if="option.count !== undefined">{{ option.count }}</template>
         <span v-else class="text-dimmed" aria-hidden="true">—</span>

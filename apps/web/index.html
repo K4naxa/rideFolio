@@ -1,56 +1,66 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8"/>
-    <link rel="icon" href="/favicon.ico"/>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-    <link rel="manifest" href="/site.webmanifest"/>
-    <meta name="color-scheme" content="light dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="color-scheme" content="light dark" />
 
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"/>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <title>RideFolio</title>
 
     <style>
-        /* Apply dark background immediately if dark theme */
-        html.dark {
-            background-color: var(--ui-bg); /* Your dark background color */
-            color-scheme: dark;
-        }
+      /* Apply dark background immediately if dark theme */
+      html.dark {
+        background-color: var(--ui-bg); /* Your dark background color */
+        color-scheme: dark;
+      }
 
-        html.light {
-            background-color: var(--ui-bg); /* Your light background color */
-            color-scheme: light;
-        }
+      html.light {
+        background-color: var(--ui-bg); /* Your light background color */
+        color-scheme: light;
+      }
 
-        /* Prevent any content from showing until theme is applied */
-        html:not(.dark):not(.light) {
-            background-color: #0a0a0a; /* Default to dark to avoid flash */
-        }
+      /* Prevent any content from showing until theme is applied */
+      html:not(.dark):not(.light) {
+        background-color: #0a0a0a; /* Default to dark to avoid flash */
+      }
     </style>
 
     <script>
-        (function () {
-            try {
-                const theme = localStorage.getItem("theme") || "system";
-                const isDark =
-                    theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      (function () {
+        try {
+          const theme = localStorage.getItem("theme") || "system";
+          const isDark =
+            theme === "dark" ||
+            (theme === "system" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-                // Apply class immediately, synchronously
-                document.documentElement.classList.add(isDark ? "dark" : "light");
-            } catch (e) {
-                // Fallback to dark if error
-                document.documentElement.classList.add("dark");
-            }
-        })();
+          // Apply class immediately, synchronously
+          document.documentElement.classList.add(isDark ? "dark" : "light");
+        } catch (e) {
+          // Fallback to dark if error
+          document.documentElement.classList.add("dark");
+        }
+      })();
     </script>
-</head>
-<body>
-<div id="app" class="isolate"></div>
-<script type="module" src="/src/main.ts"></script>
-</body>
+  </head>
+  <body>
+    <div
+      class="h-[env(safe-area-inset-top)] sticky top-0 left-0 z-10 bg-default/70 backdrop-blur-md"
+    ></div>
+    <div id="app" class="isolate"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

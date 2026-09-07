@@ -134,7 +134,7 @@ const label = computed(() =>
     <button
       type="button"
       :aria-label="label"
-      class="hover:bg-accented focus-visible:ring-primary flex w-full cursor-pointer gap-3 px-[var(--row-px,1rem)] py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:items-center sm:gap-4"
+      class="hover:bg-muted focus-visible:ring-primary flex w-full cursor-pointer gap-3 px-4 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:items-center sm:gap-4"
       @click="openDetails"
     >
       <!-- ── Date ─────────────────────────────────────────────────── -->
@@ -184,7 +184,7 @@ const label = computed(() =>
       <!-- ── Numeric columns ──────────────────────────────────────── -->
 
       <div class="flex flex-col lg:flex-row gap-1.5 lg:gap-4 items-end">
-        <span class="mono-data text-brand w-24 shrink-0 text-right text-[13px] sm:block">
+        <span class="mono-data text-primary w-24 shrink-0 text-right text-[13px] sm:block">
           <template v-if="entry.metric">{{ entry.metric }}</template>
           <span v-else class="text-dimmed" aria-hidden="true">—</span>
         </span>

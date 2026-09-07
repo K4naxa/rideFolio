@@ -1,23 +1,3 @@
-/* ==========================================================================
-   Ridefolio — main.css
-
-   Section map:
-     1. Imports & fonts
-     2. Design ramps            — bone / ash / sage / clay / olive
-     3. Nuxt UI semantic tokens — the single source of truth
-     4. Sizing, radii, motion
-     5. LEGACY compat layer     — DEPRECATED, aliases only. See notes.
-     6. LEGACY activity colors  — DEPRECATED, intentionally retained.
-     7. Base styles
-     8. Component classes
-     9. Utilities
-
-   Rule going forward: new code uses Nuxt UI tokens
-   (bg-default / bg-elevated / bg-accented / text-default / text-muted /
-   text-dimmed / border-default / text-primary). Sections 5 and 6 exist only
-   to keep the ~570 legacy class usages alive during the migration.
-   ========================================================================== */
-
 /* ── 1. Imports & fonts ──────────────────────────────────────────────────── */
 
 @import "tailwindcss";
@@ -50,86 +30,54 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 @theme static {
-  /* Brand — "bone". Dark mode reads 300, light mode reads 600/700. */
-  --color-bone-50: #faf9f3;
-  --color-bone-100: #f4f2e8;
-  --color-bone-200: #e9e5d2;
-  --color-bone-300: #d7d1b0; /* dark primary — design swatch */
-  --color-bone-400: #c2bb93;
-  --color-bone-500: #a8a075;
-  --color-bone-600: #8c8351; /* light primary fill — design */
-  --color-bone-700: #6e6535; /* light primary text — design */
-  --color-bone-800: #554e2a;
-  --color-bone-900: #3d3820;
-  --color-bone-950: #221f12;
-
   /* Neutral — "ash". Every value below appears in the design. */
-  --color-ash-50: #f6f4ee; /* on-accent text */
-  --color-ash-100: #edeae1; /* light accented */
-  --color-ash-200: #e2ded2;
-  --color-ash-300: #c9c5bd;
-  --color-ash-400: #938d84; /* light text-dimmed */
-  --color-ash-500: #7e7972; /* light text-muted */
-  --color-ash-600: #5f5a53;
-  --color-ash-700: #45423e;
-  --color-ash-800: #2a2926; /* dark accented */
-  --color-ash-900: #201f1e; /* dark card / elevated */
-  --color-ash-925: #1a1918; /* dark floating panel — between page and card */
-  --color-ash-950: #11100f; /* dark page bg */
+  --color-ash-25: hsl(45 10% 99%);
+  --color-ash-50: hsl(45 10% 97%); /* on-accent text */
+  --color-ash-100: hsl(45 25% 95.6%); /* light accented */
+  --color-ash-200: hsl(45 21.6% 90.5%);
+  --color-ash-300: hsl(40 10% 76.5%);
+  --color-ash-400: hsl(36 6.5% 54.7%); /* light text-dimmed */
+  --color-ash-500: hsl(35 5% 47.1%); /* light text-muted */
+  --color-ash-600: hsl(35 6.7% 34.9%);
+  --color-ash-700: hsl(34.3 5.3% 25.7%);
+  --color-ash-800: hsl(45 5% 15.7%); /* dark accented */
+  --color-ash-900: hsl(30 3.2% 12.2%); /* dark card / elevated */
+  --color-ash-925: hsl(30 4% 9.8%); /* dark floating panel — between page and card */
+  --color-ash-950: hsl(30 6.2% 6.3%); /* dark page bg */
 
   /* Success — "sage" (#8FA98B in the design) */
-  --color-sage-300: #bfcebc;
-  --color-sage-400: #a8bca4;
-  --color-sage-500: #8fa98b;
-  --color-sage-600: #74906f;
-  --color-sage-700: #5f7a5b;
+  --color-sage-300: hsl(110 15.5% 77.3%);
+  --color-sage-400: hsl(110 15.2% 69%);
+  --color-sage-500: hsl(112 14.9% 60.4%);
+  --color-sage-600: hsl(110.9 12.9% 50%);
+  --color-sage-700: hsl(112.3 14.6% 41.8%);
 
   /* Error — "clay" (#C08A6E in the design) */
-  --color-clay-300: #e0bda9;
-  --color-clay-400: #d0a28b;
-  --color-clay-500: #c08a6e;
-  --color-clay-600: #ab7154;
-  --color-clay-700: #9a5f42;
+  --color-clay-300: hsl(21.8 47% 77.1%);
+  --color-clay-400: hsl(20 42.3% 68%);
+  --color-clay-500: hsl(20.5 39.4% 59.2%);
+  --color-clay-600: hsl(20 34.1% 50%);
+  --color-clay-700: hsl(19.8 40% 43.1%);
 
   /* Warning / chart secondary — "olive" (#8E8969 in the design) */
-  --color-olive-300: #c4c0a4;
-  --color-olive-400: #a9a483;
-  --color-olive-500: #8e8969;
-  --color-olive-600: #767155;
-  --color-olive-700: #5e5a43;
+  --color-olive-300: hsl(52.5 21.3% 70.6%);
+  --color-olive-400: hsl(52.1 18.1% 58.8%);
+  --color-olive-500: hsl(51.9 15% 48.4%);
+  --color-olive-600: hsl(50.9 16.3% 39.8%);
+  --color-olive-700: hsl(51.1 16.8% 31.6%);
 }
 
-/* ── 3. Nuxt UI semantic tokens ──────────────────────────────────────────────
-   Unlayered on purpose so these win over @theme defaults.
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--ui-bg);
 
-   Note on light mode: the design is NOT "white page, gray cards" — it is
-   a warm off-white page (#F2F0EA) with pure white cards. So --ui-bg and
-   --ui-bg-elevated are deliberately inverted relative to Nuxt UI's default.
-
-   Light mode also uses two olives: #8C8351 for fills, #6E6535 for text
-   (3.8:1 vs 5.9:1 on white). Dark mode uses #D7D1B0 for both.
-   ────────────────────────────────────────────────────────────────────────── */
+  /* hide scrollbar on mobile */
+  @apply scrollbar-none md:scrollbar-thin;
+}
 
 :root {
-  --ui-primary: var(--color-bone-600); /* #8C8351 — fills, borders, charts */
-  --ui-primary-text: var(--color-bone-700); /* #6E6535 — text, via text-brand */
-
-  --ui-bg: var(--color-bone-50); /* the design's paper */
-  --ui-bg-muted: var(--color-ash-100);
-  --ui-bg-elevated: #ffffff; /* cards */
-  --ui-bg-accented: var(--color-ash-100); /* hover / fills */
-  --ui-bg-panel: var(--ui-bg-elevated); /* floating surfaces — same white as cards */
-
-  --ui-text-highlighted: #171512;
-  --ui-text: #2a2723;
-  --ui-text-toned: #4a4640;
-  --ui-text-muted: #6b665f;
-  --ui-text-dimmed: #7e7972;
-
-  /* Borders are alpha in the design, never a solid hex. */
-  --ui-border: color-mix(in srgb, #11100f 12%, transparent);
-  --ui-border-muted: color-mix(in srgb, #11100f 9%, transparent);
-  --ui-border-accented: color-mix(in srgb, #11100f 20%, transparent);
+  --ui-primary: hsl(33.3 84.7% 50.6%);
 
   --ui-radius: 0.5rem;
   --ui-header-height: 3.5rem;
@@ -141,34 +89,19 @@
 }
 
 .dark {
-  --ui-primary: var(--color-bone-300); /* the brand bone */
-  --ui-primary-text: var(--color-bone-300); /* dark does not split */
+  --ui-primary: hsl(33.3 84.7% 61.6%);
 
-  --ui-bg: var(--color-ash-950); /* #11100F page */
-  --ui-bg-muted: var(--color-ash-900);
-  --ui-bg-elevated: var(--color-ash-900); /* #201F1E cards */
-  --ui-bg-accented: var(--color-ash-800); /* #2A2926 hover */
+  --ui-bg: var(--color-ash-950); /* page background */
+  --ui-bg-muted: var(--color-ash-900); /* muted surfaces, e.g. table header */
+  --ui-bg-elevated: var(--color-ash-925);
+  --ui-bg-accented: var(--color-ash-800); /* hover / active surfaces, e.g. row hover */
+  --ui-bg-inverted: var(--color-ash-50); /* inverted surfaces, e.g. popover bg in dark mode */
 
-  /* Dark is the only mode where floating surfaces diverge from cards: Nuxt UI
-     collapses muted/elevated onto one value here, so overlays would either
-     disappear into the page (bg-default) or read as flat cards (bg-elevated).
-     #1A1918 is the design's own step between the two. */
   --ui-bg-panel: var(--color-ash-925);
-
-  --ui-text-highlighted: #f4f2ed;
-  --ui-text: #dad7d1;
-  --ui-text-toned: #b4b0a9;
-  --ui-text-muted: #8b8783;
-  --ui-text-dimmed: #736f6a;
-
-  --ui-border: color-mix(in srgb, #ffffff 10%, transparent);
-  --ui-border-muted: color-mix(in srgb, #ffffff 7%, transparent);
-  --ui-border-accented: color-mix(in srgb, #ffffff 16%, transparent);
 }
 
-
 @theme {
-  --color-brand: var(--ui-primary-text);
+  /* --color-brand: var(--ui-primary-text); */
   --color-panel: var(--ui-bg-panel);
 }
 
@@ -297,28 +230,19 @@
   --color-refill: var(--color-teal-600);
 
   /* Log — Maintenance */
-  --color-maintenance: hsl(38, 85%, 48%);
-  --color-maintenance-foreground: hsl(0, 0%, 100%);
+  --color-maintenance: hsl(38 85% 48%);
+  --color-maintenance-foreground: hsl(0 0% 100%);
 
   /* Log — Notes */
-  --color-notes: hsl(215, 18%, 44%);
-  --color-notes-foreground: hsl(210, 30%, 98%);
+  --color-notes: hsl(215 18% 44%);
+  --color-notes-foreground: hsl(210 30% 98%);
 
   /* Log — Todo */
-  --color-todo: hsl(258, 75%, 60%);
-  --color-todo-foreground: hsl(252, 80%, 97%);
+  --color-todo: hsl(258 75% 60%);
+  --color-todo-foreground: hsl(252 80% 97%);
 }
 
 /* ── 7. Base styles ──────────────────────────────────────────────────────── */
-
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-  background-color: var(--ui-bg);
-
-  /* hide scrollbar on mobile */
-  @apply scrollbar-none md:scrollbar-thin;
-}
 
 html,
 body {
@@ -328,11 +252,6 @@ body {
     the edges it is supposed to be pinned to.
   */
   overscroll-behavior: none;
-}
-
-body {
-  background-color: var(--ui-bg);
-  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* !IMPORTANT: fixes pixelation from downscaled images with object-cover */
@@ -359,11 +278,7 @@ img {
   }
 
   body {
-    @apply text-foreground bg-background font-sans font-normal antialiased;
-  }
-
-  * {
-    @apply border-border;
+    @apply text-default bg-default font-sans font-normal antialiased;
   }
 
   .ProseMirror:focus {
@@ -383,24 +298,8 @@ img {
    ────────────────────────────────────────────────────────────────────────── */
 
 @layer components {
-  .card {
-    @apply bg-card text-card-foreground rounded-lg border shadow-xs dark:border-transparent;
-  }
-
-  .cardHover {
-    @apply hover:bg-card-hover;
-  }
-
-  .cardBackground {
-    @apply bg-card;
-  }
-
-  .cardPrimaryBackground {
-    @apply from-primary/10 to-primary/0 bg-linear-to-b backdrop-blur-md;
-  }
-
   .iconBackground {
-    @apply from-background bg-linear-to-t to-transparent dark:to-transparent;
+    @apply from-default bg-linear-to-t to-transparent dark:to-transparent;
   }
 
   .hover-bg-override:hover {
@@ -408,19 +307,19 @@ img {
   }
 
   .inputField {
-    @apply file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground bg-input
-    focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive
-    border-border flex h-12! w-full min-w-0 appearance-none rounded-md px-3 py-2 text-base transition-[color] outline-none file:inline-flex file:h-7
+    @apply file:text-default placeholder:text-muted selection:bg-primary selection:text-primary bg-elevated
+    focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-destructive
+    border-default flex h-12! w-full min-w-0 appearance-none rounded-md px-3 py-2 text-base transition-[color] outline-none file:inline-flex file:h-7
     file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input {
-    @apply bg-input h-12 w-full appearance-none rounded-md px-3 py-2 text-base;
+    @apply bg-elevated h-12 w-full appearance-none rounded-md px-3 py-2 text-base;
   }
 
   .inputMinimal {
-    @apply file:text-foreground placeholder:text-muted-foreground text-foreground selection:bg-primary selection:text-primary-foreground
-    aria-invalid:ring-destructive/20 flex h-10 w-full min-w-0 appearance-none border-b py-2 text-base outline-none focus:ring-0 focus-visible:ring-0
+    @apply file:text-default placeholder:text-muted text-default selection:bg-primary selection:text-primary
+    aria-invalid:ring-error/20 flex h-10 w-full min-w-0 appearance-none border-b py-2 text-base outline-none focus:ring-0 focus-visible:ring-0
     disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 }
@@ -485,8 +384,6 @@ img {
   @container (min-width: 720px) {
     --hatch-size: 13px;
   }
-
-
 }
 
 /* The hero photo's scrim — the veil that keeps a vehicle's identity legible
@@ -505,7 +402,6 @@ img {
     var(--ui-bg) 100%
   );
 }
-
 
 @utility hero-text-glow {
   text-shadow:
@@ -550,7 +446,7 @@ img {
       pointer-events: none;
       background-color: var(--fade-bg);
       backdrop-filter: blur(var(--fade-blur));
-      mask-image: linear-gradient(to bottom, #000 var(--fade-from), transparent 100%);
+      mask-image: linear-gradient(to bottom, hsl(0 0% 0%) var(--fade-from), transparent 100%);
     }
 
     & > * {
@@ -566,8 +462,6 @@ img {
   }
 }
 
-
-
 /* Layout */
 
 @utility mainContentPadding {
@@ -580,7 +474,7 @@ img {
 }
 
 @utility listHover {
-  @apply hover:border-border hover:bg-card-hover transition-colors;
+  @apply hover:border-default hover:bg-accented transition-colors;
   transition-property: background-color, border-color;
   transition-duration: 75ms;
 }
@@ -621,8 +515,6 @@ img {
 
 @utility bottom-safe-area {
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
-
-
 }
 
 @utility drawer-max-h {
@@ -770,10 +662,10 @@ img {
   }
 
   &:hover {
-    scrollbar-color: oklch(0.6 0 0 / 0.5) transparent;
+    scrollbar-color: hsl(0 0% 50.2% / 0.5) transparent;
 
     &::-webkit-scrollbar-thumb {
-      background: oklch(0.6 0 0 / 0.5);
+      background: hsl(0 0% 50.2% / 0.5);
       background-clip: content-box;
     }
   }
@@ -949,7 +841,7 @@ img {
 .nav-push-enter-active,
 .nav-pop-leave-active {
   z-index: 2;
-  box-shadow: -8px 0 24px -4px rgb(0 0 0 / 0.18);
+  box-shadow: -8px 0 24px -4px hsl(0 0% 0% / 0.18);
 }
 
 /* Scrim over the pane underneath. Above the sticky headers those panes carry
@@ -960,7 +852,7 @@ img {
   position: absolute;
   inset: 0;
   z-index: 50;
-  background: rgb(0 0 0 / 0.08);
+  background: hsl(0 0% 0% / 0.08);
   pointer-events: none;
   transition: opacity 350ms cubic-bezier(0.32, 0.72, 0, 1);
 }
