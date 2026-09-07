@@ -123,7 +123,7 @@ const currentLabel = computed(() =>
            to compete with, so it was never the thing that had to give. -->
       <div class="mt-1.5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
         <span
-          class="text-3xl font-semibold sm:text-4xl mono-data text-primary leading-none shrink-0"
+          class="text-3xl font-semibold sm:text-4xl mono-data text-highlighted leading-none shrink-0"
         >
           <NumberFlow
             v-if="animateNumber"
@@ -215,8 +215,8 @@ const currentLabel = computed(() =>
 .consumption-bg {
   background: linear-gradient(
     150deg,
-    color-mix(in srgb, var(--ui-primary) 6%, var(--ui-bg-elevated)) 0%,
-    var(--ui-bg-elevated) 62%
+    color-mix(in srgb, var(--ui-primary) 6%, var(--ui-bg)) 0%,
+    var(--ui-bg) 62%
   );
   border: 1px solid color-mix(in srgb, var(--ui-primary) 20%, transparent);
 }

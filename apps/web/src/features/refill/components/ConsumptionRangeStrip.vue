@@ -173,7 +173,7 @@ const description = computed(() => {
   /* One source of truth for the band tint. The strip paints it over the track;
      the legend swatch rebuilds that same stack under itself. Change the alpha
      here and both follow. */
-  --band-tint: color-mix(in srgb, var(--ui-primary-text) 20%, transparent);
+  --band-tint: color-mix(in srgb, var(--ui-text) 20%, transparent);
 }
 
 .range-strip {
@@ -194,15 +194,15 @@ const description = computed(() => {
 }
 
 .strip-median {
-  fill: var(--ui-text-muted);
+  fill: var(--ui-text);
 }
 
 .strip-dots circle {
-  fill: color-mix(in srgb, var(--ui-primary-text) 38%, transparent);
+  fill: color-mix(in srgb, var(--ui-primary) 38%, transparent);
 }
 
 .strip-marker {
-  fill: var(--ui-primary-text);
+  fill: var(--ui-primary);
 }
 
 /* ── Legend ─────────────────────────────────────────────────────────────────
@@ -248,7 +248,7 @@ const description = computed(() => {
   width: 3px;
   height: 10px;
   border-radius: 1.5px;
-  background: var(--ui-primary-text);
+  background: var(--ui-primary);
 }
 
 /* ── Entry animation ────────────────────────────────────────────────────────

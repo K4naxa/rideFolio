@@ -46,10 +46,6 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
     <template #header>
       <div>
         <span class="mono-label uppercase text-primary"> Refill · {{ name }}</span>
-        <div>
-          <span v-if="refill" class="text-lg font-semibold">{{ formatDate(refill?.date) }}</span>
-          <span v-if="refill" class="mono-label text-xs ml-2">{{ formatTime(refill?.date) }}</span>
-        </div>
       </div>
     </template>
 
@@ -60,8 +56,8 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
         v-if="refill"
         class="uppercase h-7 px-2.5"
         :label="isFullRefill ? 'Full Refill' : 'Partial refill'"
-        :variant="isFullRefill ? 'solid' : 'subtle'"
-        :color="isFullRefill ? 'primary' : 'info'"
+        :variant="isFullRefill ? 'subtle' : 'subtle'"
+        :color="isFullRefill ? 'success' : 'info'"
       />
     </template>
 

@@ -3,6 +3,7 @@ import type { Measurement, Refill } from "@repo/validation";
 import { computed } from "vue";
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import RefillDetailsHero from "@/features/refill/dialogs/components/RefillDetailsHero.vue";
+import { formatDate, formatTime } from "@/lib/utils/date";
 
 const props = defineProps<{
   refill: Refill;
@@ -29,9 +30,9 @@ const odometer = computed(() => formatMeasurement(props.refill.odometer, true));
     <RefillDetailsHero :refill="props.refill" :animate-number="props.animateNumber" />
 
     <div>
-      <AppDetailRow label="Volume" :value="volume" :divider="false" />
+      <AppDetailRow label="Volume" mono :value="volume" :divider="false" />
 
-      <AppDetailRow label="Total Cost" v-if="props.refill.costTotal != null">
+      <AppDetailRow label="Total Cost" mono v-if="props.refill.costTotal != null">
         {{ props.refill.costTotal.toFixed(2) }} {{ currencySymbol }}
         <span
           v-if="props.refill.pricePerUnit != null"
@@ -43,7 +44,9 @@ const odometer = computed(() => formatMeasurement(props.refill.odometer, true));
         </span>
       </AppDetailRow>
 
-      <AppDetailRow label="Odometer" :value="odometer" />
+      <AppDetailRow label="Odometer" mono :value="odometer" />
+      <AppDetailRow label="Date" mono :value="formatDate(props.refill.date)" />
+      <AppDetailRow label="Time" mono :value="formatTime(props.refill.date)" />
 
       <!-- Notes -->
       <AppDetailRow v-if="props.refill.notes" class="flex flex-col gap-2" label="Notes">
