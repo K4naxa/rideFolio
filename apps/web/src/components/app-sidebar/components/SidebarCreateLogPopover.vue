@@ -54,7 +54,7 @@ function choose(onClick: () => void) {
             @click="choose(option.onClick)"
             class="gap-3 py-2 hover:bg-muted"
           >
-            <Icon :name="option.icon" class="text-toned size-4 group-hover:text-brand" />
+            <Icon :name="option.icon" class="text-toned size-4 group-hover:text-primary" />
             <span class="flex min-w-0 flex-col gap-0.5">
               <span class="text-highlighted text-sm leading-tight font-medium">
                 {{ option.label }}

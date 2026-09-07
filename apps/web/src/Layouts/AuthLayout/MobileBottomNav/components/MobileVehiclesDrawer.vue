@@ -60,7 +60,7 @@ const isVehiclePage = computed(() =>
       :active="isVehiclePage"
       class="flex flex-1 justify-center"
     >
-      <AppMonoLabel :class="isVehiclePage ? 'text-brand' : ''">Garage</AppMonoLabel>
+      <AppMonoLabel :class="isVehiclePage ? 'text-primary' : ''">Garage</AppMonoLabel>
     </UButton>
 
     <template #actions>
@@ -96,7 +96,7 @@ const isVehiclePage = computed(() =>
       <!-- Empty state -->
       <Empty v-else-if="!vehicles || vehicles.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-brand size-12">
+          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
             <Icon name="car" />
           </EmptyMedia>
           <EmptyTitle>No vehicles found</EmptyTitle>

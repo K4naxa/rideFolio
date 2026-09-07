@@ -20,7 +20,7 @@ const { mutateAsync: deleteFeedback } = useFeedbackDelete();
 
 const statusConfig: Record<FeedbackStatus, { label: string; class: string }> = {
   PENDING: { label: "Pending", class: "bg-warning/15 text-warning" },
-  REVIEWED: { label: "Reviewed", class: "bg-primary/15 text-brand" },
+  REVIEWED: { label: "Reviewed", class: "bg-primary/15 text-primary" },
   RESOLVED: { label: "Resolved", class: "bg-success/15 text-success" },
   CLOSED: { label: "Closed", class: "bg-muted text-muted" },
 };

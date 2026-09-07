@@ -94,7 +94,7 @@ async function resendEmail() {
       <UColorModeButton />
     </div>
     <UContainer class="flex max-w-lg flex-1 flex-col items-center justify-center space-y-6">
-      <UIcon :name="AppIcons.mail" class="text-brand bg-primary/10 size-14 rounded p-3" />
+      <UIcon :name="AppIcons.mail" class="text-primary bg-primary/10 size-14 rounded p-3" />
       <h1>Verify your email</h1>
       <div class="w-full space-y-2 text-center">
         <p class="text-muted">
@@ -124,7 +124,7 @@ async function resendEmail() {
     </UContainer>
     <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
-        class="text-muted [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="text-muted [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
         <RouterLink to="/terms">Terms of Service</RouterLink> and

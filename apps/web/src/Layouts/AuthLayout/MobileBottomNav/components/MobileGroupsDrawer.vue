@@ -72,7 +72,7 @@ const groupsDescription = computed(() =>
       <!-- Empty -->
       <Empty v-else-if="!groups || groups.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-brand size-12">
+          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
             <Icon name="users" />
           </EmptyMedia>
           <EmptyTitle>No groups yet</EmptyTitle>

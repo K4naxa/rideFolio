@@ -276,8 +276,8 @@ function handleDragLeave(e: DragEvent) {
           v-if="isDragging && canAddMore"
           class="bg-primary/10 ring-primary/30 pointer-events-none absolute inset-0 flex items-center justify-center rounded ring-2"
         >
-          <Icon name="download" class="text-brand size-5 animate-bounce" />
-          <span class="text-brand ml-2 text-sm font-medium">Drop files here</span>
+          <Icon name="download" class="text-primary size-5 animate-bounce" />
+          <span class="text-primary ml-2 text-sm font-medium">Drop files here</span>
         </div>
       </Transition>
     </div>

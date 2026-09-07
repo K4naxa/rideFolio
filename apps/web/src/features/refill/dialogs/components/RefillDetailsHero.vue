@@ -80,7 +80,7 @@ const currentLabel = computed(() =>
   <template v-else>
     <AppCard v-if="hasConsumption" padding="sm" class="success-hero consumption-bg">
       <div class="flex items-center justify-between gap-3">
-        <span class="mono-label text-brand/80">Consumption</span>
+        <span class="mono-label text-primary/80">Consumption</span>
 
         <!-- Only once the band is real: naming a sample the strip is not
              drawing yet would read as a claim about it. -->
@@ -122,7 +122,9 @@ const currentLabel = computed(() =>
            The number keeps its size either way: on its own row it has nothing
            to compete with, so it was never the thing that had to give. -->
       <div class="mt-1.5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
-        <span class="text-3xl font-semibold sm:text-4xl mono-data text-brand leading-none shrink-0">
+        <span
+          class="text-3xl font-semibold sm:text-4xl mono-data text-primary leading-none shrink-0"
+        >
           <NumberFlow
             v-if="animateNumber"
             :value="displayValue"
@@ -209,7 +211,7 @@ const currentLabel = computed(() =>
 
 /* Derived from the primary + elevated tokens rather than literal hexes: the
    hardcoded #25231f/#1e1d1c pair was a dark-mode gradient that turned the card
-   near-black in light mode, dropping `text-brand` (#6E6535) well below AA. */
+   near-black in light mode, dropping `text-primary` (#6E6535) well below AA. */
 .consumption-bg {
   background: linear-gradient(
     150deg,

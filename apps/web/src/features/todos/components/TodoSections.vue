@@ -113,7 +113,7 @@ const filteredToNothing = computed(
       />
 
       <template v-else>
-        <AppMonoLabel class="text-brand">
+        <AppMonoLabel class="text-primary">
           Open · {{ visibleActiveTodos?.length ?? "-" }}
         </AppMonoLabel>
         <TodoTable :todos="visibleActiveTodos" variant="open" :show-vehicle="showVehicle" />

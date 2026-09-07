@@ -15,7 +15,7 @@ import MobileVehiclesDrawer from "@/Layouts/AuthLayout/MobileBottomNav/component
         exact
         to="/dashboard"
         class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 font-medium tracking-wide transition-colors duration-100"
-        active-class="text-brand"
+        active-class="text-primary"
         inactive-class="text-dimmed"
       >
         <!--        <Icon name="home" class="size-6" />-->
@@ -28,7 +28,7 @@ import MobileVehiclesDrawer from "@/Layouts/AuthLayout/MobileBottomNav/component
         exact
         to="/timeline"
         class="flex h-fit flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 font-medium tracking-wide transition-colors duration-100"
-        active-class="text-brand"
+        active-class="text-primary"
         inactive-class="text-dimmed"
       >
         <!--        <RouteIcon class="size-6" />-->

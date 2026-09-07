@@ -95,7 +95,7 @@ watch(
               :class="cn()"
             >
               <div class="bg-primary/10 grid size-9 shrink-0 place-items-center rounded-lg">
-                <Icon :name="tab.icon" class="text-brand size-4.5" />
+                <Icon :name="tab.icon" class="text-primary size-4.5" />
               </div>
               <div class="min-w-0 flex-1">
                 <p class="text-default text-sm font-medium">{{ tab.label }}</p>

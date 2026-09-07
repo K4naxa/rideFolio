@@ -141,7 +141,7 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
 
     <div class="bottom-safe-area flex items-center justify-center px-2.5">
       <div
-        class="text-muted [&_a:hover]:text-brand mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="text-muted [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
         <RouterLink to="/terms">Terms of Service</RouterLink> and

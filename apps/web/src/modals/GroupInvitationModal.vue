@@ -187,7 +187,7 @@ watch(
               <div class="flex flex-col gap-2">
                 <div class="flex items-start justify-between gap-3">
                   <h2 class="min-w-0 truncate">{{ notification.metadata.groupName }}</h2>
-                  <Badge class="bg-primary/15 text-brand shrink-0 rounded-md text-xs font-medium">
+                  <Badge class="bg-primary/15 text-primary shrink-0 rounded-md text-xs font-medium">
                     {{ roleLabel }}
                   </Badge>
                 </div>
@@ -344,7 +344,7 @@ watch(
                     <div class="flex items-start justify-between gap-3">
                       <h2 class="min-w-0 truncate">{{ notification.metadata.groupName }}</h2>
                       <Badge
-                        class="bg-primary/15 text-brand shrink-0 rounded-md text-xs font-medium"
+                        class="bg-primary/15 text-primary shrink-0 rounded-md text-xs font-medium"
                       >
                         {{ roleLabel }}
                       </Badge>

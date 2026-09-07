@@ -209,7 +209,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             can never be traced back to you or your account. See our
             <RouterLink
               to="/terms"
-              class="text-brand hover:text-brand/80 underline underline-offset-4"
+              class="text-primary hover:text-primary/80 underline underline-offset-4"
               >Terms of Service</RouterLink
             >
             (Section 5.2) for the full license terms.
@@ -420,7 +420,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             please contact us through the in-app feedback feature or by email at
             <a
               href="mailto:privacy@ridefolio.app"
-              class="text-brand hover:text-brand/80 underline underline-offset-4"
+              class="text-primary hover:text-primary/80 underline underline-offset-4"
               >privacy@ridefolio.app</a
             >.
           </p>
@@ -432,7 +432,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           See also:
           <RouterLink
             to="/terms"
-            class="text-brand hover:text-brand/80 underline underline-offset-4"
+            class="text-primary hover:text-primary/80 underline underline-offset-4"
             >Terms of Service</RouterLink
           >
         </p>

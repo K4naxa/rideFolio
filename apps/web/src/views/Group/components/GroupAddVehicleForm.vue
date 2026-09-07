@@ -103,7 +103,7 @@ function handleClose(value: boolean | undefined) {
               <VehicleItem :vehicle="vehicle" variant="small" />
               <Icon
                 name="check"
-                class="text-brand mr-2 ml-auto"
+                class="text-primary mr-2 ml-auto"
                 v-show="value?.includes(vehicle.id)"
               />
             </li>

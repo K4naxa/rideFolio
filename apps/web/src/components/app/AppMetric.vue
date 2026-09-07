@@ -61,7 +61,7 @@ const UNIT_SIZE: Record<Size, string> = {
 
 const TONE: Record<Tone, string> = {
   highlighted: "text-highlighted",
-  primary: "text-brand",
+  primary: "text-primary",
   success: "text-success",
   error: "text-error",
 };
@@ -77,9 +77,7 @@ const ALIGN = {
   <div :class="cn('flex flex-col gap-1', ALIGN[props.align], props.class)">
     <p class="flex items-baseline gap-1">
       <span
-        :class="
-          cn('font-mono font-medium tabular-nums', VALUE_SIZE[props.size], TONE[props.tone])
-        "
+        :class="cn('font-mono font-medium tabular-nums', VALUE_SIZE[props.size], TONE[props.tone])"
       >
         {{ props.value }}
       </span>

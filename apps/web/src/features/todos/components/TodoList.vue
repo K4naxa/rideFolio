@@ -67,7 +67,7 @@ useIntersectionObserver(
             v-for="todo in props.todos"
             :key="todo.id"
             data-testid="todoItem"
-            class="flex gap-2.5 cursor-pointer hover:text-brand group items-center"
+            class="flex gap-2.5 cursor-pointer hover:text-primary group items-center"
             @click="openTodoDetails(todo.id)"
           >
             <UCheckbox
@@ -78,7 +78,7 @@ useIntersectionObserver(
               @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"
             />
 
-            <span class="hover:text-brand text-sm">
+            <span class="hover:text-primary text-sm">
               {{ todo.title }}
             </span>
 

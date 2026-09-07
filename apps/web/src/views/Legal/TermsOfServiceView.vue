@@ -121,7 +121,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             files are encrypted at rest (see our
             <RouterLink
               to="/privacy"
-              class="text-brand hover:text-brand/80 underline underline-offset-4"
+              class="text-primary hover:text-primary/80 underline underline-offset-4"
               >Privacy Policy</RouterLink
             >
             for details).
@@ -367,7 +367,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             feature or by email at
             <a
               href="mailto:support@ridefolio.app"
-              class="text-brand hover:text-brand/80 underline underline-offset-4"
+              class="text-primary hover:text-primary/80 underline underline-offset-4"
               >support@ridefolio.app</a
             >.
           </p>
@@ -379,7 +379,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           See also:
           <RouterLink
             to="/privacy"
-            class="text-brand hover:text-brand/80 underline underline-offset-4"
+            class="text-primary hover:text-primary/80 underline underline-offset-4"
             >Privacy Policy</RouterLink
           >
         </p>

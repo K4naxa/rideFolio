@@ -45,7 +45,7 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
   >
     <template #header>
       <div>
-        <span class="mono-label uppercase text-brand"> Refill · {{ name }}</span>
+        <span class="mono-label uppercase text-primary"> Refill · {{ name }}</span>
         <div>
           <span v-if="refill" class="text-lg font-semibold">{{ formatDate(refill?.date) }}</span>
           <span v-if="refill" class="mono-label text-xs ml-2">{{ formatTime(refill?.date) }}</span>

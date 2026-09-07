@@ -66,11 +66,11 @@ function handleClose() {
     <UButton size="xl" variant="link" color="neutral" class="">
       <UChip :show="hasUnreadNotifications" inset :ui="{ base: 'bg-success size-2.5' }">
         <UAvatar
-          class="size-11 rounded-full border-brand text-brand bg-primary/15"
+          class="size-11 rounded-full border-brand text-primary bg-primary/15"
           :alt="user?.name"
           :src="user?.image?.thumbnail.url"
           :ui="{
-            fallback: 'text-brand uppercase',
+            fallback: 'text-primary uppercase',
             root: ' rounded-full overflow-hidden bg-primary/5',
           }"
         />
@@ -79,11 +79,11 @@ function handleClose() {
 
     <template #header>
       <UAvatar
-        class="size-13 rounded-full border-brand text-brand"
+        class="size-13 rounded-full border-brand text-primary"
         :alt="user?.name"
         :src="user?.image?.thumbnail.url"
         :ui="{
-          fallback: 'text-brand uppercase',
+          fallback: 'text-primary uppercase',
           root: ' rounded-full overflow-hidden bg-primary/10',
         }"
       />
@@ -96,7 +96,7 @@ function handleClose() {
         <span class="truncate font-medium text-xl">{{ user?.name }}</span>
         <AppMonoLabel class="truncate text-2xs">{{ user?.email }}</AppMonoLabel>
       </div>
-      <UBadge v-if="user" variant="soft" color="primary" class="ml-auto text-brand" size="md">
+      <UBadge v-if="user" variant="soft" color="primary" class="ml-auto text-primary" size="md">
         {{ capitalize(user?.subscriptionPlan.name.toLowerCase()) }}
       </UBadge>
     </template>
