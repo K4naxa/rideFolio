@@ -95,13 +95,13 @@ onBeforeUnmount(() => observer?.disconnect());
     ref="listRef"
     role="tablist"
     aria-orientation="horizontal"
-    class="bg-elevated relative flex rounded-lg p-1 select-none border"
+    class="relative flex rounded-lg p-1 select-none bg-elevated ring ring-inset ring-accented"
     :class="grow ? 'w-full' : 'w-fit'"
   >
     <!-- sliding pill -->
     <span
       aria-hidden="true"
-      class="bg-primary absolute inset-y-1 left-0 rounded-md shadow-xs"
+      class="bg-inverted absolute inset-y-1 left-0 rounded-md shadow-xs"
       :class="ready ? 'transition-[translate,width] duration-200 ease-out' : ''"
       :style="indicatorStyle"
     />
