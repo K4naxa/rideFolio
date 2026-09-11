@@ -2,7 +2,6 @@
 import { computed, useTemplateRef, watch } from "vue";
 import { useElementSize } from "@vueuse/core";
 import Icon from "@/components/icons/Icon.vue";
-import { cn } from "@/lib/utils.ts";
 import { useTimelineFilters } from "../composables/useTimelineFilters.ts";
 import { useTimelineDateRange } from "../composables/useTimelineDateRange.ts";
 import TimelineDateFilter from "./TimelineDateFilter.vue";
@@ -33,14 +32,10 @@ const vehiclesNarrowed = computed(() => (filters.value.vehicleIds?.length ?? 0) 
 </script>
 
 <template>
-  <div ref="root" class="flex items-center gap-2 px-(--row-px) py-2 w-full">
-    <div class="scrollbar-none -my-1 min-w-0 flex-1 overflow-x-auto py-1 lg:hidden">
-      <TimelineTypeFilter class="w-max" />
-    </div>
-
+  <div ref="root" class="flex items-center gap-2 px-(--row-px)">
     <!-- The drawer's own trigger self-hides at lg. The rule separates a pinned
          action from the strip that runs out underneath it. -->
-    <div class="border-muted shrink-0 border-l pl-2 lg:hidden">
+    <div class="border-muted shrink-0 pl-2 lg:hidden">
       <TimelineFilterDrawer />
     </div>
 
@@ -53,13 +48,7 @@ const vehiclesNarrowed = computed(() => (filters.value.vehicleIds?.length ?? 0) 
 
       <div class="ml-auto flex items-center gap-2">
         <UPopover :content="{ align: 'end' }">
-          <UButton
-            variant="outline"
-            active-variant="subtle"
-            color="neutral"
-            type="button"
-            :active="vehiclesNarrowed"
-          >
+          <UButton variant="outline" active-variant="subtle" color="neutral" type="button" :active="vehiclesNarrowed">
             <span class="truncate">{{ vehicleSummary }}</span>
             <Icon name="chevronDown" size="sm" class="text-dimmed shrink-0" />
           </UButton>
