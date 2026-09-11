@@ -64,7 +64,12 @@ const props = withDefaults(
 
     <div
       :class="
-        cn('min-w-0 text-right text-sm', props.mono ? 'mono-data' : 'text-highlighted', !props.value && 'text-dimmed')
+        cn(
+          'min-w-0 text-right text-sm',
+          props.orientation === 'vertical' && 'text-left',
+          props.mono ? 'mono-data' : 'text-highlighted',
+          !props.value && 'text-dimmed',
+        )
       "
     >
       <slot>{{ props.value ?? "—" }}</slot>
