@@ -42,13 +42,10 @@ const isMobile = useIsMobile();
 </script>
 
 <template>
-  <UPopover
-    v-if="!isMobile"
-    v-model:open="open"
-    :ui="{ content: `p-3.5 max-w-xs ${props.contentClass ?? ''}` }"
-  >
+  <UPopover v-if="!isMobile" v-model:open="open" :ui="{ content: `p-3.5 max-w-xs ${props.contentClass ?? ''}` }">
     <slot name="trigger">
       <UButton
+        tabindex="-1"
         variant="ghost"
         color="neutral"
         size="xs"
@@ -64,14 +61,7 @@ const isMobile = useIsMobile();
     </template>
   </UPopover>
 
-  <UDrawer
-    v-else
-    v-model:open="open"
-    :title="props.title"
-    :nested="props.nested"
-    handle-only
-    :ui="{ body: 'pb-6' }"
-  >
+  <UDrawer v-else v-model:open="open" :title="props.title" :nested="props.nested" handle-only :ui="{ body: 'pb-6' }">
     <slot name="trigger">
       <UButton
         variant="ghost"
