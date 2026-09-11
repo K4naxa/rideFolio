@@ -1,15 +1,13 @@
-import type {
-  ConsumptionUnitCode,
-  Measurement,
-  OdometerTypeCode,
-} from "../core";
+import type { ConsumptionUnitCode, Measurement, OdometerTypeCode } from "../core";
 import type { UserSummary } from "../user";
 
 export interface Refill {
   id: string;
 
   date: Date;
-  odometer: Measurement;
+  odometer: Measurement & {
+    value: number;
+  };
   fullRefill: boolean;
   skippedRefill: boolean;
   vehicleId: string;

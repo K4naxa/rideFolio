@@ -4,10 +4,9 @@ import Icon from "@/components/icons/Icon.vue";
 import RefillDetailsSection from "@/features/refill/dialogs/components/RefillDetailsSection.vue";
 
 const props = defineProps<{
-  isEditing: boolean;
+  isNew: boolean;
   refill: Refill;
 }>();
-
 
 const emit = defineEmits<{
   (e: "close"): void;
@@ -24,7 +23,7 @@ const emit = defineEmits<{
         <Icon name="check" class="size-4" />
       </span>
       <span class="text-toned text-sm font-medium tracking-tight">
-        {{ isEditing ? "Updated" : "Logged" }} successfully</span
+        {{ isNew ? "Logged" : "Updated" }} successfully</span
       >
     </div>
 

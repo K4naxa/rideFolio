@@ -1,7 +1,7 @@
 import type { Reactive } from "vue";
 import type { RefillFormValues } from "@repo/validation";
 
-type CostFields = Pick<RefillFormValues, "fuelAmount" | "pricePerUnit" | "costTotal">;
+type CostFields = Pick<Partial<RefillFormValues>, "fuelAmount" | "pricePerUnit" | "costTotal">;
 
 const roundTo = (value: number, decimals: number) => Number(value.toFixed(decimals));
 

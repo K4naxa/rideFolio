@@ -42,10 +42,10 @@ const greeting = computed(() => {
 
 <template>
   <UContainer class="gaps-md flex flex-col py-4 sm:py-6">
-    <header class="flex flex-wrap items-center justify-between gap-4">
+    <header class="flex items-center justify-between gap-4">
       <div class="flex min-w-0 flex-col">
         <AppMonoLabel>{{ today }}</AppMonoLabel>
-        <h1>{{ greeting }}</h1>
+        <h1 class="text-2xl lg:text-3xl">{{ greeting }}</h1>
       </div>
 
       <div class="gap-3 hidden lg:flex">

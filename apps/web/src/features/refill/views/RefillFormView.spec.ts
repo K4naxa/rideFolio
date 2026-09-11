@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { type Component, defineComponent, h, ref } from "vue";
-import type { Vehicle } from "@repo/validation";
+import type { Refill, Vehicle } from "@repo/validation";
 import { renderWithApp } from "@/test/renderWithApp.ts";
 import { buildAccessibleVehicle, buildClientRefill } from "@/test/refill-factories.ts";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { useRefillPreferencesStore } from "@/features/refill/stores/refillPreferences.ts";
-import RefillForm from "@/features/refill/dialogs/components/RefillForm.vue";
+import RefillFormView from "@/features/refill/views/RefillFormView.vue";
 
 // Vitest's browser viewport defaults to a phone (414px), which would put `useIsMobile`
 // into its drawer branch. Ask for a desktop window so VehicleSelect renders the dropdown.
@@ -18,32 +17,22 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 /**
- * RefillForm has no visible submit button of its own — the real parent (RefillModal)
- * drives it through the exposed `submit()`. The harness does exactly that, so the tests
- * go through the same path the app does. Attrs (props + `onSuccess`) pass straight through.
+ * RefillFormView is the route-mounted form itself now — RefillForm.vue was folded into
+ * it, so there is no separate harness to drive: the view renders its own real submit
+ * button, and `id` (absent on `/refill/new`, set on `/refill/:id/edit`) is the only
+ * thing distinguishing create from edit, the same way the route does.
  */
-const FormHarness = defineComponent({
-  inheritAttrs: false,
-  setup(_props, { attrs }) {
-    const form = ref<InstanceType<typeof RefillForm> | null>(null);
-    return () => [
-      h(RefillForm as Component, { ...attrs, ref: form }),
-      h("button", { type: "button", onClick: () => form.value?.submit() }, "Submit refill"),
-    ];
-  },
-});
-
-/**
- * Renders the form, then seeds the vehicle list the real `useVehicles` reads from —
- * same trick as TodoItem.spec: no composable is mocked, only the cache is filled.
- */
-function renderForm(
-  props: Record<string, unknown> = {},
-  vehicles: Vehicle[] = [buildAccessibleVehicle()],
-) {
-  const screen = renderWithApp(FormHarness, { props: { mode: "create", ...props } });
+function renderForm(props: Record<string, unknown> = {}, vehicles: Vehicle[] = [buildAccessibleVehicle()]) {
+  const screen = renderWithApp(RefillFormView, { props });
   screen.queryClient.setQueryData(queryKeys.vehicles.all, vehicles);
   return { screen, vehicles };
+}
+
+/** Seeds the cache `useRefill` reads from — the real query resolves against it, nothing is mocked. */
+function renderEditForm(refill: Refill, vehicles: Vehicle[] = [buildAccessibleVehicle()]) {
+  const { screen } = renderForm({ id: refill.id }, vehicles);
+  screen.queryClient.setQueryData(queryKeys.refills.byId(refill.id), refill);
+  return { screen };
 }
 
 const selectVehicle = async (
@@ -54,7 +43,12 @@ const selectVehicle = async (
   await screen.getByText(name).click();
 };
 
-describe("RefillForm", () => {
+const submitButton = (
+  screen: ReturnType<typeof renderForm>["screen"],
+  label: "Create refill" | "Update refill" = "Create refill",
+) => screen.getByRole("button", { name: label });
+
+describe("RefillFormView", () => {
   describe("rendering", () => {
     test("renders every field of the refill form", async () => {
       const { screen } = renderForm();
@@ -89,7 +83,7 @@ describe("RefillForm", () => {
         notes: "Shell V-Power",
         fullRefill: false,
       });
-      const { screen } = renderForm({ mode: "edit", initialRefill });
+      const { screen } = renderEditForm(initialRefill);
 
       await expect.element(screen.getByRole("textbox", { name: "Odometer" })).toHaveValue("12345");
       await expect.element(screen.getByRole("textbox", { name: "Amount" })).toHaveValue("45.5");
@@ -108,7 +102,7 @@ describe("RefillForm", () => {
     test("locks the vehicle while editing — a refill cannot be moved to another vehicle", async () => {
       const vehicle = buildAccessibleVehicle({ name: "Old Tractor" });
       const initialRefill = buildClientRefill({ vehicleId: vehicle.id });
-      const { screen } = renderForm({ mode: "edit", initialRefill }, [vehicle]);
+      const { screen } = renderEditForm(initialRefill, [vehicle]);
 
       await expect.element(screen.getByRole("button", { name: "Old Tractor" })).toBeDisabled();
     });
@@ -158,7 +152,7 @@ describe("RefillForm", () => {
 
     test("keeps an edited refill on the odometer input, even when trip is the saved preference", async () => {
       const initialRefill = buildClientRefill();
-      const { screen } = renderForm({ mode: "edit", initialRefill });
+      const { screen } = renderEditForm(initialRefill);
       useRefillPreferencesStore().odometerInputMode = "trip";
 
       await expect.element(screen.getByRole("textbox", { name: "Odometer" })).toBeVisible();
@@ -230,18 +224,17 @@ describe("RefillForm", () => {
   });
 
   describe("submitting", () => {
-    test("posts a new refill and emits the created refill", async () => {
+    test("posts a new refill and shows the success view", async () => {
       const created = buildClientRefill();
       const post = vi.spyOn(api, "post").mockResolvedValue({ data: created });
-      const onSuccess = vi.fn();
 
       const vehicle = buildAccessibleVehicle();
-      const { screen } = renderForm({ onSuccess }, [vehicle]);
+      const { screen } = renderForm({}, [vehicle]);
 
       await selectVehicle(screen);
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen).click();
 
       await vi.waitFor(() =>
         expect(post).toHaveBeenCalledWith(
@@ -255,7 +248,9 @@ describe("RefillForm", () => {
           }),
         ),
       );
-      await vi.waitFor(() => expect(onSuccess).toHaveBeenCalledWith(created));
+      // successData swaps the form for RefillModalSuccess — there's no
+      // onSuccess prop to spy on anymore, the view owns that transition itself.
+      await expect.element(screen.getByText("Logged successfully")).toBeVisible();
     });
 
     // fullRefill/skippedRefill drive the server's consumption chain, so the payload flags matter.
@@ -267,7 +262,7 @@ describe("RefillForm", () => {
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("20");
       await screen.getByRole("tab", { name: "Partial" }).click();
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen).click();
 
       await vi.waitFor(() =>
         expect(post).toHaveBeenCalledWith(
@@ -285,7 +280,7 @@ describe("RefillForm", () => {
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await screen.getByRole("tab", { name: "Yes" }).click();
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen).click();
 
       await vi.waitFor(() =>
         expect(post).toHaveBeenCalledWith(
@@ -304,7 +299,7 @@ describe("RefillForm", () => {
       await selectVehicle(screen);
       await screen.getByPlaceholder("Trip value").fill("250");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen).click();
 
       await vi.waitFor(() =>
         expect(post).toHaveBeenCalledWith(
@@ -319,10 +314,10 @@ describe("RefillForm", () => {
       const put = vi.spyOn(api, "put").mockResolvedValue({ data: initialRefill });
       const post = vi.spyOn(api, "post");
 
-      const { screen } = renderForm({ mode: "edit", initialRefill });
+      const { screen } = renderEditForm(initialRefill);
 
       await screen.getByRole("textbox", { name: "Amount" }).fill("50");
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen, "Update refill").click();
 
       await vi.waitFor(() =>
         expect(put).toHaveBeenCalledWith(
@@ -331,13 +326,14 @@ describe("RefillForm", () => {
         ),
       );
       expect(post).not.toHaveBeenCalled();
+      await expect.element(screen.getByText("Updated successfully")).toBeVisible();
     });
 
     test("blocks the submit and reports the missing fields when the form is empty", async () => {
       const post = vi.spyOn(api, "post");
       const { screen } = renderForm();
 
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen).click();
 
       await expect.element(screen.getByText("Invalid Vehicle")).toBeVisible();
       await expect.element(screen.getByText("Odometer required")).toBeVisible();
@@ -357,7 +353,7 @@ describe("RefillForm", () => {
     test("clears a reported error once the field is fixed, without another submit", async () => {
       const { screen } = renderForm();
 
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen).click();
       await expect.element(screen.getByText("add amount")).toBeVisible();
 
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
@@ -377,7 +373,7 @@ describe("RefillForm", () => {
       await selectVehicle(screen);
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen).click();
 
       await expect
         .element(screen.getByTestId("form-error"))
@@ -395,7 +391,7 @@ describe("RefillForm", () => {
       await selectVehicle(screen);
       await screen.getByRole("textbox", { name: "Odometer" }).fill("500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
-      await screen.getByRole("button", { name: "Submit refill" }).click();
+      await submitButton(screen).click();
 
       await expect
         .element(screen.getByText("Odometer is lower than the previous refill"))
