@@ -1,9 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-} from "@nestjs/common";
+import { ForbiddenException, Injectable, InternalServerErrorException, Logger } from "@nestjs/common";
 import { PrismaService } from "src/prisma/prisma.service";
 import { EntitlementService } from "../entitlement/entitlement.service";
 import { FAIR_USE_COUNT_LIMITS } from "./limits.constants";
@@ -22,8 +17,7 @@ export class LimitsService {
   }
 
   async enforceVehicleLimit(userId: string): Promise<void> {
-    const entitlements =
-      await this.entitlementService.getUserEntitlements(userId);
+    const entitlements = await this.entitlementService.getUserEntitlements(userId);
 
     // Return if unlimited
     if (this.isUnlimited(entitlements.maxVehicles)) return;
@@ -45,17 +39,14 @@ export class LimitsService {
    * would silence it. The switch is exhaustive over VEHICLE_SCOPED_MODEL, so
    * adding a model to that union fails this function until it's handled.
    */
-  private countForVehicle(
-    model: VEHICLE_SCOPED_MODEL,
-    vehicleId: string,
-  ): Promise<number> {
+  private countForVehicle(model: VEHICLE_SCOPED_MODEL, vehicleId: string): Promise<number> {
     const where = { vehicleId };
 
     switch (model) {
       case "Refill":
         return this.prisma.refill.count({ where });
-      case "Maintenance":
-        return this.prisma.maintenance.count({ where });
+      case "ServiceRecord":
+        return this.prisma.serviceRecord.count({ where });
       case "Note":
         return this.prisma.note.count({ where });
       case "Todo":
@@ -63,18 +54,13 @@ export class LimitsService {
     }
   }
 
-  async enforceRecordLimit(
-    vehicleId: string,
-    model: VEHICLE_SCOPED_MODEL,
-  ): Promise<void> {
+  async enforceRecordLimit(vehicleId: string, model: VEHICLE_SCOPED_MODEL): Promise<void> {
     const currentCount = await this.countForVehicle(model, vehicleId);
 
     const countLimit = FAIR_USE_COUNT_LIMITS[model];
     if (countLimit === null || countLimit === undefined) {
       this.logger.warn(`No count limit defined for model ${model}`);
-      throw new InternalServerErrorException(
-        `No count limit defined for model ${model}`,
-      );
+      throw new InternalServerErrorException(`No count limit defined for model ${model}`);
     }
 
     if (currentCount >= countLimit) {

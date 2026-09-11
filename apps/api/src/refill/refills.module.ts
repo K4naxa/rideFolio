@@ -14,17 +14,8 @@ import { RefillsRepository } from "./refills.repository.service";
 import { UserRepository } from "../user/user.repository.service";
 
 @Module({
-  imports: [
-    PrismaModule,
-    forwardRef(() => LimitsModule),
-    forwardRef(() => VehiclesModule),
-  ],
-  exports: [
-    RefillsService,
-    RefillsTransformerService,
-    RefillsConsumptionService,
-    RefillsValidationService,
-  ],
+  imports: [PrismaModule, forwardRef(() => LimitsModule), forwardRef(() => VehiclesModule)],
+  exports: [RefillsService, RefillsTransformerService, RefillsConsumptionService, RefillsValidationService],
   providers: [
     UnitConversionService,
     AuthValidationService,

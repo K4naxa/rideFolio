@@ -1,38 +1,4 @@
 <script setup lang="ts" generic="T = unknown">
-/**
- * AppSegmented — a small set of mutually exclusive choices, always visible.
- *
- * WHAT IT IS
- * The design's 22-use segmented control: a pill container on the elevated
- * surface, with an indicator that slides to the active trigger. Triggers are
- * uppercase mono at 10px, matching every other label in the design.
- *
- * USE IT FOR
- *  - Filtering a list in place — "ALL / REFILL / MAINTENANCE"
- *  - Switching a chart's range — "1M / 6M / 1Y"
- *  - A two- or three-state form toggle, with `grow` to fill the field width
- *
- * DO NOT USE IT FOR
- *  - More than about five options, or long labels. Uppercase mono is wide and
- *    the control does not wrap; use USelect once it stops fitting on mobile.
- *  - Navigation between routes. This is a value control — it emits a model
- *    update, it does not move the user. Use UTabs or real links for that.
- *  - Actions. A segment is a state, not a verb; use UButton.
- *
- * RELATION TO PillTabs
- * `components/ui/PillTabs.vue` exists because Nuxt UI's own tab selection will
- * not carry boolean values — it needs a middleman to transcribe them. This
- * component keeps that property: `T` is generic and `defineModel<T>` round-trips
- * the value untouched, so `true`/`false` work as segment values. The
- * interaction logic here is adapted from PillTabs; it is the same control in
- * the new visual language.
- *
- * ACCESSIBILITY
- * Implements the tablist roving-tabindex pattern: only the active trigger is
- * in the tab order, and arrow keys move between them, skipping disabled ones.
- * Because the labels render uppercase via CSS rather than in the markup,
- * screen readers still announce the original casing of `item.label`.
- */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 export interface SegmentedItem<T> {

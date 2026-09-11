@@ -4,10 +4,7 @@ export class VehicleAccessPrisma {
   // Used to check if a user has access to a vehicle
   static forUser(userId: string): Prisma.VehicleWhereInput {
     return {
-      OR: [
-        { ownerId: userId },
-        { groups: { some: { group: { members: { some: { userId } } } } } },
-      ],
+      OR: [{ ownerId: userId }, { groups: { some: { group: { members: { some: { userId } } } } } }],
     };
   }
 

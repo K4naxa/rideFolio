@@ -1,29 +1,20 @@
 import type { CompletedTodoQuery } from "@repo/validation";
 
 export const queryKeys = {
-  // ============ VEHICLES DOMAIN ============
   vehicles: {
     all: ["vehicles"] as const,
     byId: (vehicleId: string) => ["vehicles", "id", vehicleId] as const,
     detailsForVehicle: (vehicleId: string) => ["vehicles", "details", vehicleId] as const,
 
-    // Vehicle sub-resources (nested under vehicle entity)
-    refills: (vehicleId: string) => ["vehicles", "details", vehicleId, "refills"] as const,
-    maintenances: (vehicleId: string) =>
-      ["vehicles", "details", vehicleId, "maintenances"] as const,
-
-    refillSeries: (vehicleId: string) =>
-      ["vehicles", "details", vehicleId, "refill-series"] as const,
+    refillSeries: (vehicleId: string) => ["vehicles", "details", vehicleId, "refill-series"] as const,
   },
 
-  // ============ GROUPS DOMAIN ============
   groups: {
     all: ["groups"] as const,
     lists: () => ["groups", "list"] as const,
     detail: (groupId: string) => ["groups", "detail", groupId] as const,
   },
 
-  // ============ TIMELINES DOMAIN (Cross-cutting) ============
   timelines: {
     all: ["timelines"] as const,
   },
@@ -32,7 +23,6 @@ export const queryKeys = {
     byId: (refillId: string) => ["refills", "id", refillId] as const,
   },
 
-  // ============ TODOS DOMAIN ============
   todos: {
     all: ["todos"] as const,
     active: ["todos", "active"] as const,
@@ -42,7 +32,6 @@ export const queryKeys = {
     byId: (todoId: string) => ["todos", "id", todoId] as const,
   },
 
-  // ============ NOTES DOMAIN ============
   notes: {
     all: ["notes"] as const,
     byId: (noteId: string) => ["notes", "id", noteId] as const,
@@ -50,11 +39,12 @@ export const queryKeys = {
     editable: (noteId: string) => ["notes", "editable", noteId] as const,
   },
 
-  // ============ MAINTENANCE DOMAIN ============
-  maintenances: {
-    partCategories: (vehicleType?: string) =>
-      ["maintenances", "part-categories", { vehicleType }] as const,
-    types: () => ["maintenances", "types"] as const,
+  services: {
+    parts: {
+      catalog: ["services", "part-catalog"] as const,
+      suggestions: ["services", "part-suggestions"] as const,
+    },
+    byId: (serviceRecordId: string) => ["serviceRecords", "id", serviceRecordId] as const,
   },
 
   notification: {

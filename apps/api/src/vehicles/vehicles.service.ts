@@ -47,10 +47,7 @@ export class VehiclesService {
       await this.authValidation.canCreateVehicle(userSession.user.id);
 
       const normalizedOdometer = vehicleData.odometer
-        ? this.unitConversion.normalizeOdometer(
-            vehicleData.odometer,
-            vehicleData.odometerType,
-          )
+        ? this.unitConversion.normalizeOdometer(vehicleData.odometer, vehicleData.odometerType)
         : null;
 
       const { odometer: _odometer, ...formattedVehicleData } = vehicleData;
@@ -103,12 +100,7 @@ export class VehiclesService {
     image?: Express.Multer.File,
   ) {
     try {
-      const {
-        odometer: _odometer,
-        odometerType: _odometerType,
-        type: _type,
-        ...updateData
-      } = vehicleData;
+      const { odometer: _odometer, odometerType: _odometerType, type: _type, ...updateData } = vehicleData;
 
       if (image) {
         const oldImageAsset = await this.prisma.vehicle
@@ -118,28 +110,25 @@ export class VehiclesService {
           })
           .then((vehicle) => vehicle?.imageAsset);
 
-        await this.filesService.withProfileImage(
-          image,
-          async (tx, linkAsset) => {
-            const assetId = await linkAsset({
-              parentType: "VEHICLE",
-              parentId: vehicleId,
-              accessScope: "GROUP_SHARED",
-            });
+        await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
+          const assetId = await linkAsset({
+            parentType: "VEHICLE",
+            parentId: vehicleId,
+            accessScope: "GROUP_SHARED",
+          });
 
-            await tx.vehicle.update({
-              where: { id: vehicleId, ownerId: userSession.user.id },
-              data: {
-                ...updateData,
-                imageAssetId: assetId,
-              },
-            });
+          await tx.vehicle.update({
+            where: { id: vehicleId, ownerId: userSession.user.id },
+            data: {
+              ...updateData,
+              imageAssetId: assetId,
+            },
+          });
 
-            if (oldImageAsset) {
-              await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
-            }
-          },
-        );
+          if (oldImageAsset) {
+            await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
+          }
+        });
 
         if (oldImageAsset) {
           await this.filesService.deleteS3Files(oldImageAsset.files);
@@ -192,10 +181,7 @@ export class VehiclesService {
     }
   }
 
-  async getVehicleDetails(
-    userSession: UserSession,
-    vehicleId: string,
-  ): Promise<VehicleDetails> {
+  async getVehicleDetails(userSession: UserSession, vehicleId: string): Promise<VehicleDetails> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: {
         id: vehicleId,
@@ -206,7 +192,7 @@ export class VehiclesService {
         _count: {
           select: {
             refills: true,
-            maintenances: true,
+            serviceRecords: true,
             todos: true,
             notes: true,
           },
@@ -244,15 +230,13 @@ export class VehiclesService {
             validUnits: vehicleStats.totalValidUnits,
             validFuelVolume: vehicleStats.totalValidFuelVolume,
           },
-          isHourly
-            ? userPreferences.consumptionUnitCode_hour
-            : userPreferences.consumptionUnitCode_distance,
+          isHourly ? userPreferences.consumptionUnitCode_hour : userPreferences.consumptionUnitCode_distance,
         ),
       },
 
       counts: {
         refills: vehicle._count.refills,
-        maintenances: vehicle._count.maintenances,
+        serviceRecords: vehicle._count.serviceRecords,
         todos: vehicle._count.todos,
         notes: vehicle._count.notes,
       },
@@ -281,9 +265,7 @@ export class VehiclesService {
   async getVehicles(userSession: UserSession): Promise<Vehicle[]> {
     try {
       // 1. Fetch vehicles with groups where the user is a member or owner
-      const rawVehicles = await this.vehicleRepository.findVehicles(
-        userSession.user.id,
-      );
+      const rawVehicles = await this.vehicleRepository.findVehicles(userSession.user.id);
 
       return rawVehicles.map((v) => this.vehicleTransformer.toVehicle(v));
     } catch (error) {
@@ -292,10 +274,7 @@ export class VehiclesService {
     }
   }
 
-  async getVehicleById(
-    userSession: UserSession,
-    vehicleId: string,
-  ): Promise<Vehicle> {
+  async getVehicleById(userSession: UserSession, vehicleId: string): Promise<Vehicle> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: {
         id: vehicleId,
@@ -314,10 +293,7 @@ export class VehiclesService {
       where: { code: typeCode, isActive: true },
     });
     if (!vehicleType) {
-      throw AppBadRequestException.fieldError(
-        "type",
-        "Invalid vehicle type provided",
-      );
+      throw AppBadRequestException.fieldError("type", "Invalid vehicle type provided");
     }
   }
 }

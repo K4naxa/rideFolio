@@ -7,7 +7,7 @@
  * ask something they cannot.
  */
 import AppSegmented from "@/components/app/AppSegmented.vue";
-import DateInput from "@/components/forms/DateInput.vue";
+import DateInput from "@/components/forms/AppDateInput.vue";
 import { useTimelineFilters } from "../composables/useTimelineFilters.ts";
 import { useTimelineDateRange } from "../composables/useTimelineDateRange.ts";
 

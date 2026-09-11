@@ -169,26 +169,13 @@ html {
   --surface-3: var(--ui-bg-elevated);
 }
 
-/* ── 6. LEGACY activity colors ───────────────────────────────────────────────
-   DEPRECATED but intentionally retained.
-
-   The new design does not color-code log types — refill / maintenance /
-   notes / todo all render in neutral grays, distinguished by uppercase mono
-   labels and diagonal hatch patterns instead. These tokens are kept as-is so
-   nothing regresses while we decide how (or whether) to bring log-type
-   identity into the new theme.
-
-   Note: `refill` and `maintenance` are also registered as Nuxt UI color
-   aliases in vite.config.ts. Keep both in sync until this block is resolved.
-   ────────────────────────────────────────────────────────────────────────── */
-
 @theme {
   /* Log — Refill */
   --color-refill: var(--color-teal-600);
 
-  /* Log — Maintenance */
-  --color-maintenance: hsl(38 85% 48%);
-  --color-maintenance-foreground: hsl(0 0% 100%);
+  /* Log — Service */
+  --color-service: hsl(38 85% 48%);
+  --color-service-foreground: hsl(0 0% 100%);
 
   /* Log — Notes */
   --color-notes: hsl(215 18% 44%);
@@ -219,7 +206,7 @@ img {
 
 @layer base {
   h1 {
-    @apply text-2xl font-semibold tracking-tight lg:text-3xl;
+    @apply font-semibold tracking-tight text-3xl;
   }
 
   h2 {

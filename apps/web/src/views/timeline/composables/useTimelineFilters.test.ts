@@ -24,10 +24,9 @@ vi.mock("@/lib/queries/vehicles/vehicle-queries", async () => {
 const { _items: items } = (await import("@/lib/queries/timeline/timeline-query")) as unknown as {
   _items: Ref<TimelineItem[] | undefined>;
 };
-const { _vehicles: vehicles } =
-  (await import("@/lib/queries/vehicles/vehicle-queries")) as unknown as {
-    _vehicles: Ref<Vehicle[]>;
-  };
+const { _vehicles: vehicles } = (await import("@/lib/queries/vehicles/vehicle-queries")) as unknown as {
+  _vehicles: Ref<Vehicle[]>;
+};
 
 // Only `id` and `name` are ever read, so the rest of the shape is not built.
 const vehicle = (id: string, name: string) => ({ id, name }) as unknown as Vehicle;
@@ -54,15 +53,9 @@ const refill = (id: string, vehicleId: string, day: string, notes: string | null
     notes,
   }) as TimelineItem;
 
-const service = (
-  id: string,
-  vehicleId: string,
-  day: string,
-  title: string,
-  serviceProvider: string | null = null,
-) =>
+const service = (id: string, vehicleId: string, day: string, title: string, serviceProvider: string | null = null) =>
   ({
-    type: "maintenance",
+    type: "serviceRecord",
     id,
     vehicleId,
     timestamp: at(day),
@@ -98,8 +91,7 @@ const TIMELINE: TimelineItem[] = [
 const pick = (year: number, month: number, day: number) => new Date(year, month - 1, day);
 
 const optionIds = (options: { id: string }[]) => options.map((o) => o.id);
-const activeIds = (options: { id: string; isActive: boolean }[]) =>
-  options.filter((o) => o.isActive).map((o) => o.id);
+const activeIds = (options: { id: string; isActive: boolean }[]) => options.filter((o) => o.isActive).map((o) => o.id);
 const counts = (options: { count?: number | undefined }[]) => options.map((o) => o.count);
 const itemIds = (list: TimelineItem[]) => list.map((item) => item.id);
 
@@ -125,8 +117,8 @@ describe("defaults", () => {
     expect(filters.value).toEqual({
       vehicleIds: [],
       eventTypes: [],
-      startDate: null,
-      endDate: null,
+      startDate: undefined,
+      endDate: undefined,
       search: undefined,
     });
     expect(activeFilterCount.value).toBe(0);
@@ -144,7 +136,7 @@ describe("event types", () => {
   test("offers All plus every known type", () => {
     const { eventTypes } = useTimelineFilters();
 
-    expect(optionIds(eventTypes.value)).toEqual(["all", "refill", "maintenance", "todo"]);
+    expect(optionIds(eventTypes.value)).toEqual(["all", "refill", "serviceRecord", "todo"]);
   });
 
   test("All is the zero-selection state, not a fourth type", () => {
@@ -159,10 +151,10 @@ describe("event types", () => {
   test("toggling the same type twice puts it back", () => {
     const { filters, toggleEventType, isTypeActive } = useTimelineFilters();
 
-    toggleEventType("maintenance");
-    toggleEventType("maintenance");
+    toggleEventType("serviceRecord");
+    toggleEventType("serviceRecord");
 
-    expect(isTypeActive("maintenance")).toBe(false);
+    expect(isTypeActive("serviceRecord")).toBe(false);
     expect(filters.value.eventTypes).toEqual([]);
   });
 
@@ -170,10 +162,10 @@ describe("event types", () => {
     const { filters, toggleEventType, allTypesActive } = useTimelineFilters();
 
     toggleEventType("refill");
-    toggleEventType("maintenance");
+    toggleEventType("serviceRecord");
     toggleEventType("todo");
 
-    // Not ["refill","maintenance","todo"] — an equivalent-but-unrecognised full
+    // Not ["refill","serviceRecord","todo"] — an equivalent-but-unrecognised full
     // selection would leave "All" unlit while showing everything.
     expect(filters.value.eventTypes).toEqual([]);
     expect(allTypesActive.value).toBe(true);
@@ -399,7 +391,7 @@ describe("activeFilterCount", () => {
     vehicleOptions.value.find((o) => o.id === "volvo")!.onSelect();
     vehicleOptions.value.find((o) => o.id === "bmw")!.onSelect();
     toggleEventType("refill");
-    toggleEventType("maintenance");
+    toggleEventType("serviceRecord");
     toggleEventType("todo");
 
     expect(activeFilterCount.value).toBe(0);
@@ -445,7 +437,7 @@ describe("matchingCount", () => {
   test("sums the selected types", () => {
     const { matchingCount, toggleEventType } = useTimelineFilters();
 
-    toggleEventType("maintenance");
+    toggleEventType("serviceRecord");
     toggleEventType("todo");
 
     expect(matchingCount.value).toBe(3);
@@ -475,8 +467,8 @@ describe("reset", () => {
     expect(filters.value).toEqual({
       vehicleIds: [],
       eventTypes: [],
-      startDate: null,
-      endDate: null,
+      startDate: undefined,
+      endDate: undefined,
       search: undefined,
     });
     expect(activeFilterCount.value).toBe(0);

@@ -28,9 +28,7 @@ const date = computed(() => new Date(props.item.timestamp));
 
 // `dateStyle: undefined` overrides formatDate's "medium" default — Intl throws
 // when dateStyle is combined with individual components.
-const time = computed(() =>
-  formatDate(date.value, { dateStyle: undefined, hour: "2-digit", minute: "2-digit" }),
-);
+const time = computed(() => formatDate(date.value, { dateStyle: undefined, hour: "2-digit", minute: "2-digit" }));
 
 function money(value: number | null | undefined) {
   return value == null ? null : `${value.toFixed(2)} ${currencySymbol.value}`;
@@ -67,14 +65,13 @@ const entry = computed<Entry>(() => {
         accent: true,
         headline: `${fuelVolume.value} ${fuelVolume.unit}`,
         meta: [distance(odometer)].filter((part): part is string => part != null),
-        metric:
-          consumption?.value != null ? `${consumption.value.toFixed(1)} ${consumption.unit}` : null,
+        metric: consumption?.value != null ? `${consumption.value.toFixed(1)} ${consumption.unit}` : null,
         cost: money(cost),
         done: false,
       };
     }
 
-    case "maintenance": {
+    case "serviceRecord": {
       const { title, odometer, serviceProvider, partCount, cost } = item;
       return {
         tag: "Service",
@@ -112,8 +109,8 @@ function openDetails() {
     case "refill":
       modalStore.onOpen("refillDetails", props.item.id);
       break;
-    case "maintenance":
-      modalStore.onOpen("maintenanceDetails", props.item.id);
+    case "serviceRecord":
+      modalStore.onOpen("serviceDetails", props.item.id);
       break;
     case "todo":
       modalStore.onOpen("todoDetails", props.item.id);
@@ -123,9 +120,7 @@ function openDetails() {
 
 /** Screen readers get the full sentence the visual columns spell out. */
 const label = computed(() =>
-  [entry.value.tag, entry.value.headline, props.vehicleName, formatDateTime(date.value)]
-    .filter(Boolean)
-    .join(", "),
+  [entry.value.tag, entry.value.headline, props.vehicleName, formatDateTime(date.value)].filter(Boolean).join(", "),
 );
 </script>
 

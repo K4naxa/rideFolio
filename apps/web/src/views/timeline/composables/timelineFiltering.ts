@@ -72,7 +72,7 @@ function searchableText(item: TimelineItem): (string | null | undefined)[] {
   switch (item.type) {
     case "refill":
       return [item.notes];
-    case "maintenance":
+    case "serviceRecord":
       return [item.title, item.serviceProvider, item.notes];
     case "todo":
       return [item.title, item.description];
@@ -96,10 +96,7 @@ export function matchesTimelineFilters(item: TimelineItem, filters: TimelineFilt
 }
 
 /** Order is the server's — newest first — and filtering preserves it. */
-export function filterTimelineItems(
-  items: TimelineItem[],
-  filters: TimelineFilters,
-): TimelineItem[] {
+export function filterTimelineItems(items: TimelineItem[], filters: TimelineFilters): TimelineItem[] {
   return items.filter((item) => matchesTimelineFilters(item, filters));
 }
 
@@ -115,13 +112,8 @@ export function buildTimelineFacets(
   filters: TimelineFilters,
   knownVehicleIds: string[] = [],
 ): TimelineFacets {
-  const byType = Object.fromEntries(TimelineEventTypes.map((type) => [type, 0])) as Record<
-    TimelineEventType,
-    number
-  >;
-  const byVehicle: Record<string, number> = Object.fromEntries(
-    knownVehicleIds.map((id) => [id, 0]),
-  );
+  const byType = Object.fromEntries(TimelineEventTypes.map((type) => [type, 0])) as Record<TimelineEventType, number>;
+  const byVehicle: Record<string, number> = Object.fromEntries(knownVehicleIds.map((id) => [id, 0]));
 
   for (const item of items) {
     // Shared by both dimensions; neither of them is being counted.

@@ -41,7 +41,7 @@ export type UserStats = {
   entries: {
     total: number;
     refills: number;
-    maintenances: number;
+    services: number;
   };
 };
 

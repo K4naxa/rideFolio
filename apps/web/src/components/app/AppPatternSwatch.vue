@@ -3,7 +3,7 @@
  * AppPatternSwatch — log-type identity without colour.
  *
  * WHAT IT IS
- * The design does not colour-code log types. Refill, maintenance, notes and
+ * The design does not colour-code log types. Refill, service, notes and
  * todo all render in the same neutral grays; they are told apart by uppercase
  * mono labels and by a diagonal hatch texture. This component is that texture.
  *
@@ -30,7 +30,7 @@
 import { computed, type HTMLAttributes } from "vue";
 import { cn } from "@/lib/utils.ts";
 
-export type SwatchType = "refill" | "maintenance" | "notes" | "todo";
+export type SwatchType = "refill" | "service" | "notes" | "todo";
 type Size = "xs" | "sm" | "md" | "lg";
 
 const props = withDefaults(
@@ -50,10 +50,8 @@ const props = withDefaults(
  * so all four re-theme between light and dark for free.
  */
 const PATTERN: Record<SwatchType, string> = {
-  refill:
-    "repeating-linear-gradient(135deg, var(--hatch-fg) 0 5px, var(--hatch-bg) 5px 10px)",
-  maintenance:
-    "repeating-linear-gradient(45deg, var(--hatch-fg) 0 5px, var(--hatch-bg) 5px 10px)",
+  refill: "repeating-linear-gradient(135deg, var(--hatch-fg) 0 5px, var(--hatch-bg) 5px 10px)",
+  service: "repeating-linear-gradient(45deg, var(--hatch-fg) 0 5px, var(--hatch-bg) 5px 10px)",
   notes: "repeating-linear-gradient(90deg, var(--hatch-fg) 0 4px, var(--hatch-bg) 4px 8px)",
   // Crosshatch — the densest of the four, so completed work reads as "filled in".
   todo:

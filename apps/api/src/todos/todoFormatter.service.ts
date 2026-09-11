@@ -3,10 +3,7 @@ import { Todo } from "@repo/validation";
 import type { Prisma } from "prisma/generated/client";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { UnitConversionService } from "src/utils/unit-conversion.service";
-import {
-  TodoGetPayload,
-  TodoInclude,
-} from "../../prisma/generated/models/Todo";
+import { TodoGetPayload, TodoInclude } from "../../prisma/generated/models/Todo";
 
 @Injectable()
 export class TodoFormatterService {
@@ -68,10 +65,7 @@ export class TodoFormatterService {
           }
         : null,
       date: todo.completedAt_date,
-      odometer: this.unitConversion.getOdometerDataByType(
-        todo.completedAt_odometer,
-        todo.vehicle.odometerType,
-      ),
+      odometer: this.unitConversion.getOdometerDataByType(todo.completedAt_odometer, todo.vehicle.odometerType),
     };
   }
 
@@ -97,10 +91,7 @@ export class TodoFormatterService {
     };
   }
 
-  formatDueOdometer(
-    todo: Pick<DB_baseTodo, "dueOdometer">,
-    vehicle: OdometerVehicle,
-  ): Todo["dueOdometer"] {
+  formatDueOdometer(todo: Pick<DB_baseTodo, "dueOdometer">, vehicle: OdometerVehicle): Todo["dueOdometer"] {
     // Check if todo has any odometer value set
     if (!todo.dueOdometer) {
       return null;
@@ -110,10 +101,7 @@ export class TodoFormatterService {
     const vehicleOdometer = vehicle.odometer ?? 0;
 
     return {
-      ...this.unitConversion.getOdometerDataByType(
-        todoDueOdometer,
-        vehicle.odometerType,
-      ),
+      ...this.unitConversion.getOdometerDataByType(todoDueOdometer, vehicle.odometerType),
       overdue: vehicleOdometer >= todoDueOdometer,
       remaining: todoDueOdometer - vehicleOdometer,
     };

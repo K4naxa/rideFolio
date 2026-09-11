@@ -1,10 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import type {
-  AssetType,
-  FileAsset,
-  ImageAsset,
-  MediaAsset,
-} from "@repo/validation";
+import type { AssetType, FileAsset, ImageAsset, MediaAsset } from "@repo/validation";
 import type { Prisma } from "prisma/generated/client";
 
 @Injectable()
@@ -197,10 +192,7 @@ export class FileTransformerService {
    * Resolves a user's profile image from either an uploaded asset or an external URL (OAuth).
    * Prioritizes the uploaded imageAsset over the externalImage.
    */
-  resolveUserImage(user: {
-    externalImage: string | null;
-    imageAsset: DB_AssetWithFiles | null;
-  }): ImageAsset | null {
+  resolveUserImage(user: { externalImage: string | null; imageAsset: DB_AssetWithFiles | null }): ImageAsset | null {
     if (user.imageAsset) {
       const assets = this.toMediaAssets([user.imageAsset]);
       const image = assets[0];

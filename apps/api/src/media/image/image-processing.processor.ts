@@ -25,17 +25,13 @@ export class ImageProcessingProcessor extends WorkerHost {
 
     // Asset was deleted before we got to it (e.g., parent feedback deleted) — skip silently
     if (!asset) {
-      this.logger.warn(
-        `Job ${job.id}: asset ${job.data.assetId} no longer exists, skipping`,
-      );
+      this.logger.warn(`Job ${job.id}: asset ${job.data.assetId} no longer exists, skipping`);
       return;
     }
 
     // Already processed (e.g., duplicate job) — skip
     if (asset.processingStatus !== "PENDING") {
-      this.logger.warn(
-        `Job ${job.id}: asset ${job.data.assetId} is ${asset.processingStatus}, skipping`,
-      );
+      this.logger.warn(`Job ${job.id}: asset ${job.data.assetId} is ${asset.processingStatus}, skipping`);
       return;
     }
 
@@ -44,9 +40,7 @@ export class ImageProcessingProcessor extends WorkerHost {
     });
 
     if (!originalFile) {
-      this.logger.warn(
-        `Job ${job.id}: original file ${job.data.originalFileId} no longer exists, skipping`,
-      );
+      this.logger.warn(`Job ${job.id}: original file ${job.data.originalFileId} no longer exists, skipping`);
       return;
     }
 
@@ -55,9 +49,7 @@ export class ImageProcessingProcessor extends WorkerHost {
 
   @OnWorkerEvent("failed")
   async onFailed(job: Job<ImageProcessingJobData>, error: Error) {
-    this.logger.error(
-      `Job ${job.id} failed (attempt ${job.attemptsMade}/${job.opts.attempts ?? 1}): ${error.message}`,
-    );
+    this.logger.error(`Job ${job.id} failed (attempt ${job.attemptsMade}/${job.opts.attempts ?? 1}): ${error.message}`);
 
     // Final attempt exhausted — mark as FAILED so the image doesn't stay PENDING forever
     if (job.attemptsMade >= (job.opts.attempts ?? 1)) {
@@ -66,14 +58,10 @@ export class ImageProcessingProcessor extends WorkerHost {
           where: { id: job.data.assetId },
           data: { processingStatus: "FAILED" },
         });
-        this.logger.error(
-          `Job ${job.id}: marked asset ${job.data.assetId} as FAILED after exhausting retries`,
-        );
+        this.logger.error(`Job ${job.id}: marked asset ${job.data.assetId} as FAILED after exhausting retries`);
       } catch {
         // Asset may have been deleted — nothing to mark
-        this.logger.warn(
-          `Job ${job.id}: could not mark asset ${job.data.assetId} as FAILED (possibly deleted)`,
-        );
+        this.logger.warn(`Job ${job.id}: could not mark asset ${job.data.assetId} as FAILED (possibly deleted)`);
       }
     }
   }

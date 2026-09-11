@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Put,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put } from "@nestjs/common";
 
 import {
   type GroupDetails,
@@ -30,9 +21,7 @@ export class GroupsController {
   constructor(private groupsService: GroupsService) {}
 
   @Get("")
-  async getGroupSummaries(
-    @Session() userSession: UserSession,
-  ): Promise<GroupSummary[]> {
+  async getGroupSummaries(@Session() userSession: UserSession): Promise<GroupSummary[]> {
     return await this.groupsService.getGroupSummaries(userSession.user.id);
   }
   @Get(":groupId")
@@ -57,11 +46,7 @@ export class GroupsController {
     @Param("groupId", new ZodValidationPipe(z.cuid2())) groupId: string,
     @Body(new ZodValidationPipe(groupSchema)) updateData: GroupInput,
   ) {
-    return await this.groupsService.updateGroup(
-      userSession,
-      groupId,
-      updateData,
-    );
+    return await this.groupsService.updateGroup(userSession, groupId, updateData);
   }
 
   @Delete(":groupId")
@@ -88,12 +73,7 @@ export class GroupsController {
     @Body("role", new ZodValidationPipe(z.enum(GroupMemberRole)))
     role: GroupMemberRole,
   ) {
-    return await this.groupsService.updateUserRoleInGroup(
-      userSession,
-      groupId,
-      userId,
-      role,
-    );
+    return await this.groupsService.updateUserRoleInGroup(userSession, groupId, userId, role);
   }
 
   @Patch("vehicles/add/:groupId")
@@ -103,11 +83,7 @@ export class GroupsController {
     @Body("vehicleIds", new ZodValidationPipe(z.array(z.cuid2())))
     vehicleIds: string[],
   ): Promise<GroupDetails> {
-    return await this.groupsService.addVehiclesToGroup(
-      userSession,
-      groupId,
-      vehicleIds,
-    );
+    return await this.groupsService.addVehiclesToGroup(userSession, groupId, vehicleIds);
   }
 
   @Patch("vehicle/remove/:groupId")
@@ -116,11 +92,7 @@ export class GroupsController {
     @Param("groupId", new ZodValidationPipe(z.cuid2())) groupId: string,
     @Body("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
   ) {
-    return await this.groupsService.removeVehicleFromGroup(
-      userSession,
-      groupId,
-      vehicleId,
-    );
+    return await this.groupsService.removeVehicleFromGroup(userSession, groupId, vehicleId);
   }
 
   @Delete(":groupId/members/:userId")
@@ -129,11 +101,7 @@ export class GroupsController {
     @Param("groupId", new ZodValidationPipe(z.cuid2())) groupId: string,
     @Param("userId", new ZodValidationPipe(z.string())) userId: string,
   ) {
-    return await this.groupsService.removeMemberFromGroup(
-      userSession,
-      groupId,
-      userId,
-    );
+    return await this.groupsService.removeMemberFromGroup(userSession, groupId, userId);
   }
 
   // INVITE LOGIC

@@ -7,14 +7,7 @@ import { useEntitlements } from "@/lib/composables/useEntitlements";
 import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useUser } from "@/lib/queries/user/user-queries";
 import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useRoute, useRouter } from "vue-router";
@@ -23,8 +16,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 const { data: vehicles, isLoading, isError } = useVehicles();
 const { data: user } = useUser();
 const { canCreateVehicle, entitlements } = useEntitlements();
-const { ownedVehicles, sharedVehicles, ownedVehiclesCount, sharedVehiclesCount } =
-  useVehicleAccess();
+const { ownedVehicles, sharedVehicles, ownedVehiclesCount, sharedVehiclesCount } = useVehicleAccess();
 
 const route = useRoute();
 const router = useRouter();
@@ -46,9 +38,7 @@ function handleCreateVehicleClick() {
   isOpen.value = false;
 }
 
-const isVehiclePage = computed(() =>
-  route.matched.some((route) => route.name === "vehicle-layout"),
-);
+const isVehiclePage = computed(() => route.matched.some((route) => route.name === "vehicle-layout"));
 </script>
 
 <template>
@@ -64,9 +54,7 @@ const isVehiclePage = computed(() =>
     </UButton>
 
     <template #actions>
-      <AppMonoLabel>
-        {{ ownedVehiclesCount }} vehicles · {{ sharedVehiclesCount }} shared
-      </AppMonoLabel>
+      <AppMonoLabel> {{ ownedVehiclesCount }} vehicles · {{ sharedVehiclesCount }} shared </AppMonoLabel>
     </template>
 
     <template #body>
@@ -87,9 +75,7 @@ const isVehiclePage = computed(() =>
         </div>
         <div>
           <p class="text-default font-medium">Couldn't load vehicles</p>
-          <p class="text-muted mt-1 text-sm">
-            Something went wrong. Pull down to refresh or try again later.
-          </p>
+          <p class="text-muted mt-1 text-sm">Something went wrong. Pull down to refresh or try again later.</p>
         </div>
       </div>
 
@@ -100,18 +86,14 @@ const isVehiclePage = computed(() =>
             <Icon name="car" />
           </EmptyMedia>
           <EmptyTitle>No vehicles found</EmptyTitle>
-          <EmptyDescription>
-            Add your first vehicle to start tracking refills, maintenance, and more.
-          </EmptyDescription>
+          <EmptyDescription> Add your first vehicle to start tracking refills, services, and more. </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button v-if="canCreateVehicle" class="mt-1" @click="handleCreateVehicleClick">
             <Icon name="plus" class="size-4" />
             Add your first vehicle
           </Button>
-          <p v-else class="text-muted text-xs">
-            You've reached your vehicle limit. Upgrade your plan to get started.
-          </p>
+          <p v-else class="text-muted text-xs">You've reached your vehicle limit. Upgrade your plan to get started.</p>
         </EmptyContent>
       </Empty>
 
@@ -156,8 +138,8 @@ const isVehiclePage = computed(() =>
         size="xl"
       />
       <AppMonoLabel class="text-center">
-        {{ user?.subscriptionPlan.name }} · {{ entitlements?.usedVehicles }} of
-        {{ entitlements?.maxVehicles }} own vehicles used
+        {{ user?.subscriptionPlan.name }} · {{ entitlements?.usedVehicles }} of {{ entitlements?.maxVehicles }} own
+        vehicles used
       </AppMonoLabel>
     </template>
   </UDrawer>

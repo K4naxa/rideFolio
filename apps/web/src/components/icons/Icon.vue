@@ -119,7 +119,7 @@ type IconName =
   | "edit"
   | "pinOff"
   | "refill"
-  | "maintenance"
+  | "service"
   | "notes"
   | "todo"
   | "user"
@@ -221,7 +221,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   pin: Pin,
   pinOff: PinOff,
   refill: Droplets,
-  maintenance: Wrench,
+  service: Wrench,
   consumption: GaugeIcon,
   notes: StickyNote,
   todo: SquareCheckBig,
@@ -292,9 +292,7 @@ const iconMap: Record<IconName, LucideIcon> = {
 };
 
 const iconComponent = computed(() => iconMap[props.name]);
-const iconClass = computed(() =>
-  cn(iconSizes[props.size], "stroke-current text-current", props.class),
-);
+const iconClass = computed(() => cn(iconSizes[props.size], "stroke-current text-current", props.class));
 
 const tooltipOpen = ref(false);
 

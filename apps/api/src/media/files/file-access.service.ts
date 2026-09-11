@@ -1,9 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import {
-  Prisma,
-  type MediaAccessScope,
-  type MediaParentType,
-} from "prisma/generated/client";
+import { Prisma, type MediaAccessScope, type MediaParentType } from "prisma/generated/client";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { VehicleAccessPrisma } from "src/auth/vehicle-access.prisma";
@@ -16,10 +12,7 @@ export class FileAccessService {
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
 
-  async hasAccess(
-    asset: Prisma.MediaAssetModel,
-    userSession: UserSession,
-  ): Promise<boolean> {
+  async hasAccess(asset: Prisma.MediaAssetModel, userSession: UserSession): Promise<boolean> {
     if (asset.accessScope === "ADMIN_ONLY") {
       return userSession.user.role === "admin";
     }
@@ -30,12 +23,7 @@ export class FileAccessService {
     if (cached !== null && cached !== undefined) return cached;
 
     // Cache miss, calculate and store new value
-    const result = await this.checkAccess(
-      asset.accessScope,
-      asset.parentType,
-      asset.parentId,
-      userSession.user.id,
-    );
+    const result = await this.checkAccess(asset.accessScope, asset.parentType, asset.parentId, userSession.user.id);
     await this.cache.set(cacheKey, result, 300000);
     return result;
   }
@@ -56,11 +44,7 @@ export class FileAccessService {
     }
   }
 
-  private async isOwner(
-    parentType: MediaParentType,
-    parentId: string,
-    userId: string,
-  ): Promise<boolean> {
+  private async isOwner(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
     switch (parentType) {
       case "VEHICLE": {
         const vehicle = await this.prisma.vehicle.findUnique({
@@ -75,11 +59,7 @@ export class FileAccessService {
     }
   }
 
-  private async hasParentAccess(
-    parentType: MediaParentType,
-    parentId: string,
-    userId: string,
-  ): Promise<boolean> {
+  private async hasParentAccess(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
     // Validate that user has access to the parent item: VEHICLE / USER (private only visible for user)
     switch (parentType) {
       case "VEHICLE": {
@@ -96,17 +76,11 @@ export class FileAccessService {
             OR: [
               // Both are members
               {
-                AND: [
-                  { members: { some: { userId: userId } } },
-                  { members: { some: { userId: parentId } } },
-                ],
+                AND: [{ members: { some: { userId: userId } } }, { members: { some: { userId: parentId } } }],
               },
               // Current user is a member, file owner is invited
               {
-                AND: [
-                  { members: { some: { userId: userId } } },
-                  { invites: { some: { receiverId: parentId } } },
-                ],
+                AND: [{ members: { some: { userId: userId } } }, { invites: { some: { receiverId: parentId } } }],
               },
             ],
           },

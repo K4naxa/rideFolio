@@ -18,7 +18,7 @@ type UiOverrides = Partial<
 interface Props {
   title: string;
   /**
-   * Mono label above the title — the kind of entry ("Refill", "Maintenance").
+   * Mono label above the title — the kind of entry ("Refill", "Service").
    * Keep it to the noun; the title says what is happening to it.
    */
   eyebrow?: string;
@@ -62,9 +62,7 @@ const dismissGuard = useExtensionSafeDismiss();
     MOBILE — a full-screen page
   -->
   <div v-if="isMobile && open" class="bg-default flex min-h-svh flex-1 flex-col">
-    <header
-      class="border-default bg-default sticky top-0 z-20 flex items-center gap-2.5 border-b px-5 pt-2.5 pb-3.5"
-    >
+    <header class="border-default bg-default sticky top-0 z-20 flex items-center gap-2.5 border-b px-5 pt-2.5 pb-3.5">
       <!-- Back, not close: a page is left, not dismissed. -->
       <UButton
         variant="ghost"
@@ -106,7 +104,7 @@ const dismissGuard = useExtensionSafeDismiss();
       </div>
     </header>
 
-    <div :class="cn('flex flex-1 flex-col gap-4 px-5 pt-[18px] pb-6', bleed && 'gap-0 p-0')">
+    <div :class="cn('flex flex-1 flex-col gap-4 px-5 pt-4.5 pb-6', bleed && 'gap-0 p-0')">
       <slot />
     </div>
 
@@ -152,13 +150,7 @@ const dismissGuard = useExtensionSafeDismiss();
       <div class="ml-auto flex shrink-0 items-start gap-1">
         <slot name="actions" />
         <slot name="headerActions" />
-        <UButton
-          color="neutral"
-          variant="ghost"
-          :icon="AppIcons.close"
-          aria-label="Close"
-          @click="open = false"
-        />
+        <UButton color="neutral" variant="ghost" :icon="AppIcons.close" aria-label="Close" @click="emit('close')" />
       </div>
     </template>
 

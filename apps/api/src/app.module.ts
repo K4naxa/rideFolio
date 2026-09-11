@@ -7,7 +7,6 @@ import { UsersModule } from "./user/user.module";
 import { VehiclesModule } from "src/vehicles/vehicles.module";
 import { GroupsController } from "./groups/groups.controller";
 import { GroupsModule } from "./groups/groups.module";
-import { LogsModule } from "./logs/logs.module";
 import { AppService } from "src/app.service";
 import { TodosModule } from "./todos/todos.module";
 import { NoteModule } from "./note/note.module";
@@ -34,6 +33,7 @@ import { ScheduleModule } from "@nestjs/schedule";
 import { EntitlementModule } from "./entitlement/entitlement.module";
 import { GrantsModule } from "./grants/grants.module";
 import { RefillsModule } from "./refill/refills.module";
+import { ServicesModule } from "./services/service-records.module";
 
 @Module({
   imports: [
@@ -104,7 +104,7 @@ import { RefillsModule } from "./refill/refills.module";
     UsersModule,
     VehiclesModule,
     GroupsModule,
-    LogsModule,
+    ServicesModule,
     TodosModule,
     NoteModule,
     EmailModule,
@@ -118,12 +118,7 @@ import { RefillsModule } from "./refill/refills.module";
     GrantsModule,
     RefillsModule,
   ],
-  controllers: [
-    AppController,
-    GroupsController,
-    QuicklinksController,
-    FeedbackController,
-  ],
+  controllers: [AppController, GroupsController, QuicklinksController, FeedbackController],
   providers: [
     AppService,
     {

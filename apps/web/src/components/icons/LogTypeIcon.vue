@@ -9,7 +9,7 @@ const logTypeIconVariants = cva("inline-flex items-center justify-center rounded
   variants: {
     type: {
       refill: "bg-refill/10 text-refill",
-      maintenance: "bg-maintenance/10 text-maintenance",
+      service: "bg-service/10 text-service",
       notes: "bg-notes/10 text-notes",
       todo: "bg-todo/10 text-todo",
     },

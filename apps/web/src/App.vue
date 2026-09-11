@@ -3,7 +3,6 @@ import { RouterView } from "vue-router";
 import SettingsModal from "@/modals/Settings/SettingsModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
-import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
 import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
 import MyPlanModal from "@/modals/my-plan/MyPlanModal.vue";
 import { watch } from "vue";
@@ -11,6 +10,7 @@ import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { usePwa } from "@/lib/composables/usePwa.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import ServiceRecordDetailsDialog from "./features/services/dialogs/ServiceRecordDetailsDialog.vue";
 
 const toast = useToast();
 const { needRefresh, updateServiceWorker } = usePwa();
@@ -52,7 +52,7 @@ const isMobile = useIsMobile();
     <SettingsModal />
     <VehicleDetailsDialog />
     <RefillDetailsDialog />
-    <MaintenanceDetailsDialog />
+    <ServiceRecordDetailsDialog />
     <TodoDetailsDialog />
     <MyPlanModal />
   </UApp>

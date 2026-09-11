@@ -26,14 +26,8 @@ export class OdometerService {
 
       case "MILE":
         return {
-          value: Number(
-            this.unitConversion.kmToMiles(vehicle.odometer).toFixed(1),
-          ),
-          lastRefillValue: Number(
-            this.unitConversion
-              .kmToMiles(vehicle.lastRefillOdometer ?? 0)
-              .toFixed(1),
-          ),
+          value: Number(this.unitConversion.kmToMiles(vehicle.odometer).toFixed(1)),
+          lastRefillValue: Number(this.unitConversion.kmToMiles(vehicle.lastRefillOdometer ?? 0).toFixed(1)),
           unit: "mi",
           type: "MILE",
         };

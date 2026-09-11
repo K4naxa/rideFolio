@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { Note, noteSchema, type NoteInput } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
@@ -58,10 +50,7 @@ export class NoteController {
   }
 
   @Delete(":noteId")
-  async deleteNote(
-    @Session() session: UserSession,
-    @Param("noteId", new ZodValidationPipe(z.cuid2())) noteId: string,
-  ) {
+  async deleteNote(@Session() session: UserSession, @Param("noteId", new ZodValidationPipe(z.cuid2())) noteId: string) {
     await this.noteService.deleteNote(session, noteId);
     return { status: "success" };
   }

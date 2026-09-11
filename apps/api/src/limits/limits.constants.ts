@@ -1,14 +1,11 @@
 import type { Prisma } from "prisma/generated/client";
 
 export const FAIR_USE_COUNT_LIMITS: Record<
-  Extract<
-    Prisma.ModelName,
-    "Refill" | "Maintenance" | "Note" | "Todo" | "QuickLink" | "Group"
-  >,
+  Extract<Prisma.ModelName, "Refill" | "ServiceRecord" | "Note" | "Todo" | "QuickLink" | "Group">,
   number
 > = {
   Refill: 2000,
-  Maintenance: 1000,
+  ServiceRecord: 1000,
   Note: 500,
   Todo: 200,
   QuickLink: 100,
@@ -25,7 +22,4 @@ export type FAIR_USE_MODEL = keyof typeof FAIR_USE_COUNT_LIMITS;
  * are counted per-user by their own services rather than via
  * LimitsService.enforceRecordLimit.
  */
-export type VEHICLE_SCOPED_MODEL = Exclude<
-  FAIR_USE_MODEL,
-  "Group" | "QuickLink"
->;
+export type VEHICLE_SCOPED_MODEL = Exclude<FAIR_USE_MODEL, "Group" | "QuickLink">;

@@ -20,7 +20,7 @@ pnpm --filter api seed:dev-admin    # role: admin
 
 Both prompt for name, email, password and vehicle count, then generate a year of
 history per vehicle: refills with coherent odometer and consumption values,
-maintenance logs with parts and locations, notes and todos.
+service records with items, notes and todos.
 
 Requires the reference seed to have run first — Better Auth's user-create hook
 assigns the `FREE` subscription plan.
@@ -65,8 +65,8 @@ exactly when chasing a bug.
 - **Consumption** — `validUnits` / `validFuelVolume` / `validPeriodCost` are
   backfilled by calling `RefillsConsumptionService`, the same code the API uses,
   rather than being computed a second way here.
-- **Maintenance** — 3–6 per year, all parts of one service drawn from a single
-  maintenance category so the title matches the parts. Odometer readings are
+- **Service records** — 3–6 per year, all items of one service drawn from a
+  single part category so the title matches the items. Odometer readings are
   interpolated from the refill timeline.
 - **Notes and todos** — a handful per vehicle, mixing pinned/unpinned and
   completed/open, with due dates or due odometers.

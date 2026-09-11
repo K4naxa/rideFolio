@@ -13,11 +13,7 @@ export class AuthValidationService {
     private readonly limitsService: LimitsService,
   ) {}
 
-  async canCreateRecord(
-    userId: string,
-    vehicleId: string,
-    recordModel: VEHICLE_SCOPED_MODEL,
-  ) {
+  async canCreateRecord(userId: string, vehicleId: string, recordModel: VEHICLE_SCOPED_MODEL) {
     const vehicle = await this.hasAccessToVehicle(userId, vehicleId);
     await this.limitsService.enforceRecordLimit(vehicleId, recordModel);
 
@@ -28,10 +24,7 @@ export class AuthValidationService {
     await this.limitsService.enforceVehicleLimit(userId);
   }
 
-  async canAddVehiclesToGroup(
-    userId: string,
-    groupId: string,
-  ): Promise<Prisma.GroupModel> {
+  async canAddVehiclesToGroup(userId: string, groupId: string): Promise<Prisma.GroupModel> {
     const group = await this.prisma.group.findUnique({
       where: {
         id: groupId,
@@ -52,10 +45,7 @@ export class AuthValidationService {
 
     if (!group) {
       Logger.error(
-        "Permission denied: user: " +
-          userId +
-          " does not have permission to add vehicles to group: " +
-          groupId,
+        "Permission denied: user: " + userId + " does not have permission to add vehicles to group: " + groupId,
       );
       throw new AppForbiddenException();
     }
@@ -63,10 +53,7 @@ export class AuthValidationService {
     return group;
   }
 
-  async hasAccessToVehicle(
-    userId: string,
-    vehicleId: string,
-  ): Promise<Prisma.VehicleModel> {
+  async hasAccessToVehicle(userId: string, vehicleId: string): Promise<Prisma.VehicleModel> {
     const vehicle = await this.prisma.vehicle.findFirst({
       where: { id: vehicleId, ...VehicleAccessPrisma.forUser(userId) },
     });

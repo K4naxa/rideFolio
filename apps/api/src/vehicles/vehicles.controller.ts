@@ -1,24 +1,9 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  UploadedFile,
-  UseInterceptors,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors } from "@nestjs/common";
 
 import { VehiclesService } from "src/vehicles/vehicles.service";
 
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
-import type {
-  Vehicle,
-  VehicleCreateBodyInput,
-  VehicleDetails,
-  VehicleCategory,
-} from "@repo/validation";
+import type { Vehicle, VehicleCreateBodyInput, VehicleDetails, VehicleCategory } from "@repo/validation";
 import { vehicleCreateBodySchema, MAX_IMAGE_SIZE } from "@repo/validation";
 import z from "zod";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
@@ -69,12 +54,7 @@ export class VehiclesController {
     vehicleDTO: VehicleCreateBodyInput,
     @UploadedFile(new FileValidationPipe("images")) image?: Express.Multer.File,
   ) {
-    return await this.vehiclesService.update(
-      userSession,
-      vehicleId,
-      vehicleDTO,
-      image,
-    );
+    return await this.vehiclesService.update(userSession, vehicleId, vehicleDTO, image);
   }
 
   @Delete(":vehicleId")

@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
 import { refillSchema } from "@repo/validation";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
@@ -37,11 +29,7 @@ export class RefillsController {
     @Body(new ZodValidationPipe(refillSchema))
     refillDto: RefillOutput,
   ) {
-    return await this.refillService.editRefill(
-      SessionUser,
-      refillId,
-      refillDto,
-    );
+    return await this.refillService.editRefill(SessionUser, refillId, refillDto);
   }
 
   @Delete(":refillId")

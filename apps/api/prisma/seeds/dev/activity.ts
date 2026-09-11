@@ -1,3 +1,6 @@
+import { normalizePartName } from "@repo/validation";
+import type { MatchSource, PartCategory, PartPosition } from "prisma/generated/client";
+
 import { addDays, atHour, Rng, round } from "./random";
 import {
   FUEL_BASE_PRICE,
@@ -11,12 +14,12 @@ import {
   type VehiclePreset,
 } from "./content";
 
-/** A part from the reference catalogue, narrowed to one vehicle type. */
+/** A canonical part from the reference catalogue, narrowed to one vehicle type. */
 export type CataloguePart = {
   id: string;
-  categoryCode: string;
-  /** Locations valid for this part *on this vehicle type*. May be empty. */
-  locationIds: string[];
+  name: string;
+  category: PartCategory;
+  positional: boolean;
 };
 
 export type PlannedRefill = {
@@ -30,20 +33,23 @@ export type PlannedRefill = {
   notes: string | null;
 };
 
-export type PlannedMaintenancePart = {
-  partId: string;
-  groupId: string;
-  locationId: string | null;
+export type PlannedServiceItem = {
+  rawPartName: string;
+  normalizedPartName: string;
+  canonicalPartId: string | null;
+  matchSource: MatchSource;
+  positions: PartPosition[];
+  cost: number | null;
 };
 
-export type PlannedMaintenance = {
+export type PlannedServiceRecord = {
   date: Date;
   odometer: number;
   costTotal: number;
   serviceProvider: string;
   title: string;
   notes: string | null;
-  parts: PlannedMaintenancePart[];
+  items: PlannedServiceItem[];
 };
 
 export type PlannedNote = {
@@ -79,7 +85,7 @@ export type PlannedVehicle = {
   lastRefillOdometer: number | null;
   createdAt: Date;
   refills: PlannedRefill[];
-  maintenances: PlannedMaintenance[];
+  serviceRecords: PlannedServiceRecord[];
   notes: PlannedNote[];
   todos: PlannedTodo[];
 };
@@ -92,23 +98,16 @@ function makeVin(rng: Rng): string {
 }
 
 function makePlate(rng: Rng): string {
-  const letters = Array.from({ length: 3 }, () =>
-    rng.pick([...PLATE_LETTERS]),
-  ).join("");
+  const letters = Array.from({ length: 3 }, () => rng.pick([...PLATE_LETTERS])).join("");
   return `${letters}-${rng.int(100, 999)}`;
 }
 
 /**
- * Builds an odometer lookup over the generated refill points. Maintenance,
+ * Builds an odometer lookup over the generated refill points. Service,
  * todos and notes read their odometer from here so every log on a vehicle
  * shares one coherent, monotonically increasing timeline.
  */
-function odometerReader(
-  refills: PlannedRefill[],
-  startOdometer: number,
-  startDate: Date,
-  unitsPerDay: number,
-) {
+function odometerReader(refills: PlannedRefill[], startOdometer: number, startDate: Date, unitsPerDay: number) {
   const first = refills[0];
   const last = refills[refills.length - 1];
 
@@ -129,8 +128,7 @@ function odometerReader(
       if (!before || !after || date > after.date) continue;
 
       const span = after.date.getTime() - before.date.getTime();
-      const ratio =
-        span === 0 ? 0 : (date.getTime() - before.date.getTime()) / span;
+      const ratio = span === 0 ? 0 : (date.getTime() - before.date.getTime()) / span;
       return before.odometer + (after.odometer - before.odometer) * ratio;
     }
 
@@ -197,70 +195,62 @@ function planRefills(
   return refills;
 }
 
-function planMaintenances(
+function planServiceRecords(
   rng: Rng,
   parts: CataloguePart[],
+  allowedPositions: PartPosition[],
   odometerAt: (date: Date) => number,
   startDate: Date,
   endDate: Date,
-): PlannedMaintenance[] {
+): PlannedServiceRecord[] {
   const count = rng.int(3, 6);
   const spanDays = (endDate.getTime() - startDate.getTime()) / 86_400_000;
-  const maintenances: PlannedMaintenance[] = [];
+  const records: PlannedServiceRecord[] = [];
 
   for (let i = 0; i < count; i++) {
     // One event per evenly sized slot, jittered inside it, so services are
     // spread across the year instead of clustering.
     const slotStart = (spanDays / count) * i;
-    const date = atHour(
-      addDays(
-        startDate,
-        Math.floor(slotStart + rng.float(1, spanDays / count)),
-      ),
-      rng,
-    );
+    const date = atHour(addDays(startDate, Math.floor(slotStart + rng.float(1, spanDays / count))), rng);
     if (date > endDate) continue;
 
-    // Draw every part of one service from a single category, so the parts on
-    // the log read like one job rather than an unrelated grab bag.
-    const categories = [...new Set(parts.map((part) => part.categoryCode))];
-    const categoryCode = categories.length > 0 ? rng.pick(categories) : "other";
+    // Draw every part of one service from a single category, so the items on
+    // the record read like one job rather than an unrelated grab bag.
+    const categories = [...new Set(parts.map((part) => part.category))];
+    const category = categories.length > 0 ? rng.pick(categories) : "OTHER";
     const chosen = rng.sample(
-      parts.filter((part) => part.categoryCode === categoryCode),
+      parts.filter((part) => part.category === category),
       rng.int(1, 3),
     );
-    const plannedParts: PlannedMaintenancePart[] = [];
 
-    for (const part of chosen) {
-      // Rows sharing a groupId are one logical part fitted at several
-      // locations; the API transformer regroups them on read.
-      const groupId = crypto.randomUUID();
-      if (part.locationIds.length === 0) {
-        plannedParts.push({ partId: part.id, groupId, locationId: null });
-        continue;
-      }
+    const items: PlannedServiceItem[] = chosen.map((part) => ({
+      rawPartName: part.name,
+      normalizedPartName: normalizePartName(part.name),
+      canonicalPartId: part.id,
+      matchSource: "MATCHED",
+      positions: part.positional && allowedPositions.length > 0 ? rng.sample(allowedPositions, rng.int(1, 2)) : [],
+      cost: round(rng.float(15, 180), 2),
+    }));
 
-      const locations = rng.sample(part.locationIds, rng.int(1, 2));
-      for (const locationId of locations) {
-        plannedParts.push({ partId: part.id, groupId, locationId });
-      }
-    }
-
-    const titles = MAINTENANCE_TITLES[categoryCode] ?? GENERIC_TITLES;
+    const laborCost = round(rng.float(20, 120), 2);
+    const titles = MAINTENANCE_TITLES[category] ?? GENERIC_TITLES;
     const notes = rng.pick(MAINTENANCE_NOTES);
 
-    maintenances.push({
+    records.push({
       date,
       odometer: round(odometerAt(date), 1),
-      costTotal: round(rng.float(45, 780), 2),
+      costTotal: round(
+        items.reduce((sum, item) => sum + (item.cost ?? 0), laborCost),
+        2,
+      ),
       serviceProvider: rng.pick(SERVICE_PROVIDERS),
       title: rng.pick(titles),
       notes: notes === "" ? null : notes,
-      parts: plannedParts,
+      items,
     });
   }
 
-  return maintenances.sort((a, b) => a.date.getTime() - b.date.getTime());
+  return records.sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
 function planNotes(rng: Rng, startDate: Date, endDate: Date): PlannedNote[] {
@@ -269,10 +259,7 @@ function planNotes(rng: Rng, startDate: Date, endDate: Date): PlannedNote[] {
     title: template.title,
     content: template.content,
     pinned: rng.bool(0.2),
-    createdAt: atHour(
-      addDays(startDate, rng.int(0, Math.floor(spanDays))),
-      rng,
-    ),
+    createdAt: atHour(addDays(startDate, rng.int(0, Math.floor(spanDays))), rng),
   }));
 }
 
@@ -286,10 +273,7 @@ function planTodos(
   const spanDays = (endDate.getTime() - startDate.getTime()) / 86_400_000;
 
   return rng.sample(TODO_TEMPLATES, rng.int(2, 5)).map((template) => {
-    const createdAt = atHour(
-      addDays(startDate, rng.int(0, Math.floor(spanDays))),
-      rng,
-    );
+    const createdAt = atHour(addDays(startDate, rng.int(0, Math.floor(spanDays))), rng);
     const isCompleted = rng.bool(0.45);
 
     if (isCompleted) {
@@ -316,9 +300,7 @@ function planTodos(
       description: template.description,
       isCompleted: false,
       dueDate: byOdometer ? null : addDays(endDate, rng.int(7, 120)),
-      dueOdometer: byOdometer
-        ? round(finalOdometer + rng.float(300, 6000), 0)
-        : null,
+      dueOdometer: byOdometer ? round(finalOdometer + rng.float(300, 6000), 0) : null,
       completedAt_date: null,
       completedAt_odometer: null,
       createdAt,
@@ -330,6 +312,7 @@ export function planVehicle(
   rng: Rng,
   preset: VehiclePreset,
   parts: CataloguePart[],
+  allowedPositions: PartPosition[],
   months: number,
   now: Date,
 ): PlannedVehicle {
@@ -337,27 +320,15 @@ export function planVehicle(
   const startOdometer = round(rng.float(...preset.startOdometerRange), 0);
   const unitsPerDay = rng.float(...preset.unitsPerYearRange) / 365;
 
-  const refills = planRefills(
-    rng,
-    preset,
-    startOdometer,
-    unitsPerDay,
-    startDate,
-    now,
-  );
-  const odometerAt = odometerReader(
-    refills,
-    startOdometer,
-    startDate,
-    unitsPerDay,
-  );
+  const refills = planRefills(rng, preset, startOdometer, unitsPerDay, startDate, now);
+  const odometerAt = odometerReader(refills, startOdometer, startDate, unitsPerDay);
 
   const lastRefill = refills[refills.length - 1] ?? null;
-  const maintenances = planMaintenances(rng, parts, odometerAt, startDate, now);
+  const serviceRecords = planServiceRecords(rng, parts, allowedPositions, odometerAt, startDate, now);
   const finalOdometer = Math.max(
     startOdometer,
     lastRefill?.odometer ?? 0,
-    ...maintenances.map((maintenance) => maintenance.odometer),
+    ...serviceRecords.map((record) => record.odometer),
   );
 
   return {
@@ -376,7 +347,7 @@ export function planVehicle(
     // Backdating creation keeps the vehicle older than its oldest log.
     createdAt: addDays(startDate, -rng.int(1, 30)),
     refills,
-    maintenances,
+    serviceRecords,
     notes: planNotes(rng, startDate, now),
     todos: planTodos(rng, odometerAt, finalOdometer, startDate, now),
   };

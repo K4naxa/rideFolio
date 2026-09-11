@@ -56,9 +56,6 @@ export default defineConfig({
         },
 
         button: {
-          slots: {
-            base: "rounded-lg font-medium",
-          },
           defaultVariants: {
             size: "md",
             color: "neutral",
@@ -66,23 +63,13 @@ export default defineConfig({
           },
         },
 
-        fieldGroup: {
-          base: "rounded-lg",
-        },
-
         link: {
           base: "font-medium",
         },
 
-        /* ══ Surfaces ══════════════════════════════════════════════════════════
-           Design card: bg #201F1E (elevated), 1px alpha border, 10px radius.
-           Nuxt UI ships `ring ring-default` on these, so the ring is zeroed
-           rather than layered underneath a border.
-           ═══════════════════════════════════════════════════════════════════ */
-
         card: {
           slots: {
-            root: "rounded-lg bg-elevated ring-0 border border-default",
+            root: "rounded-lg bg-elevated ring-0",
             header: "px-5 py-4",
             body: "px-5 py-4",
             footer: "px-5 py-4",
@@ -116,12 +103,6 @@ export default defineConfig({
           },
         },
 
-        /* ══ Avatars ═══════════════════════════════════════════════════════════
-           The design has NO circular avatars — every one is a squircle at
-           roughly 30% of its size (34px→11px, 40px→13px, 44px→14px, 26px→8px).
-           The only 999px radius in the whole design is a switch knob.
-           ═══════════════════════════════════════════════════════════════════ */
-
         avatar: {
           slots: {
             fallback: "font-mono uppercase font-medium",
@@ -147,81 +128,67 @@ export default defineConfig({
           },
         },
 
-        /* ══ Form controls ═════════════════════════════════════════════════════
-           Design field: bg #201F1E (elevated), 1px alpha border, 9–10px radius,
-           Space Grotesk 400 13px. Nuxt UI's `outline` variant uses `bg-default`
-           (the PAGE background) plus a ring, which reads as inset rather than
-           raised. The `!` on bg/ring is what overrides the variant classes.
-
-           Caveat: this hits every variant, so a `variant="ghost"` input would
-           also get an elevated fill. Move these into
-           `variants.variant.outline` if that ever bites.
-           ═══════════════════════════════════════════════════════════════════ */
-
         input: {
-          slots: {
-            base: " ring-0! border border-default bg-elevated! rounded-lg",
-          },
           defaultVariants: {
             size: "xl",
+            variant: "subtle",
           },
         },
+
         inputNumber: {
           slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg font-mono tabular-nums",
+            base: "font-mono tabular-nums ",
           },
           defaultVariants: {
             size: "xl",
-          },
-          variants: {
-            size: {},
+            variant: "subtle",
           },
         },
         inputDate: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-          },
+          slots: {},
           defaultVariants: {
             size: "xl",
+            variant: "subtle",
+          },
+        },
+        inputTime: {
+          slots: {},
+          defaultVariants: {
+            size: "xl",
+            variant: "subtle",
           },
         },
         inputMenu: {
           slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-panel ring-0",
+            item: "data-highlighted:not-data-disabled:before:bg-muted",
           },
           defaultVariants: {
             size: "xl",
+            variant: "subtle",
           },
         },
         inputTags: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-          },
+          slots: {},
           defaultVariants: {
             size: "xl",
           },
         },
         pinInput: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg font-mono",
-          },
+          slots: {},
           defaultVariants: {
             size: "xl",
           },
         },
         textarea: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-          },
+          slots: {},
           defaultVariants: {
             size: "md",
+            variant: "subtle",
           },
         },
         select: {
           slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-panel ring-0",
+            item: "hover:bg-muted data-highlighted:before:bg-muted",
           },
           defaultVariants: {
             size: "xl",
@@ -271,49 +238,22 @@ export default defineConfig({
         },
         slideover: {
           slots: {
-            content:
-              "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 border-default",
+            content: "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 border-default",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
           },
         },
         drawer: {
           slots: {
-            /*
-              The body owns the scrolling, not the container. Nuxt UI's default
-              puts `overflow-y-auto` on the container, which makes header, body
-              and footer scroll as one block — on a short screen the header
-              leaves the top of the drawer and the footer is only reachable by
-              scrolling. Turning that off and handing the overflow to the body
-              pins the header and footer at their natural size.
-
-              `min-h-0` on the body is the load-bearing half: `flex-1` alone is
-              floored at the content height by `min-height: auto`, so the body
-              would refuse to shrink and push the overflow back up to the
-              container. `shrink-0` on header and footer stops the height-starved
-              column from squeezing them below their content (the header's
-              `min-h-8` floor would otherwise let its title spill over the body).
-            */
             container: "bottom-safe-area pt-2 overflow-y-hidden",
             content: "drawer-max-h! bg-panel rounded-t-2xl border-t border-default ring-0",
             overlay: "bg-black/50! backdrop-blur-sm fixed",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
             header: "shrink-0",
-            /*
-              `overflow-x-hidden` because `overflow-y-auto` alone does not stay on
-              one axis: CSS promotes the other from `visible` to `auto`, so the body
-              silently becomes a horizontal scroll container too. Unlike the
-              container it has no `p-4` to absorb a child that bleeds outward, so an
-              8px negative margin is enough to make the drawer pan sideways.
-            */
+
             body: "min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain",
-            /*
-              `-mx-4` cancels the container's default `p-4` so the top border
-              spans the full width. A drawer that sets `container: p-0` must
-              cancel it back with `mx-0` on the footer, or it hangs 16px past
-              each edge and the drawer scrolls sideways.
-            */
+
             footer: "border-t -mx-4 px-4 pt-4 shrink-0",
           },
         },
@@ -343,14 +283,6 @@ export default defineConfig({
             label: "mono-label",
           },
         },
-
-        /* ══ Navigation ════════════════════════════════════════════════════════
-           Design segmented control: pill container, each trigger centred with
-           9px/8px padding, 8px radius, mono 10px at 0.06em tracking.
-
-           `text-2xs` is the 10px step added to the scale in main.css; the
-           canvas's 0.06em rounds to `tracking-wider` (0.05em).
-           ═══════════════════════════════════════════════════════════════════ */
 
         tabs: {
           slots: {
@@ -424,11 +356,7 @@ export default defineConfig({
     }),
     tailwindcss(),
     // analyzer(),
-    isVitest
-      ? null
-      : vueDevTools({
-          launchEditor: "webstorm",
-        }),
+    isVitest ? null : vueDevTools({}),
     VitePWA({
       registerType: "prompt",
       manifest: false,

@@ -6,11 +6,6 @@
       <h3>Reminders</h3>
     </header>
 
-    <UEmpty
-      variant="naked"
-      title="Coming soon"
-      description="Service reminders and scheduled maintenance will show up here."
-      class="m-auto"
-    />
+    <UEmpty variant="naked" title="Coming soon" description="Service reminders will show up here." class="m-auto" />
   </AppCard>
 </template>

@@ -32,15 +32,10 @@ export class RefillsTransformerService {
 
   toClientRefill(
     refill: DB_ClientRefill,
-    user: Pick<
-      Prisma.UserModel,
-      "volumeUnit" | "consumptionUnitCode_distance" | "consumptionUnitCode_hour"
-    >,
+    user: Pick<Prisma.UserModel, "volumeUnit" | "consumptionUnitCode_distance" | "consumptionUnitCode_hour">,
   ): Refill {
     const isVehicleHourly = refill.vehicle.odometerType === "HOUR";
-    const userConsumptionUnit = isVehicleHourly
-      ? user.consumptionUnitCode_hour
-      : user.consumptionUnitCode_distance;
+    const userConsumptionUnit = isVehicleHourly ? user.consumptionUnitCode_hour : user.consumptionUnitCode_distance;
 
     return {
       id: refill.id,
@@ -52,14 +47,8 @@ export class RefillsTransformerService {
       pricePerUnit: refill.pricePerUnit,
       costTotal: refill.costTotal,
 
-      fuelVolume: this.unitConversion.getVolumeDataByType(
-        refill.fuelAmount_L,
-        user.volumeUnit,
-      ),
-      odometer: this.unitConversion.getOdometerDataByType(
-        refill.odometer,
-        refill.vehicle.odometerType,
-      ),
+      fuelVolume: this.unitConversion.getVolumeDataByType(refill.fuelAmount_L, user.volumeUnit),
+      odometer: this.unitConversion.getOdometerDataByType(refill.odometer, refill.vehicle.odometerType),
       consumption: calculateConsumption(refill, userConsumptionUnit),
       createdAt: refill.createdAt,
       creator: refill.user

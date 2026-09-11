@@ -93,9 +93,7 @@ export const createAuth = (emailService: EmailService) => {
                 where: { code: "FREE" },
               });
               if (!freePlan) {
-                throw new InternalServerErrorException(
-                  "FREE subscription plan not found in database",
-                );
+                throw new InternalServerErrorException("FREE subscription plan not found in database");
               }
 
               return {
@@ -105,10 +103,7 @@ export const createAuth = (emailService: EmailService) => {
                 },
               };
             } catch (error) {
-              console.error(
-                "❌ Error assigning FREE subscription plan to new user:",
-                error,
-              );
+              console.error("❌ Error assigning FREE subscription plan to new user:", error);
               throw new Error("something went wrong", { cause: error });
             }
           },
@@ -150,9 +145,7 @@ export const createAuth = (emailService: EmailService) => {
 
     baseURL: process.env.BACKEND_URL || "http://localhost:3001",
     trustedOrigins:
-      process.env.NODE_ENV === "development"
-        ? ["*"]
-        : [process.env.FRONTEND_URL || "http://localhost:5173"], // Allow all origins in development
+      process.env.NODE_ENV === "development" ? ["*"] : [process.env.FRONTEND_URL || "http://localhost:5173"], // Allow all origins in development
     basePath: "/api/auth",
     appName: "RideFolio",
   });

@@ -1,6 +1,7 @@
 import type { ClassValue } from "clsx";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { Measurement } from "../../../../packages/validation/src/core";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -72,4 +73,10 @@ export function formatNumber(num: number | string, options?: Intl.NumberFormatOp
 // DEVELOPMENT UTILITY ONLY
 export async function addNetworkDelay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function formatMeasurement(measurement: Measurement, grouped = false) {
+  const { value, unit } = measurement;
+  if (value == null) return null;
+  return `${grouped ? value.toLocaleString() : value} ${unit}`;
 }

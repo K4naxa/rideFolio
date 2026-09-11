@@ -1,8 +1,6 @@
 import type { NotificationMetaMap, NotificationType } from "@repo/validation";
 
-export interface NotificationDefinition<
-  TType extends NotificationType = NotificationType,
-> {
+export interface NotificationDefinition<TType extends NotificationType = NotificationType> {
   type: TType;
   requiresAction: boolean;
   defaultTitle: string;

@@ -50,10 +50,7 @@ const formattedDate = computed(() => {
 });
 
 const selectedDate = computed({
-  get: () =>
-    modelValue.value
-      ? toCalendarDate(fromDate(new Date(modelValue.value), getLocalTimeZone()))
-      : undefined,
+  get: () => (modelValue.value ? toCalendarDate(fromDate(new Date(modelValue.value), getLocalTimeZone())) : undefined),
   set: (val: DateValue | undefined) => {
     if (!val) {
       modelValue.value = undefined;
@@ -68,8 +65,7 @@ const selectedDate = computed({
 });
 
 const selectedTime = computed({
-  get: () =>
-    modelValue.value ? toTime(fromDate(new Date(modelValue.value), getLocalTimeZone())) : undefined,
+  get: () => (modelValue.value ? toTime(fromDate(new Date(modelValue.value), getLocalTimeZone())) : undefined),
   set: (val: TimeValue | undefined) => {
     if (!val) return;
     const newDate = new Date(modelValue.value || new Date());
@@ -151,13 +147,7 @@ useSwipe(swipeAreaEl, {
         :prevent-deselect="props.preventDeselect"
         :max-value="maxValue"
       />
-      <UInputTime
-        v-model="selectedTime"
-        :hourCycle="24"
-        :icon="AppIcons.clock"
-        class="w-full"
-        size="lg"
-      />
+      <UInputTime v-model="selectedTime" :hourCycle="24" :icon="AppIcons.clock" class="w-full" size="lg" />
     </template>
   </UPopover>
 
@@ -187,13 +177,6 @@ useSwipe(swipeAreaEl, {
           size="lg"
         />
       </div>
-      <UInputTime
-        v-model="selectedTime"
-        :hour-cycle="24"
-        :icon="AppIcons.clock"
-        class="w-full"
-        size="xl"
-      />
     </template>
   </UDrawer>
 </template>

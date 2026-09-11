@@ -15,11 +15,7 @@ export class FeedbackService {
     private readonly fileTransformer: FileTransformerService,
   ) {}
 
-  async createFeedback(
-    userSession: UserSession,
-    dto: FeedbackBodyInput,
-    files: Express.Multer.File[],
-  ) {
+  async createFeedback(userSession: UserSession, dto: FeedbackBodyInput, files: Express.Multer.File[]) {
     await this.files.withFileUpload(files, async ({ tx }) => {
       const feedback = await tx.feedback.create({
         data: { userId: userSession.user.id, ...dto },
@@ -57,9 +53,7 @@ export class FeedbackService {
 
     return rawFeedback.map((feedback) => ({
       ...feedback,
-      files: this.fileTransformer.toMediaAssets(
-        assetsByFeedbackId.get(feedback.id) ?? [],
-      ),
+      files: this.fileTransformer.toMediaAssets(assetsByFeedbackId.get(feedback.id) ?? []),
     }));
   }
 
@@ -68,10 +62,7 @@ export class FeedbackService {
       where: { id: feedbackId },
     });
 
-    if (!feedback)
-      throw new NotFoundException(
-        "Feedback with id: " + feedbackId + " Not found",
-      );
+    if (!feedback) throw new NotFoundException("Feedback with id: " + feedbackId + " Not found");
 
     // Find assets by parentType+parentId (no direct relation)
     const assets = await this.prisma.mediaAsset.findMany({

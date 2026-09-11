@@ -70,7 +70,7 @@ export function useTimelineDateRange() {
       if (id === "custom") return;
 
       const preset = PRESETS.find((p) => p.id === id);
-      patch({ startDate: preset?.start() ?? null, endDate: null });
+      patch({ startDate: preset?.start() ?? undefined, endDate: undefined });
     },
   });
 
@@ -86,9 +86,7 @@ export function useTimelineDateRange() {
     if (matchedPreset.value) return matchedPreset.value.summary;
 
     const { startDate, endDate } = filters.value;
-    return [startDate, endDate]
-      .map((d) => (d ? formatDate(d, { dateStyle: "short" }) : "…"))
-      .join(" – ");
+    return [startDate, endDate].map((d) => (d ? formatDate(d, { dateStyle: "short" }) : "…")).join(" – ");
   });
 
   /** The same range spelled out, for the panel that edits it. */

@@ -41,8 +41,9 @@ const props = withDefaults(
     /** Top hairline. Turn off for the first row in a group. */
     divider?: boolean;
     class?: HTMLAttributes["class"];
+    orientation?: "horizontal" | "vertical";
   }>(),
-  { mono: false, divider: true },
+  { mono: false, divider: true, orientation: "horizontal" },
 );
 </script>
 
@@ -51,6 +52,7 @@ const props = withDefaults(
     :class="
       cn(
         'flex items-baseline justify-between gap-4 py-2.5',
+        props.orientation === 'vertical' && 'flex-col items-start gap-0.5',
         props.divider && 'row-divider',
         props.class,
       )
@@ -60,7 +62,11 @@ const props = withDefaults(
       <slot name="label">{{ props.label }}</slot>
     </AppMonoLabel>
 
-    <div :class="cn('min-w-0 text-right text-sm', props.mono ? 'mono-data' : 'text-highlighted')">
+    <div
+      :class="
+        cn('min-w-0 text-right text-sm', props.mono ? 'mono-data' : 'text-highlighted', !props.value && 'text-dimmed')
+      "
+    >
       <slot>{{ props.value ?? "—" }}</slot>
     </div>
   </div>

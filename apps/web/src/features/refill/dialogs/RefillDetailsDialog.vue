@@ -6,7 +6,7 @@ import { computed, ref } from "vue";
 import RefillDetailsSection from "@/features/refill/dialogs/components/RefillDetailsSection.vue";
 import RefillDetailsHero from "@/features/refill/dialogs/components/RefillDetailsHero.vue";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay.ts";
-import { formatDate, formatDateMonth, formatTime } from "@/lib/utils/date.ts";
+import { formatDateMonth, formatTime } from "@/lib/utils/date.ts";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 
 const modalStore = useModalStore();
@@ -31,7 +31,7 @@ function handleEdit() {
   void router.push({ name: "RefillEdit", params: { id: refill.value.id } });
 }
 
-const { name } = useVehicleDisplay(() => refill.value?.vehicleId);
+const { name: vehicleName } = useVehicleDisplay(() => refill.value?.vehicleId);
 
 const isFullRefill = computed(() => refill.value?.fullRefill);
 </script>
@@ -45,7 +45,7 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
   >
     <template #header>
       <div>
-        <span class="mono-label uppercase text-primary"> Refill · {{ name }}</span>
+        <span class="mono-label uppercase text-primary"> Refill · {{ vehicleName }}</span>
       </div>
     </template>
 

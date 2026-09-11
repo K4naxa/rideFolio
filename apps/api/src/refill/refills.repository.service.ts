@@ -22,9 +22,7 @@ export class RefillsRepository {
       where: {
         vehicleId,
         date: { lt: dateTime },
-        NOT: options?.excludeRefillId
-          ? { id: options.excludeRefillId }
-          : undefined,
+        NOT: options?.excludeRefillId ? { id: options.excludeRefillId } : undefined,
       },
       orderBy: { date: "desc" },
     });
@@ -33,9 +31,7 @@ export class RefillsRepository {
       where: {
         vehicleId,
         date: { gt: dateTime },
-        NOT: options?.excludeRefillId
-          ? { id: options.excludeRefillId }
-          : undefined,
+        NOT: options?.excludeRefillId ? { id: options.excludeRefillId } : undefined,
       },
       orderBy: { date: "asc" },
     });

@@ -25,8 +25,7 @@ export class S3CleanupService {
 
     do {
       // Fetch a page of objects from S3 and set the continuation token
-      const { objects, nextToken } =
-        await this.s3.listObjects(continuationToken);
+      const { objects, nextToken } = await this.s3.listObjects(continuationToken);
       continuationToken = nextToken;
 
       const hits = await this.prisma.mediaFile.findMany({
@@ -53,9 +52,7 @@ export class S3CleanupService {
       });
 
       if (orphans.length) {
-        const results = await Promise.allSettled(
-          orphans.map((orphan) => this.s3.delete(orphan.key)),
-        );
+        const results = await Promise.allSettled(orphans.map((orphan) => this.s3.delete(orphan.key)));
 
         for (const result of results) {
           if (result.status === "fulfilled") {

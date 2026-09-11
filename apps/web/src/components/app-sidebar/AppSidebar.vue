@@ -125,10 +125,7 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
             />
 
             <span class="flex min-w-0 flex-1 flex-col">
-              <span
-                class="truncate font-medium"
-                :class="isActive ? 'text-highlighted' : 'text-toned'"
-              >
+              <span class="truncate font-medium" :class="isActive ? 'text-highlighted' : 'text-toned'">
                 {{ vehicle.name }}
               </span>
               <span v-if="vehicle.licensePlate" class="text-muted truncate font-mono text-xs">
@@ -168,9 +165,7 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
               cn(
                 ROW_BASE,
                 'justify-between font-medium gap-2 px-2 py-1.5 text-base',
-                isActive
-                  ? 'bg-elevated text-highlighted'
-                  : 'text-toned hover:bg-elevated/60 hover:text-default',
+                isActive ? 'bg-elevated text-highlighted' : 'text-toned hover:bg-elevated/60 hover:text-default',
               )
             "
             @click="navigate"

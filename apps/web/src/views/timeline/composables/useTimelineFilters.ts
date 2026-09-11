@@ -11,16 +11,16 @@ import { buildTimelineFacets, filterTimelineItems } from "./timelineFiltering";
 export type TimelineFilters = {
   vehicleIds: string[];
   eventTypes: TimelineEventType[];
-  startDate: Date | null;
-  endDate: Date | null;
+  startDate: Date | undefined;
+  endDate: Date | undefined;
   search?: string;
 };
 
 const empty = (): TimelineFilters => ({
   vehicleIds: [],
   eventTypes: [],
-  startDate: null,
-  endDate: null,
+  startDate: undefined,
+  endDate: undefined,
   search: undefined,
 });
 
@@ -41,8 +41,7 @@ export type FilterOption = {
  * back to it — that is what keeps "All" lit instead of leaving an equivalent
  * but unrecognised full selection behind.
  */
-const collapseWhenAll = <T>(next: T[], total: number | undefined) =>
-  total && next.length >= total ? [] : next;
+const collapseWhenAll = <T>(next: T[], total: number | undefined) => (total && next.length >= total ? [] : next);
 
 // Module scoped so Rail and drawer see the same filter ref
 const filters = ref<TimelineFilters>(empty());
@@ -91,9 +90,7 @@ export function useTimelineFilters() {
   );
 
   /** What the ledger renders: every dimension applied, newest first. */
-  const filteredItems = computed(() =>
-    filterTimelineItems(timelineItems.value ?? [], filters.value),
-  );
+  const filteredItems = computed(() => filterTimelineItems(timelineItems.value ?? [], filters.value));
 
   const patch = (p: Partial<TimelineFilters>) => {
     filters.value = { ...filters.value, ...p };
@@ -134,9 +131,7 @@ export function useTimelineFilters() {
    * applied, so it is simply the length of what is about to be rendered.
    * Undefined until the list lands, so the label can say so.
    */
-  const matchingCount = computed(() =>
-    timelineItems.value ? filteredItems.value.length : undefined,
-  );
+  const matchingCount = computed(() => (timelineItems.value ? filteredItems.value.length : undefined));
 
   const eventTypes = computed<FilterOption[]>(() => [
     {
@@ -218,6 +213,6 @@ export function useTimelineFilters() {
 
 const TYPE_LABELS: Record<TimelineEventType, string> = {
   refill: "Refill",
-  maintenance: "Service",
+  serviceRecord: "Service",
   todo: "Todo",
 };

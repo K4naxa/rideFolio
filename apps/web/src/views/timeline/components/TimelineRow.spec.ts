@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { TimelineItem, UserProfile } from "@repo/validation";
 import { renderWithApp } from "@/test/renderWithApp.ts";
-import {
-  buildMaintenanceEvent,
-  buildRefillEvent,
-  buildTodoEvent,
-} from "@/test/timeline-factories.ts";
+import { buildServiceEvent, buildRefillEvent, buildTodoEvent } from "@/test/timeline-factories.ts";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { useModalStore } from "@/stores/modal.ts";
 import { formatDateTime } from "@/lib/utils/date.ts";
@@ -74,9 +70,7 @@ describe("TimelineRow", () => {
     });
 
     test("omits the odometer when the refill was logged without one", async () => {
-      const screen = renderRow(
-        buildRefillEvent({ odometer: { value: null, unit: "km", type: "DISTANCE" } }),
-      );
+      const screen = renderRow(buildRefillEvent({ odometer: { value: null, unit: "km", type: "DISTANCE" } }));
 
       await expect.element(screen.getByText("12,345 km")).not.toBeInTheDocument();
       // The row still renders; it just has an empty metadata strip.
@@ -84,18 +78,16 @@ describe("TimelineRow", () => {
     });
   });
 
-  describe("maintenance", () => {
+  describe("service", () => {
     test("leads with the title, tagged as a service", async () => {
-      const screen = renderRow(buildMaintenanceEvent({ title: "Brake fluid flush" }));
+      const screen = renderRow(buildServiceEvent({ title: "Brake fluid flush" }));
 
       await expect.element(screen.getByText("Brake fluid flush")).toBeVisible();
       await expect.element(screen.getByText("Service").first()).toBeInTheDocument();
     });
 
     test("prints the odometer, the provider and the part count", async () => {
-      const screen = renderRow(
-        buildMaintenanceEvent({ serviceProvider: "Halland Motors", partCount: 4 }),
-      );
+      const screen = renderRow(buildServiceEvent({ serviceProvider: "Halland Motors", partCount: 4 }));
 
       await expect.element(screen.getByText("148,240 km")).toBeVisible();
       await expect.element(screen.getByText("Halland Motors")).toBeVisible();
@@ -103,32 +95,32 @@ describe("TimelineRow", () => {
     });
 
     test("counts a single part in the singular", async () => {
-      const screen = renderRow(buildMaintenanceEvent({ partCount: 1 }));
+      const screen = renderRow(buildServiceEvent({ partCount: 1 }));
 
       await expect.element(screen.getByText("1 part", { exact: true })).toBeVisible();
     });
 
     test("says nothing about parts when none were logged", async () => {
-      const screen = renderRow(buildMaintenanceEvent({ partCount: 0 }));
+      const screen = renderRow(buildServiceEvent({ partCount: 0 }));
 
       await expect.element(screen.getByText(/part/)).not.toBeInTheDocument();
     });
 
     test("drops the provider from self-serviced work", async () => {
-      const screen = renderRow(buildMaintenanceEvent({ serviceProvider: null }));
+      const screen = renderRow(buildServiceEvent({ serviceProvider: null }));
 
       await expect.element(screen.getByText("Halland Motors")).not.toBeInTheDocument();
     });
 
     test("has no characteristic measure, so the metric stays a dash", async () => {
-      const screen = renderRow(buildMaintenanceEvent({ cost: 312.4 }));
+      const screen = renderRow(buildServiceEvent({ cost: 312.4 }));
 
       await expect.element(screen.getByText("312.40 €").first()).toBeInTheDocument();
       await expect.element(screen.getByText("—")).toBeInTheDocument();
     });
 
     test("keeps the empty column out of the screen reader's way", async () => {
-      const screen = renderRow(buildMaintenanceEvent());
+      const screen = renderRow(buildServiceEvent());
 
       await expect.element(screen.getByText("—")).toHaveAttribute("aria-hidden", "true");
     });
@@ -193,9 +185,7 @@ describe("TimelineRow", () => {
 
     test("leaves the vehicle out when the list has not resolved one", async () => {
       const date = new Date("2026-07-12T15:24:00Z");
-      const screen = renderRow(
-        buildMaintenanceEvent({ timestamp: date, title: "Carburettor rebuild" }),
-      );
+      const screen = renderRow(buildServiceEvent({ timestamp: date, title: "Carburettor rebuild" }));
 
       await expect
         .element(
@@ -217,13 +207,13 @@ describe("TimelineRow", () => {
       expect(useModalStore().onOpen).toHaveBeenCalledWith("refillDetails", item.id);
     });
 
-    test("a service opens the maintenance dialog", async () => {
-      const item = buildMaintenanceEvent();
+    test("a service opens the service dialog", async () => {
+      const item = buildServiceEvent();
       const screen = renderRow(item);
 
       await screen.getByRole("button").click();
 
-      expect(useModalStore().onOpen).toHaveBeenCalledWith("maintenanceDetails", item.id);
+      expect(useModalStore().onOpen).toHaveBeenCalledWith("serviceDetails", item.id);
     });
 
     test("a completed todo opens the todo dialog", async () => {

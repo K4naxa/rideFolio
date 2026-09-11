@@ -9,9 +9,7 @@ export class EntitlementController {
   constructor(private readonly entitlementService: EntitlementService) {}
 
   @Get("me")
-  async getUserEntitlements(
-    @Session() session: UserSession,
-  ): Promise<UserEntitlements> {
+  async getUserEntitlements(@Session() session: UserSession): Promise<UserEntitlements> {
     return this.entitlementService.getUserEntitlements(session.user.id);
   }
 }

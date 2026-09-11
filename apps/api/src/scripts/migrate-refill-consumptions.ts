@@ -37,27 +37,19 @@ async function bootstrap() {
           // BUG FIX 3: You MUST pass `tx` to `calculateRefillConsumption`
           // Otherwise, the internal queries (findPreviousFullRefill) will look at
           // the database outside the transaction and might miss updates or deadlock.
-          const newConsumptionValues =
-            await refillConsumption.calculateRefillConsumption(
-              refill,
-              refill.odometer,
-              refill.fuelAmount_L,
-              tx,
-            );
+          const newConsumptionValues = await refillConsumption.calculateRefillConsumption(
+            refill,
+            refill.odometer,
+            refill.fuelAmount_L,
+            tx,
+          );
 
-          if (
-            newConsumptionValues.validUnits === null ||
-            newConsumptionValues.validFuelVolume === null
-          ) {
-            logger.debug(
-              ` ❌ NO consumption values for refill ${refill.id}, skipping...`,
-            );
+          if (newConsumptionValues.validUnits === null || newConsumptionValues.validFuelVolume === null) {
+            logger.debug(` ❌ NO consumption values for refill ${refill.id}, skipping...`);
             continue;
           }
 
-          logger.debug(
-            ` ✅ Updating consumption values for refill ${refill.id}`,
-          );
+          logger.debug(` ✅ Updating consumption values for refill ${refill.id}`);
 
           await tx.refill.update({
             where: { id: refill.id },

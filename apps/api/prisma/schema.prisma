@@ -86,8 +86,8 @@ model User {
   // A user CREATED many fuel logs.
   createdRefills Refill[]
 
-  // A user CREATED many maintenance logs.
-  createdMaintenances Maintenance[]
+  // A user CREATED many service logs.
+  createdServiceRecords ServiceRecord[]
 
   // Invite relations
   sentGroupInvites     GroupInvite[] @relation("SentBy")
@@ -178,7 +178,7 @@ model Vehicle {
   // A single vehicle can be linked to multiple groups via GroupVehicle.
   groups       GroupVehicle[]
   refills      Refill[]
-  maintenances Maintenance[]
+  serviceRecords ServiceRecord[]
   todos        Todo[]
   notes        Note[]
 
@@ -195,8 +195,8 @@ model VehicleType {
   isActive  Boolean @default(true)
   sortOrder Int     @default(0)
 
-  partLocations VehiclePartLocation[]
-  vehicleParts  VehiclePart[]
+  allowedPositions PartPosition[]
+  canonicalParts   CanonicalPart[]
 
   vehicles Vehicle[]
 
@@ -204,48 +204,7 @@ model VehicleType {
   @@index([isActive])
 }
 
-model VehiclePartLocation {
-  id      String @id @default(cuid())
-  code    String
-  name    String
-  nameKey String
 
-  // What vehicle type uses this part location
-  vehicleType   VehicleType @relation(fields: [vehicleTypeId], references: [id])
-  vehicleTypeId String
-
-  // Parts that can be installed at this location
-  validForParts    VehiclePart[]
-  maintenanceParts MaintenancePart[]
-
-  @@unique([vehicleTypeId, code])
-  @@index([vehicleTypeId])
-}
-
-model VehiclePart {
-  id      String @id @default(cuid())
-  code    String
-  name    String
-  nameKey String
-
-  categoryId String
-  category   MaintenanceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-
-  validLocations VehiclePartLocation[] // Locations where this part can be installed
-  vehicleTypes   VehicleType[] // Types of vehicles that can use this part
-
-  isCommon  Boolean @default(true)
-  sortOrder Int     @default(0)
-  isActive  Boolean @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  maintenanceParts MaintenancePart[]
-
-  @@index([categoryId])
-  @@index([isActive])
-}
 
 model Notification {
   id     String @id @default(cuid())
@@ -351,8 +310,8 @@ model Refill {
   @@index([vehicleId, date])
 }
 
-// Maintenance tables
-model Maintenance {
+// Service tables
+model ServiceRecord {
   id        String  @id @default(cuid())
   vehicleId String
   userId    String?
@@ -372,7 +331,9 @@ model Maintenance {
   user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   // Many-to-many relationship with parts
-  parts MaintenancePart[]
+  items ServiceItem[]
+
+  attachments MediaAsset[] @relation("serviceRecordAttachments")
 
   @@index([vehicleId])
   @@index([userId])
@@ -380,43 +341,7 @@ model Maintenance {
   @@index([date])
 }
 
-model MaintenanceCategory {
-  id        String  @id @default(cuid())
-  code      String  @unique // 'engine', 'brakes', etc.
-  name      String
-  nameKey   String
-  sortOrder Int     @default(0)
-  isActive  Boolean @default(true)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  parts VehiclePart[]
-
-  @@index([isActive])
-  @@index([code])
-}
-
-model MaintenancePart {
-  id            String  @id @default(cuid())
-  maintenanceId String
-  partId        String
-  groupId       String
-  // Where the parts / part was installed
-  locationId    String?
-  // user given custom label & description for this part
-  label         String? @default("")
-  description   String? @default("")
-  // This is used to store user's custom string
-  customName    String?
-
-  maintenance Maintenance          @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
-  part        VehiclePart          @relation(fields: [partId], references: [id], onDelete: Cascade)
-  location    VehiclePartLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
-
-  @@index([maintenanceId])
-  @@index([partId])
-}
 
 // GROUP TABLES
 
@@ -583,6 +508,8 @@ model MediaAsset {
 
   vehicleProfiles Vehicle[] @relation("VehicleProfileImage")
   userProfiles    User[]    @relation("UserProfileImage")
+  serviceItems ServiceItem[] @relation("serviceItemAttachments")
+  serviceRecords ServiceRecord[] @relation("serviceRecordAttachments")
 
   @@index([parentType, parentId])
 }
@@ -815,4 +742,104 @@ model Session {
 
   @@index([userId])
   @@map("table")
+}
+
+
+
+enum PartCategory {
+  ENGINE
+  TRANSMISSION_AND_DRIVETRAIN
+  COOLING
+  FUEL
+  EXHAUST_AND_EMISSIONS
+  BRAKES
+  SUSPENSION_AND_STEERING
+  TIRES_AND_WHEELS
+  ELECTRICAL
+  HVAC
+  FLUIDS_AND_FILTERS
+  BODY_AND_EXTERIOR
+  INTERIOR
+  MARINE
+  OTHER
+}
+
+model ServiceItem {
+  id            String @id @default(cuid())
+  serviceRecordId String
+  sortOrder     Int    @default(0)
+
+  rawPartName        String
+  normalizedPartName String
+  inputLocale        String @default("en")
+
+  productName String?
+  notes       String?
+  cost        Float?
+
+  positions PartPosition[]
+
+  canonicalPartId String?
+  matchSource     MatchSource @default(NONE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  serviceRecord ServiceRecord    @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  canonicalPart CanonicalPart? @relation(fields: [canonicalPartId], references: [id], onDelete: SetNull)
+  attachments   MediaAsset[] @relation("serviceItemAttachments")
+
+  @@index([serviceRecordId, sortOrder])
+  @@index([canonicalPartId])
+  @@index([normalizedPartName])
+}
+
+
+enum PartPosition {
+  FRONT
+  REAR
+  LEFT
+  RIGHT
+  FRONT_LEFT
+  FRONT_RIGHT
+  REAR_LEFT
+  REAR_RIGHT
+  PORT
+  STARBOARD
+  BOW
+  STERN
+}
+
+model CanonicalPart {
+  id         String       @id @default(cuid())
+  name      String
+  normalizedName String       @unique
+  code       String       @unique
+  category   PartCategory
+  positional Boolean      @default(false)
+  sortOrder  Int          @default(0)
+  isActive   Boolean      @default(true)
+
+  vehicleTypes VehicleType[]
+  aliases      PartAlias[]
+  items        ServiceItem[]
+
+  @@index([category, isActive])
+}
+
+model PartAlias {
+  id         String @id @default(cuid())
+  normalized String @unique
+
+  canonicalPartId String
+  canonicalPart   CanonicalPart @relation(fields: [canonicalPartId], references: [id], onDelete: Cascade)
+
+  @@index([canonicalPartId])
+}
+
+enum MatchSource {
+  NONE      // unmatched
+  MATCHED     // exact name hit on alias or canonical part name
+  SELECTED  // user picked it from suggestions — never overwrite
+  MANUAL    // admin set it — never overwrite
 }

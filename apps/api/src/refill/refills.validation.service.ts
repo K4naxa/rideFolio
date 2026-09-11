@@ -24,8 +24,7 @@ export class RefillsValidationService {
 
     const isBelowMin = minValue !== null && normalizedOdometer < minValue;
     const isAboveMax = maxValue !== null && normalizedOdometer > maxValue;
-    const isDuplicateValue =
-      normalizedOdometer == minValue || normalizedOdometer == maxValue;
+    const isDuplicateValue = normalizedOdometer == minValue || normalizedOdometer == maxValue;
 
     if (isBelowMin || isAboveMax || isDuplicateValue) {
       let message: string;

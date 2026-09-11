@@ -1,12 +1,12 @@
 import type { Measurement } from "../core";
 
-export const TimelineEventTypes = ["refill", "maintenance", "todo"] as const;
+export const TimelineEventTypes = ["refill", "serviceRecord", "todo"] as const;
 export type TimelineEventType = (typeof TimelineEventTypes)[number];
 
 /**
  * One row of the ledger — a projection, not an entity.
  *
- * Deliberately NOT `Refill` / `Maintenance` / `Todo`. Those are what the detail
+ * Deliberately NOT `Refill` / `ServiceRecord` / `Todo`. Those are what the detail
  * dialogs fetch by id, and carrying them here made every row pay for the
  * logger's four image variants and a full parts tree that the list never
  * renders — about four fifths of the response. Everything below is read by
@@ -32,8 +32,8 @@ export interface TimelineRefillItem extends TimelineEntry {
   notes: string | null;
 }
 
-export interface TimelineMaintenanceItem extends TimelineEntry {
-  type: "maintenance";
+export interface TimelineServiceRecord extends TimelineEntry {
+  type: "serviceRecord";
   title: string;
   odometer: Measurement;
   serviceProvider: string | null;
@@ -50,4 +50,4 @@ export interface TimelineTodoItem extends TimelineEntry {
   description: string | null;
 }
 
-export type TimelineItem = TimelineRefillItem | TimelineMaintenanceItem | TimelineTodoItem;
+export type TimelineItem = TimelineRefillItem | TimelineServiceRecord | TimelineTodoItem;

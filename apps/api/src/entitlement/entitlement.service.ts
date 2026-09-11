@@ -39,8 +39,7 @@ export class EntitlementService {
       throw new Error("User not found");
     }
 
-    const canUploadFiles =
-      entitlements.maxFileStorageBytes > userUsage.fileStorageBytes;
+    const canUploadFiles = entitlements.maxFileStorageBytes > userUsage.fileStorageBytes;
     const vehicleCount = userUsage._count.ownedVehicles;
 
     return {
@@ -101,8 +100,7 @@ export class EntitlementService {
 
     return {
       maxVehicles: user.plan.maxVehicles + extraVehicles,
-      maxFileStorageBytes:
-        user.plan.maxFileStorageBytes + BigInt(extraStorageBytes),
+      maxFileStorageBytes: user.plan.maxFileStorageBytes + BigInt(extraStorageBytes),
     };
   }
 }

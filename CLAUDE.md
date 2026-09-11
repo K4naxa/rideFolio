@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-RideFolio is a vehicle logging and statistics tracking app, where users can log their vehicles refills, maintenances, create notes and todo lists. Users can also create groups where they can share access rights to shared vehicles so everyone can create logs and track the shared vehicles. pnpm + Turborepo monorepo:
+RideFolio is a vehicle logging and statistics tracking app, where users can log their vehicles refills, services, create notes and todo lists. Users can also create groups where they can share access rights to shared vehicles so everyone can create logs and track the shared vehicles. pnpm + Turborepo monorepo:
 
 - `apps/api` — NestJS 11 REST API (`/api` prefix), Prisma 7 + Postgres, Better Auth, BullMQ, Redis, S3/MinIO
 - `apps/web` — Vue 3 + Vite SPA (PWA), Nuxt UI 4 + Tailwind 4, TanStack Query, Pinia, vue-router
@@ -34,7 +34,7 @@ pnpm studio                   # prisma studio
 pnpm --filter api exec prisma generate            # required after schema changes; output is prisma/generated (gitignored)
 pnpm --filter api exec prisma migrate dev --name <name>
 pnpm --filter api exec prisma migrate deploy
-pnpm --filter api seed                            # reference data: vehicle types/parts, maintenance categories, plans, campaigns
+pnpm --filter api seed                            # reference data: vehicle types/parts, service categories, plans, campaigns
 pnpm --filter api seed:dev-user                   # dev account + a year of generated history (see apps/api/prisma/seeds/dev/README.md)
 pnpm --filter api seed:dev-admin
 ```
@@ -129,7 +129,7 @@ Two distinct overlay mechanisms:
 
 `ResponsiveModal` / `ResponsiveDetails` pick modal-vs-drawer from `useIsMobile()`.
 
-Code is mid-migration from `src/modals/` + `src/components/` toward vertical slices in `src/features/<feature>/{components,composables,dialogs,lib,queries,stores}`. New feature work goes in `src/features/`; some dialogs (e.g. `MaintenanceDetailsDialog.vue`) still live under `src/modals/`.
+Code is mid-migration from `src/modals/` + `src/components/` toward vertical slices in `src/features/<feature>/{components,composables,dialogs,lib,queries,stores}`. New feature work goes in `src/features/`; some dialogs (e.g. `ServiceDetailsDialog.vue`) still live under `src/modals/`.
 
 ### Web: styling
 
@@ -147,10 +147,10 @@ Nuxt UI 4 with a large per-component theme override block in `apps/web/vite.conf
 
 ### Users
 
-- **Primary audience**: Vehicle enthusiasts who actively track maintenance, refills, and vehicle history
+- **Primary audience**: Vehicle enthusiasts who actively track service, refills, and vehicle history
 - **Secondary audience**: Everyday drivers managing all kinds of vehicles — cars, motorcycles, tractors, lawnmowers,
   boats, etc.
-- **Context**: Users open the app when something happens with their vehicle (refill, maintenance, issue) or to review
+- **Context**: Users open the app when something happens with their vehicle (refill, service, issue) or to review
   history. They want quick logging and clear overviews, not complexity.
 - **Job to be done**: "Keep my vehicles well-maintained and know exactly what's been done, when, and at what cost."
 
@@ -188,7 +188,7 @@ Nuxt UI 4 with a large per-component theme override block in `apps/web/vite.conf
    welcoming — never gatekeep through overly "car culture" aesthetics. Vehicle-agnostic visual language.
 
 5. **Delightful details** — Small moments of polish (smooth transitions, satisfying micro-interactions, thoughtful empty
-   states) that reward regular use and make maintenance tracking feel good rather than like a chore.
+   states) that reward regular use and make service tracking feel good rather than like a chore.
 
 ### Accessibility
 

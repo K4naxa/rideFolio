@@ -1,4 +1,4 @@
-import type { FuelType, OdometerType } from "prisma/generated/client";
+import type { FuelType, OdometerType, PartCategory } from "prisma/generated/client";
 
 /**
  * A blueprint for one generated vehicle. Fuel maths is expressed per odometer
@@ -162,30 +162,28 @@ export const SERVICE_PROVIDERS: readonly string[] = [
 ];
 
 /** Fallback for parts whose category has no dedicated title pool. */
-export const GENERIC_TITLES: readonly string[] = [
-  "General service",
-  "Annual inspection prep",
-];
+export const GENERIC_TITLES: readonly string[] = ["General service", "Annual inspection prep"];
 
 /**
- * Maintenance titles keyed by the maintenance category `code` of the primary
- * part being replaced, so the title always matches what was actually logged.
+ * Service titles keyed by the `PartCategory` of the service's primary
+ * part, so the title always matches what was actually logged.
  */
-export const MAINTENANCE_TITLES: Record<string, readonly string[]> = {
-  engine: ["Engine service", "Spark plug replacement", "Timing belt service"],
-  transmission_and_drivetrain: ["Clutch inspection", "Gearbox oil change"],
-  cooling_systems: ["Coolant flush", "Thermostat replacement"],
-  fuel_systems: ["Fuel filter change", "Injector cleaning"],
-  exhaust_and_emissions: ["Exhaust repair", "Lambda sensor replacement"],
-  brakes: ["Brake service", "Brake pad replacement", "Brake fluid change"],
-  suspension_and_steering: ["Suspension overhaul", "Wheel alignment"],
-  tires_and_wheels: ["Seasonal tire change", "New tires fitted"],
-  electrical_electronics: ["Battery replacement", "Electrical fault repair"],
-  hvac: ["A/C service", "Cabin filter replacement"],
-  fluids_and_filters: ["Oil and filter change", "Annual fluids service"],
-  body_exterior: ["Rust treatment", "Windscreen wiper replacement"],
-  interior: ["Interior trim repair"],
-  other: GENERIC_TITLES,
+export const MAINTENANCE_TITLES: Partial<Record<PartCategory, readonly string[]>> = {
+  ENGINE: ["Engine service", "Spark plug replacement", "Timing belt service"],
+  TRANSMISSION_AND_DRIVETRAIN: ["Clutch inspection", "Gearbox oil change"],
+  COOLING: ["Coolant flush", "Thermostat replacement"],
+  FUEL: ["Fuel filter change", "Injector cleaning"],
+  EXHAUST_AND_EMISSIONS: ["Exhaust repair", "Lambda sensor replacement"],
+  BRAKES: ["Brake service", "Brake pad replacement", "Brake fluid change"],
+  SUSPENSION_AND_STEERING: ["Suspension overhaul", "Wheel alignment"],
+  TIRES_AND_WHEELS: ["Seasonal tire change", "New tires fitted"],
+  ELECTRICAL: ["Battery replacement", "Electrical fault repair"],
+  HVAC: ["A/C service", "Cabin filter replacement"],
+  FLUIDS_AND_FILTERS: ["Oil and filter change", "Annual fluids service"],
+  BODY_AND_EXTERIOR: ["Rust treatment", "Windscreen wiper replacement"],
+  INTERIOR: ["Interior trim repair"],
+  MARINE: ["Marine service", "Outboard tune-up"],
+  OTHER: GENERIC_TITLES,
 };
 
 export const MAINTENANCE_NOTES: readonly string[] = [
@@ -201,8 +199,7 @@ export const MAINTENANCE_NOTES: readonly string[] = [
 export const NOTE_TEMPLATES: readonly { title: string; content: string }[] = [
   {
     title: "Tire sizes",
-    content:
-      "Summer 225/45R17, winter 205/55R16 on steel rims. Winter set stored in the garage loft.",
+    content: "Summer 225/45R17, winter 205/55R16 on steel rims. Winter set stored in the garage loft.",
   },
   {
     title: "Oil specification",
@@ -210,38 +207,31 @@ export const NOTE_TEMPLATES: readonly { title: string; content: string }[] = [
   },
   {
     title: "Key codes",
-    content:
-      "Spare key is in the kitchen drawer. Wheel lock key lives in the glovebox.",
+    content: "Spare key is in the kitchen drawer. Wheel lock key lives in the glovebox.",
   },
   {
     title: "Insurance renewal",
-    content:
-      "Policy renews every spring. Worth comparing quotes before it auto-renews.",
+    content: "Policy renews every spring. Worth comparing quotes before it auto-renews.",
   },
   {
     title: "Strange noise",
-    content:
-      "Light rattle from the front end over speed bumps. Only when cold, disappears after a few minutes.",
+    content: "Light rattle from the front end over speed bumps. Only when cold, disappears after a few minutes.",
   },
   {
     title: "Battery",
-    content:
-      "Battery fitted a couple of years ago, 70Ah. Struggles a bit in hard frost.",
+    content: "Battery fitted a couple of years ago, 70Ah. Struggles a bit in hard frost.",
   },
   {
     title: "Fuel notes",
-    content:
-      "Runs noticeably better on 98 octane. Cheapest station is the one by the motorway junction.",
+    content: "Runs noticeably better on 98 octane. Cheapest station is the one by the motorway junction.",
   },
   {
     title: "Service history",
-    content:
-      "Full history in the folder in the boot. Previous owner did everything at the dealer.",
+    content: "Full history in the folder in the boot. Previous owner did everything at the dealer.",
   },
   {
     title: "Winter storage",
-    content:
-      "Battery on a maintainer, tank filled, stored under a breathable cover.",
+    content: "Battery on a maintainer, tank filled, stored under a breathable cover.",
   },
   {
     title: "Warranty",
@@ -249,50 +239,48 @@ export const NOTE_TEMPLATES: readonly { title: string; content: string }[] = [
   },
 ];
 
-export const TODO_TEMPLATES: readonly { title: string; description: string }[] =
-  [
-    {
-      title: "Book annual inspection",
-      description: "Inspection window opens next month, book early for a slot.",
-    },
-    {
-      title: "Swap to winter tires",
-      description: "Before the first frost. Check tread depth while swapping.",
-    },
-    {
-      title: "Replace wiper blades",
-      description: "Streaking badly on the driver's side.",
-    },
-    {
-      title: "Top up washer fluid",
-      description: "Buy the -20C mixture, the summer one is nearly empty.",
-    },
-    {
-      title: "Check tire pressures",
-      description: "All four plus the spare.",
-    },
-    {
-      title: "Fix rattling trim",
-      description: "Passenger side door card, probably a loose clip.",
-    },
-    {
-      title: "Order new air filter",
-      description:
-        "Original one is looking grey, order before next oil change.",
-    },
-    {
-      title: "Wash and wax",
-      description: "Especially the underbody after the salt season.",
-    },
-    {
-      title: "Renew road tax",
-      description: "Payment reference is in the glovebox folder.",
-    },
-    {
-      title: "Investigate warning light",
-      description: "Comes on intermittently. Read the codes with the OBD tool.",
-    },
-  ];
+export const TODO_TEMPLATES: readonly { title: string; description: string }[] = [
+  {
+    title: "Book annual inspection",
+    description: "Inspection window opens next month, book early for a slot.",
+  },
+  {
+    title: "Swap to winter tires",
+    description: "Before the first frost. Check tread depth while swapping.",
+  },
+  {
+    title: "Replace wiper blades",
+    description: "Streaking badly on the driver's side.",
+  },
+  {
+    title: "Top up washer fluid",
+    description: "Buy the -20C mixture, the summer one is nearly empty.",
+  },
+  {
+    title: "Check tire pressures",
+    description: "All four plus the spare.",
+  },
+  {
+    title: "Fix rattling trim",
+    description: "Passenger side door card, probably a loose clip.",
+  },
+  {
+    title: "Order new air filter",
+    description: "Original one is looking grey, order before next oil change.",
+  },
+  {
+    title: "Wash and wax",
+    description: "Especially the underbody after the salt season.",
+  },
+  {
+    title: "Renew road tax",
+    description: "Payment reference is in the glovebox folder.",
+  },
+  {
+    title: "Investigate warning light",
+    description: "Comes on intermittently. Read the codes with the OBD tool.",
+  },
+];
 
 export const REFILL_NOTES: readonly string[] = [
   "Filled up before a longer trip.",

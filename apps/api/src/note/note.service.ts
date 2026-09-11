@@ -15,11 +15,7 @@ export class NoteService {
   ) {}
 
   async createNote(userSession: UserSession, data: NoteInput): Promise<Note> {
-    await this.validation.canCreateRecord(
-      userSession.user.id,
-      data.vehicleId,
-      "Note",
-    );
+    await this.validation.canCreateRecord(userSession.user.id, data.vehicleId, "Note");
 
     const newNote = await this.prisma.note.create({
       data: {
@@ -34,11 +30,7 @@ export class NoteService {
     return this.toNoteFormat(newNote);
   }
 
-  async updateNote(
-    userSession: UserSession,
-    noteId: string,
-    data: NoteInput,
-  ): Promise<Note> {
+  async updateNote(userSession: UserSession, noteId: string, data: NoteInput): Promise<Note> {
     const updatedNote = await this.prisma.note.update({
       where: {
         id: noteId,
@@ -52,11 +44,7 @@ export class NoteService {
     return this.toNoteFormat(updatedNote);
   }
 
-  async notePinnedToggle(
-    userSession: UserSession,
-    noteId: string,
-    pinned: boolean,
-  ): Promise<Note> {
+  async notePinnedToggle(userSession: UserSession, noteId: string, pinned: boolean): Promise<Note> {
     const updatedNote = await this.prisma.note.update({
       where: {
         id: noteId,
@@ -109,10 +97,7 @@ export class NoteService {
     return notes.map((note) => this.toNoteFormat(note));
   }
 
-  async getNotesForVehicle(
-    UserSession: UserSession,
-    vehicleId: string,
-  ): Promise<Note[]> {
+  async getNotesForVehicle(UserSession: UserSession, vehicleId: string): Promise<Note[]> {
     await this.validation.hasAccessToVehicle(UserSession.user.id, vehicleId);
     const notes = await this.prisma.note.findMany({
       where: { vehicleId },
@@ -123,9 +108,7 @@ export class NoteService {
   }
 
   // Format note to a Note type expected by frontend
-  private toNoteFormat(
-    note: Prisma.NoteGetPayload<{ include: { vehicle: true } }>,
-  ): Note {
+  private toNoteFormat(note: Prisma.NoteGetPayload<{ include: { vehicle: true } }>): Note {
     return {
       id: note.id,
       title: note.title ?? "",

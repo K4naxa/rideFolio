@@ -1,12 +1,3 @@
-<!--
-  VehicleFormView.vue — the vehicle form as a route.
-
-  Replaces VehicleFormModal. Fields are carried over unchanged. What differs is
-  where the form gets its identity: the modal asked the store whether it was
-  open and what id it held, and had to reseed itself on every open. A route
-  answers both from its own params and mounts fresh, so the only thing left to
-  wait for is the server's copy on an edit.
--->
 <script setup lang="ts">
 import { computed, reactive, useTemplateRef, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -35,12 +26,6 @@ const router = useRouter();
 const toast = useToast();
 const { goBack } = useResponsiveFormNavigation(router);
 
-/*
-  Keyed off the route, not off the loaded record: an edit that is still
-  fetching has no vehicle yet, and `!editableVehicle` would call that a create
-  — which would enable the type and odometer-type selects that an existing
-  vehicle is not allowed to change.
-*/
 const isCreatingNew = computed(() => !props.id);
 
 const { data: editableVehicle } = useVehicle(computed(() => props.id));
@@ -84,7 +69,9 @@ const formState = reactive<VehicleCreateInput>({
 const formRef = useTemplateRef("form");
 
 // On an edit the record arrives after mount.
+console.log("Provided vehicle id", props.id, "editableVehicle", editableVehicle.value);
 watch(editableVehicle, (vehicle) => {
+  console.log("editableVehicle changed:", vehicle);
   if (!vehicle) return;
   Object.assign(formState, {
     name: vehicle.name,
@@ -164,13 +151,7 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
     :submit-label="isCreatingNew ? 'Create' : 'Save'"
     @submit="formRef?.submit()"
   >
-<UForm
-      ref="form"
-      :schema="clientSchema"
-      :state="formState"
-      @submit="onSubmit"
-      class="space-y-8"
-    >
+    <UForm ref="form" :schema="clientSchema" :state="formState" @submit="onSubmit" class="space-y-8">
       <!-- Image Upload -->
       <UFormField name="image" label="Vehicle image">
         <UFileUpload
@@ -316,9 +297,7 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
               type="text"
               data-cy="vin"
               autocomplete="off"
-              @update:model-value="
-                (v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)
-              "
+              @update:model-value="(v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)"
             />
           </UFormField>
           <UFormField name="licensePlate" label="License plate">
@@ -329,9 +308,7 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
               toUpperCase
               type="text"
               autocomplete="off"
-              @update:model-value="
-                (v) => (formState.licensePlate = typeof v === 'string' ? v.toUpperCase() : v)
-              "
+              @update:model-value="(v) => (formState.licensePlate = typeof v === 'string' ? v.toUpperCase() : v)"
               data-cy="license-plate"
               :maxLength="10"
             />

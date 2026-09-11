@@ -1,8 +1,4 @@
-import type {
-  TimelineMaintenanceItem,
-  TimelineRefillItem,
-  TimelineTodoItem,
-} from "@repo/validation";
+import type { TimelineServiceRecord, TimelineRefillItem, TimelineTodoItem } from "@repo/validation";
 import { buildConversionResult } from "../../tests/helpers/utils.ts";
 import { cuid } from "./refill-factories.ts";
 
@@ -11,7 +7,7 @@ import { cuid } from "./refill-factories.ts";
  *
  * A timeline item is a projection of an event rather than the event itself, so
  * these build the projection directly — they do not go through the `Refill` /
- * `Maintenance` / `Todo` factories, which exist for the detail views and carry
+ * `Service` / `Todo` factories, which exist for the detail views and carry
  * a great deal the row cannot see.
  *
  * Every default is deliberately boring and *complete* — a tank with a
@@ -38,11 +34,9 @@ export function buildRefillEvent(values?: Partial<TimelineRefillItem>): Timeline
   };
 }
 
-export function buildMaintenanceEvent(
-  values?: Partial<TimelineMaintenanceItem>,
-): TimelineMaintenanceItem {
+export function buildServiceEvent(values?: Partial<TimelineServiceRecord>): TimelineServiceRecord {
   return {
-    type: "maintenance",
+    type: "serviceRecord",
     id: cuid(),
     vehicleId: cuid(),
     timestamp: DEFAULT_DATE,

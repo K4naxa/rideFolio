@@ -1,14 +1,14 @@
 import { authClient } from "@/lib/authClient";
 import { createRouter, createWebHistory } from "vue-router";
 import { installNavigationTransition } from "@/lib/composables/useResponsiveFormNavigation.ts";
-import RefillFormView from "@/views/Refill/RefillFormView.vue";
 import NoteFormView from "@/views/Notes/NoteFormView.vue";
 import TodoFormView from "@/views/Todos/TodoFormView.vue";
-import MaintenanceFormView from "@/views/Maintenance/MaintenanceFormView.vue";
 import QuickLinkFormView from "@/views/QuickLinks/QuickLinkFormView.vue";
 import FeedbackFormView from "@/views/Feedback/FeedbackFormView.vue";
 import VehicleFormView from "@/views/Vehicles/VehicleFormView.vue";
 import GroupFormView from "@/views/Group/GroupFormView.vue";
+import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormView.vue";
+import RefillFormView from "@/features/refill/views/RefillFormView.vue";
 
 /**
  * META KEYS:
@@ -202,13 +202,10 @@ const router = createRouter({
           meta: { isForm: true },
         },
 
-        // MAINTENANCE FORMS
-        // Create only — there is no edit path today (the one in
-        // MaintenanceDetailsDialog is commented out).
         {
-          path: "/maintenance/new",
-          name: "MaintenanceNew",
-          component: MaintenanceFormView,
+          path: "/service/new",
+          name: "ServiceNew",
+          component: ServiceRecordFormView,
           meta: { isForm: true },
         },
 

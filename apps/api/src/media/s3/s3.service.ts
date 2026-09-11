@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  OnModuleInit,
-  ServiceUnavailableException,
-} from "@nestjs/common";
+import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
   DeleteObjectCommand,
@@ -32,9 +27,7 @@ export class S3Service implements OnModuleInit {
   private ready(): { client: S3Client; bucket: string } {
     if (!this.client || !this.bucket) {
       this.logger.error("S3 is not configured, services are unavailable");
-      throw new ServiceUnavailableException(
-        "Something went wrong with media handling",
-      );
+      throw new ServiceUnavailableException("Something went wrong with media handling");
     }
     return { client: this.client, bucket: this.bucket };
   }
@@ -66,9 +59,7 @@ export class S3Service implements OnModuleInit {
       this.logger.log(`S3 connected: ${endpoint} / ${bucket}`);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
-      this.logger.error(
-        `S3 connection check failed for bucket "${bucket}": ${message}`,
-      );
+      this.logger.error(`S3 connection check failed for bucket "${bucket}": ${message}`);
       throw error;
     }
 
@@ -159,9 +150,7 @@ export class S3Service implements OnModuleInit {
         key: obj.Key!,
         lastModified: obj.LastModified!,
       })),
-      nextToken: response.IsTruncated
-        ? response.NextContinuationToken
-        : undefined,
+      nextToken: response.IsTruncated ? response.NextContinuationToken : undefined,
     };
   }
 }

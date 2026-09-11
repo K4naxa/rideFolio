@@ -3,8 +3,8 @@
  *
  * Creates one user (via Better Auth, so the credentials really work), the
  * requested number of vehicles, and roughly a year of activity per vehicle:
- * refills with coherent odometer/consumption data, maintenance logs with
- * parts, notes and todos.
+ * refills with coherent odometer/consumption data, service records with
+ * items, notes and todos.
  *
  *   pnpm seed:dev-user
  *   pnpm seed:dev-admin
@@ -21,17 +21,10 @@ import type { EmailService } from "src/email/email.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { RefillsConsumptionService } from "src/refill/refills.consumption.service";
 import { RefillsRepository } from "src/refill/refills.repository.service";
-import type { Prisma } from "prisma/generated/client";
+import type { PartPosition, Prisma } from "prisma/generated/client";
 
 import { planVehicle, type CataloguePart } from "./activity";
-import {
-  createPrompter,
-  isEmail,
-  isNonEmpty,
-  isPositiveInt,
-  minLength,
-  parseArgs,
-} from "./cli";
+import { createPrompter, isEmail, isNonEmpty, isPositiveInt, minLength, parseArgs } from "./cli";
 import { VEHICLE_PRESETS } from "./content";
 import { Rng } from "./random";
 
@@ -58,9 +51,7 @@ async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
   if (process.env.NODE_ENV === "production" && args.force !== true) {
-    throw new Error(
-      "Refusing to run against NODE_ENV=production. Pass --force if you really mean it.",
-    );
+    throw new Error("Refusing to run against NODE_ENV=production. Pass --force if you really mean it.");
   }
 
   const role = (asString(args.role) ?? "user") as RoleKey;
@@ -118,9 +109,7 @@ async function main(): Promise<void> {
   const now = new Date();
 
   const prisma = new PrismaService();
-  const consumptionService = new RefillsConsumptionService(
-    new RefillsRepository(prisma),
-  );
+  const consumptionService = new RefillsConsumptionService(new RefillsRepository(prisma));
 
   try {
     await prisma.$connect();
@@ -131,17 +120,13 @@ async function main(): Promise<void> {
       where: { code: "FREE" },
     });
     if (!freePlan) {
-      throw new Error(
-        'No "FREE" subscription plan found. Run `pnpm --filter api exec prisma db seed` first.',
-      );
+      throw new Error('No "FREE" subscription plan found. Run `pnpm --filter api exec prisma db seed` first.');
     }
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       if (args.reset !== true) {
-        throw new Error(
-          `A user with ${email} already exists. Re-run with --reset to replace it.`,
-        );
+        throw new Error(`A user with ${email} already exists. Re-run with --reset to replace it.`);
       }
       console.log(`♻️  Removing existing user ${email}...`);
       await prisma.user.delete({ where: { email } });
@@ -152,13 +137,9 @@ async function main(): Promise<void> {
       select: { code: true },
     });
     const availableTypes = new Set(vehicleTypes.map((type) => type.code));
-    const presets = VEHICLE_PRESETS.filter((preset) =>
-      availableTypes.has(preset.typeCode),
-    );
+    const presets = VEHICLE_PRESETS.filter((preset) => availableTypes.has(preset.typeCode));
     if (presets.length === 0) {
-      throw new Error(
-        "No vehicle types found. Run the reference seed before this one.",
-      );
+      throw new Error("No vehicle types found. Run the reference seed before this one.");
     }
 
     // ---------------------------------------------------------------- user
@@ -181,44 +162,45 @@ async function main(): Promise<void> {
 
     // ------------------------------------------------------------- vehicles
     const partCache = new Map<string, CataloguePart[]>();
+    const positionsCache = new Map<string, PartPosition[]>();
 
     async function partsForType(typeCode: string): Promise<CataloguePart[]> {
       const cached = partCache.get(typeCode);
       if (cached) return cached;
 
-      const parts = await prisma.vehiclePart.findMany({
+      const parts = await prisma.canonicalPart.findMany({
         where: { isActive: true, vehicleTypes: { some: { code: typeCode } } },
-        select: {
-          id: true,
-          category: { select: { code: true } },
-          // Only locations that exist on this vehicle type, so a car part
-          // never lands on a boat's port/starboard location.
-          validLocations: {
-            where: { vehicleType: { code: typeCode } },
-            select: { id: true },
-          },
-        },
+        select: { id: true, name: true, category: true, positional: true },
       });
 
-      const catalogue = parts.map((part) => ({
-        id: part.id,
-        categoryCode: part.category.code,
-        locationIds: part.validLocations.map((location) => location.id),
-      }));
-      partCache.set(typeCode, catalogue);
-      return catalogue;
+      partCache.set(typeCode, parts);
+      return parts;
     }
 
-    const totals = { refills: 0, maintenances: 0, notes: 0, todos: 0 };
+    async function allowedPositionsForType(typeCode: string): Promise<PartPosition[]> {
+      const cached = positionsCache.get(typeCode);
+      if (cached) return cached;
+
+      const vehicleType = await prisma.vehicleType.findUniqueOrThrow({
+        where: { code: typeCode },
+        select: { allowedPositions: true },
+      });
+
+      positionsCache.set(typeCode, vehicleType.allowedPositions);
+      return vehicleType.allowedPositions;
+    }
+
+    const totals = { refills: 0, serviceRecords: 0, notes: 0, todos: 0 };
 
     for (let index = 0; index < vehicleCount; index++) {
       const preset = rng.pick(presets);
-      const parts = await partsForType(preset.typeCode);
-      const plan = planVehicle(rng, preset, parts, months, now);
+      const [parts, allowedPositions] = await Promise.all([
+        partsForType(preset.typeCode),
+        allowedPositionsForType(preset.typeCode),
+      ]);
+      const plan = planVehicle(rng, preset, parts, allowedPositions, months, now);
 
-      console.log(
-        `\n🚗 ${index + 1}/${vehicleCount} ${plan.name} (${plan.licensePlate})`,
-      );
+      console.log(`\n🚗 ${index + 1}/${vehicleCount} ${plan.name} (${plan.licensePlate})`);
 
       await prisma.$transaction(
         async (tx) => {
@@ -258,19 +240,19 @@ async function main(): Promise<void> {
             })),
           });
 
-          for (const maintenance of plan.maintenances) {
-            await tx.maintenance.create({
+          for (const record of plan.serviceRecords) {
+            await tx.serviceRecord.create({
               data: {
                 vehicleId: vehicle.id,
                 userId: user.id,
-                date: maintenance.date,
-                odometer: maintenance.odometer,
-                costTotal: maintenance.costTotal,
-                serviceProvider: maintenance.serviceProvider,
-                title: maintenance.title,
-                notes: maintenance.notes,
-                createdAt: maintenance.date,
-                parts: { createMany: { data: maintenance.parts } },
+                date: record.date,
+                odometer: record.odometer,
+                costTotal: record.costTotal,
+                serviceProvider: record.serviceProvider,
+                title: record.title,
+                notes: record.notes,
+                createdAt: record.date,
+                items: { createMany: { data: record.items } },
               },
               select: { id: true },
             });
@@ -309,12 +291,12 @@ async function main(): Promise<void> {
       );
 
       totals.refills += plan.refills.length;
-      totals.maintenances += plan.maintenances.length;
+      totals.serviceRecords += plan.serviceRecords.length;
       totals.notes += plan.notes.length;
       totals.todos += plan.todos.length;
 
       console.log(
-        `   ⛽ ${plan.refills.length} refills · 🔧 ${plan.maintenances.length} maintenances · ` +
+        `   ⛽ ${plan.refills.length} refills · 🔧 ${plan.serviceRecords.length} service records · ` +
           `📝 ${plan.notes.length} notes · ✅ ${plan.todos.length} todos`,
       );
     }
@@ -323,7 +305,7 @@ async function main(): Promise<void> {
       [
         "\n🎉 Done.",
         `   Sign in with ${email} / ${password}`,
-        `   ${vehicleCount} vehicles · ${totals.refills} refills · ${totals.maintenances} maintenances · ${totals.notes} notes · ${totals.todos} todos`,
+        `   ${vehicleCount} vehicles · ${totals.refills} refills · ${totals.serviceRecords} service records · ${totals.notes} notes · ${totals.todos} todos`,
         `   Reproduce this exact data with --seed ${seed}\n`,
       ].join("\n"),
     );
@@ -336,10 +318,7 @@ async function main(): Promise<void> {
    * chronological order, so validUnits/validFuelVolume/validPeriodCost match
    * what the API would have written had a user logged each refill by hand.
    */
-  async function backfillConsumption(
-    tx: Prisma.TransactionClient,
-    vehicleId: string,
-  ): Promise<void> {
+  async function backfillConsumption(tx: Prisma.TransactionClient, vehicleId: string): Promise<void> {
     const refills = await tx.refill.findMany({
       where: { vehicleId },
       orderBy: { date: "asc" },

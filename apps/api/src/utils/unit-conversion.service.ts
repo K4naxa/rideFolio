@@ -23,16 +23,10 @@ export class UnitConversionService {
     return (liters ?? 0) / CONVERSION_FACTORS.LITERS_PER_GALLON;
   }
 
-  normalizeFuelAmount(
-    fuelAmount: number,
-    type: Prisma.UserModel["volumeUnit"],
-  ): number {
+  normalizeFuelAmount(fuelAmount: number, type: Prisma.UserModel["volumeUnit"]): number {
     return type === "GALLON" ? this.gallonsToLiters(fuelAmount) : fuelAmount;
   }
-  normalizeOdometer(
-    odometer: number,
-    type: Prisma.VehicleModel["odometerType"],
-  ): number {
+  normalizeOdometer(odometer: number, type: Prisma.VehicleModel["odometerType"]): number {
     return type === "MILE" ? this.milesToKm(odometer) : odometer;
   }
 
@@ -42,10 +36,7 @@ export class UnitConversionService {
    * @param volume_L
    * @param volumeUnitType
    */
-  getVolumeDataByType(
-    volume_L: number | null,
-    volumeUnitType: Prisma.UserModel["volumeUnit"],
-  ): Measurement {
+  getVolumeDataByType(volume_L: number | null, volumeUnitType: Prisma.UserModel["volumeUnit"]): Measurement {
     const val = volume_L ?? 0;
 
     const strategies: Record<Prisma.UserModel["volumeUnit"], Measurement> = {
@@ -58,8 +49,7 @@ export class UnitConversionService {
     };
 
     const result = strategies[volumeUnitType];
-    if (!result)
-      throw new Error(`Unsupported volume unit: ${String(volumeUnitType)}`);
+    if (!result) throw new Error(`Unsupported volume unit: ${String(volumeUnitType)}`);
     return result;
   }
 
@@ -68,30 +58,25 @@ export class UnitConversionService {
    * @param baseValue
    * @param odometerType
    */
-  getOdometerDataByType(
-    baseValue: number | null,
-    odometerType: Prisma.VehicleModel["odometerType"],
-  ): Measurement {
+  getOdometerDataByType(baseValue: number | null, odometerType: Prisma.VehicleModel["odometerType"]): Measurement {
     const val = baseValue ?? 0;
 
-    const strategies: Record<Prisma.VehicleModel["odometerType"], Measurement> =
-      {
-        HOUR: { value: this.formatValue(val), unit: "h", type: "HOUR" },
-        MILE: {
-          value: this.formatValue(this.kmToMiles(val)),
-          unit: "mi",
-          type: "MILE",
-        },
-        KILOMETER: {
-          value: this.formatValue(val),
-          unit: "km",
-          type: "KILOMETER",
-        },
-      };
+    const strategies: Record<Prisma.VehicleModel["odometerType"], Measurement> = {
+      HOUR: { value: this.formatValue(val), unit: "h", type: "HOUR" },
+      MILE: {
+        value: this.formatValue(this.kmToMiles(val)),
+        unit: "mi",
+        type: "MILE",
+      },
+      KILOMETER: {
+        value: this.formatValue(val),
+        unit: "km",
+        type: "KILOMETER",
+      },
+    };
 
     const result = strategies[odometerType];
-    if (!result)
-      throw new Error(`Unsupported odometer unit: ${String(odometerType)}`);
+    if (!result) throw new Error(`Unsupported odometer unit: ${String(odometerType)}`);
     return result;
   }
 }
