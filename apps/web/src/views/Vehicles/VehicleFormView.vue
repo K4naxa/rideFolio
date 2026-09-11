@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, useTemplateRef, watch } from "vue";
+import { computed, onMounted, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import z from "zod";
 import {
@@ -8,6 +8,7 @@ import {
   FUEL_TYPES,
   getOdometerUnit,
   ODOMETER_TYPES,
+  type Vehicle,
 } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useToast } from "@nuxt/ui/composables";
@@ -18,6 +19,7 @@ import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import ResponsiveSelect from "@/components/forms/ResponsiveSelect.vue";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { useRecordForm } from "@/lib/composables/useRecordForm";
 
 /** The vehicle to edit, from `/vehicles/:id/edit`. Absent on `/vehicles/new`. */
 const props = defineProps<{ id?: string }>();
@@ -26,14 +28,42 @@ const router = useRouter();
 const toast = useToast();
 const { goBack } = useResponsiveFormNavigation(router);
 
-const isCreatingNew = computed(() => !props.id);
-
 const { data: editableVehicle } = useVehicle(computed(() => props.id));
 
 const { mutateAsync: createVehicleAsync } = useVehicleCreate();
 const { mutateAsync: updateVehicleAsync } = useVehicleUpdate();
 const { data: vehicles } = useVehicles();
 const { data: vehicleTypes } = useVehicleTypes();
+
+const { formState, isNew } = useRecordForm<Vehicle, Partial<VehicleCreateInput>>({
+  id: computed(() => props.id),
+  record: editableVehicle,
+  defaults: () => ({
+    image: undefined,
+    name: undefined,
+    type: undefined,
+    make: undefined,
+    model: undefined,
+    year: undefined,
+    odometerType: "KILOMETER",
+    vin: undefined,
+    odometer: undefined,
+    licensePlate: undefined,
+    fuelType: "GASOLINE",
+  }),
+  toFormState: (vehicle) => ({
+    name: vehicle.name,
+    type: vehicle.type.code,
+    make: vehicle.make || "",
+    model: vehicle.model || "",
+    year: vehicle.year || undefined,
+    odometerType: vehicle.odometerData?.type || undefined,
+    vin: vehicle.vin || "",
+    odometer: vehicle.odometerData?.value || undefined,
+    licensePlate: vehicle.licensePlate || "",
+    fuelType: vehicle.fuelType || undefined,
+  }),
+});
 
 const clientSchema = vehicleCreateSchema.extend({
   licensePlate: z
@@ -52,43 +82,10 @@ const clientSchema = vehicleCreateSchema.extend({
     ),
 });
 
-const formState = reactive<VehicleCreateInput>({
-  image: undefined,
-  name: "",
-  type: "",
-  make: undefined,
-  model: undefined,
-  year: undefined,
-  odometerType: "KILOMETER",
-  vin: undefined,
-  odometer: undefined,
-  licensePlate: undefined,
-  fuelType: "GASOLINE",
-});
-
 const formRef = useTemplateRef("form");
 
-// On an edit the record arrives after mount.
-console.log("Provided vehicle id", props.id, "editableVehicle", editableVehicle.value);
-watch(editableVehicle, (vehicle) => {
-  console.log("editableVehicle changed:", vehicle);
-  if (!vehicle) return;
-  Object.assign(formState, {
-    name: vehicle.name,
-    type: vehicle.type.code,
-    make: vehicle.make || "",
-    model: vehicle.model || "",
-    year: vehicle.year || undefined,
-    odometerType: vehicle.odometerData?.type || undefined,
-    vin: vehicle.vin || "",
-    odometer: vehicle.odometerData?.value || undefined,
-    licensePlate: vehicle.licensePlate || "",
-    fuelType: vehicle.fuelType || undefined,
-  });
-});
-
 async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
-  if (isCreatingNew.value) {
+  if (isNew.value) {
     await createVehicleAsync(values.data, {
       onSuccess: (data) => {
         toast.add({
@@ -134,21 +131,23 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
     );
   }
 }
+
+onMounted(() => {
+  console.log("VehicleFormView mounted with props.id:", props.id);
+});
 </script>
 
 <template>
   <ResponsiveFormDialog
     :open="true"
     @close="goBack()"
-    :title="isCreatingNew ? 'Create vehicle' : 'Edit vehicle'"
+    :title="isNew ? 'Create vehicle' : 'Edit vehicle'"
     eyebrow="Vehicle"
     :description="
-      isCreatingNew
-        ? 'Fill in the details below to add a new vehicle to your garage.'
-        : 'Edit the details of your vehicle.'
+      isNew ? 'Fill in the details below to add a new vehicle to your garage.' : 'Edit the details of your vehicle.'
     "
     content-class="max-w-3xl"
-    :submit-label="isCreatingNew ? 'Create' : 'Save'"
+    :submit-label="isNew ? 'Create' : 'Save'"
     @submit="formRef?.submit()"
   >
     <UForm ref="form" :schema="clientSchema" :state="formState" @submit="onSubmit" class="space-y-8">
@@ -188,7 +187,7 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
               label-key="code"
               v-model="formState.type"
               placeholder="What type of vehicle is this?"
-              :disabled="!isCreatingNew"
+              :disabled="!isNew"
               title="Select the vehicles type"
               triggerClass="w-full"
             />
@@ -246,7 +245,7 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
               :items="Object.values(ODOMETER_TYPES)"
               value-key="code"
               data-testid="odometer-type-select"
-              :disabled="!isCreatingNew"
+              :disabled="!isNew"
               v-model="formState.odometerType"
               placeholder="Select the odometer type"
               title="Select the vehicles odometer type"
@@ -319,7 +318,7 @@ async function onSubmit(values: FormSubmitEvent<VehicleCreateInput>) {
 
     <template #footer>
       <UButton
-        :label="isCreatingNew ? 'Create vehicle' : 'Update vehicle'"
+        :label="isNew ? 'Create vehicle' : 'Update vehicle'"
         data-testid="submit"
         loading-auto
         @click="formRef?.submit()"
