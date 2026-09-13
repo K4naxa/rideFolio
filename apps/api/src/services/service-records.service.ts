@@ -25,7 +25,7 @@ export class ServiceRecordServices {
         id: serviceRecordId,
         ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
       },
-      include: this.serviceRecordTransformer.DB_ServiceRecordView_Include(),
+      include: this.serviceRecordTransformer.DBInclude_ServiceRecordView(),
     });
 
     if (!serviceRecord) throw new AppNotFoundException();

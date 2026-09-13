@@ -11,7 +11,7 @@ export class ServiceRecordTransformer {
     private readonly unitConversion: UnitConversionService,
     private readonly itemTransformer: ServiceItemTransformer,
   ) {}
-  DB_ServiceRecordView_Include() {
+  DBInclude_ServiceRecordView() {
     return {
       user: {
         select: {
@@ -25,7 +25,7 @@ export class ServiceRecordTransformer {
         },
       },
       items: {
-        include: this.itemTransformer.DB_ServiceItem_Include(),
+        include: this.itemTransformer.DBInclude_ServiceItem(),
       },
     } satisfies ServiceRecordInclude;
   }
@@ -57,5 +57,5 @@ export class ServiceRecordTransformer {
 }
 
 export type DB_ServiceRecordView = ServiceRecordGetPayload<{
-  include: ReturnType<ServiceRecordTransformer["DB_ServiceRecordView_Include"]>;
+  include: ReturnType<ServiceRecordTransformer["DBInclude_ServiceRecordView"]>;
 }>;

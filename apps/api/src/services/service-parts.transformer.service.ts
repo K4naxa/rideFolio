@@ -8,7 +8,7 @@ import { FileTransformerService } from "src/media/files/file-transformer.service
 export class ServiceItemTransformer {
   constructor(private readonly fileTransformer: FileTransformerService) {}
 
-  DB_ServiceItem_Include() {
+  DBInclude_ServiceItem() {
     return {
       attachments: {
         select: this.fileTransformer.DBSelect_AssetWithFiles(),
@@ -30,5 +30,5 @@ export class ServiceItemTransformer {
 }
 
 type DB_ServiceItem = ServiceItemGetPayload<{
-  include: ReturnType<ServiceItemTransformer["DB_ServiceItem_Include"]>;
+  include: ReturnType<ServiceItemTransformer["DBInclude_ServiceItem"]>;
 }>;

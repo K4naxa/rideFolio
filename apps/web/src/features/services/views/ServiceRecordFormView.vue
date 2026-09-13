@@ -17,6 +17,7 @@ import { useServiceRecordFormPartCleaner } from "../composables/useServiceRecord
 import { useUserPreferences } from "@/lib/composables/useUserPreferences.ts";
 import { useRecordForm } from "@/lib/composables/useRecordForm.ts";
 import { useServiceRecord } from "@/lib/queries/services/service-queries.ts";
+import { applyServerError } from "@/lib/api.ts";
 
 const router = useRouter();
 const isMobile = useIsMobile();
@@ -86,7 +87,7 @@ async function onSubmit(event: FormSubmitEvent<ServiceBodyCreate>) {
       await serviceRecordUpdate({ id: props.id!, data: event.data });
     }
   } catch (error) {
-    console.error(isNew.value ? "Error creating service record:" : "Error updating service record:", error);
+    applyServerError(error, formRef, formError);
     toast.add({
       title: isNew.value ? "Error creating service record" : "Error updating service record",
       description: "Report this issue if it persists.",
@@ -162,7 +163,7 @@ provide("partsList", partsList);
         </div>
 
         <div class="gaps-md grid sm:grid-cols-2">
-          <UFormField name="seviceProvider" label="Service provider">
+          <UFormField name="serviceProvider" label="Service provider">
             <UInput
               v-model="formState.serviceProvider"
               :leadingIcon="AppIcons.location"
