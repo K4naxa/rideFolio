@@ -189,7 +189,6 @@ async function validateSelectedCanonicalParts(
  * Throws an bad request exception if any of the selected positions are not allowed for the vehicle type
  */
 function validateSelectedPositions(
-  tx: Prisma.TransactionClient,
   parts: ServiceBodyCreate["parts"],
   allowedPositions: VehicleType["allowedPositions"],
 ) {
@@ -221,7 +220,7 @@ async function buildServiceItemsInput(
   partAliases: { normalized: string; canonicalPartId: string }[],
 ): Promise<Prisma.ServiceItemCreateManyInput[]> {
   const validCanonicalParts = await validateSelectedCanonicalParts(tx, parts, vehicleTypeCode);
-  validateSelectedPositions(tx, parts, allowedPositions);
+  validateSelectedPositions(parts, allowedPositions);
 
   const aliasMap = new Map(partAliases.map((alias) => [alias.normalized, alias.canonicalPartId]));
 
