@@ -33,19 +33,15 @@ export function useRecordForm<TRecord, TState extends object>(
   watch(
     () => [toValue(options.id), options.record.value] as const,
     ([id, record]) => {
-      console.log("userRecordForm watch triggered with id:", id, "and record:", record);
       if (!id || !record) {
-        console.log("userRecordForm: id or record is falsy, resetting formState to defaults");
         hydratedFor.value = undefined;
         return;
       }
 
       if (hydratedFor.value === id) {
-        console.log("userRecordForm: already hydrated for this id, skipping formState update");
         return;
       }
 
-      console.log("userRecordForm: hydrating formState for id:", id);
       Object.assign(formState, options.toFormState(record));
       hydratedFor.value = id;
     },
