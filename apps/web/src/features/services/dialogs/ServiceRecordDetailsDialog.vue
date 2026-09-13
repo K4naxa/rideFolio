@@ -30,10 +30,8 @@ const isDeleteDialogOpen = ref(false);
 const router = useRouter();
 function handleEdit() {
   if (!serviceRecord.value) return;
-  // Close the details sheet first — the edit form is a route now, and leaving
-  // this one open would stack a dialog behind it.
   modalStore.onClose();
-  void router.push({ name: "RefillEdit", params: { id: serviceRecord.value.id } });
+  void router.push({ name: "ServiceEdit", params: { id: serviceRecord.value.id } });
 }
 </script>
 
@@ -106,7 +104,6 @@ function handleEdit() {
           label="Edit service"
           class="flex-1 lg:flex-none justify-center rounded-sm"
           size="lg"
-          disabled
           @click="handleEdit"
         />
       </div>

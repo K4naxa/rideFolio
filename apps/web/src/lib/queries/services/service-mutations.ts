@@ -22,6 +22,24 @@ export function useServiceRecordCreate() {
   });
 }
 
+export function useServiceRecordUpdate() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (variables: { id: string; data: ServiceBodyCreate }) => {
+      return await api.put(`/services/${variables.id}`, variables.data);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.services.parts.suggestions });
+      queryClient.invalidateQueries({ queryKey: queryKeys.services.byId(variables.id) });
+    },
+    onError: (error) => {
+      console.error("SERVICE UPDATE API ERROR: ", error);
+    },
+  });
+}
+
 export function useServiceRecordDelete() {
   const queryClient = useQueryClient();
   const toast = useToast();

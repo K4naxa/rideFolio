@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Session } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, Session } from "@nestjs/common";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { ServiceRecordServices } from "./service-records.service";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
@@ -24,6 +24,18 @@ export class ServicesController {
     serviceRecordDto: ServiceBodyCreate,
   ) {
     await this.serviceRecordServices.createServiceRecord(SessionUser, serviceRecordDto);
+    return { status: "success" };
+  }
+
+  @Put(":serviceRecordId")
+  async updateServiceRecord(
+    @Session() SessionUser: UserSession,
+    @Param("serviceRecordId", new ZodValidationPipe(z.cuid2()))
+    serviceRecordId: string,
+    @Body(new ZodValidationPipe(serviceBodySchema))
+    serviceRecordDto: ServiceBodyCreate,
+  ) {
+    await this.serviceRecordServices.updateServiceRecord(SessionUser, serviceRecordId, serviceRecordDto);
     return { status: "success" };
   }
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, provide, reactive, toRef, useTemplateRef } from "vue";
+import { computed, provide, ref, toRef, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
-import { serviceBodySchema, type ServiceBodyCreate } from "@repo/validation";
+import { serviceBodySchema, type ServiceBodyCreate, type ServiceRecordView } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
@@ -10,34 +10,67 @@ import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveForm
 import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
-import { useServiceRecordCreate } from "@/lib/queries/services/service-mutations";
+import { useServiceRecordCreate, useServiceRecordUpdate } from "@/lib/queries/services/service-mutations";
 import ServicePartsFormSection from "../components/ServicePartsFormSection.vue";
 import { useServicePartOptions } from "../composables/useServicePartOptions.ts";
 import { useServiceRecordFormPartCleaner } from "../composables/useServiceRecordFormPartCleaner.ts";
+import { useUserPreferences } from "@/lib/composables/useUserPreferences.ts";
+import { useRecordForm } from "@/lib/composables/useRecordForm.ts";
+import { useServiceRecord } from "@/lib/queries/services/service-queries.ts";
 
 const router = useRouter();
 const isMobile = useIsMobile();
+const toast = useToast();
+
+const props = defineProps<{ id?: string }>();
+const { data: editableServiceRecord } = useServiceRecord(computed(() => props.id));
+const { currentVehicleId } = useCurrentVehicle();
+const { currencySymbol } = useUserPreferences();
 
 const { goBack } = useResponsiveFormNavigation(router);
 
-// Reads the route's vehicle, or the one on the page this form was opened over.
-const { currentVehicleId } = useCurrentVehicle();
+const { mutateAsync: serviceRecordCreate } = useServiceRecordCreate();
+const { mutateAsync: serviceRecordUpdate } = useServiceRecordUpdate();
 
-const { mutateAsync: createServiceRecord } = useServiceRecordCreate();
-
-const formEl = useTemplateRef("formEl");
-const formState = reactive<Partial<ServiceBodyCreate> & { date: Date; parts: ServiceBodyCreate["parts"] }>({
-  date: new Date(),
-  vehicleId: currentVehicleId.value ?? undefined,
-  odometer: undefined,
-  totalCost: undefined,
-  title: undefined,
-  serviceProvider: undefined,
-  notes: undefined,
-  parts: [],
+// Form
+const formError = ref<string | null>(null);
+const formRef = useTemplateRef("form");
+const { formState, isNew } = useRecordForm<
+  ServiceRecordView,
+  Partial<ServiceBodyCreate> & { date: Date; parts: ServiceBodyCreate["parts"] }
+>({
+  id: computed(() => props.id),
+  record: editableServiceRecord,
+  defaults: () => ({
+    date: new Date(),
+    vehicleId: currentVehicleId.value ?? undefined,
+    odometer: undefined,
+    costTotal: undefined,
+    title: undefined,
+    serviceProvider: undefined,
+    notes: undefined,
+    parts: [],
+  }),
+  toFormState: (serviceRecord) => ({
+    date: serviceRecord.date,
+    vehicleId: serviceRecord.vehicleId,
+    odometer: serviceRecord.odometerData.value ?? undefined,
+    costTotal: serviceRecord.costTotal ?? undefined,
+    title: serviceRecord.title,
+    serviceProvider: serviceRecord.serviceProvider ?? undefined,
+    notes: serviceRecord.notes ?? undefined,
+    parts: serviceRecord.items.map((item) => ({
+      rawPartName: item.rawPartName,
+      canonicalPartId: item.canonicalPartId ?? undefined,
+      cost: item.cost ?? undefined,
+      notes: item.notes ?? undefined,
+      positions: item.positions ?? [],
+      productName: item.productName ?? undefined,
+    })),
+  }),
 });
 
-const { odometer, type: selectedVehicleType } = useVehicleDisplay(computed(() => formState.vehicleId));
+const { odometer, odometerUnit, type: selectedVehicleType } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 const partOptions = useServicePartOptions(selectedVehicleType);
 const { availableParts: partsList, availablePositions } = partOptions;
@@ -47,9 +80,19 @@ useServiceRecordFormPartCleaner(toRef(formState, "parts"), selectedVehicleType, 
 
 async function onSubmit(event: FormSubmitEvent<ServiceBodyCreate>) {
   try {
-    await createServiceRecord(event.data);
+    if (isNew.value) {
+      await serviceRecordCreate(event.data);
+    } else {
+      await serviceRecordUpdate({ id: props.id!, data: event.data });
+    }
   } catch (error) {
-    console.error("Error creating service record:", error);
+    console.error(isNew.value ? "Error creating service record:" : "Error updating service record:", error);
+    toast.add({
+      title: isNew.value ? "Error creating service record" : "Error updating service record",
+      description: "Report this issue if it persists.",
+      color: "error",
+      icon: AppIcons.error,
+    });
     return;
   }
   goBack();
@@ -64,20 +107,22 @@ provide("partsList", partsList);
   <ResponsiveFormDialog
     :open="true"
     @close="goBack()"
-    title="Log service"
+    :title="isNew ? 'Log service' : 'Edit service'"
     eyebrow="Service Record"
     content-class="max-w-7xl"
-    submit-label="Save"
-    @submit="formEl?.submit()"
+    @submit="formRef?.submit()"
+    :submit-label="isNew ? 'Create' : 'Save Changes'"
   >
     <UForm
       :schema="serviceBodySchema"
       :state="formState"
       @submit="onSubmit"
-      ref="formEl"
+      ref="form"
       data-cy="service-form"
       class="grid grid-cols-1 lg:grid-cols-2 lg:gap-6"
     >
+      <FormError :message="formError" class="col-span-1 lg:col-span-2" />
+
       <!-- Left column: form fields -->
       <div class="flex flex-col gap-4">
         <UFormField name="vehicleId" label="Vehicle" required>
@@ -101,15 +146,18 @@ provide("partsList", partsList);
           <UFormField name="title" label="Title" required>
             <UInput v-model="formState.title" type="text" placeholder="Oil change" :maxlength="100" class="w-full" />
           </UFormField>
+
           <UFormField name="odometer" label="Odometer" required>
-            <UInputNumber
+            <AppNumberInput
               v-model="formState.odometer"
               :placeholder="odometer ? odometer.toLocaleString() : '0'"
               :min="0"
-              :increment="false"
-              :decrement="false"
               class="w-full"
-            />
+            >
+              <template #trailing>
+                <span class="text-muted">{{ odometerUnit }}</span>
+              </template>
+            </AppNumberInput>
           </UFormField>
         </div>
 
@@ -125,15 +173,20 @@ provide("partsList", partsList);
             />
           </UFormField>
 
-          <UFormField name="totalCost" label="Total cost">
-            <UInputNumber
-              v-model="formState.totalCost"
+          <UFormField name="costTotal" label="Total cost">
+            <AppNumberInput
+              v-model="formState.costTotal"
               placeholder="0.00"
+              aria-label="Total cost"
+              :precision="2"
+              :step="0.01"
               :min="0.0"
-              :increment="false"
-              :decrement="false"
               class="w-full"
-            />
+            >
+              <template #trailing>
+                {{ currencySymbol }}
+              </template>
+            </AppNumberInput>
           </UFormField>
         </div>
 
@@ -159,7 +212,13 @@ provide("partsList", partsList);
     </UForm>
 
     <template #footer>
-      <UButton type="submit" @click="formEl?.submit()" loadingAuto label="Create Service" size="lg" />
+      <UButton
+        type="submit"
+        @click="formRef?.submit()"
+        loadingAuto
+        :label="isNew ? 'Create Service' : 'Save Changes'"
+        size="lg"
+      />
     </template>
   </ResponsiveFormDialog>
 </template>

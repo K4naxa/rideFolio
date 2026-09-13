@@ -203,6 +203,13 @@ const router = createRouter({
         },
 
         {
+          path: "/service/:id/edit",
+          name: "ServiceEdit",
+          component: ServiceRecordFormView,
+          props: true,
+          meta: { isForm: true },
+        },
+        {
           path: "/service/new",
           name: "ServiceNew",
           component: ServiceRecordFormView,

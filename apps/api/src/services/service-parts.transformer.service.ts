@@ -20,6 +20,7 @@ export class ServiceItemTransformer {
     return {
       rawPartName: item.rawPartName,
       productName: item.productName,
+      canonicalPartId: item.canonicalPartId,
       notes: item.notes,
       cost: item.cost,
       positions: item.positions,

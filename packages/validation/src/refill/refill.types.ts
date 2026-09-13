@@ -5,9 +5,7 @@ export interface Refill {
   id: string;
 
   date: Date;
-  odometer: Measurement & {
-    value: number;
-  };
+  odometer: Measurement;
   fullRefill: boolean;
   skippedRefill: boolean;
   vehicleId: string;

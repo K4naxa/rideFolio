@@ -7,7 +7,7 @@ import { handleEmpty } from "../util";
 
 export function useServiceRecord(serviceRecordId: MaybeRef<string | undefined>) {
   return useQuery({
-    queryKey: queryKeys.services.byId(handleEmpty(serviceRecordId)),
+    queryKey: computed(() => queryKeys.services.byId(handleEmpty(serviceRecordId))),
     queryFn: async () => await fetchApi<ServiceRecordView>(`/services/${unref(serviceRecordId)}`),
     enabled: computed(() => !!unref(serviceRecordId)),
     staleTime: 1000 * 60 * 5,

@@ -3,7 +3,6 @@ import { AppIcons } from "@/assets/AppIcons";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { FORMAT_LOCALE } from "@/lib/utils/date";
 import { fromDate, getLocalTimeZone, toTime } from "@internationalized/date";
-import type { TimeValue } from "reka-ui";
 import { computed } from "vue";
 
 const isMobile = useIsMobile();
@@ -50,8 +49,6 @@ const nativeTime = computed({
     modelValue.value = newValue;
   },
 });
-
-const maxValue = computed<TimeValue | undefined>(() => toTime(fromDate(new Date(), getLocalTimeZone())));
 </script>
 <template>
   <div class="relative w-full">
@@ -62,7 +59,6 @@ const maxValue = computed<TimeValue | undefined>(() => toTime(fromDate(new Date(
       :disabled="props.disabled"
       :locale="FORMAT_LOCALE"
       :trailing-icon="AppIcons.clock"
-      :max-value="maxValue"
     />
     <input
       v-if="isMobile"

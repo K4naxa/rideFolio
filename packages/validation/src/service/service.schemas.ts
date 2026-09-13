@@ -19,7 +19,7 @@ export const serviceBodySchema = z.object({
   title: z.string("Give a title").trim().max(255, "Max length 255 characters"),
   serviceProvider: z.string().trim().max(255, "Max length 255 characters").optional(),
   parts: z.array(serviceItemSchema),
-  totalCost: z.coerce.number().min(0, "Cost cannot be negative").optional(),
+  costTotal: z.coerce.number().min(0, "Cost cannot be negative").optional(),
   notes: z.string().max(1000, "Max length 1000 characters").optional(),
 });
 export type ServiceBodyCreate = z.infer<typeof serviceBodySchema>;
