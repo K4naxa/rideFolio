@@ -4,8 +4,12 @@ import { odometerTypeCodes } from "../core";
 import { imageSchema } from "../file";
 
 export const vehicleCreateBodySchema = z.object({
+  // The message goes on the type check itself (not just `.min()`): a fresh
+  // form's `name` is `undefined`, not `""`, so `.min(1, ...)` alone never
+  // even runs — Zod fails the base type check first and falls back to its
+  // generic "expected string, received undefined".
   name: z
-    .string()
+    .string("Vehicle name is required")
     .min(1, "Vehicle name is required")
     .trim()
     .max(50, "Name can be at most 50 characters long"),
@@ -22,8 +26,8 @@ export const vehicleCreateBodySchema = z.object({
     .max(50, "Model name can be at most 50 characters long")
     .optional(),
 
-  // Mandatory Vehicle Type
-  type: z.string().min(1, "Vehicle type is required").trim(),
+  // Mandatory Vehicle Type — same reasoning as `name` above.
+  type: z.string("Vehicle type is required").min(1, "Vehicle type is required").trim(),
 
   // Optional Year
   year: z.coerce.number().optional(),

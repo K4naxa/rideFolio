@@ -29,7 +29,12 @@ export function renderWithApp(component: Component, options: RenderOptions = {})
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: "/:pathMatch(.*)*", component: { template: "<div />" } }],
+    routes: [
+      // Named so `useResponsiveFormNavigation`'s `goBack` fallback (`router.replace({ name: "Dashboard" })`)
+      // resolves instead of rejecting when a test's memory history has nowhere to go back to.
+      { path: "/", name: "Dashboard", component: { template: "<div />" } },
+      { path: "/:pathMatch(.*)*", component: { template: "<div />" } },
+    ],
   });
 
   const { global: globalOptions = {}, ...rest } = options ?? {};

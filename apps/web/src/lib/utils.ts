@@ -75,8 +75,8 @@ export async function addNetworkDelay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function formatMeasurement(measurement: Measurement, grouped = false) {
+export function formatMeasurement(measurement: Measurement) {
   const { value, unit } = measurement;
   if (value == null) return null;
-  return `${grouped ? value.toLocaleString() : value} ${unit}`;
+  return `${value.toLocaleString()} ${unit}`;
 }

@@ -20,14 +20,10 @@ const refillEndpoints = {
  * fail even though the figures do show up a beat later. Start this before the
  * click, await it after.
  */
-function waitForRefillResponse(
-  page: import("@playwright/test").Page,
-  method: keyof typeof refillEndpoints,
-) {
+function waitForRefillResponse(page: import("@playwright/test").Page, method: keyof typeof refillEndpoints) {
   return page.waitForResponse(
     (response) =>
-      response.request().method() === method &&
-      refillEndpoints[method].test(new URL(response.url()).pathname),
+      response.request().method() === method && refillEndpoints[method].test(new URL(response.url()).pathname),
   );
 }
 
@@ -35,7 +31,7 @@ function waitForRefillResponse(
 async function openCreateRefillModal(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "New activity" }).first().click();
   await page.locator('[data-cy="create-refill-button"]').click();
-  await expect(page.getByRole("dialog", { name: "Log a refill" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "New refill" })).toBeVisible();
 }
 
 /**
@@ -53,10 +49,7 @@ async function searchTimeline(page: import("@playwright/test").Page, query: stri
 }
 
 /** The single refill matching `uniqueNotes`, once the search has settled. */
-async function findRefillOnTimeline(
-  page: import("@playwright/test").Page,
-  uniqueNotes: string,
-) {
+async function findRefillOnTimeline(page: import("@playwright/test").Page, uniqueNotes: string) {
   await searchTimeline(page, uniqueNotes);
   const row = refillRows(page);
   await expect(row).toHaveCount(1);
@@ -64,10 +57,7 @@ async function findRefillOnTimeline(
 }
 
 /** Opens the refill details dialog by clicking its timeline entry. */
-async function openRefillDetailsFromTimeline(
-  page: import("@playwright/test").Page,
-  uniqueNotes: string,
-) {
+async function openRefillDetailsFromTimeline(page: import("@playwright/test").Page, uniqueNotes: string) {
   await page.goto("/timeline");
   await (await findRefillOnTimeline(page, uniqueNotes)).click();
   const detailsDialog = page.getByRole("dialog", { name: "Fuel refill" });
@@ -239,9 +229,7 @@ test.describe("Delete refill", () => {
     // Confirmation dialog shows what is being deleted
     const deleteDialog = page.getByRole("dialog", { name: "Delete Refill" });
     await expect(deleteDialog).toBeVisible();
-    await expect(
-      deleteDialog.getByText("Are you sure you want to delete this refill?"),
-    ).toBeVisible();
+    await expect(deleteDialog.getByText("Are you sure you want to delete this refill?")).toBeVisible();
     await expect(deleteDialog.getByText("20,000")).toBeVisible();
 
     // Wait on the DELETE response instead of the success toast — the toast
