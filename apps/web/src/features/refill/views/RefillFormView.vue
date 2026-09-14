@@ -259,7 +259,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
                     onSelect: () => switchInputMode('odometer'),
                   },
                   {
-                    label: 'trip',
+                    label: 'Trip',
                     active: preferenceStore.odometerInputMode === 'trip',
                     onSelect: () => switchInputMode('trip'),
                   },
@@ -269,6 +269,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
                   color="neutral"
                   variant="subtle"
                   class="border bg-elevated"
+                  aria-label="Switch odometer input mode"
                   :icon="AppIcons.chevronDown"
                   square
                 />
@@ -285,7 +286,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
             }"
           >
             <template #hint>
-              <ResponsiveTooltip  title="Missed previous refill">
+              <ResponsiveTooltip title="Missed previous refill">
                 <p class="text-muted mb-2.5 text-sm">
                   Answer <span class="text-default font-medium">Yes</span> if you filled up at some point and never
                   logged it, so there is a gap between your last entry and this one.

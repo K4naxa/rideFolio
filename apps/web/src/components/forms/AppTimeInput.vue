@@ -63,6 +63,7 @@ const nativeTime = computed({
     <input
       v-if="isMobile"
       v-model="nativeTime"
+      aria-label="time input"
       type="time"
       :disabled="props.disabled"
       class="absolute inset-0 h-full w-full cursor-pointer appearance-none text-base opacity-0"

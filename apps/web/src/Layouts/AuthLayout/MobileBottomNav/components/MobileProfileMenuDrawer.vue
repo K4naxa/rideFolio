@@ -14,18 +14,12 @@ const isOpen = ref(false);
 const modalStore = useModalStore();
 const router = useRouter();
 const { data: user } = useUser();
-const {
-  hasUnreadNotifications,
-  unreadNotificationCount,
-  isOpen: notificationsIsOpen,
-} = useNotifications();
+const { hasUnreadNotifications, unreadNotificationCount, isOpen: notificationsIsOpen } = useNotifications();
 
 const auth = useAuth();
 
 const { data: stats } = useUserStats(isOpen);
-const memberSinceYear = computed(() =>
-  user.value ? new Date(user.value.createdAt).getFullYear() : undefined,
-);
+const memberSinceYear = computed(() => (user.value ? new Date(user.value.createdAt).getFullYear() : undefined));
 
 function handleModalOpen(modal: ModalType) {
   modalStore.onOpen(modal);
@@ -63,7 +57,7 @@ function handleClose() {
       footer: 'border-t -mx-4 px-4 pt-4',
     }"
   >
-    <UButton size="xl" variant="link" color="neutral" class="">
+    <UButton size="xl" variant="link" color="neutral" class="" aria-label="Open profile menu">
       <UChip :show="hasUnreadNotifications" inset :ui="{ base: 'bg-success size-2.5' }">
         <UAvatar
           class="size-11 rounded-full border-brand text-primary bg-primary/15"
@@ -159,13 +153,7 @@ function handleClose() {
     </template>
 
     <template #footer>
-      <UButton
-        label="Log Out"
-        @click="handleLogout"
-        size="xl"
-        variant="subtle"
-        class="justify-center"
-      />
+      <UButton label="Log Out" @click="handleLogout" size="xl" variant="subtle" class="justify-center" />
     </template>
   </UDrawer>
 </template>

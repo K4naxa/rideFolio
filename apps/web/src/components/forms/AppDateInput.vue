@@ -46,7 +46,7 @@ const maxValue = computed<DateValue | undefined>(() =>
 
 <template>
   <UDrawer v-if="isMobile" title="Select a date" handle-only>
-    <button :disabled="props.disabled">
+    <button type="button" :disabled="props.disabled">
       <UInputDate
         readonly
         class="w-full"

@@ -47,6 +47,7 @@ const isMobile = useIsMobile();
       <UButton
         tabindex="-1"
         variant="ghost"
+        aria-label="More information"
         color="neutral"
         size="xs"
         square
