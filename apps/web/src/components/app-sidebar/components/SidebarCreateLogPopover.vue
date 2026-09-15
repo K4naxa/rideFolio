@@ -32,14 +32,7 @@ function choose(onClick: () => void) {
 
 <template>
   <UPopover v-model:open="isOpen">
-    <UButton
-      :icon="AppIcons.plus"
-      label="New activity"
-      color="primary"
-      variant="solid"
-      block
-      class="h-10 rounded-xl font-semibold"
-    />
+    <UButton :icon="AppIcons.plus" label="New activity" color="primary" variant="solid" block />
 
     <template #content>
       <div class="flex w-64 flex-col gap-2 p-2">

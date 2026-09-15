@@ -8,7 +8,6 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
 import { useEntitlements } from "@/lib/composables/useEntitlements";
 import NavUser from "@/components/app-sidebar/components/NavUser.vue";
-import SidebarNavItem from "@/components/app-sidebar/components/SidebarNavItem.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useAuth } from "@/lib/authClient.ts";
 import SidebarCreateLogPopover from "@/components/app-sidebar/components/SidebarCreateLogPopover.vue";
@@ -16,6 +15,7 @@ import NotificationTrigger from "@/components/notifications/NotificationTrigger.
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useToast } from "@nuxt/ui/composables";
 import { cn } from "@/lib/utils.ts";
+import type { NavigationMenuItem } from "@nuxt/ui";
 
 const { isAdmin } = useAuth();
 const toast = useToast();
@@ -45,29 +45,54 @@ const handleCreateGroupClick = () => {
   void router.push({ name: "GroupNew" });
 };
 
-interface NavItem {
-  label: string;
-  icon: Component;
-  to: string;
-}
-
-const navItems: NavItem[] = [
+// base navigation items that are always present, regardless of user role or entitlements.
+const navItems: NavigationMenuItem[] = [
   { label: "Dashboard", icon: AppIcons.home, to: "/dashboard" },
   { label: "Timeline", icon: AppIcons.timeline, to: "/timeline" },
 ];
 
-/** Admin only appears for admins, so this has to stay reactive. */
-const utilityItems = computed<NavItem[]>(() =>
-  isAdmin.value ? [{ label: "Admin Controls", icon: AppIcons.shield, to: "/admin" }] : [],
-);
+// Utility navigation items on the bottom of the layout
+const utilityItems = computed<NavigationMenuItem[]>(() => {
+  const items: NavigationMenuItem[] = [{ label: "Send feedback", icon: AppIcons.feedback, to: "/feedback/new" }];
 
-/** Shared row shape for vehicle and group entries. */
-const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
+  if (isAdmin.value) {
+    items.push({ label: "Admin", icon: AppIcons.shield, to: "/admin" });
+  }
+
+  return items;
+});
+
+// Vehicle navigation items
+const vehicleNavItems = computed<NavigationMenuItem[]>(() => {
+  return (
+    vehicles.value?.map((vehicle) => ({
+      label: vehicle.name,
+      icon: AppIcons.car,
+      to: `/vehicles/${vehicle.id}`,
+      image: vehicle.image,
+      typeCode: vehicle.type.code,
+    })) ?? []
+  );
+});
+
+const groupNavItems = computed<NavigationMenuItem[]>(() => {
+  return (
+    groups.value?.map((group) => ({
+      label: group.name,
+      to: `/groups/${group.id}`,
+    })) ?? []
+  );
+});
 </script>
 
 <template>
-  <USidebar v-if="!isMobile" class="bg-elevated">
-    <template #default>
+  <!--
+    `inset` neutralises the theme's `border-e` with `border-transparent`, but the unlayered
+    `* { border-color: var(--ui-border) }` in main.css outranks any utility layer and paints it
+    back. Zeroing the width is the only thing that rule can't undo.
+  -->
+  <USidebar v-if="!isMobile" variant="inset" :ui="{ container: 'border-0 ' }">
+    <template #header>
       <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-2.5">
           <AppLogo class="size-5.5" />
@@ -75,20 +100,14 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
         </div>
         <NotificationTrigger />
       </div>
-
+    </template>
+    <template #default>
       <SidebarCreateLogPopover />
 
       <!-- ── NAVIGATE ─────────────────────────────────────────────────── -->
       <nav aria-label="Primary" class="flex flex-col gap-0.5">
         <AppMonoLabel as="h2" class="px-2 pb-1">Navigate</AppMonoLabel>
-        <SidebarNavItem
-          v-for="item in navItems"
-          :key="item.to"
-          :label="item.label"
-          :icon="item.icon"
-          :to="item.to"
-          class="text-base!"
-        />
+        <UNavigationMenu :items="navItems" orientation="vertical" />
       </nav>
 
       <!-- ── VEHICLES ─────────────────────────────────────────────────── -->
@@ -106,34 +125,18 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
           </template>
         </AppSectionHeader>
 
-        <RouterLink
-          v-for="vehicle in vehicles ?? []"
-          :key="vehicle.id"
-          v-slot="{ href, isActive, navigate }"
-          :to="`/vehicles/${vehicle.id}`"
-          custom
-        >
-          <a
-            :href="href"
-            :class="cn(ROW_BASE, 'gap-2.5 p-2', isActive ? 'bg-accented' : 'hover:bg-muted')"
-            @click="navigate"
-          >
-            <VehicleAvatar
-              :image="vehicle.image"
-              :type="vehicle.type.code"
-              class="h-7 w-9 aspect-video shrink-0 rounded-sm"
-            />
-
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate font-medium" :class="isActive ? 'text-highlighted' : 'text-toned'">
-                {{ vehicle.name }}
-              </span>
-              <span v-if="vehicle.licensePlate" class="text-muted truncate font-mono text-xs">
-                {{ vehicle.licensePlate }}
-              </span>
-            </span>
-          </a>
-        </RouterLink>
+        <UNavigationMenu :items="vehicleNavItems" orientation="vertical">
+          <template #item="{ item }">
+            <div class="flex items-center gap-2.5">
+              <VehicleAvatar
+                :image="item.image"
+                :type="item.typeCode"
+                class="h-7 w-9 aspect-video shrink-0 rounded-sm"
+              />
+              <span class="truncate">{{ item.label }}</span>
+            </div>
+          </template>
+        </UNavigationMenu>
       </nav>
 
       <!-- ── GROUPS ───────────────────────────────────────────────────── -->
@@ -151,45 +154,10 @@ const ROW_BASE = "flex items-center rounded-lg transition-colors duration-75";
             />
           </template>
         </AppSectionHeader>
-
-        <RouterLink
-          v-for="group in groups ?? []"
-          :key="group.id"
-          v-slot="{ href, isActive, navigate }"
-          :to="`/groups/${group.id}`"
-          custom
-        >
-          <a
-            :href="href"
-            :class="
-              cn(
-                ROW_BASE,
-                'justify-between font-medium gap-2 px-2 py-1.5 text-base',
-                isActive ? 'bg-elevated text-highlighted' : 'text-toned hover:bg-elevated/60 hover:text-default',
-              )
-            "
-            @click="navigate"
-          >
-            <span class="truncate">{{ group.name }}</span>
-          </a>
-        </RouterLink>
+        <UNavigationMenu :items="groupNavItems" orientation="vertical" />
       </nav>
 
-      <!-- Utilities sit against the account block, per the design. -->
-      <div class="mt-auto flex flex-col gap-0.5">
-        <SidebarNavItem
-          label="Send Feedback"
-          :icon="AppIcons.feedback"
-          @select="router.push({ name: 'FeedbackNew' })"
-        />
-        <SidebarNavItem
-          v-for="item in utilityItems"
-          :key="item.to"
-          :label="item.label"
-          :icon="item.icon"
-          :to="item.to"
-        />
-      </div>
+      <UNavigationMenu :items="utilityItems" orientation="vertical" class="mt-auto" />
     </template>
 
     <template #footer>
