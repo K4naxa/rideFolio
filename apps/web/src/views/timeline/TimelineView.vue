@@ -39,7 +39,7 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
   </header>
 
   <UContainer class="pb-6" :style="{ '--filter-bar-h': `${barHeight}px` }">
-    <div ref="bar" class="sticky top-0 z-20 -mx-4 bg-default px-2 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+    <div ref="bar" class="sticky surface-1 top-0 z-20 -mx-4 px-2 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
       <div class="flex gap-2 lg:items-center lg:gap-4">
         <UInput
           v-model="searchInput"
@@ -47,7 +47,7 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
           :leading-icon="AppIcons.search"
           placeholder="Search titles, notes, providers…"
           aria-label="Search the timeline"
-          size="lg"
+          size="md"
         >
           <template #trailing>
             <UButton
@@ -76,7 +76,7 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
     </div>
 
     <div
-      class="-mx-4 bg-elevated [--row-px:1rem] sm:-mx-6 sm:[--row-px:1.5rem] lg:mx-0 rounded-xl border border-default overflow-clip lg:[--row-px:1rem]"
+      class="-mx-4 surface-2 [--row-px:1rem] sm:-mx-6 sm:[--row-px:1.5rem] lg:mx-0 rounded-xl border border-default overflow-clip lg:[--row-px:1rem]"
     >
       <Transition
         enter-active-class="transition-opacity duration-200 ease-out"

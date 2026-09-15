@@ -40,7 +40,7 @@ async function handleConfirmDelete() {
       <p class="text-default text-sm sm:text-base">Are you sure you want to delete this service record?</p>
 
       <!-- Contextual data block so the user knows exactly what they are deleting -->
-      <div class="bg-muted/50 text-muted border-default flex flex-col gap-1.5 rounded-lg border p-3 text-sm">
+      <div class="bg-muted text-muted border-default flex flex-col gap-1.5 rounded-lg border p-3 text-sm">
         <div><span class="font-medium">Title:</span> {{ props.serviceRecord.title }}</div>
         <div v-if="props.serviceRecord.date">
           <span class="font-medium">Date:</span> {{ formatDateTime(props.serviceRecord.date) }}

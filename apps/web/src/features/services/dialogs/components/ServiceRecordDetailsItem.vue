@@ -29,7 +29,7 @@ const { currencySymbol } = useUserPreferences();
           <span v-else class="text-sm text-muted italic">No product set</span>
         </div>
         <div class="ml-auto flex gap-3 items-center">
-          <UBadge v-if="item.cost" class="text-sm bg-muted/50 text-muted">
+          <UBadge v-if="item.cost" class="text-sm bg-muted text-muted">
             {{ item.cost ? `${item.cost}${currencySymbol}` : "" }}
           </UBadge>
           <Badge v-else variant="outline" class="border-dashed text-sm"> No cost </Badge>

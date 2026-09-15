@@ -77,28 +77,20 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
 <template>
   <main class="flex min-h-svh flex-col">
     <div class="mb-4 flex items-center justify-between p-2">
-      <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
-        Back to login
-      </UButton>
+      <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft"> Back to login </UButton>
 
       <UColorModeButton />
     </div>
     <UContainer class="flex flex-1 flex-col items-center justify-center">
-      <div class="w-full max-w-md space-y-6">
+      <div class="w-full max-w-sm space-y-6">
         <header class="flex flex-col items-center gap-2 text-center">
-          <h1>Create your account</h1>
+          <h1 class="text-2xl"><AppLogo /> Sign up</h1>
           <p class="text-muted">Enter your details to create your account</p>
         </header>
 
         <FormError :message="authError" v-if="authError" />
 
-        <UForm
-          ref="form"
-          :schema="refinedSchema"
-          :state="formState"
-          @submit="onSubmitForm"
-          class="w-full space-y-5"
-        >
+        <UForm ref="form" :schema="refinedSchema" :state="formState" @submit="onSubmitForm" class="w-full space-y-5">
           <UFormField name="email" label="Email">
             <UInput
               v-model="formState.email"
@@ -150,16 +142,11 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
           />
         </UForm>
       </div>
-    </UContainer>
 
-    <div class="bottom-safe-area flex items-center justify-center px-2.5">
-      <div
-        class="text-muted [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
-      >
-        By using this service, you agree to our
-        <RouterLink to="/terms">Terms of Service</RouterLink> and
-        <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+      <div class="text-muted mt-6 text-center text-sm text-balance [&_a]:text-highlighted max-w-sm">
+        By signing up, you agree to our
+        <ULink to="/terms">Terms of Service</ULink> and <ULink to="/privacy">Privacy Policy</ULink>.
       </div>
-    </div>
+    </UContainer>
   </main>
 </template>

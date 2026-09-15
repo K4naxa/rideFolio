@@ -44,7 +44,7 @@ const showDetails = ref(false);
 </script>
 
 <template>
-  <UCollapsible v-model:open="showDetails" class="py-2 px-3 w-full border-b bg-elevated/50 border-default">
+  <UCollapsible v-model:open="showDetails" class="py-2 px-3 w-full border-b bg-muted border-default">
     <div class="flex w-full items-center gap-3">
       <div class="flex w-full">
         <div>
@@ -55,7 +55,7 @@ const showDetails = ref(false);
           <span v-else class="text-sm text-muted italic">No product set</span>
         </div>
         <div class="ml-auto flex gap-3 items-center">
-          <UBadge v-if="part.cost" class="text-sm bg-muted/50 text-muted">
+          <UBadge v-if="part.cost" class="text-sm bg-muted text-muted">
             {{ part.cost ? `${part.cost}${currencySymbol}` : "" }}
           </UBadge>
           <Badge v-else variant="outline" class="border-dashed text-sm"> No cost </Badge>

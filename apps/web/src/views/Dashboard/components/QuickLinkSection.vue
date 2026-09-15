@@ -43,14 +43,7 @@ const { style } = useScrollShadow(wrapperEl);
 
     <header class="flex shrink-0 justify-between gap-3 items-baseline">
       <h3>Quick links</h3>
-      <UButton
-        square
-        :icon="AppIcons.plus"
-        @click="handleNewQuickLink"
-        variant="ghost"
-        size="sm"
-        color="primary"
-      />
+      <UButton square :icon="AppIcons.plus" @click="handleNewQuickLink" variant="ghost" size="sm" color="primary" />
     </header>
 
     <!-- Content -->
@@ -60,13 +53,7 @@ const { style } = useScrollShadow(wrapperEl);
     </template>
 
     <!-- Error -->
-    <FetchError
-      v-else-if="isError"
-      title="Failed to load quick links"
-      :refetch
-      :isFetching
-      class="border-0"
-    />
+    <FetchError v-else-if="isError" title="Failed to load quick links" :refetch :isFetching class="border-0" />
 
     <div
       v-else

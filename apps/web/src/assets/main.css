@@ -31,8 +31,9 @@
 
 @theme static {
   /* Neutral — "ash". Every value below appears in the design. */
+  --color-ash-0: hsl(45 3% 100%);
   --color-ash-25: hsl(45 10% 99%);
-  --color-ash-50: hsl(45 10% 97%); /* on-accent text */
+  --color-ash-50: hsl(45 9% 98%);
   --color-ash-100: hsl(45 25% 95.6%); /* light accented */
   --color-ash-200: hsl(45 21.6% 90.5%);
   --color-ash-300: hsl(40 10% 76.5%);
@@ -41,31 +42,10 @@
   --color-ash-600: hsl(35 6.7% 34.9%);
   --color-ash-700: hsl(34.3 5.3% 25.7%);
   --color-ash-800: hsl(45 5% 15.7%); /* dark accented */
-  --color-ash-900: hsl(30 3.2% 12.2%); /* dark card / elevated */
-  --color-ash-925: hsl(30 4% 9%); /* dark floating panel — between page and card */
-  --color-ash-940: hsl(30 4% 8.2%); /* dark sheet / modal */
-  --color-ash-950: hsl(30 6.2% 6.3%); /* dark page bg */
-
-  /* Success — "sage" (#8FA98B in the design) */
-  --color-sage-300: hsl(110 15.5% 77.3%);
-  --color-sage-400: hsl(110 15.2% 69%);
-  --color-sage-500: hsl(112 14.9% 60.4%);
-  --color-sage-600: hsl(110.9 12.9% 50%);
-  --color-sage-700: hsl(112.3 14.6% 41.8%);
-
-  /* Error — "clay" (#C08A6E in the design) */
-  --color-clay-300: hsl(21.8 47% 77.1%);
-  --color-clay-400: hsl(20 42.3% 68%);
-  --color-clay-500: hsl(20.5 39.4% 59.2%);
-  --color-clay-600: hsl(20 34.1% 50%);
-  --color-clay-700: hsl(19.8 40% 43.1%);
-
-  /* Warning / chart secondary — "olive" (#8E8969 in the design) */
-  --color-olive-300: hsl(52.5 21.3% 70.6%);
-  --color-olive-400: hsl(52.1 18.1% 58.8%);
-  --color-olive-500: hsl(51.9 15% 48.4%);
-  --color-olive-600: hsl(50.9 16.3% 39.8%);
-  --color-olive-700: hsl(51.1 16.8% 31.6%);
+  --color-ash-900: hsl(40 3.2% 12.2%); /* dark card / elevated */
+  --color-ash-925: hsl(40 4% 9%); /* dark floating panel — between page and card */
+  --color-ash-940: hsl(40 4% 8.2%); /* dark sheet / modal */
+  --color-ash-950: hsl(40 3.2% 6.3%); /* dark page bg */
 }
 
 html {
@@ -89,32 +69,110 @@ html {
   }
 }
 
-/* Light mode */
+/* ── 3. Surface ladder ────────────────────────────────────────────────────────
+   Every neutral fill and border is a solid value — no `/50` opacity. Translucent
+   neutrals let whatever sits underneath bleed through, so a layer's hue changed
+   with its context.
+
+   Levels: 0 canvas
+    1 main panel/sidebar
+    2 cards 
+    3 floating (menus, popovers, modals) 
+   4 ceiling. Each level N also names the three steps its
+   *children* use for Nuxt UI's muted / elevated / accented. The `surface-N`
+   utilities (§9) rebind `--ui-bg-*` to those, so any Nuxt component inside a
+   surface resolves one step above it without per-component overrides.
+
+   Dark climbs the ladder (lighter = higher). Light keeps raised surfaces white
+   and steps *down* for interaction, hence the separate step values.
+
+   Tune the ramps here; nothing else hardcodes a neutral fill.
+   ────────────────────────────────────────────────────────────────────────── */
+
 :root {
   --ui-primary: hsl(33.3 84.7% 50.6%);
-  --ui-bg: var(--color-ash-25); /* page background */
-  --ui-bg-muted: var(--color-ash-100); /* muted surfaces, e.g. table header */
-  --ui-bg-elevated: white;
-  --ui-bg-accented: var(--color-ash-200); /* hover / active surfaces, e.g. row hover */
-  --ui-bg-inverted: var(--color-ash-900); /* inverted surfaces, e.g. popover bg in dark mode */
-  --color-panel: var(--ui-bg-elevated);
+
+  /* Light fills */
+  --surface-0: hsl(45 25% 95.6%); /* canvas */
+  --surface-1: hsl(45 20% 99%);
+  --surface-2: hsl(0 0% 100%);
+  --surface-3: hsl(0 0% 100%);
+  --surface-4: hsl(0 0% 100%);
+
+  /* Light interaction steps (darker than the surface they sit on) */
+  --step-1: hsl(45 18% 97%);
+  --step-2: hsl(45 20% 94.5%);
+  --step-3: hsl(45 20% 92%);
+  --step-4: hsl(45 20% 89.5%);
+
+  --surface-0-muted: var(--step-3);
+  --surface-0-elevated: var(--step-3);
+  --surface-0-accented: var(--step-4);
+  --surface-1-muted: var(--step-2);
+  --surface-1-elevated: var(--step-2);
+  --surface-1-accented: var(--step-3);
+  --surface-2-muted: var(--step-1);
+  --surface-2-elevated: var(--step-2);
+  --surface-2-accented: var(--step-3);
+  --surface-3-muted: var(--step-1);
+  --surface-3-elevated: var(--step-2);
+  --surface-3-accented: var(--step-3);
+  --surface-4-muted: var(--step-1);
+  --surface-4-elevated: var(--step-2);
+  --surface-4-accented: var(--step-3);
+
+  --hairline: hsl(45 18% 90%);
+  --hairline-strong: hsl(40 10% 82%);
+  --hairline-tertiary: hsl(40 10% 76.5%);
 }
 
-.dark {
+:root.dark {
   --ui-primary: hsl(33.3 84.7% 61.6%);
 
-  --ui-bg: var(--color-ash-950); /* page background */
-  --ui-bg-muted: var(--color-ash-900); /* muted surfaces, e.g. table header */
-  --ui-bg-elevated: var(--color-ash-925);
-  --ui-bg-accented: var(--color-ash-800); /* hover / active surfaces, e.g. row hover */
-  --ui-bg-inverted: var(--color-ash-50); /* inverted surfaces, e.g. popover bg in dark mode */
+  /* Dark fills */
+  --surface-0: hsl(30 8% 4%); /* canvas */
+  --surface-1: hsl(30 6% 7%);
+  --surface-2: hsl(32 5% 9.2%);
+  --surface-3: hsl(33 5% 11.5%);
+  --surface-4: hsl(34 5% 14%);
 
-  --color-panel: var(--color-ash-950);
+  /* Above the ceiling — only ever used as hover/pressed on levels 3–4 */
+  --step-5: hsl(35 5% 16.5%);
+  --step-6: hsl(35 5% 19%);
+
+  --surface-0-muted: var(--surface-1);
+  --surface-0-elevated: var(--surface-2);
+  --surface-0-accented: var(--surface-3);
+  --surface-1-muted: var(--surface-2);
+  --surface-1-elevated: var(--surface-3);
+  --surface-1-accented: var(--surface-4);
+  --surface-2-muted: var(--surface-3);
+  --surface-2-elevated: var(--surface-4);
+  --surface-2-accented: var(--step-5);
+  --surface-3-muted: var(--surface-4);
+  --surface-3-elevated: var(--step-5);
+  --surface-3-accented: var(--step-6);
+  --surface-4-muted: var(--step-5);
+  --surface-4-elevated: var(--step-5);
+  --surface-4-accented: var(--step-6);
+
+  --hairline: hsl(35 5% 17%);
+  --hairline-strong: hsl(35 5% 23%);
+  --hairline-tertiary: hsl(36 4% 29%);
 }
 
-@theme {
-  /* --color-brand: var(--ui-primary-text); */
-  --color-panel: var(--ui-bg-panel);
+/* Nuxt UI's tokens, pointed at the ladder. This is the canvas context; the
+   `surface-N` utilities re-point them for their subtree. */
+:root,
+:root.dark {
+  --ui-bg: var(--surface-0);
+  --ui-bg-muted: var(--surface-0-muted);
+  --ui-bg-elevated: var(--surface-0-elevated);
+  --ui-bg-accented: var(--surface-0-accented);
+
+  --ui-border: var(--hairline);
+  --ui-border-muted: var(--hairline);
+  --ui-border-accented: var(--hairline-strong);
 }
 
 /* ── 4. Sizing, radii, motion ────────────────────────────────────────────────
@@ -133,6 +191,11 @@ html {
   --transition-property-width: width;
   --transition-property-height: height;
   --transition-property-size: width, height;
+
+  /* Tailwind gives every bare `transition*` class 150ms, and Nuxt UI puts
+     `transition-colors` on nearly every control — so hovers faded in instead
+     of landing. Zero makes motion opt-in: add a `duration-*` where it's wanted. */
+  --default-transition-duration: 0s;
 
   --container-page: 80rem; /* 1280 — document pages */
   --container-wide: 92.5rem; /* 1480 — data-dense default */
@@ -161,12 +224,6 @@ html {
 .dark {
   --color-scrollbar-thumb: var(--color-ash-700);
   --color-scrollbar-track: var(--ui-bg);
-}
-
-/* Only two components still reference --surface-3 (VehicleItem, DrawerContent).
-   surface-0 / -1 / -2 are gone; the chart-1..5 tokens were dead and removed. */
-@theme {
-  --surface-3: var(--ui-bg-elevated);
 }
 
 @theme {
@@ -269,6 +326,54 @@ img {
 }
 
 /* ── 9. Utilities ────────────────────────────────────────────────────────── */
+
+/* Surface contexts (see §3). Paints the level's fill and rebinds Nuxt UI's
+   bg tokens for the subtree. Levels are absolute, not relative — a card inside
+   a card still wants the next number up. `bg-default` on the same element is
+   harmless (it resolves to the level's own fill); any other `bg-*` is not. */
+/* Back to canvas — for a region nested inside a raised surface, e.g. a sheet
+   header sitting above its content. */
+@utility surface-0 {
+  --ui-bg: var(--surface-0);
+  --ui-bg-muted: var(--surface-0-muted);
+  --ui-bg-elevated: var(--surface-0-elevated);
+  --ui-bg-accented: var(--surface-0-accented);
+  background-color: var(--surface-0);
+}
+
+@utility surface-1 {
+  --ui-bg: var(--surface-1);
+  --ui-bg-muted: var(--surface-1-muted);
+  --ui-bg-elevated: var(--surface-1-elevated);
+  --ui-bg-accented: var(--surface-1-accented);
+  background-color: var(--surface-1);
+}
+
+@utility surface-2 {
+  --ui-bg: var(--surface-2);
+  --ui-bg-muted: var(--surface-2-muted);
+  --ui-bg-elevated: var(--surface-2-elevated);
+  --ui-bg-accented: var(--surface-2-accented);
+  background-color: var(--surface-2);
+}
+
+@utility surface-3 {
+  --ui-bg: var(--surface-3);
+  --ui-bg-muted: var(--surface-3-muted);
+  --ui-bg-elevated: var(--surface-3-elevated);
+  --ui-bg-accented: var(--surface-3-accented);
+  --ui-border-accented: var(--hairline-tertiary);
+  background-color: var(--surface-3);
+}
+
+@utility surface-4 {
+  --ui-bg: var(--surface-4);
+  --ui-bg-muted: var(--surface-4-muted);
+  --ui-bg-elevated: var(--surface-4-elevated);
+  --ui-bg-accented: var(--surface-4-accented);
+  --ui-border-accented: var(--hairline-tertiary);
+  background-color: var(--surface-4);
+}
 
 /* Typography helpers matching the design's mono label / data treatment */
 
@@ -418,9 +523,7 @@ img {
 }
 
 @utility listHover {
-  @apply hover:border-default hover:bg-accented transition-colors;
-  transition-property: background-color, border-color;
-  transition-duration: 75ms;
+  @apply hover:border-default hover:bg-accented;
 }
 
 @utility sidebar-active-item {

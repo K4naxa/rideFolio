@@ -37,7 +37,7 @@ const delegatedProps = reactiveOmit(props, "class");
       data-slot="native-select"
       :class="
         cn(
-          'border-input placeholder:text-muted selection:bg-primary selection:text-inverted dark:bg-elevated/30 dark:hover:bg-elevated/50 h-9 w-full min-w-0 appearance-none rounded-md border bg-transparent px-3 py-2 pr-9 text-sm shadow-xs transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed',
+          'border-input placeholder:text-muted selection:bg-primary selection:text-inverted dark:bg-muted dark:hover:bg-elevated h-9 w-full min-w-0 appearance-none rounded-md border bg-transparent px-3 py-2 pr-9 text-sm shadow-xs transition-[color,box-shadow] outline-none disabled:pointer-events-none disabled:cursor-not-allowed',
           'focus-visible:border-primary focus-visible:ring-primary/50 focus-visible:ring-[3px]',
           'aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-error',
           props.class,

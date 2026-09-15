@@ -108,8 +108,10 @@ provide("partsList", partsList);
   <ResponsiveFormDialog
     :open="true"
     @close="goBack()"
-    :title="isNew ? 'Log service' : 'Edit service'"
+    :title="isNew ? 'New service' : 'Edit service'"
     eyebrow="Service Record"
+    eyebrow-class="bg-service/10 text-service"
+    icon="service"
     content-class="max-w-7xl"
     @submit="formRef?.submit()"
     :submit-label="isNew ? 'Create' : 'Save Changes'"
@@ -215,6 +217,8 @@ provide("partsList", partsList);
     <template #footer>
       <UButton
         type="submit"
+        color="primary"
+        variant="solid"
         @click="formRef?.submit()"
         loadingAuto
         :label="isNew ? 'Create Service' : 'Save Changes'"

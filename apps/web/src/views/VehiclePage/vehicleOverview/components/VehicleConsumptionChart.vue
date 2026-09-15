@@ -9,34 +9,20 @@ import FetchError from "@/components/ui/FetchError.vue";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
 
 import ConsumptionChart from "@/views/VehiclePage/vehicleOverview/components/ConsumptionChart.vue";
-import {
-  consumptionFor,
-  takeRecent,
-  toConsumptionPoints,
-} from "@/features/refill/lib/refill-series";
+import { consumptionFor, takeRecent, toConsumptionPoints } from "@/features/refill/lib/refill-series";
 import type { TabsItem } from "@nuxt/ui/components/Tabs.d.vue.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 
-const {
-  data: series,
-  isLoading,
-  isError,
-  isFetching,
-  refetch,
-} = useVehicleRefillSeries(currentVehicleId);
+const { data: series, isLoading, isError, isFetching, refetch } = useVehicleRefillSeries(currentVehicleId);
 
 // Slicing the cached lifetime series, so switching this never refetches
 const refillCount = ref(30);
 
-const visiblePoints = computed(() =>
-  series.value ? takeRecent(series.value.points, refillCount.value) : [],
-);
+const visiblePoints = computed(() => (series.value ? takeRecent(series.value.points, refillCount.value) : []));
 
 const chartData = computed(() =>
-  series.value
-    ? toConsumptionPoints(visiblePoints.value, series.value.units.consumptionUnitCode)
-    : [],
+  series.value ? toConsumptionPoints(visiblePoints.value, series.value.units.consumptionUnitCode) : [],
 );
 
 // Weighted across the window rather than a mean of per-refill values, so this
@@ -62,9 +48,7 @@ const chartFilterOptions = [
     <!--    </header>-->
 
     <!-- Chart -->
-    <AppCard
-      class="relative border p-0 flex-1 flex flex-col rounded-2xl h-full w-full overflow-hidden"
-    >
+    <AppCard class="relative border p-0 flex-1 flex flex-col rounded-2xl h-full w-full overflow-hidden">
       <header class="flex flex-col p-4">
         <AppSectionHeader>Consumption history</AppSectionHeader>
 
@@ -101,10 +85,7 @@ const chartFilterOptions = [
         <ConsumptionChart :chart-data="chartData" />
 
         <Transition name="fade">
-          <div
-            v-if="isLoading || isFetching"
-            class="bg-elevated/30 absolute inset-0 z-10 grid place-items-center"
-          >
+          <div v-if="isLoading || isFetching" class="bg-elevated/30 absolute inset-0 z-10 grid place-items-center">
             <span class="text-muted animate-pulse"> <Spinner class="size-12" /> </span>
           </div>
           <FetchError
@@ -114,15 +95,10 @@ const chartFilterOptions = [
             :isFetching="isFetching"
             class="bg-default/80 absolute inset-0 z-10"
           />
-          <Empty
-            v-else-if="chartData && chartData.length < 1"
-            class="absolute inset-0 grid place-items-center pt-4!"
-          >
+          <Empty v-else-if="chartData && chartData.length < 1" class="absolute inset-0 grid place-items-center pt-4!">
             <EmptyContent>
               <EmptyTitle>Not enough data</EmptyTitle>
-              <p class="text-muted m-auto text-center">
-                Not enough data to display consumption chart.
-              </p>
+              <p class="text-muted m-auto text-center">Not enough data to display consumption chart.</p>
             </EmptyContent>
           </Empty>
         </Transition>

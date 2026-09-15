@@ -278,7 +278,7 @@ const connectedCount = computed(() => providers.filter((p) => findAccount(p.id))
         >
           <div v-if="findAccount(provider.id) && expandedProvider === provider.id" class="grid">
             <div class="overflow-hidden">
-              <div class="border-default/70 border-t px-4 pb-5">
+              <div class="border-muted border-t px-4 pb-5">
                 <dl
                   class="grid grid-cols-1 gap-x-8 gap-y-4 pt-4 sm:grid-cols-[max-content_minmax(0,1fr)]"
                 >

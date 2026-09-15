@@ -116,6 +116,8 @@ watch(editableTodo, (todo) => {
     @close="goBack()"
     :title="isNew ? 'New to-do' : 'Edit to-do'"
     eyebrow="To-do"
+    eyebrow-class="text-todo bg-todo/10"
+    icon="todo"
     :submit-label="isNew ? 'Create' : 'Save'"
     submit-data-cy="submit-btn"
     @submit="formRef?.submit()"
@@ -163,8 +165,11 @@ watch(editableTodo, (todo) => {
       <UButton
         @click="formRef?.submit()"
         loading-auto
+        aria-label="Submit"
+        color="primary"
+        variant="solid"
         data-cy="submit-btn"
-        :label="isNew ? 'Create' : 'Save changes'"
+        :label="isNew ? 'Create todo' : 'Save changes'"
         class="ml-auto w-full justify-center sm:w-auto"
       />
     </template>

@@ -24,7 +24,7 @@ const selectNote = (note: Note) => {
     @click="selectNote(props.note)"
     @keydown.enter="selectNote(props.note)"
     @keydown.space.prevent="selectNote(props.note)"
-    class="hover:bg-elevated/50 group flex w-full cursor-pointer flex-col gap-1 rounded border px-4 py-3 transition-colors"
+    class="hover:bg-elevated group flex w-full cursor-pointer flex-col gap-1 rounded border px-4 py-3 transition-colors"
   >
     <!--      Header-->
 

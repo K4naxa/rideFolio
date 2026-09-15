@@ -42,7 +42,7 @@ async function handleConfirmDelete() {
       <!-- Contextual data block so the user knows exactly what they are deleting -->
       <div
         v-if="props.refill"
-        class="bg-muted/50 text-muted border-default flex flex-col gap-1.5 rounded-lg border p-3 text-sm"
+        class="bg-muted text-muted border-default flex flex-col gap-1.5 rounded-lg border p-3 text-sm"
       >
         <div v-if="props.refill.date">
           <span class="font-medium">Date:</span> {{ formatDateTime(props.refill.date) }}

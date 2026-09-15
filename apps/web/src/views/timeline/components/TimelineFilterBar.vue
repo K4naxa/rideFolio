@@ -32,57 +32,43 @@ const vehiclesNarrowed = computed(() => (filters.value.vehicleIds?.length ?? 0) 
 </script>
 
 <template>
-  <div ref="root" class="flex items-center gap-2 px-(--row-px)">
-    <!-- The drawer's own trigger self-hides at lg. The rule separates a pinned
-         action from the strip that runs out underneath it. -->
-    <div class="border-muted shrink-0 pl-2 lg:hidden">
-      <TimelineFilterDrawer />
-    </div>
+  <div ref="root" class="flex items-center gap-2 px-(--row-px) ml-auto">
+    <div class="flex items-center gap-2">
+      <UPopover :content="{ align: 'end' }">
+        <UButton variant="outline" active-variant="subtle" color="neutral" type="button" :active="vehiclesNarrowed">
+          <span class="truncate">{{ vehicleSummary }}</span>
+          <Icon name="chevronDown" size="sm" class="text-dimmed shrink-0" />
+        </UButton>
 
-    <!-- ── Desktop ───────────────────────────────────────────────────────
-         One wrapper carries the breakpoint so no child has to resolve `hidden`
-         against its own `flex` — two display utilities on one element is a
-         coin toss on generation order, not a rule. -->
-    <div class="hidden w-full flex-wrap items-center gap-2 lg:flex">
-      <TimelineTypeFilter class="flex-wrap" />
+        <template #content>
+          <div class="w-72 [--row-px:0.75rem] py-1">
+            <TimelineVehicleFilter />
+          </div>
+        </template>
+      </UPopover>
 
-      <div class="ml-auto flex items-center gap-2">
-        <UPopover :content="{ align: 'end' }">
-          <UButton variant="outline" active-variant="subtle" color="neutral" type="button" :active="vehiclesNarrowed">
-            <span class="truncate">{{ vehicleSummary }}</span>
-            <Icon name="chevronDown" size="sm" class="text-dimmed shrink-0" />
-          </UButton>
+      <UPopover :content="{ align: 'end' }">
+        <UButton variant="outline" color="neutral" type="button" :active="dateIsNarrowed">
+          <Icon name="calendar" size="sm" class="text-dimmed shrink-0" />
+          <span class="truncate">{{ dateSummary }}</span>
+        </UButton>
 
-          <template #content>
-            <div class="w-72 [--row-px:0.75rem] py-1">
-              <TimelineVehicleFilter />
-            </div>
-          </template>
-        </UPopover>
+        <template #content>
+          <div class="w-fit p-3">
+            <TimelineDateFilter />
+          </div>
+        </template>
+      </UPopover>
 
-        <UPopover :content="{ align: 'end' }">
-          <UButton variant="outline" color="neutral" type="button" :active="dateIsNarrowed">
-            <Icon name="calendar" size="sm" class="text-dimmed shrink-0" />
-            <span class="truncate">{{ dateSummary }}</span>
-          </UButton>
-
-          <template #content>
-            <div class="w-fit p-3">
-              <TimelineDateFilter />
-            </div>
-          </template>
-        </UPopover>
-
-        <button
-          v-if="activeFilterCount > 0"
-          type="button"
-          class="mono-label hover:text-primary focus-visible:ring-primary shrink-0 cursor-pointer rounded-sm px-1 outline-none focus-visible:ring-2"
-          aria-label="Reset active filters"
-          @click="reset"
-        >
-          Reset
-        </button>
-      </div>
+      <button
+        v-if="activeFilterCount > 0"
+        type="button"
+        class="mono-label hover:text-primary focus-visible:ring-primary shrink-0 cursor-pointer rounded-sm px-1 outline-none focus-visible:ring-2"
+        aria-label="Reset active filters"
+        @click="reset"
+      >
+        Reset
+      </button>
     </div>
   </div>
 </template>

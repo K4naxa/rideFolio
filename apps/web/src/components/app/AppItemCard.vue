@@ -52,7 +52,7 @@ const props = withDefaults(
         'bg-elevated border-default flex w-full gap-2.5 rounded-lg border px-3.5 py-3 text-left',
         props.align === 'center' ? 'items-center' : 'items-start',
         props.interactive &&
-          'hover:bg-accented hover:border-accented focus-visible:ring-primary/50 cursor-pointer transition-colors duration-75 focus:outline-none focus-visible:ring-2',
+          'hover:bg-accented hover:border-accented focus-visible:ring-primary/50 cursor-pointer focus:outline-none focus-visible:ring-2',
         props.class,
       )
     "

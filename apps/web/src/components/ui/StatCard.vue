@@ -18,7 +18,7 @@ const props = defineProps<{
   <div
     v-bind="$attrs"
     :class="
-      cn('bg-muted/50 flex items-center gap-3 rounded px-3 py-2.5', size === 'sm' && 'px-2 py-1.5')
+      cn('bg-muted flex items-center gap-3 rounded px-3 py-2.5', size === 'sm' && 'px-2 py-1.5')
     "
   >
     <Icon v-if="props.icon" :name="props.icon" class="text-muted shrink-0" />

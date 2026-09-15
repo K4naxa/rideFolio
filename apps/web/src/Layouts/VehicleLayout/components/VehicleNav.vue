@@ -61,10 +61,7 @@ const TABS = computed<NavigationMenuItem[]>(() => {
     hero these sit on the page surface, not on a photo, so they use the theme
     colours and follow light/dark correctly.
   -->
-  <ScrollableNav
-    aria-label="Vehicle sections"
-    class="scrollbar-none flex gap-2 overflow-x-auto py-2 lg:hidden"
-  >
+  <ScrollableNav aria-label="Vehicle sections" class="scrollbar-none flex gap-2 overflow-x-auto py-2 lg:hidden">
     <UButton
       v-for="tab in TABS"
       :key="tab.to as string"

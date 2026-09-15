@@ -20,7 +20,7 @@ function download(url: string, filename: string) {
 </script>
 
 <template>
-  <div class="group bg-muted/40 flex h-10 items-center gap-2.5 rounded-lg border px-3">
+  <div class="group bg-muted flex h-10 items-center gap-2.5 rounded-lg border px-3">
     <button
       type="button"
       class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5"

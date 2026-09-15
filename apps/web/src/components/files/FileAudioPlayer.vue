@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="group bg-muted/40 flex h-10 items-center gap-2.5 overflow-hidden rounded-lg border px-3 transition-all duration-300"
+    class="group bg-muted flex h-10 items-center gap-2.5 overflow-hidden rounded-lg border px-3 transition-all duration-300"
     :class="isPlaying ? 'ring-primary/20 ring-1' : ''"
   >
     <!-- Play / pause -->

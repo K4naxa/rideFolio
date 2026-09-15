@@ -5,8 +5,8 @@ import FetchError from "@/components/ui/FetchError.vue";
 import { useNotes } from "@/lib/queries/notes/note-queries";
 import { useRouter } from "vue-router";
 import type { Note } from "@repo/validation";
-import { AppIcons } from "@/assets/AppIcons.ts";
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { AppIcons } from "@/assets/AppIcons";
+import { formatDateMonth } from "@/lib/utils/date";
 
 const router = useRouter();
 const { data: notes, isLoading, isError, isFetching, refetch } = useNotes();
@@ -14,29 +14,13 @@ const { data: notes, isLoading, isError, isFetching, refetch } = useNotes();
 function handleNoteClick(note: Note) {
   void router.push({ name: "NoteEdit", params: { id: note.id } });
 }
-
-const isMobile = useIsMobile();
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-col w-full">
-    <header class="flex shrink-0 items-center gap-2 pb-2">
-      <h3>
-        <!--        <LogTypeIcon type="notes" size="default" icon="notes" />-->
-        Notes
-      </h3>
-      <span class="mono-data text-xs text-muted">{{ notes?.length || 0 }}</span>
-
-      <div class="ml-auto flex items-center gap-2">
-        <UButton
-          label="All notes"
-          :trailing-icon="AppIcons.chevronRight"
-          :variant="isMobile ? 'link' : 'outline'"
-          class="uppercase font-mono px3.5 rounded-md"
-          color="info"
-          size="md"
-        />
-      </div>
+  <AppCard class="flex min-h-0 flex-col w-full">
+    <header class="flex shrink-0 justify-between gap-3 items-baseline">
+      <AppIcons :icon="AppIcons.notes" class="size-5 text-notes" />
+      <h3>Notes</h3>
     </header>
 
     <div v-if="isLoading" class="grid flex-1 place-items-center">
@@ -49,13 +33,17 @@ const isMobile = useIsMobile();
       title="No notes yet"
       description="Jot down something about your vehicles."
     />
-    <ul class="gaps-md grid w-full md:grid-cols-2 lg:grid-cols-3">
-      <NoteItem
-        v-for="note in notes?.slice(0, 3)"
+    <ul class="">
+      <button
+        v-for="note in notes"
         :key="note.id"
-        :note="note"
-        @note-click="handleNoteClick"
-      />
+        class="flex py-2 w-full hover:bg-accented group gap-2 transition-colors"
+        @click="handleNoteClick(note)"
+      >
+        <span class="">{{ note.title }}</span>
+        <span class="ml-auto">{{ note.vehicle.name }}</span>
+        <span class="ml-4 text-muted text-sm">{{ formatDateMonth(note.updatedAt) }}</span>
+      </button>
     </ul>
-  </section>
+  </AppCard>
 </template>

@@ -76,14 +76,14 @@ const greeting = computed(() => {
       <VehicleScrollArea size="lg" />
     </div>
 
-    <div class="gaps-md grid min-h-0 w-full xl:grid-cols-3">
+    <div class="gaps-md grid min-h-0 w-full xl:grid-cols-2">
       <TodoPreviewSection showViewAll />
       <DashboardReminders />
-      <QuickLinkSection />
     </div>
     <!-- Main 2-col grid -->
-    <div class="col-span-full flex w-full min-w-0">
-      <DashboardNotes />
+    <div class="gaps-md grid min-h-0 w-full xl:grid-cols-3">
+      <DashboardNotes class="col-span-2" />
+      <QuickLinkSection />
     </div>
   </UContainer>
 </template>

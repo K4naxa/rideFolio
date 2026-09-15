@@ -70,7 +70,7 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
       <UColorModeButton />
     </div>
     <UContainer class="flex flex-1 flex-col items-center justify-center">
-      <div class="w-full max-w-md space-y-6">
+      <div class="w-full max-w-sm space-y-6">
         <header class="flex flex-col items-center gap-2 text-center">
           <h1 class="text-2xl"><AppLogo /> Sign in</h1>
           <p class="text-muted">Enter your credentials to sign in</p>
@@ -96,7 +96,7 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
 
           <UFormField name="password" label="Password">
             <template #hint>
-              <ULink to="/forgot-password" tabindex="-1">Forgot password?</ULink>
+              <ULink to="/forgot-password" tabindex="-1" class="text-sm">Forgot password?</ULink>
             </template>
             <UInput
               v-model="formState.password"
@@ -121,20 +121,20 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
 
         <USeparator label="or" />
         <UButton
-          variant="subtle"
+          variant="soft"
           color="neutral"
           size="lg"
-          label="Login with Google"
+          label="Continue with Google"
           icon="i-simple-icons:google"
-          class="w-full justify-center gap-2.5"
+          class="w-full justify-center gap-2.5 [&_svg]:fill-current [&_svg]:size-4"
           :disabled="activeProvider === 'google'"
           @click="onGoogleLogin"
           data-testid="google-login"
         />
 
         <p class="text-muted text-center text-sm">
-          New to Ridefolio?
-          <UButton variant="link" to="/register" label="Create an account" />
+          Don't have an account?
+          <ULink variant="link" to="/register" class="text-highlighted ml-1">Sign up</ULink>
         </p>
       </div>
     </UContainer>
@@ -144,8 +144,7 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
         class="text-muted [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
       >
         By using this service, you agree to our
-        <RouterLink to="/terms">Terms of Service</RouterLink> and
-        <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </div>
   </main>

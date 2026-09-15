@@ -9,9 +9,9 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-transparent bg-primary text-inverted [a&]:hover:bg-primary/90",
-        accent: "border-transparent bg-accented text-highlighted [a&]:hover:bg-accented/90",
+        accent: "border-transparent bg-accented text-highlighted [a&]:hover:bg-elevated",
         secondary: "border-transparent bg-inverted text-highlighted [a&]:hover:bg-inverted/90",
-        muted: "border-transparent bg-muted text-muted [a&]:hover:bg-muted/80",
+        muted: "border-transparent bg-muted text-muted [a&]:hover:bg-elevated",
         destructive:
           "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline: "text-default [a&]:hover:bg-accented [a&]:hover:text-highlighted",

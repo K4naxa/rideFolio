@@ -181,7 +181,7 @@ const currentLabel = computed(() =>
     <AppCard
       v-else-if="!props.refill.fullRefill"
       padding="sm"
-      class="success-hero bg-elevated/60 leading-tight"
+      class="success-hero bg-muted leading-tight"
     >
       <h3 class="text-base">Partial fill</h3>
       <span class="text-muted text-sm">

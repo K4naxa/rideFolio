@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type Component } from "vue";
+import { computed } from "vue";
 import { useRouter } from "vue-router";
 import AppLogo from "../icons/AppLogo.vue";
 import { useGroupSummaries } from "@/lib/queries/groups/group-queries.ts";
@@ -14,7 +14,6 @@ import SidebarCreateLogPopover from "@/components/app-sidebar/components/Sidebar
 import NotificationTrigger from "@/components/notifications/NotificationTrigger.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useToast } from "@nuxt/ui/composables";
-import { cn } from "@/lib/utils.ts";
 import type { NavigationMenuItem } from "@nuxt/ui";
 
 const { isAdmin } = useAuth();
@@ -91,7 +90,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
     `* { border-color: var(--ui-border) }` in main.css outranks any utility layer and paints it
     back. Zeroing the width is the only thing that rule can't undo.
   -->
-  <USidebar v-if="!isMobile" variant="inset" :ui="{ container: 'border-0 ' }">
+  <USidebar v-if="!isMobile" variant="inset" :ui="{ container: 'border-0 ', header: 'border-0 min-h-0' }">
     <template #header>
       <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-2.5">

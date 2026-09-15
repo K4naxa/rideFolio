@@ -32,8 +32,6 @@ function handleEdit() {
 }
 
 const { name: vehicleName } = useVehicleDisplay(() => refill.value?.vehicleId);
-
-const isFullRefill = computed(() => refill.value?.fullRefill);
 </script>
 
 <template>
@@ -44,22 +42,19 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
     title="Fuel refill"
   >
     <template #header>
-      <div>
-        <span class="mono-label uppercase text-primary"> Refill · {{ vehicleName }}</span>
+      <div class="flex min-w-0 items-center gap-2.5">
+        <UBadge size="lg" label="Refill" class="bg-refill/10 text-refill">
+          <template #leading>
+            <Icon name="refill" class="size-4" />
+          </template>
+          Refill
+        </UBadge>
+
+        <span class="truncate text-sm">{{ vehicleName }}</span>
       </div>
     </template>
 
-    <template #actions>
-      <!-- Gated on `refill`: `isFullRefill` is undefined while the query is in
-           flight, which would flash "Partial refill" before the real value. -->
-      <UBadge
-        v-if="refill"
-        class="uppercase h-7 px-2.5"
-        :label="isFullRefill ? 'Full Refill' : 'Partial refill'"
-        :variant="isFullRefill ? 'subtle' : 'subtle'"
-        :color="isFullRefill ? 'success' : 'info'"
-      />
-    </template>
+    <template #actions> </template>
 
     <template #body>
       <RefillDetailsSection v-if="refill" :refill="refill" />
@@ -85,7 +80,7 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
       <div class="flex gap-2 lg:ml-auto mt-2 lg:mt-0">
         <UButton
           variant="outline"
-          color="info"
+          color="error"
           label="Delete"
           class="ml-auto rounded-sm"
           :disabled="!refill"
@@ -94,6 +89,7 @@ const isFullRefill = computed(() => refill.value?.fullRefill);
 
         <UButton
           color="primary"
+          variant="subtle"
           label="Edit refill"
           class="flex-1 lg:flex-none justify-center rounded-sm"
           size="lg"

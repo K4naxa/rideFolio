@@ -68,7 +68,7 @@ const { formState, isNew } = useRecordForm<Refill, Partial<RefillInput>>({
     notes: refill.notes ?? undefined,
     date: refill.date,
     vehicleId: refill.vehicleId,
-    odometer: refill?.odometer.value,
+    odometer: refill?.odometer.value ?? undefined,
   }),
 });
 
@@ -148,6 +148,8 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
     @close="goBack()"
     :title="isNew ? 'New refill' : 'Edit refill'"
     eyebrow="Refill"
+    eyebrow-class="text-refill bg-refill/10"
+    icon="refill"
     :submit-label="isNew ? 'Create' : 'Save'"
     content-class="max-w-xl"
     key="CreateRefillModal"
@@ -421,19 +423,16 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
     </Transition>
 
     <template #footer>
-      <div class="flex lg:ml-auto gap-2">
-        <UButton type="button" size="lg" @click="goBack" label="Cancel" color="info" />
-        <UButton
-          type="button"
-          color="primary"
-          variant="solid"
-          class="w-full justify-center"
-          @click="formRef?.submit()"
-          loadingAuto
-          data-cy="submit-refill-btn"
-          :label="editableRefill ? 'Update refill' : 'Create refill'"
-        />
-      </div>
+      <UButton
+        type="button"
+        color="primary"
+        variant="solid"
+        class="w-full justify-center"
+        @click="formRef?.submit()"
+        loadingAuto
+        data-cy="submit-refill-btn"
+        :label="editableRefill ? 'Update refill' : 'Create refill'"
+      />
     </template>
   </ResponsiveFormDialog>
   <RefillDeleteDialog

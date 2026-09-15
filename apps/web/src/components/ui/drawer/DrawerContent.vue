@@ -46,7 +46,7 @@ const forwarded = useForwardPropsEmits(props, emits);
       <div
         :class="
           cn(
-            'mx-auto mt-4 hidden h-2 shrink-0 rounded-full bg-(--surface-3) group-data-[vaul-drawer-direction=bottom]/drawer-content:block',
+            'mx-auto mt-4 hidden h-2 shrink-0 rounded-full bg-accented group-data-[vaul-drawer-direction=bottom]/drawer-content:block',
             props.hidePill && 'hidden!',
             props.dismissFromPill ? 'w-16' : 'w-28',
           )

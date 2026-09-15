@@ -6,10 +6,25 @@ import tailwindcss from "@tailwindcss/vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { VitePWA } from "vite-plugin-pwa";
 import ui from "@nuxt/ui/vite";
+import { subtle } from "node:crypto";
 
 // Vitest sets this when it loads the (inherited) Vite config. Dev-only plugins
 // below are disabled under test — Vite ignores falsy plugin entries.
 const isVitest = process.env.VITEST === "true";
+
+/* Nuxt UI tints several neutral fills with opacity (`bg-elevated/50`), which
+   lets the layer below bleed through. These re-declare the same classes solid;
+   tailwind-variants merges them over the defaults, so the opaque one wins.
+   Surfaces themselves come from the `surface-N` utilities in main.css. */
+const solidSoftInput = {
+  variants: {
+    variant: {
+      soft: "bg-elevated disabled:bg-muted",
+      subtle: "bg-elevated  disabled:bg-muted disabled:opacity/50",
+    },
+  },
+};
+const solidMenuItem = "data-highlighted:before:bg-elevated data-[state=open]:before:bg-elevated";
 
 export default defineConfig({
   plugins: [
@@ -21,14 +36,13 @@ export default defineConfig({
       ui: {
         colors: {
           primary: "amber",
-          neutral: "neutral",
-          success: "sage",
-          warning: "olive",
-          error: "clay",
+          // Typed as Tailwind's neutrals only, but resolved at runtime as
+          // var(--color-ash-N), which main.css defines statically.
+          neutral: "ash" as "stone",
           info: "ash",
         },
         container: {
-          base: "max-w-wide w-full mx-auto px-4 sm:px-6 lg:px-6",
+          base: " max-w-full w-full mx-auto px-4 sm:px-6 lg:px-6",
         },
 
         formField: {
@@ -41,11 +55,7 @@ export default defineConfig({
         },
 
         badge: {
-          slots: {
-            base: "font-mono tracking-widest rounded-sm",
-          },
           defaultVariants: {
-            size: "sm",
             variant: "soft",
             color: "neutral",
           },
@@ -56,6 +66,9 @@ export default defineConfig({
         },
 
         button: {
+          compoundVariants: [
+            { color: "neutral", variant: ["soft", "subtle"], class: "hover:bg-accented active:bg-accented" },
+          ],
           defaultVariants: {
             size: "md",
             color: "neutral",
@@ -63,17 +76,14 @@ export default defineConfig({
           },
         },
 
-        link: {
-          base: "font-medium",
-        },
-
         card: {
           slots: {
-            root: "rounded-lg bg-elevated ring-0",
+            root: "rounded-lg surface-2 ring-0",
             header: "px-5 py-4",
             body: "px-5 py-4",
             footer: "px-5 py-4",
           },
+          variants: { variant: { soft: { root: "bg-default" }, subtle: { root: "bg-default" } } },
         },
 
         alert: {
@@ -111,7 +121,7 @@ export default defineConfig({
 
         toaster: {
           slots: {
-            base: "bg-panel",
+            base: "surface-3",
           },
         },
 
@@ -129,6 +139,7 @@ export default defineConfig({
         },
 
         input: {
+          ...solidSoftInput,
           defaultVariants: {
             size: "xl",
             variant: "subtle",
@@ -136,6 +147,7 @@ export default defineConfig({
         },
 
         inputNumber: {
+          ...solidSoftInput,
           slots: {
             base: "font-mono tabular-nums ",
           },
@@ -145,6 +157,7 @@ export default defineConfig({
           },
         },
         inputDate: {
+          ...solidSoftInput,
           slots: {},
           defaultVariants: {
             size: "xl",
@@ -152,6 +165,7 @@ export default defineConfig({
           },
         },
         inputTime: {
+          ...solidSoftInput,
           slots: {},
           defaultVariants: {
             size: "xl",
@@ -159,6 +173,7 @@ export default defineConfig({
           },
         },
         inputMenu: {
+          ...solidSoftInput,
           slots: {
             item: "data-highlighted:not-data-disabled:before:bg-muted",
           },
@@ -180,6 +195,7 @@ export default defineConfig({
           },
         },
         textarea: {
+          ...solidSoftInput,
           slots: {},
           defaultVariants: {
             size: "md",
@@ -187,17 +203,19 @@ export default defineConfig({
           },
         },
         select: {
+          variants: { variant: { soft: "bg-muted disabled:bg-muted", subtle: "hover:bg-accented" } },
           slots: {
-            item: "hover:bg-muted data-highlighted:before:bg-muted",
+            item: "hover:bg-muted data-highlighted:not-data-disabled:before:bg-muted",
           },
           defaultVariants: {
             size: "xl",
           },
         },
         selectMenu: {
+          variants: { variant: { soft: "bg-muted disabled:bg-muted", subtle: "hover:bg-accented" } },
           slots: {
             base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-panel ring-0",
+            content: "rounded-lg border border-default surface-3 ring-0",
           },
           defaultVariants: {
             size: "xl",
@@ -231,14 +249,14 @@ export default defineConfig({
         modal: {
           slots: {
             overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
-            content: "rounded-2xl bg-panel  border border-default ring-0",
-            title: "text-lg font-semibold tracking-tight",
+            content: "rounded-2xl surface-2 border border-default ring-0",
             description: "text-muted text-sm",
           },
         },
         slideover: {
           slots: {
-            content: "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 border-default",
+            overlay: "bg-black/50! backdrop-blur-sm",
+            content: "surface-2 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 border-default",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
           },
@@ -246,7 +264,7 @@ export default defineConfig({
         drawer: {
           slots: {
             container: "bottom-safe-area pt-2 overflow-y-hidden",
-            content: "drawer-max-h! bg-panel rounded-t-2xl border-t border-default ring-0",
+            content: "drawer-max-h! surface-2 rounded-2xl border-t border-default ring-0",
             overlay: "bg-black/50! backdrop-blur-sm fixed",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
@@ -259,29 +277,31 @@ export default defineConfig({
         },
         popover: {
           slots: {
-            content: "rounded-lg bg-panel border border-default ring-0",
+            content: "rounded-lg surface-3 border border-default ring-0",
           },
         },
         tooltip: {
           slots: {
-            content: "rounded-md border border-default bg-panel ring-0 text-xs",
+            content: "rounded-md border border-default surface-3 ring-0 text-xs",
             text: "text-highlighted",
           },
         },
         dropdownMenu: {
           slots: {
-            content: "rounded-lg border border-default bg-panel ring-0",
+            content: "rounded-lg border border-default surface-3 ring-0",
             item: "rounded-md text-sm",
             label: "mono-label",
             separator: "bg-border",
           },
+          variants: { active: { false: { item: solidMenuItem } } },
         },
         contextMenu: {
           slots: {
-            content: "rounded-lg border border-default bg-panel ring-0",
+            content: "rounded-lg border border-default surface-3 ring-0",
             item: "rounded-md text-sm",
             label: "mono-label",
           },
+          variants: { active: { false: { item: solidMenuItem } } },
         },
 
         tabs: {
@@ -295,6 +315,14 @@ export default defineConfig({
           slots: {
             link: "rounded-lg text-sm font-medium",
           },
+          variants: { active: { false: { childLink: "hover:before:bg-elevated" } } },
+          compoundVariants: [
+            {
+              variant: "pill",
+              disabled: false,
+              class: { link: "hover:before:bg-elevated data-[state=open]:before:bg-elevated" },
+            },
+          ],
         },
         accordion: {
           slots: {
@@ -336,6 +364,11 @@ export default defineConfig({
             description: "text-muted text-xs",
             date: "mono-label",
           },
+        },
+
+        fileUpload: {
+          variants: { dropzone: { true: "data-[dragging=true]:bg-elevated" } },
+          compoundVariants: [{ interactive: true, disabled: false, class: "hover:bg-elevated" }],
         },
 
         empty: {

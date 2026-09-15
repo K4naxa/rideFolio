@@ -15,14 +15,14 @@ export const buttonVariants = cva(
         default: "bg-primary text-inverted shadow-xs hover:bg-primary/90",
         menu:
           "text-default/80 justify-start flex w-full items-center gap-3 h-fit! px-4! py-2.5! text-left text-base font-medium rounded-none" +
-          " transition-colors duration-75 hover:bg-elevated active:bg-muted" +
+          " hover:bg-elevated active:bg-muted" +
           " [&_svg]:shrink-0 [&_svg]:size-6!",
         destructive:
           "bg-destructive text-inverted shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
-          "border border-default bg-default/20 shadow-xs hover:bg-elevated/50 hover:text-sidebar-accent-foreground",
+          "border border-default bg-transparent shadow-xs hover:bg-elevated hover:text-sidebar-accent-foreground",
         secondary: "bg-inverted text-highlighted! shadow-xs hover:bg-inverted/80 ",
-        ghost: "hover:bg-accented/10  dark:hover:bg-accented/20",
+        ghost: "hover:bg-elevated",
         link: "text-primary font-normal underline-offset-4 hover:underline",
         submit:
           "bg-primary text-inverted shadow-xs hover:bg-primary/90 w-full sm:w-auto sm:flex-1 sm:min-w-0 sm:shrink",

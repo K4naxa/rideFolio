@@ -188,7 +188,7 @@ onClickOutside(chartEl, () => {
   <div class="h-full w-full">
     <VChart :option="chartOptions" autoresize ref="chart">
       <template #tooltip="params: any">
-        <div class="bg-default/90 text-default rounded p-2 text-sm shadow-lg">
+        <div class="surface-3 text-default rounded p-2 text-sm shadow-lg">
           <div v-for="({ data }, i) in params" :key="i" class="flex flex-col gap-2">
             <Label class="text-muted">
               {{

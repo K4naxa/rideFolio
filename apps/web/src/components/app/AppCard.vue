@@ -64,10 +64,10 @@ const PADDING: Record<Padding, string> = {
     :is="props.as"
     :class="
       cn(
-        'bg-elevated border-default rounded-lg border',
+        'surface-2 border-default rounded-lg border',
         PADDING[props.padding],
         props.interactive &&
-          'hover:bg-accented hover:border-accented focus-visible:ring-primary/50 cursor-pointer transition-colors duration-75 focus:outline-none focus-visible:ring-2',
+          'hover:bg-accented hover:border-accented focus-visible:ring-primary/50 cursor-pointer focus:outline-none focus-visible:ring-2',
         props.class,
       )
     "

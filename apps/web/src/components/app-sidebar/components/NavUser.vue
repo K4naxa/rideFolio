@@ -28,12 +28,7 @@ const isOpen = ref(false);
 <template>
   <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
     <DropdownMenuTrigger asChild>
-      <UButton
-        class="h-fit w-full py-2"
-        color="neutral"
-        variant="ghost"
-        :trailing-icon="AppIcons.dotsVertical"
-      >
+      <UButton class="h-fit w-full py-2 px-0" color="neutral" variant="ghost" :trailing-icon="AppIcons.dotsVertical">
         <UserAvatar :name="user?.name" :image="user?.image" />
 
         <div class="grid flex-1 text-left text-sm leading-tight">

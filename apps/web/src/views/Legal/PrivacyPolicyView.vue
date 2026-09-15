@@ -163,7 +163,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
           <h3 class="text-default mt-4 text-base font-medium">3.1 Private Content vs. Anonymized Statistics</h3>
           <p>We draw a clear line between two types of data:</p>
-          <div class="border-default bg-muted/30 mt-3 rounded-lg border p-4">
+          <div class="border-default bg-muted mt-3 rounded-lg border p-4">
             <p class="text-default font-medium">Always Private — never shared or sold:</p>
             <ul class="mt-1 list-disc space-y-1 pl-6">
               <li>Notes and their contents</li>
@@ -174,7 +174,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
               <li>Account information (email, name, password)</li>
             </ul>
           </div>
-          <div class="border-default bg-muted/30 mt-3 rounded-lg border p-4">
+          <div class="border-default bg-muted mt-3 rounded-lg border p-4">
             <p class="text-default font-medium">Anonymized statistics — may be used in aggregate:</p>
             <ul class="mt-1 list-disc space-y-1 pl-6">
               <li>Fuel consumption patterns and averages</li>

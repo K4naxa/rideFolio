@@ -47,9 +47,7 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
       ending on a hard edge. At lg the desktop toolbar takes over and wants that hard edge, so the
       veil is switched off and the container carries a plain blur itself.
     -->
-    <div
-      class="fade-backdrop lg:fade-backdrop-none lg:bg-default/50 sticky top-0 z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm"
-    >
+    <div class="fade-backdrop lg:fade-backdrop-none sticky top-0 z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm">
       <!-- Vehicle navigation tabs -->
       <nav>
         <VehicleNav />

@@ -17,11 +17,9 @@ type UiOverrides = Partial<
 
 interface Props {
   title: string;
-  /**
-   * Mono label above the title — the kind of entry ("Refill", "Service").
-   * Keep it to the noun; the title says what is happening to it.
-   */
+  // Catergory label for the form, e.g. "Vehicle" or "Maintenance".
   eyebrow?: string;
+  eyebrowClass?: string;
   description?: string;
   /** Optional icon shown next to the title */
   icon?: IconProps["name"];
@@ -58,63 +56,43 @@ const dismissGuard = useExtensionSafeDismiss();
 </script>
 
 <template>
-  <!--
-    MOBILE — a full-screen page
-  -->
-  <div v-if="isMobile && open" class="bg-default flex min-h-svh flex-1 flex-col">
+  <div v-if="isMobile && open" class="surface-1 flex min-h-svh flex-1 flex-col bottom-safe-area gap-4">
     <header
-      class="border-default bg-default sticky top-[var(--safe-area-inset-top), 0] z-20 flex items-center gap-2.5 border-b px-5 pt-2.5 pb-3.5"
+      class="surface-0 sticky top-[env(safe-area-inset-top,0px)] z-20 flex items-center gap-2.5 border-b px-5 py-2.5"
     >
-      <!-- Back, not close: a page is left, not dismissed. -->
-      <UButton
-        variant="ghost"
-        color="neutral"
-        square
-        class="-ml-3 size-11 shrink-0"
-        aria-label="Back"
-        @click="emit('close')"
-      >
-        <Icon name="chevronLeft" class="size-5" />
-      </UButton>
-
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <AppMonoLabel v-if="eyebrow || $slots.eyebrow" tone="primary">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <UBadge v-if="eyebrow || $slots.eyebrow" size="lg" :class="eyebrowClass" :label="eyebrow">
+          <template #leading>
+            <Icon :name="icon" v-if="icon" class="size-4" :icon="icon" />
+          </template>
           <slot name="eyebrow">{{ eyebrow }}</slot>
-        </AppMonoLabel>
+        </UBadge>
 
-        <slot name="title">
-          <h1 class="text-highlighted truncate text-lg leading-none font-semibold tracking-tight">
-            {{ title }}
-          </h1>
-        </slot>
+        <UIcon :name="AppIcons.chevronRight" class="text-muted size-4" />
+        <span class="truncate text-sm font-semibold">{{ title }}</span>
       </div>
 
       <div class="ml-auto flex shrink-0 items-center gap-1">
         <slot name="actions" />
         <slot name="headerActions" />
 
-        <slot v-if="!hideFooter" name="submit">
-          <UButton
-            color="primary"
-            variant="solid"
-            :label="submitLabel"
-            :data-cy="submitDataCy"
-            loadingAuto
-            @click="emit('submit')"
-          />
-        </slot>
+        <UButton variant="subtle" color="neutral" size="md" aria-label="Back" @click="emit('close')"> Cancel </UButton>
       </div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 top-full h-(--radius-xl) rounded-t-xl border border-b-0 border-default shadow-[0_0_0_100vmax_var(--ui-bg)] [clip-path:inset(0)]"
+      />
     </header>
 
-    <div :class="cn('flex flex-1 flex-col gap-4 px-5 pt-4.5 pb-6', bleed && 'gap-0 p-0')">
+    <div :class="cn('flex flex-1 flex-col gap-4 px-5', bleed && 'gap-0 p-0')">
       <slot />
     </div>
 
     <div
-      v-if="$slots.hint"
-      class="border-default bg-elevated sticky bottom-0 flex items-center justify-between gap-3 border-t px-5 py-3"
+      v-if="$slots.footer"
+      class="mt-auto items-center justify-between gap-3 px-5 py-3 grid grid-cols-1 [&_button]:justify-center"
     >
-      <slot name="hint" />
+      <slot name="footer" />
     </div>
   </div>
 
@@ -125,27 +103,27 @@ const dismissGuard = useExtensionSafeDismiss();
     :title="title"
     :description="description"
     :ui="{
-      content: cn('max-w-xl', props.contentClass, bleed && 'overflow-hidden', props.ui?.content),
-      overlay: 'bg-black/30 backdrop-blur-sm',
-      header: cn('flex items-start gap-4 border-b border-default px-6 pt-5 pb-4', props.ui?.header),
+      content: cn('max-w-xl divide-y-0', props.contentClass, bleed && 'overflow-hidden', props.ui?.content),
+      overlay: ' backdrop-blur-sm',
+      header: cn('flex items-start gap-4 border-b-0 px-6 pt-5 pb-4', props.ui?.header),
       wrapper: cn('flex min-w-0 flex-1 flex-col gap-1.5', props.ui?.wrapper),
-      title: cn('flex min-w-0 flex-col ', props.ui?.title),
-      body: bleed ? 'p-0' : cn('px-6 py-5', props.ui?.body),
+      title: cn('flex min-w-0  items-center gap-2 ', props.ui?.title),
+      body: bleed ? 'p-0' : cn('px-6 py-0!', props.ui?.body),
       footer: cn('flex items-center gap-4  border-default px-6 py-4', props.ui?.footer),
     }"
     :content="dismissGuard"
     :close="false"
   >
     <template #title>
-      <AppMonoLabel v-if="eyebrow || $slots.eyebrow" tone="primary">
+      <UBadge v-if="eyebrow || $slots.eyebrow" size="lg" :class="eyebrowClass" :label="eyebrow">
+        <template #leading>
+          <Icon :name="icon" v-if="icon" class="size-4" :icon="icon" />
+        </template>
         <slot name="eyebrow">{{ eyebrow }}</slot>
-      </AppMonoLabel>
+      </UBadge>
 
-      <span class="flex min-w-0 items-center gap-2">
-        <slot name="title">
-          <span class="truncate">{{ title }}</span>
-        </slot>
-      </span>
+      <UIcon :name="AppIcons.chevronRight" class="text-muted size-4" />
+      <span class="truncate text-sm">{{ title }}</span>
     </template>
 
     <template #actions>

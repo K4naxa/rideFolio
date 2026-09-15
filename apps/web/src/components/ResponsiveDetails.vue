@@ -22,9 +22,7 @@ const props = defineProps<{
   lands on the trigger instead. It is typed as reka's `DialogContentProps`,
   which declares no ARIA attributes even though they do reach the element.
 */
-const contentAttrs = computed(
-  () => ({ "aria-label": props.title }) as unknown as ModalProps["content"],
-);
+const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown as ModalProps["content"]);
 </script>
 
 <template>
@@ -61,7 +59,7 @@ const contentAttrs = computed(
     v-else
     v-model:open="open"
     :content="contentAttrs"
-    :ui="{ footer: 'justify', content: props.desktopContentClass }"
+    :ui="{ footer: 'justify', content: 'divide-y-0', body: 'py-0!' }"
   >
     <slot name="trigger" />
 
@@ -69,18 +67,14 @@ const contentAttrs = computed(
       <slot name="header" />
       <div class="ml-auto flex gap-2 items-start">
         <slot name="actions" />
-        <UButton
-          variant="outline"
-          size="sm"
-          color="info"
-          @click="open = false"
-          :icon="AppIcons.close"
-        />
+        <UButton variant="outline" size="sm" color="info" @click="open = false" :icon="AppIcons.close" />
       </div>
     </template>
+
     <template #body>
       <slot name="body" />
     </template>
+
     <template #footer>
       <slot name="footer" />
     </template>
