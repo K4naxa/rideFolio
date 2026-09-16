@@ -146,8 +146,8 @@ function handleCompletedToggle(bool: boolean) {
         v-if="todo && !todo.isCompleted"
         label="Mark as completed"
         color="primary"
-        class="ml-auto"
-        variant="solid"
+        class="lg:ml-auto"
+        variant="subtle"
         size="lg"
         loading-auto
         @click="handleCompletedToggle(true)"

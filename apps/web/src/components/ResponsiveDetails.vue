@@ -42,6 +42,8 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
     :content="contentAttrs"
     :ui="{
       header: 'items-start justify-between w-full ',
+      body: 'py-0',
+      footer: 'border-0',
     }"
   >
     <slot name="trigger" />
