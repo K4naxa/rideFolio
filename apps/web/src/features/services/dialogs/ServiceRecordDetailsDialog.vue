@@ -5,12 +5,12 @@ import { computed, ref } from "vue";
 import { formatMeasurement } from "@/lib/utils.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import AppDetailRow from "@/components/app/AppDetailRow.vue";
-import AppSectionHeader from "@/components/app/AppSectionHeader.vue";
-import { formatDate, formatDateMonth, formatTime } from "@/lib/utils/date";
+import { formatDate } from "@/lib/utils/date";
 import { useRouter } from "vue-router";
 import ServiceRecordDeleteDialog from "./components/ServiceRecordDeleteDialog.vue";
 import ServiceRecordDetailsItem from "./components/ServiceRecordDetailsItem.vue";
 import { useServiceRecord } from "@/lib/queries/services/service-queries.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const modalStore = useModalStore();
 
@@ -45,11 +45,43 @@ function handleEdit() {
   >
     <template #header>
       <div>
-        <span class="mono-label uppercase text-primary"> Service · {{ vehicleName }}</span>
-        <h2 v-if="serviceRecord" class="text-default text-lg font-medium">{{ serviceRecord.title }}</h2>
+        <div class="flex min-w-0 items-center gap-2.5">
+          <UBadge size="lg" label="Service" class="bg-service/10 text-service">
+            <template #leading>
+              <Icon name="service" class="size-4" />
+            </template>
+          </UBadge>
+
+          <span class="truncate text-sm">{{ vehicleName }}</span>
+        </div>
       </div>
     </template>
 
+    <template #actions>
+      <UButton
+        variant="ghost"
+        color="neutral"
+        size="sm"
+        :icon="AppIcons.edit"
+        :disabled="!serviceRecord"
+        class="text-muted"
+        name="Edit service record"
+        aria-label="Edit service record"
+        @click="handleEdit"
+      />
+
+      <UButton
+        variant="ghost"
+        color="error"
+        size="sm"
+        :icon="AppIcons.trash"
+        :disabled="!serviceRecord"
+        class="text-muted"
+        name="Delete service record"
+        aria-label="Delete service record"
+        @click="isDeleteDialogOpen = true"
+      />
+    </template>
     <template #body>
       <!-- Loading -->
       <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
@@ -59,6 +91,8 @@ function handleEdit() {
 
       <div v-else-if="serviceRecord" class="flex flex-col gap-5">
         <div>
+          <h2 v-if="serviceRecord" class="text-default text-lg font-medium">{{ serviceRecord.title }}</h2>
+          <p v-if="serviceRecord" class="text-toned text-sm">{{ serviceRecord.notes }}</p>
           <AppDetailRow label="Date" :divider="false" mono :value="formatDate(serviceRecord.date)" />
           <AppDetailRow label="Odometer" mono :value="formatMeasurement(serviceRecord.odometerData)" />
           <AppDetailRow
@@ -67,45 +101,19 @@ function handleEdit() {
             :value="serviceRecord.costTotal ? `${serviceRecord.costTotal.toFixed(2)} ${currencySymbol}` : null"
           />
           <AppDetailRow label="Service provider" mono :value="serviceRecord.serviceProvider" />
-          <AppDetailRow orientation="vertical" label="Notes" :value="serviceRecord.notes" />
         </div>
 
         <!-- Parts -->
         <section v-if="serviceRecord.items.length > 0" class="flex flex-col gap-2">
-          <AppSectionHeader :title="`Parts · ${serviceRecord.items.length}`" />
+          <span class="w-full mono-label items-end flex justify-between">
+            <span>Parts</span>
+            <UBadge :label="serviceRecord.items.length" class="ml-auto"></UBadge>
+          </span>
 
           <div class="rounded border">
             <ServiceRecordDetailsItem v-for="item in serviceRecord.items" :key="item.rawPartName" :item="item" />
           </div>
         </section>
-      </div>
-    </template>
-
-    <template #footer>
-      <p class="mono-label" v-if="serviceRecord">
-        logged {{ formatDateMonth(serviceRecord.createdAt) }} {{ formatTime(serviceRecord.createdAt) }}
-
-        <template v-if="serviceRecord.creator?.name">by {{ serviceRecord.creator.name }}</template>
-      </p>
-
-      <div class="flex gap-2 lg:ml-auto mt-2 lg:mt-0">
-        <UButton
-          variant="outline"
-          color="error"
-          label="Delete"
-          class="ml-auto rounded-sm"
-          :disabled="!serviceRecord"
-          @click="isDeleteDialogOpen = true"
-        />
-
-        <UButton
-          color="neutral"
-          variant="solid"
-          label="Edit service"
-          class="flex-1 lg:flex-none justify-center rounded-sm"
-          size="lg"
-          @click="handleEdit"
-        />
       </div>
     </template>
   </ResponsiveDetails>

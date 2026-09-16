@@ -6,8 +6,8 @@ import { computed, ref } from "vue";
 import RefillDetailsSection from "@/features/refill/dialogs/components/RefillDetailsSection.vue";
 import RefillDetailsHero from "@/features/refill/dialogs/components/RefillDetailsHero.vue";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay.ts";
-import { formatDateMonth, formatTime } from "@/lib/utils/date.ts";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
+import { AppIcons } from "@/assets/AppIcons";
 
 const modalStore = useModalStore();
 const router = useRouter();
@@ -53,8 +53,30 @@ const { name: vehicleName } = useVehicleDisplay(() => refill.value?.vehicleId);
         <span class="truncate text-sm">{{ vehicleName }}</span>
       </div>
     </template>
-
-    <template #actions> </template>
+    <template #actions>
+      <UButton
+        variant="ghost"
+        color="neutral"
+        size="sm"
+        :icon="AppIcons.edit"
+        :disabled="!refill"
+        class="text-muted"
+        name="Edit refill"
+        aria-label="Edit refill"
+        square
+        @click="handleEdit"
+      />
+      <UButton
+        variant="ghost"
+        color="error"
+        size="sm"
+        :icon="AppIcons.trash"
+        :disabled="!refill"
+        class="text-muted"
+        square
+        @click="isDeleteDialogOpen = true"
+      />
+    </template>
 
     <template #body>
       <RefillDetailsSection v-if="refill" :refill="refill" />
@@ -70,33 +92,7 @@ const { name: vehicleName } = useVehicleDisplay(() => refill.value?.vehicleId);
     </template>
 
     <template #footer>
-      <p class="mono-label" v-if="refill">
-        logged {{ formatDateMonth(refill.createdAt) }} {{ formatTime(refill.createdAt) }}
-        <template v-if="refill.creator?.name">by {{ refill.creator.name }}</template>
-      </p>
-      <!-- Disabled rather than hidden while loading: both actions need `refill`
-           (and RefillDeleteDialog only mounts once it exists), and a footer that
-           grows buttons mid-open shifts the layout under the cursor. -->
-      <div class="flex gap-2 lg:ml-auto mt-2 lg:mt-0">
-        <UButton
-          variant="outline"
-          color="error"
-          label="Delete"
-          class="ml-auto rounded-sm"
-          :disabled="!refill"
-          @click="isDeleteDialogOpen = true"
-        />
-
-        <UButton
-          color="primary"
-          variant="subtle"
-          label="Edit refill"
-          class="flex-1 lg:flex-none justify-center rounded-sm"
-          size="lg"
-          :disabled="!refill"
-          @click="handleEdit"
-        />
-      </div>
+      <p class="mono-label" v-if="refill?.creator?.name">logged by {{ refill.creator.name }}</p>
     </template>
   </ResponsiveDetails>
 
