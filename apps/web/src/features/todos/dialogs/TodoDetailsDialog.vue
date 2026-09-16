@@ -5,7 +5,9 @@ import { useRouter } from "vue-router";
 import { useTodoToggle } from "../queries/todo-mutations.ts";
 import { useTodoById } from "../queries/todo-queries.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import ResponsiveModal from "@/components/ResponsiveModal.vue";
+import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay.ts";
+import AppFieldChip from "@/components/app/AppFieldChip.vue";
+import { formatDate } from "@/lib/utils/date.ts";
 
 const modalStore = useModalStore();
 const router = useRouter();
@@ -20,26 +22,19 @@ function handleOpenChange(value: boolean | undefined) {
 const { mutateAsync: toggleTodo } = useTodoToggle();
 const { data: todo, isLoading } = useTodoById(todoId);
 
-const referenceDate = computed(
-  () => todo.value?.completedData?.date ?? todo.value?.createdData?.date ?? undefined,
-);
+const { name: vehicleName } = useVehicleDisplay(() => todo.value?.vehicleId);
 
 const dueDateFormatted = computed(() => {
   if (!todo.value?.dueDate?.date) return null;
-  return new Date(todo.value.dueDate.date).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+
+  return formatDate(todo.value.dueDate.date);
 });
 
 const dueOdometerText = computed(() => {
   const d = todo.value?.dueOdometer;
   if (!d) return null;
   if (todo.value?.isCompleted) return `${d.value?.toLocaleString() ?? "N/A"} ${d.unit}`;
-  return d.overdue
-    ? `${Math.abs(Number(d.remaining))} ${d.unit} ago`
-    : `in ${d.remaining} ${d.unit}`;
+  return d.overdue ? `${Math.abs(Number(d.remaining))} ${d.unit} ago` : `in ${d.remaining} ${d.unit}`;
 });
 
 function handleEdit() {
@@ -64,22 +59,39 @@ function handleCompletedToggle(bool: boolean) {
 </script>
 
 <template>
-  <ResponsiveModal
-    :open="isOpen"
-    @update:open="handleOpenChange"
-    title="Task"
-    icon="todo"
-    icon-type="todo"
-    content-class="max-w-xl"
-    :date="referenceDate"
-    :vehicleId="todo?.vehicleId"
-  >
+  <ResponsiveDetails :open="isOpen" @update:open="handleOpenChange" content-class="max-w-lg" title="To-do task">
+    <template #header>
+      <div class="flex min-w-0 items-center gap-2.5">
+        <UBadge size="lg" label="To-do" class="bg-todo/10 text-todo">
+          <template #leading>
+            <Icon name="todo" class="size-4" />
+          </template>
+          To-do
+        </UBadge>
+
+        <span class="truncate text-sm">{{ vehicleName }}</span>
+      </div>
+    </template>
+
     <template #actions>
       <UButton
         variant="ghost"
-        color="neutral"
-        :icon="AppIcons.edit"
+        color="error"
+        size="sm"
+        :icon="AppIcons.trash"
+        :disabled="!todo"
         class="text-muted"
+        square
+      />
+      <UButton
+        variant="ghost"
+        color="neutral"
+        size="sm"
+        :icon="AppIcons.edit"
+        :disabled="!todo"
+        class="text-muted"
+        name="Edit to-do"
+        aria-label="Edit to-do"
         square
         @click="handleEdit"
       />
@@ -88,9 +100,7 @@ function handleCompletedToggle(bool: boolean) {
     <template #body>
       <!-- Loading -->
       <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
-        <div
-          class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent"
-        />
+        <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
         <span class="text-muted text-sm">Loading details...</span>
       </div>
 
@@ -103,57 +113,28 @@ function handleCompletedToggle(bool: boolean) {
           </p>
         </div>
 
-        <!-- Due / Completed metric tiles -->
-
-        <div
-          v-if="!todo.isCompleted && (dueDateFormatted || dueOdometerText)"
-          class="grid grid-cols-2 gap-2"
-        >
-          <div
-            v-if="dueDateFormatted"
-            class="border-default flex flex-col gap-1 rounded-md border px-3 py-2.5"
-            :class="
-              todo.dueDate?.overdue && !todo.isCompleted && 'border-destructive/40 bg-destructive/5'
-            "
-          >
-            <span
-              class="text-muted inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
-              :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-error/80'"
-            >
-              <Icon name="calendar" size="sm" />
-              Due date
-            </span>
-            <span
-              class="text-default text-sm font-semibold tracking-tight"
-              :class="todo.dueDate?.overdue && !todo.isCompleted && 'text-error'"
-            >
-              {{ dueDateFormatted }}
-            </span>
-          </div>
-
-          <div
-            v-if="dueOdometerText"
-            class="border-default flex flex-col gap-1 rounded-md border px-3 py-2.5"
-            :class="
-              todo.dueOdometer?.overdue &&
-              !todo.isCompleted &&
-              'border-destructive/40 bg-destructive/5'
-            "
-          >
-            <span
-              class="text-muted inline-flex items-center gap-1 text-[11px] font-medium tracking-wide uppercase"
-              :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-error/80'"
-            >
-              <Icon name="odoDistance" size="sm" />
-              Due odometer
-            </span>
-            <span
-              class="text-default text-sm font-semibold tracking-tight"
-              :class="todo.dueOdometer?.overdue && !todo.isCompleted && 'text-error'"
-            >
-              {{ dueOdometerText }}
-            </span>
-          </div>
+        <div class="flex flex-wrap gap-2.5">
+          <!-- Due / Completed metric tiles -->
+          <AppFieldChip
+            v-if="todo.dueDate"
+            label="Due date"
+            readonly
+            placeholder="no due date"
+            :tone="todo.dueDate?.overdue ? 'error' : 'default'"
+            :value="dueDateFormatted"
+            :icon="AppIcons.calendar"
+            icon-tone="error"
+          />
+          <AppFieldChip
+            v-if="todo.dueOdometer"
+            label="Due odometer"
+            readonly
+            placeholder="no due odometer"
+            :value="dueOdometerText"
+            :tone="todo.dueOdometer?.overdue ? 'error' : 'default'"
+            :icon="AppIcons.consumption"
+            icon-tone="error"
+          />
         </div>
 
         <!-- Logged by -->
@@ -163,22 +144,24 @@ function handleCompletedToggle(bool: boolean) {
     <template #footer>
       <UButton
         v-if="todo && !todo.isCompleted"
-        :icon="AppIcons.check"
         label="Mark as completed"
+        color="primary"
+        class="ml-auto"
+        variant="solid"
         size="lg"
         loading-auto
         @click="handleCompletedToggle(true)"
       />
       <UButton
         v-else
-        :icon="AppIcons.close"
-        variant="outline"
-        color="error"
-        label="Undo completion"
+        variant="soft"
+        color="neutral"
+        label="Mark as not completed"
         size="lg"
+        class="ml-auto"
         loading-auto
         @click="handleCompletedToggle(false)"
       />
     </template>
-  </ResponsiveModal>
+  </ResponsiveDetails>
 </template>

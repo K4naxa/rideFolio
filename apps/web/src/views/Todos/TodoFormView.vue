@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { computed, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import { todoSchema, type Todo, type TodoInput } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
@@ -13,6 +13,10 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
+import AppFieldChip from "@/components/app/AppFieldChip.vue";
+import { formatDate } from "@/lib/utils/date";
+import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
+import { formatNumber } from "@/lib/utils";
 
 /** The to-do to edit, from `/todos/:id/edit`. Absent on `/todos/new`. */
 const props = defineProps<{ id?: string }>();
@@ -47,8 +51,6 @@ const { formState, isNew } = useRecordForm<Todo, Partial<TodoInput>>({
 const { mutateAsync: createTodo } = useTodoCreate();
 const { mutateAsync: updateTodo } = useTodoUpdate();
 const toast = useToast();
-
-const showDueOptions = ref(false);
 
 const formRef = useTemplateRef("form");
 
@@ -104,10 +106,6 @@ async function updateTodoData(data: TodoInput) {
     },
   );
 }
-
-watch(editableTodo, (todo) => {
-  if (todo) showDueOptions.value = !!(todo.dueDate || todo.dueOdometer);
-});
 </script>
 
 <template>
@@ -137,28 +135,73 @@ watch(editableTodo, (todo) => {
         <UTextarea v-model="formState.description" placeholder="Add more details" autoresize class="w-full" />
       </UFormField>
 
-      <UCheckbox v-model="showDueOptions" label="Set due information" size="lg" />
-      <Transition name="due-options">
-        <div v-if="showDueOptions" class="grid grid-rows-[1fr]">
-          <div class="min-h-0 overflow-hidden">
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <UFormField label="Due date" name="dueDate">
-                <DateInputNuxt v-model="formState.dueDate" />
-              </UFormField>
-              <UFormField label="Due odometer" name="dueOdometer">
-                <UInput
-                  v-model="formState.dueOdometer"
-                  type="number"
-                  class="w-full"
-                  :placeholder="odometer?.toLocaleString()"
-                >
-                  <template #trailing> {{ odometerUnit }} </template>
-                </UInput>
-              </UFormField>
-            </div>
-          </div>
-        </div>
-      </Transition>
+      <div class="flex gap-2.5 flex-wrap">
+        <UFormField name="DueDate">
+          <ResponsivePopover>
+            <template #trigger>
+              <AppFieldChip
+                label="Due date"
+                placeholder="Due date"
+                :icon="AppIcons.calendar"
+                :value="formState.dueDate ? formatDate(formState.dueDate) : undefined"
+                icon-tone="error"
+                @clear="formState.dueDate = undefined"
+              />
+            </template>
+
+            <template #content="{ close }">
+              <AppCalendarDateInput @selected="close" v-model="formState.dueDate" class="w-full" :disable-past="true" />
+              <UButton
+                variant="link"
+                v-if="formState.dueDate"
+                class="ml-auto block"
+                @click="formState.dueDate = undefined"
+              >
+                Clear
+              </UButton>
+            </template>
+          </ResponsivePopover>
+        </UFormField>
+
+        <UFormField name="DueOdometer">
+          <UPopover title="Due odometer" :content="{ side: 'top' }">
+            <AppFieldChip
+              label="Due odometer"
+              placeholder="Due odometer"
+              :icon="AppIcons.consumption"
+              :value="formState.dueOdometer ? `${formState.dueOdometer.toLocaleString()} ${odometerUnit}` : undefined"
+              icon-tone="error"
+              @clear="formState.dueOdometer = undefined"
+            />
+
+            <template #content="{ close }">
+              <AppNumberInput
+                autofocus
+                v-model="formState.dueOdometer"
+                class="w-full"
+                :placeholder="odometer ? formatNumber(odometer) : 'Enter odometer value'"
+              >
+                <template #trailing> {{ odometerUnit }} </template>
+              </AppNumberInput>
+              <UButton
+                variant="link"
+                color="neutral"
+                size="sm"
+                v-if="formState.dueOdometer"
+                class="mt-2 ml-auto w-full justify-center"
+                @click="
+                  () => {
+                    formState.dueOdometer = undefined;
+                    close();
+                  }
+                "
+              >
+                Clear
+              </UButton>
+            </template>
+          </UPopover>
+        </UFormField>
+      </div>
     </UForm>
 
     <template #footer>
