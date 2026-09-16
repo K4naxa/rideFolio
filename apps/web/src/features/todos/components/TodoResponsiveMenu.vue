@@ -87,6 +87,7 @@ async function handleConfirmDelete() {
     v-else
     v-model:open="isOpen"
     :title="todo.title"
+    handle-only
     :ui="{
       body: 'flex flex-col gap-2',
       footer: 'border-0 pt-0',

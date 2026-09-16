@@ -41,7 +41,7 @@ const groupsDescription = computed(() =>
 </script>
 
 <template>
-  <UDrawer v-model:open="isOpen" title="Groups">
+  <UDrawer v-model:open="isOpen" title="Groups" handle-only>
     <AppMenuRow label="Groups" :description="groupsDescription" icon="users">
       <template #trailing>
         <span class="mono-data text-muted text-xs">{{ groups?.length ?? 0 }}</span>

@@ -27,13 +27,21 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
 
 <template>
   <!--  MobileView-->
+  <!--
+    `handle-only` is load-bearing, not a style choice. Without it vaul gates every drag
+    through `shouldDrag`, which walks the ancestors of the touch target and refuses to
+    drag as soon as one of them has `scrollTop !== 0` — then stamps a 100ms scroll lock
+    that swallows the rest of the gesture. The body only has to be a few pixels
+    scrollable for swipe-to-close to feel broken, and on Android the bottom safe-area
+    inset is charged against the content's `max-height`, so it reliably is.
+  -->
   <UDrawer
     v-if="isMobile"
     v-model:open="open"
+    handle-only
     :content="contentAttrs"
     :ui="{
       header: 'items-start justify-between w-full ',
-      actions: 'ml-auto ',
     }"
   >
     <slot name="trigger" />
@@ -41,7 +49,7 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
     <template #header>
       <slot name="header" />
 
-      <div class="ml-auto">
+      <div class="ml-auto flex gap-2 items-start">
         <slot name="actions" />
       </div>
     </template>
@@ -67,7 +75,7 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
       <slot name="header" />
       <div class="ml-auto flex gap-2 items-start">
         <slot name="actions" />
-        <UButton variant="outline" size="sm" color="info" @click="open = false" :icon="AppIcons.close" />
+        <UButton variant="ghost" size="sm" color="info" class="ml-4" @click="open = false" :icon="AppIcons.close" />
       </div>
     </template>
 

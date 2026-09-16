@@ -61,7 +61,7 @@ function handleSelect(value: string) {
   </template>
 
   <!-- Mobile Drawer -->
-  <UDrawer v-else v-model:open="isOpen" title="Select a vehicle" :description="props.description">
+  <UDrawer v-else v-model:open="isOpen" title="Select a vehicle" :description="props.description" handle-only>
     <VehicleSelectTrigger
       :selectedVehicle
       :placeholder
