@@ -56,10 +56,8 @@ const dismissGuard = useExtensionSafeDismiss();
 </script>
 
 <template>
-  <div v-if="isMobile && open" class="surface-1 flex min-h-svh flex-1 flex-col bottom-safe-area gap-4">
-    <header
-      class="surface-0 sticky top-[env(safe-area-inset-top,0px)] z-20 flex items-center gap-2.5 border-b px-5 py-2.5"
-    >
+  <div v-if="isMobile && open" class="surface-1 flex min-h-app flex-1 flex-col bottom-safe-area gap-4">
+    <header class="surface-0 sticky top-(--sticky-top) z-20 flex items-center gap-2.5 border-b px-5 py-2.5">
       <div class="flex min-w-0 items-center gap-2.5">
         <UBadge v-if="eyebrow || $slots.eyebrow" size="lg" :class="eyebrowClass" :label="eyebrow">
           <template #leading>

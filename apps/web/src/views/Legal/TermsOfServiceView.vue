@@ -4,7 +4,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 </script>
 
 <template>
-  <main class="bg-default flex min-h-svh items-start justify-center">
+  <main class="bg-default flex min-h-app items-start justify-center">
     <UContainer class="w-full max-w-3xl">
       <div class="mb-8">
         <UButton

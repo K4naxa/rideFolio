@@ -263,8 +263,7 @@ export default defineConfig({
         },
         drawer: {
           slots: {
-            container: "bottom-safe-area pt-2 overflow-y-hidden",
-            content: "drawer-max-h! surface-2 rounded-2xl border-t border-default ring-0",
+            content: "pb-[env(safe-area-inset-bottom)] surface-2 rounded-2xl! border-t border-default ring-0",
             overlay: "bg-black/50! backdrop-blur-sm fixed",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",

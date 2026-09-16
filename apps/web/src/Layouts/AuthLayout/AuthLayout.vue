@@ -31,19 +31,17 @@ function pinLeavingPane(el: Element) {
   const offset = window.scrollY;
   const pane = el as HTMLElement;
   pane.style.marginTop = `-${offset}px`;
-  pane.style.height = `calc(100svh + ${offset}px)`;
+  pane.style.height = `calc(var(--app-height) + ${offset}px)`;
 }
 </script>
 
 <template>
-  <div class="flex min-h-svh flex-col lg:flex-row lg:max-h-svh" id="authLayout">
+  <div class="flex min-h-app flex-col lg:flex-row lg:max-h-app" id="authLayout">
     <AppSidebar />
     <ResponsiveNotification />
 
     <!-- Each route renders its own header. -->
-    <main
-      class="relative flex w-full min-w-0 flex-col rounded-xl surface-1 lg:overflow-y-auto scrollbar-thin lg:m-4"
-    >
+    <main class="relative flex w-full min-w-0 flex-col rounded-xl surface-1 lg:overflow-y-auto scrollbar-thin lg:m-4">
       <RouterView :route="showRouteModal ? backgroundRoute : undefined" v-slot="{ Component, route: paneRoute }">
         <Transition :name="isMobile ? transition : 'nav-none'" @before-leave="pinLeavingPane">
           <div class="nav-pane" :key="paneRoute.meta.isForm ? 'form' : 'page'">

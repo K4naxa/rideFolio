@@ -39,7 +39,7 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
   </header>
 
   <UContainer class="pb-6" :style="{ '--filter-bar-h': `${barHeight}px` }">
-    <div ref="bar" class="sticky surface-1 top-0 z-20 -mx-4 px-2 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+    <div ref="bar" class="sticky surface-1 top-(--sticky-top) z-20 -mx-4 px-2 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
       <div class="flex gap-2 lg:items-center lg:gap-4">
         <UInput
           v-model="searchInput"
@@ -119,7 +119,7 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
                TimelineRow's — the two have to move together. Decorative:
                every row already spells its own values out for screen readers. -->
           <div
-            class="bg-muted sticky top-(--filter-bar-h) z-10 hidden items-baseline border-default border-b gap-4 px-(--row-px) py-3 lg:flex"
+            class="bg-muted sticky top-[calc(var(--sticky-top)+var(--filter-bar-h))] z-10 hidden items-baseline border-default border-b gap-4 px-(--row-px) py-3 lg:flex"
             aria-hidden="true"
           >
             <span class="mono-label w-18 shrink-0">Date</span>

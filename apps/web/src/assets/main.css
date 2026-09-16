@@ -64,8 +64,33 @@ html {
 
   --ui-container: var(--container-wide);
 
+  /* The spacer in index.html holds the document clear of the OS status bar, so every page
+     already starts below it. A page that then claims the *whole* `100svh` is that inset
+     taller than the room left for it, which overflows the viewport and gives the document
+     a scrollbar behind the page's own scroll container. `--app-height` is the height
+     actually available; fill the window with the `*-h-app` utilities, never `*-h-svh`. */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --app-height: calc(100svh - var(--safe-area-top));
+
+  /* Where a sticky header pins. A sticky offset is measured from the top of its scrollport,
+     and AuthLayout only turns `main` into one at lg (`lg:overflow-y-auto`). Below lg the
+     document scrolls, so `top: 0` lands on the visual viewport — behind the spacer — and the
+     header has to clear the inset itself. At lg the scrollport already starts below the
+     spacer, so the same offset would be counted twice and push the header down by an inset.
+     Sticky headers take this, never a bare 0 and never `--safe-area-top`. */
+  --sticky-top: var(--safe-area-top);
+
   * {
     border-color: var(--ui-border);
+  }
+}
+
+/* Keep in step with the `lg:` that flips `main` to a scroll container — a media query can't
+   read `--breakpoint-lg`, so the value is spelled out. */
+@media (width >= 64rem) {
+  :root {
+    --sticky-top: 0px;
   }
 }
 
@@ -253,6 +278,14 @@ body {
     the edges it is supposed to be pinned to.
   */
   overscroll-behavior: none;
+  background-color: var(--ui-bg);
+}
+
+@media (max-width: 767px) {
+  html,
+  body {
+    background-color: var(--surface-1);
+  }
 }
 
 /* !IMPORTANT: fixes pixelation from downscaled images with object-cover */
@@ -568,6 +601,22 @@ img {
   max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
 }
 
+/* The `svh` counterparts for anything that fills the window — see `--app-height` above.
+   tailwind-merge doesn't know these names, so where a class has to override an `h-*` that
+   a Nuxt UI theme already set, write `h-[var(--app-height)]` instead and let it merge. */
+
+@utility h-app {
+  height: var(--app-height);
+}
+
+@utility min-h-app {
+  min-height: var(--app-height);
+}
+
+@utility max-h-app {
+  max-height: var(--app-height);
+}
+
 /* Spacing scales */
 
 @layer utilities {
@@ -868,8 +917,10 @@ img {
 .nav-pop-leave-active {
   position: fixed;
   inset-inline: 0;
-  top: 0;
-  height: 100svh;
+  /* Fixed anchors to the viewport, so the index.html spacer can't offset this one — it
+     has to clear the status bar itself, the same way the sidebar container does. */
+  top: var(--safe-area-top);
+  height: var(--app-height);
   overflow: hidden;
 }
 

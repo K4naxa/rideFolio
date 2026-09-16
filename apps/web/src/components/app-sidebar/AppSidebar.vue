@@ -90,7 +90,14 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
     `* { border-color: var(--ui-border) }` in main.css outranks any utility layer and paints it
     back. Zeroing the width is the only thing that rule can't undo.
   -->
-  <USidebar v-if="!isMobile" variant="inset" :ui="{ container: 'border-0 ', header: 'border-0 min-h-0' }">
+  <USidebar
+    v-if="!isMobile"
+    variant="inset"
+    :ui="{
+      container: 'border-0 pt-[calc(var(--safe-area-top)+(--spacing(4)))]',
+      header: 'border-0 min-h-0',
+    }"
+  >
     <template #header>
       <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-2.5">
