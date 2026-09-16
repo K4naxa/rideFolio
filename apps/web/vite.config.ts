@@ -6,7 +6,6 @@ import tailwindcss from "@tailwindcss/vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { VitePWA } from "vite-plugin-pwa";
 import ui from "@nuxt/ui/vite";
-import { subtle } from "node:crypto";
 
 // Vitest sets this when it loads the (inherited) Vite config. Dev-only plugins
 // below are disabled under test — Vite ignores falsy plugin entries.
@@ -20,7 +19,7 @@ const solidSoftInput = {
   variants: {
     variant: {
       soft: "bg-elevated disabled:bg-muted",
-      subtle: "bg-elevated  disabled:bg-muted disabled:opacity/50",
+      subtle: "bg-muted! disabled:opacity/50",
     },
   },
 };
@@ -249,7 +248,7 @@ export default defineConfig({
         modal: {
           slots: {
             overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
-            content: "rounded-2xl surface-2 border border-default ring-0",
+            content: "rounded-2xl! surface-2 border border-default ring-0",
             description: "text-muted text-sm",
           },
         },
@@ -263,7 +262,7 @@ export default defineConfig({
         },
         drawer: {
           slots: {
-            content: "pb-[env(safe-area-inset-bottom)] surface-2 rounded-2xl! border-t border-default ring-0",
+            content: "pb-[env(safe-area-inset-bottom)] surface-2 rounded-t-2xl! border-t border-default ring-0",
             overlay: "bg-black/50! backdrop-blur-sm fixed",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",

@@ -57,7 +57,7 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
     <template #body>
       <slot name="body" />
     </template>
-    <template #footer>
+    <template #footer v-if="$slots.footer">
       <slot name="footer" />
     </template>
   </UDrawer>
@@ -83,7 +83,7 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
       <slot name="body" />
     </template>
 
-    <template #footer>
+    <template #footer v-if="$slots.footer">
       <slot name="footer" />
     </template>
   </UModal>

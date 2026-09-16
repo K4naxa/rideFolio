@@ -90,10 +90,6 @@ const { name: vehicleName } = useVehicleDisplay(() => refill.value?.vehicleId);
         </div>
       </div>
     </template>
-
-    <template #footer>
-      <p class="mono-label" v-if="refill?.creator?.name">logged by {{ refill.creator.name }}</p>
-    </template>
   </ResponsiveDetails>
 
   <!-- The feature's own delete dialog, not a bare AlertDialog: it names the

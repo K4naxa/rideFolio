@@ -312,6 +312,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
               ]"
               v-model="formState.skippedRefill"
               aria-label="Missed previous refill"
+              class="bg-muted/50"
               grow
             />
           </UFormField>
@@ -325,6 +326,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
             ]"
             v-model="formState.fullRefill"
             aria-label="Fill type"
+            class="bg-muted/50"
             grow
           />
         </UFormField>
