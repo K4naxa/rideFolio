@@ -1,7 +1,6 @@
 import { authClient } from "@/lib/authClient";
 import { createRouter, createWebHistory } from "vue-router";
 import { installNavigationTransition } from "@/lib/composables/useResponsiveFormNavigation.ts";
-import NoteFormView from "@/views/Notes/NoteFormView.vue";
 import TodoFormView from "@/views/Todos/TodoFormView.vue";
 import QuickLinkFormView from "@/views/QuickLinks/QuickLinkFormView.vue";
 import FeedbackFormView from "@/views/Feedback/FeedbackFormView.vue";
@@ -9,6 +8,7 @@ import VehicleFormView from "@/views/Vehicles/VehicleFormView.vue";
 import GroupFormView from "@/views/Group/GroupFormView.vue";
 import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormView.vue";
 import RefillFormView from "@/features/refill/views/RefillFormView.vue";
+import NoteFormView from "@/features/notes/views/NoteFormView.vue";
 
 /**
  * META KEYS:

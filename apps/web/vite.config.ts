@@ -201,20 +201,18 @@ export default defineConfig({
             variant: "subtle",
           },
         },
+        editor: {
+          slots: {
+            // UEditor declares no font size, so it inherits the wrapping UFormField's
+            // (md -> text-sm = 14px) and iOS zooms the viewport on focus. 16px is the
+            // threshold; the theme's heading/code sizes are arbitrary variants and still win.
+            base: "text-base!",
+          },
+        },
         select: {
           variants: { variant: { soft: "bg-muted disabled:bg-muted", subtle: "hover:bg-accented" } },
           slots: {
             item: "hover:bg-muted data-highlighted:not-data-disabled:before:bg-muted",
-          },
-          defaultVariants: {
-            size: "xl",
-          },
-        },
-        selectMenu: {
-          variants: { variant: { soft: "bg-muted disabled:bg-muted", subtle: "hover:bg-accented" } },
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default surface-3 ring-0",
           },
           defaultVariants: {
             size: "xl",

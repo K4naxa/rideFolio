@@ -1,16 +1,9 @@
-export type Note = {
+export type NoteView = {
   id: string;
-  title: string | null;
+  title: string;
   content: string | null;
   pinned: boolean;
   createdAt: Date;
   updatedAt: Date;
-  vehicle: {
-    id: string;
-    make: string | null;
-    name: string;
-    model: string | null;
-    year: number | null;
-    type: string | null;
-  };
+  vehicleId: string;
 };

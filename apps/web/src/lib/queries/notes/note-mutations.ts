@@ -1,49 +1,49 @@
 import { api } from "@/lib/api";
-import { useNoteCacheSync } from "@/lib/queries/notes/useNoteCacheSync";
 import type { Note, NoteInput } from "@repo/validation";
-import { useMutation } from "@tanstack/vue-query";
+import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { queryKeys } from "../queryKeys";
 
 export function useNoteCreate() {
-  const { syncNewNoteToCache } = useNoteCacheSync();
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: ["create-note"],
+    mutationKey: ["note-create"],
     mutationFn: async (data: NoteInput) => {
       const response = await api.post<Note>("/notes", data);
       return response.data;
     },
-    onSuccess: (data) => {
-      syncNewNoteToCache(data);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.notes.all });
     },
   });
 }
 
 export function useNoteUpdate() {
-  const { syncNoteToCache } = useNoteCacheSync();
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: ["update-note"],
+    mutationKey: ["note-update"],
     mutationFn: async ({ noteId, data }: { noteId: Note["id"]; data: NoteInput }) => {
       const response = await api.patch<Note>(`/notes/${noteId}`, data);
       return response.data;
     },
-    onSuccess: (data) => {
-      syncNoteToCache(data);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.notes.all });
     },
   });
 }
 
 export function useNoteDelete() {
-  const { syncDeletedNoteFromCache } = useNoteCacheSync();
+  const queryClient = useQueryClient();
   const toast = useToast();
   return useMutation({
-    mutationKey: ["delete-note"],
+    mutationKey: ["note-delete"],
     mutationFn: async ({ noteId }: { noteId: Note["id"]; vehicleId?: Note["vehicle"]["id"] }) => {
       const response = await api.delete<{ success: boolean }>(`/notes/${noteId}`);
       return { ...response.data, noteId }; // Return noteId for onSuccess
     },
     onSuccess: (data) => {
-      syncDeletedNoteFromCache(data.noteId);
+      queryClient.invalidateQueries({ queryKey: queryKeys.notes.all });
       toast.add({
         title: "Note deleted successfully",
         color: "success",
@@ -62,10 +62,10 @@ export function useNoteDelete() {
 }
 
 export function useNotePinToggle() {
-  const { syncNoteToCache } = useNoteCacheSync();
+  const queryClient = useQueryClient();
   const toast = useToast();
   return useMutation({
-    mutationKey: ["toggle-pin-note"],
+    mutationKey: ["note-pin-toggle"],
     mutationFn: async ({ noteId, pinned }: { noteId: Note["id"]; pinned: Note["pinned"] }) => {
       const response = await api.patch<Note>(`/notes/${noteId}/pin`, {
         pinned,
@@ -73,7 +73,7 @@ export function useNotePinToggle() {
       return response.data;
     },
     onSuccess: (data) => {
-      syncNoteToCache(data);
+      queryClient.invalidateQueries({ queryKey: queryKeys.notes.all });
     },
     onError: (error) => {
       toast.add({

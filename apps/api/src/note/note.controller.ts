@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
-import { Note, noteSchema, type NoteInput } from "@repo/validation";
+import { noteSchema, NoteView, type NoteInput } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
 import { NoteService } from "src/note/note.service";
@@ -14,21 +14,13 @@ export class NoteController {
   async createNote(
     @Session() session: UserSession,
     @Body(new ZodValidationPipe(noteSchema)) noteDto: NoteInput,
-  ): Promise<Note> {
+  ): Promise<NoteView> {
     return await this.noteService.createNote(session, noteDto);
   }
 
   @Get()
-  async getAccessibleNotes(@Session() session: UserSession): Promise<Note[]> {
-    return this.noteService.getAccessibleNotes(session.user.id);
-  }
-
-  @Get("by-id/:noteId")
-  async getNoteById(
-    @Session() session: UserSession,
-    @Param("noteId", new ZodValidationPipe(z.cuid2())) noteId: string,
-  ): Promise<Note> {
-    return this.noteService.getNoteById(session.user.id, noteId);
+  async getNotes(@Session() session: UserSession): Promise<NoteView[]> {
+    return this.noteService.getNotes(session.user.id);
   }
 
   @Patch(":noteId/pin")
@@ -36,7 +28,7 @@ export class NoteController {
     @Session() session: UserSession,
     @Param("noteId", new ZodValidationPipe(z.cuid2())) noteId: string,
     @Body("pinned", new ZodValidationPipe(z.boolean())) pinned: boolean,
-  ): Promise<Note> {
+  ): Promise<NoteView> {
     return await this.noteService.notePinnedToggle(session, noteId, pinned);
   }
 
@@ -45,7 +37,7 @@ export class NoteController {
     @Session() session: UserSession,
     @Param("noteId", new ZodValidationPipe(z.cuid2())) noteId: string,
     @Body(new ZodValidationPipe(noteSchema)) noteDto: NoteInput,
-  ): Promise<Note> {
+  ): Promise<NoteView> {
     return await this.noteService.updateNote(session, noteId, noteDto);
   }
 
@@ -53,13 +45,5 @@ export class NoteController {
   async deleteNote(@Session() session: UserSession, @Param("noteId", new ZodValidationPipe(z.cuid2())) noteId: string) {
     await this.noteService.deleteNote(session, noteId);
     return { status: "success" };
-  }
-
-  @Get("vehicle/:vehicleId")
-  async getNotesForVehicle(
-    @Session() session: UserSession,
-    @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
-  ) {
-    return this.noteService.getNotesForVehicle(session, vehicleId);
   }
 }

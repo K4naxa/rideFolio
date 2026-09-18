@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import NotesList from "@/components/notes/NotesList.vue";
-import { useVehicleNotes } from "@/lib/queries/notes/note-queries.ts";
+import { useNotesByVehicleId } from "@/lib/queries/notes/note-queries.ts";
 import EmptyHeader from "../../../components/ui/empty/EmptyHeader.vue";
 import Button from "../../../components/ui/button/Button.vue";
 import EmptyTitle from "../../../components/ui/empty/EmptyTitle.vue";
@@ -15,7 +15,7 @@ import { EmptyContent, EmptyMedia } from "@/components/ui/empty";
 import { useFilters } from "@/lib/composables/useFilters.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
-const { data: notes, isLoading } = useVehicleNotes(currentVehicleId);
+const { data: notes, isLoading } = useNotesByVehicleId(currentVehicleId);
 
 const router = useRouter();
 
