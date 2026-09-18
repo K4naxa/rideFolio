@@ -5,8 +5,6 @@ import Icon from "@/components/icons/Icon.vue";
 import { useTimelineFilters } from "../composables/useTimelineFilters.ts";
 import { useTimelineDateRange } from "../composables/useTimelineDateRange.ts";
 import TimelineDateFilter from "./TimelineDateFilter.vue";
-import TimelineFilterDrawer from "./TimelineFilterDrawer.vue";
-import TimelineTypeFilter from "./TimelineTypeFilter.vue";
 import TimelineVehicleFilter from "./TimelineVehicleFilter.vue";
 
 const emit = defineEmits<{ heightChange: [number] }>();

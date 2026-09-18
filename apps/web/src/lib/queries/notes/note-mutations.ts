@@ -42,7 +42,7 @@ export function useNoteDelete() {
       const response = await api.delete<{ success: boolean }>(`/notes/${noteId}`);
       return { ...response.data, noteId };
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notes.all });
       toast.add({
         title: "Note deleted successfully",
@@ -72,7 +72,7 @@ export function useNotePinToggle() {
       });
       return response.data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notes.all });
     },
     onError: (error) => {

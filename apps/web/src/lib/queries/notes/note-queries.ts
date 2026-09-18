@@ -3,7 +3,6 @@ import { computed, type MaybeRef, unref } from "vue";
 import type { NoteView } from "@repo/validation";
 import { fetchApi } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { handleEmpty } from "@/lib/queries/util";
 
 const notesQuery = queryOptions({
   queryKey: queryKeys.notes.all,

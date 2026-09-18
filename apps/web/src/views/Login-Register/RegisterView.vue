@@ -2,7 +2,7 @@
 import { authClient } from "@/lib/authClient";
 import { userRegisterSchema } from "@repo/validation";
 import { reactive, ref, useTemplateRef } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import { useToast } from "@nuxt/ui/composables";
 import { z } from "zod";
 import type { FormSubmitEvent } from "@nuxt/ui";
