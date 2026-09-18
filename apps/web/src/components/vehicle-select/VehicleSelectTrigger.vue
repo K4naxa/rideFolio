@@ -9,14 +9,7 @@ const props = defineProps<{
 </script>
 
 <template>
-  <button
-    type="button"
-    :class="
-      selectedVehicle
-        ? cn('bg-default flex h-fit w-full items-center justify-between rounded border p-0!')
-        : cn('inputField justify-between')
-    "
-  >
+  <UButton type="button" variant="subtle">
     <template v-if="props.selectedVehicle">
       <VehicleItem :vehicle="props.selectedVehicle" variant="small" />
     </template>
@@ -24,5 +17,5 @@ const props = defineProps<{
       <span class="text-muted py-2">{{ props.placeholder }}</span>
     </template>
     <Icon name="chevronDown" :class="['text-muted', props.selectedVehicle && 'mr-2']" />
-  </button>
+  </UButton>
 </template>

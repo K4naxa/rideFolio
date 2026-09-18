@@ -7,9 +7,11 @@ const props = withDefaults(
   defineProps<{
     vehicle: Vehicle | null | undefined;
     variant?: "default" | "small";
+    showOdometer?: boolean;
   }>(),
   {
     variant: "default",
+    showOdometer: false,
   },
 );
 
@@ -41,13 +43,11 @@ defineEmits<{
       </div>
     </div>
 
-    <div class="ml-auto flex gap-3 items-center">
+    <div class="ml-auto flex gap-3 items-center" v-if="props.showOdometer">
       <span class="mono-data text-xs text-toned">
         {{ vehicle?.odometerData.value }}
         {{ vehicle?.odometerData.unit }}
       </span>
-
-      <Icon name="chevronRight" size="sm" class="text-muted" />
     </div>
   </div>
 </template>
