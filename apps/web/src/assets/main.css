@@ -260,7 +260,7 @@ html {
   --color-service-foreground: hsl(0 0% 100%);
 
   /* Log — Notes */
-  --color-notes: hsl(215 18% 44%);
+  --color-notes: hsl(215, 74%, 51%);
   --color-notes-foreground: hsl(210 30% 98%);
 
   /* Log — Todo */

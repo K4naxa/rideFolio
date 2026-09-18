@@ -19,7 +19,7 @@ interface Props {
   title: string;
   // Catergory label for the form, e.g. "Vehicle" or "Maintenance".
   eyebrow?: string;
-  eyebrowClass?: string;
+  eyebrowClass?: HTMLAttributes["class"];
   description?: string;
   /** Optional icon shown next to the title */
   icon?: IconProps["name"];
@@ -56,7 +56,7 @@ const dismissGuard = useExtensionSafeDismiss();
 </script>
 
 <template>
-  <div v-if="isMobile && open" class="surface-1 flex min-h-svh flex-1 flex-col bottom-safe-area gap-4">
+  <main v-if="isMobile && open" class="surface-1 flex min-h-svh flex-1 flex-col bottom-safe-area gap-4">
     <header class="surface-0 sticky top-(--sticky-top) z-20 flex items-center gap-2.5 border-b px-5 py-2.5">
       <div class="flex min-w-0 items-center gap-2.5">
         <UBadge v-if="eyebrow || $slots.eyebrow" size="lg" :class="eyebrowClass" :label="eyebrow">
@@ -74,7 +74,7 @@ const dismissGuard = useExtensionSafeDismiss();
         <slot name="actions" />
         <slot name="headerActions" />
 
-        <UButton variant="subtle" color="neutral" size="md" aria-label="Back" @click="emit('close')"> Cancel </UButton>
+        <UButton variant="ghost" icon="i-lucide-x" color="neutral" aria-label="Back" @click="emit('close')" />
       </div>
       <div
         aria-hidden="true"
@@ -92,7 +92,7 @@ const dismissGuard = useExtensionSafeDismiss();
     >
       <slot name="footer" />
     </div>
-  </div>
+  </main>
 
   <UModal
     v-else
@@ -106,7 +106,7 @@ const dismissGuard = useExtensionSafeDismiss();
       header: cn('flex items-start gap-4 border-b-0 px-6 pt-5 pb-4', props.ui?.header),
       wrapper: cn('flex min-w-0 flex-1 flex-col gap-1.5', props.ui?.wrapper),
       title: cn('flex min-w-0  items-center gap-2 ', props.ui?.title),
-      body: bleed ? 'p-0' : cn('px-6 py-0!', props.ui?.body),
+      body: bleed ? 'p-0' : cn('px-6 py-0!', !$slots.footer || (hideFooter && 'pb-6'), props.ui?.body),
       footer: cn('flex items-center gap-4  border-default px-6 py-4', props.ui?.footer),
     }"
     :content="dismissGuard"
@@ -125,7 +125,7 @@ const dismissGuard = useExtensionSafeDismiss();
     </template>
 
     <template #actions>
-      <div class="ml-auto flex shrink-0 items-start gap-1">
+      <div class="ml-auto flex shrink-0 items-center gap-1">
         <slot name="actions" />
         <slot name="headerActions" />
         <UButton color="neutral" variant="ghost" :icon="AppIcons.close" aria-label="Close" @click="emit('close')" />
