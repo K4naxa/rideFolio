@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { Note } from "@repo/validation";
+import type { NoteView } from "@repo/validation";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import NoteItem from "@/components/notes/NoteItem.vue";
 
-const props = defineProps<{ notes: Note[] }>();
+const props = defineProps<{ notes: NoteView[] }>();
 
 const router = useRouter();
 
@@ -19,7 +19,7 @@ const filteredNotes = computed(() => {
   );
 });
 
-const selectNote = (note: Note) => {
+const selectNote = (note: NoteView) => {
   void router.push({ name: "NoteEdit", params: { id: note.id } });
 };
 </script>

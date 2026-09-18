@@ -10,7 +10,6 @@ import { useEntitlements } from "@/lib/composables/useEntitlements";
 import NavUser from "@/components/app-sidebar/components/NavUser.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useAuth } from "@/lib/authClient.ts";
-import SidebarCreateLogPopover from "@/components/app-sidebar/components/SidebarCreateLogPopover.vue";
 import NotificationTrigger from "@/components/notifications/NotificationTrigger.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useToast } from "@nuxt/ui/composables";
@@ -108,7 +107,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
       </div>
     </template>
     <template #default>
-      <SidebarCreateLogPopover />
+      <SidebarCreateActivityPopover />
 
       <!-- ── NAVIGATE ─────────────────────────────────────────────────── -->
       <nav aria-label="Primary" class="flex flex-col gap-0.5">

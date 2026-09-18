@@ -32,7 +32,7 @@ const { mutateAsync: togglePin } = useNotePinToggle();
 const isDeleteModalOpen = ref(false);
 
 // Keep track of the last server state to determine if there are unsaved changes
-const lastServerState = ref<NoteView>(editableNote.value);
+const lastServerState = ref<NoteView | undefined>(editableNote.value);
 
 const formError = ref<string | null>(null);
 const { formState, isNew } = useRecordForm<NoteView, Partial<NoteInput>>({

@@ -39,23 +39,18 @@ const filteredNotes = computed(() => {
   if (!notes.value) return [];
 
   return notes.value.filter((note) => {
-    if (vehicleIdFilter.value && note.vehicle.id !== vehicleIdFilter.value) return false;
+    if (vehicleIdFilter.value && note.vehicleId !== vehicleIdFilter.value) return false;
 
     if (searchQuery.value) {
       const qr = searchQuery.value.toLowerCase();
-      if (!note.title?.toLowerCase().includes(qr) && !note.content?.toLowerCase().includes(qr))
-        return false;
+      if (!note.title?.toLowerCase().includes(qr) && !note.content?.toLowerCase().includes(qr)) return false;
     }
 
     // Type filters
     if (activeTypes.value.length > 0) {
       const types = activeTypes.value;
       if (types.includes("pinned") && !note.pinned) return false;
-      if (
-        types.includes("own") &&
-        !ownedVehicles.value.some((v) => v.id === note.vehicle.id)
-      )
-        return false;
+      if (types.includes("own") && !ownedVehicles.value.some((v) => v.id === note.vehicleId)) return false;
     }
 
     return true;
@@ -167,9 +162,7 @@ const filteredNotes = computed(() => {
         class="mt-6"
         title="No notes found"
         :description="
-          hasActiveFilters
-            ? 'Try adjusting your filters or search query.'
-            : 'Get started by creating a new note'
+          hasActiveFilters ? 'Try adjusting your filters or search query.' : 'Get started by creating a new note'
         "
         :actions="[
           hasActiveFilters

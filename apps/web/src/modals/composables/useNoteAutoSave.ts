@@ -1,6 +1,6 @@
 // modals/composables/useNoteAutoSave.ts
 import { shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
-import { noteSchema, type Note, type NoteInput } from "@repo/validation";
+import { noteSchema, type NoteView, type NoteInput } from "@repo/validation";
 import { useNoteCreate, useNoteUpdate } from "@/lib/queries/notes/note-mutations";
 import { useAutoSave } from "@/lib/composables/useAutoSave";
 
@@ -18,9 +18,9 @@ const toSnapshot = (s: {
 
 interface UseNoteAutoSaveOptions {
   noteId: MaybeRefOrGetter<string | undefined>;
-  note: MaybeRefOrGetter<Note | undefined>;
+  note: MaybeRefOrGetter<NoteView | undefined>;
   formState: Partial<NoteInput>;
-  onCreated: (note: Note) => void;
+  onCreated: (note: NoteView) => void;
 }
 
 export function useNoteAutoSave({ noteId, note, formState, onCreated }: UseNoteAutoSaveOptions) {
@@ -36,7 +36,7 @@ export function useNoteAutoSave({ noteId, note, formState, onCreated }: UseNoteA
     () => toValue(note),
     (n) => {
       if (baseline.value) return;
-      if (n) baseline.value = toSnapshot({ ...n, vehicleId: n.vehicle.id });
+      if (n) baseline.value = toSnapshot({ ...n, vehicleId: n.vehicleId });
       else if (!toValue(noteId)) baseline.value = toSnapshot({});
     },
     { immediate: true },

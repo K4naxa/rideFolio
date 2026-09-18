@@ -3,9 +3,9 @@ import NoteItem from "@/components/notes/NoteItem.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { useVehicleNotes } from "@/lib/queries/notes/note-queries";
+import { useNotesByVehicleId } from "@/lib/queries/notes/note-queries";
 import { useRouter } from "vue-router";
-import type { Note } from "@repo/validation";
+import type { NoteView } from "@repo/validation";
 
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
@@ -18,8 +18,8 @@ const {
   isError: isNotesError,
   isFetching,
   refetch,
-} = useVehicleNotes(currentVehicleId);
-function handleNoteClick(note: Note) {
+} = useNotesByVehicleId(currentVehicleId);
+function handleNoteClick(note: NoteView) {
   void router.push({ name: "NoteEdit", params: { id: note.id } });
 }
 
@@ -62,12 +62,7 @@ const isMobile = useIsMobile();
       />
 
       <ul class="gaps-md grid w-full md:grid-cols-2 lg:grid-cols-3">
-        <NoteItem
-          v-for="note in notes?.slice(0, 3)"
-          :key="note.id"
-          :note="note"
-          @note-click="handleNoteClick"
-        />
+        <NoteItem v-for="note in notes?.slice(0, 3)" :key="note.id" :note="note" @note-click="handleNoteClick" />
       </ul>
     </div>
   </section>

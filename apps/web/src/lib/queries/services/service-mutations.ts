@@ -7,6 +7,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
 export function useServiceRecordCreate() {
   const queryClient = useQueryClient();
+  const toast = useToast();
 
   return useMutation({
     mutationFn: async (data: ServiceBodyCreate) => {
@@ -18,12 +19,19 @@ export function useServiceRecordCreate() {
     },
     onError: (error) => {
       console.error("SERVICE CREATION API ERROR: ", error);
+      toast.add({
+        title: "Error creating service record",
+        description: "Something went wrong. Please try again later.",
+        color: "error",
+        icon: AppIcons.error,
+      });
     },
   });
 }
 
 export function useServiceRecordUpdate() {
   const queryClient = useQueryClient();
+  const toast = useToast();
 
   return useMutation({
     mutationFn: async (variables: { id: string; data: ServiceBodyCreate }) => {
@@ -36,6 +44,9 @@ export function useServiceRecordUpdate() {
     },
     onError: (error) => {
       console.error("SERVICE UPDATE API ERROR: ", error);
+      toast.add({
+        title: "Error updating service record",
+      });
     },
   });
 }

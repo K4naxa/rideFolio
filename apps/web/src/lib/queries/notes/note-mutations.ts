@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { Note, NoteInput } from "@repo/validation";
+import type { NoteView, NoteInput } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -10,7 +10,7 @@ export function useNoteCreate() {
   return useMutation({
     mutationKey: ["note-create"],
     mutationFn: async (data: NoteInput) => {
-      const response = await api.post<Note>("/notes", data);
+      const response = await api.post<NoteView>("/notes", data);
       return response.data;
     },
     onSuccess: () => {
@@ -23,8 +23,8 @@ export function useNoteUpdate() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["note-update"],
-    mutationFn: async ({ noteId, data }: { noteId: Note["id"]; data: NoteInput }) => {
-      const response = await api.patch<Note>(`/notes/${noteId}`, data);
+    mutationFn: async ({ noteId, data }: { noteId: NoteView["id"]; data: NoteInput }) => {
+      const response = await api.patch<NoteView>(`/notes/${noteId}`, data);
       return response.data;
     },
     onSuccess: () => {
@@ -38,9 +38,9 @@ export function useNoteDelete() {
   const toast = useToast();
   return useMutation({
     mutationKey: ["note-delete"],
-    mutationFn: async ({ noteId }: { noteId: Note["id"]; vehicleId?: Note["vehicle"]["id"] }) => {
+    mutationFn: async ({ noteId }: { noteId: NoteView["id"]; vehicleId?: NoteView["vehicleId"] }) => {
       const response = await api.delete<{ success: boolean }>(`/notes/${noteId}`);
-      return { ...response.data, noteId }; // Return noteId for onSuccess
+      return { ...response.data, noteId };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notes.all });
@@ -66,8 +66,8 @@ export function useNotePinToggle() {
   const toast = useToast();
   return useMutation({
     mutationKey: ["note-pin-toggle"],
-    mutationFn: async ({ noteId, pinned }: { noteId: Note["id"]; pinned: Note["pinned"] }) => {
-      const response = await api.patch<Note>(`/notes/${noteId}/pin`, {
+    mutationFn: async ({ noteId, pinned }: { noteId: NoteView["id"]; pinned: NoteView["pinned"] }) => {
+      const response = await api.patch<NoteView>(`/notes/${noteId}/pin`, {
         pinned,
       });
       return response.data;

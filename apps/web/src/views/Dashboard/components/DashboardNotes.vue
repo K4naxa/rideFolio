@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import NoteItem from "@/components/notes/NoteItem.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { useNotes } from "@/lib/queries/notes/note-queries";
 import { useRouter } from "vue-router";
-import type { Note } from "@repo/validation";
+import type { NoteView } from "@repo/validation";
 import { AppIcons } from "@/assets/AppIcons";
 import { formatDateMonth } from "@/lib/utils/date";
+import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
 
 const router = useRouter();
 const { data: notes, isLoading, isError, isFetching, refetch } = useNotes();
 
-function handleNoteClick(note: Note) {
+function handleNoteClick(note: NoteView) {
   void router.push({ name: "NoteEdit", params: { id: note.id } });
 }
+
+const { getVehicleName } = useVehicleLookup();
 </script>
 
 <template>
@@ -41,7 +43,7 @@ function handleNoteClick(note: Note) {
         @click="handleNoteClick(note)"
       >
         <span class="">{{ note.title }}</span>
-        <span class="ml-auto">{{ note.vehicle.name }}</span>
+        <span class="ml-auto">{{ getVehicleName(note.vehicleId) }}</span>
         <span class="ml-4 text-muted text-sm">{{ formatDateMonth(note.updatedAt) }}</span>
       </button>
     </ul>
