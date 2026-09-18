@@ -219,6 +219,10 @@ export default defineConfig({
           },
         },
 
+        selectMenu: {
+          variants: { variant: { subtle: { content: "bg-muted!" } } },
+        },
+
         // Design checkboxes are 14–18px with a 4–5px radius — never circular.
         checkbox: {
           slots: {
