@@ -206,11 +206,12 @@ const suggestionMenuItems: EditorToolbarItem[][] = [
   ],
 
   [
-    {
-      kind: "imageUpload",
-      icon: "i-lucide-image",
-      tooltip: { text: "Image" },
-    },
+    // {
+    //   kind: "imageUpload",
+    //   icon: "i-lucide-image",
+    //   disabled: true,
+    //   tooltip: { text: "Image" },
+    // },
     {
       kind: "blockquote",
       icon: "i-lucide-text-quote",
@@ -269,8 +270,8 @@ const statusChip = computed(() => {
     content-class="max-w-4xl pb-4 lg:max-h-50vh!"
     hide-footer
   >
-    <template #headerActions>
-      <div role="status" aria-live="polite" class="inline-flex relative items-center">
+    <template #actions>
+      <div role="status" aria-live="polite" class="inline-flex relative items-center border-r pr-2" v-if="statusChip">
         <Transition name="status" mode="out-in">
           <UButton
             v-if="statusChip?.key === 'error'"
@@ -283,7 +284,7 @@ const statusChip = computed(() => {
           />
 
           <UBadge
-            v-else-if="statusChip"
+            v-else
             :key="statusChip.key"
             size="md"
             variant="soft"
@@ -295,8 +296,8 @@ const statusChip = computed(() => {
         </Transition>
       </div>
 
-      <div class="flex gap-1.5" v-if="!isNew">
-        <ResponsiveTooltip text="Delete note">
+      <div class="flex gap-0.5 border-r pr-2" v-if="!isNew">
+        <UTooltip text="Delete note">
           <UButton
             variant="ghost"
             square
@@ -308,7 +309,7 @@ const statusChip = computed(() => {
           >
             <Icon name="trash" class="size-4 t" />
           </UButton>
-        </ResponsiveTooltip>
+        </UTooltip>
         <UTooltip :text="formState.pinned ? 'Unpin note' : 'Pin note'">
           <UButton
             variant="ghost"

@@ -72,7 +72,6 @@ const dismissGuard = useExtensionSafeDismiss();
 
       <div class="ml-auto flex shrink-0 items-center gap-1">
         <slot name="actions" />
-        <slot name="headerActions" />
 
         <UButton variant="ghost" icon="i-lucide-x" color="neutral" aria-label="Back" @click="emit('close')" />
       </div>
@@ -127,8 +126,9 @@ const dismissGuard = useExtensionSafeDismiss();
     <template #actions>
       <div class="ml-auto flex shrink-0 items-center gap-1">
         <slot name="actions" />
-        <slot name="headerActions" />
-        <UButton color="neutral" variant="ghost" :icon="AppIcons.close" aria-label="Close" @click="emit('close')" />
+        <UTooltip text="Close the window">
+          <UButton color="neutral" variant="ghost" :icon="AppIcons.close" aria-label="Close" @click="emit('close')" />
+        </UTooltip>
       </div>
     </template>
 
