@@ -7,9 +7,8 @@ export interface ActionOption {
   description: string;
   icon: IconProps["name"];
   onClick: () => void;
-  iconBg: string;
-  iconColor: string;
-  cypressDataAttr: string;
+  iconClass: string;
+  testid: string;
 }
 
 export function useActionOptions() {
@@ -18,39 +17,35 @@ export function useActionOptions() {
   const actionOptions = computed<ActionOption[]>(() => [
     {
       label: "Fuel refill",
-      description: "Log a fuel refill",
+      description: "Track fuel consumption and mileage",
       icon: "droplets",
       onClick: () => void router.push({ name: "RefillNew" }),
-      iconBg: "bg-refill/10",
-      iconColor: "text-refill",
-      cypressDataAttr: "create-refill-button",
+      iconClass: "bg-refill/10 text-refill",
+      testid: "create-refill-button",
     },
     {
       label: "Service",
-      description: "Log a service",
+      description: "Track service history",
       icon: "service",
       onClick: () => void router.push({ name: "ServiceNew" }),
-      iconBg: "bg-service/10",
-      iconColor: "text-service",
-      cypressDataAttr: "create-service-button",
+      iconClass: "bg-service/10 text-service",
+      testid: "create-service-button",
     },
     {
       label: "Note",
-      description: "Add a note",
+      description: "Create vehicle spesific note",
       icon: "notes",
       onClick: () => void router.push({ name: "NoteNew" }),
-      iconBg: "bg-notes/10",
-      iconColor: "text-notes",
-      cypressDataAttr: "create-note-button",
+      iconClass: "bg-notes/10 text-notes",
+      testid: "create-note-button",
     },
     {
       label: "Todo",
-      description: "Add a task",
+      description: "Add a task to your todo list",
       icon: "todo",
       onClick: () => void router.push({ name: "TodoNew" }),
-      iconBg: "bg-todo/10",
-      iconColor: "text-todo",
-      cypressDataAttr: "create-todo-button",
+      iconClass: "bg-todo/10 text-todo",
+      testid: "create-todo-button",
     },
   ]);
 

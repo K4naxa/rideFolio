@@ -85,12 +85,7 @@ const isButton = computed(() => !props.to && props.as === "button");
     <slot name="leading">
       <span
         v-if="props.icon"
-        :class="
-          cn(
-            'grid size-9 shrink-0 place-items-center rounded-lg',
-            props.iconClass ?? 'bg-primary/10 text-toned',
-          )
-        "
+        :class="cn('grid size-9 shrink-0 place-items-center rounded-lg ', props.iconClass || 'bg-accented text-toned')"
       >
         <Icon v-if="typeof props.icon === 'string'" :name="props.icon" class="size-4.5" />
         <component :is="props.icon" v-else class="size-4.5" />
