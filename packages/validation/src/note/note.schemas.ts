@@ -1,7 +1,8 @@
 import z from "zod";
+import { vehicleIdSchema } from "../vehicle";
 
 export const noteSchema = z.object({
-  vehicleId: z.string().min(1, "Invalid Vehicle").trim(),
+  vehicleId: vehicleIdSchema,
   title: z.string().trim().min(1, "Title is required").max(100, "100 character limit passed"),
   content: z
     .string()

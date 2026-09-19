@@ -15,16 +15,10 @@ export const vehicleCreateBodySchema = z.object({
     .max(50, "Name can be at most 50 characters long"),
 
   // Optional Make
-  make: z
-    .string()
-    .max(50, "Manufacturer name can be at most 50 characters long")
-    .optional(),
+  make: z.string().max(50, "Manufacturer name can be at most 50 characters long").optional(),
 
   // Optional Model
-  model: z
-    .string()
-    .max(50, "Model name can be at most 50 characters long")
-    .optional(),
+  model: z.string().max(50, "Model name can be at most 50 characters long").optional(),
 
   // Mandatory Vehicle Type — same reasoning as `name` above.
   type: z.string("Vehicle type is required").min(1, "Vehicle type is required").trim(),
@@ -41,12 +35,7 @@ export const vehicleCreateBodySchema = z.object({
   }),
 
   // Optional VIN
-  vin: z
-    .string()
-    .trim()
-    .length(17, "VIN must be exactly 17 characters long")
-    .optional()
-    .or(z.literal("")),
+  vin: z.string().trim().length(17, "VIN must be exactly 17 characters long").optional().or(z.literal("")),
 
   // Optional License Plate
   licensePlate: z
@@ -68,3 +57,5 @@ export const vehicleCreateSchema = vehicleCreateBodySchema.extend({
 
 export type VehicleCreateInput = z.infer<typeof vehicleCreateSchema>;
 export type VehicleCreateBodyInput = z.infer<typeof vehicleCreateBodySchema>;
+
+export const vehicleIdSchema = z.cuid2("Select a vehicle").trim().min(1, "Select a vehicle");

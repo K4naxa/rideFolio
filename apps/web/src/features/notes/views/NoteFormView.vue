@@ -41,7 +41,7 @@ const { formState, isNew } = useRecordForm<NoteView, Partial<NoteInput>>({
   defaults: () => ({
     title: "",
     content: "",
-    vehicleId: undefined,
+    vehicleId: "",
     pinned: false,
   }),
   toFormState: (note) => ({

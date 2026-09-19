@@ -210,9 +210,8 @@ export default defineConfig({
           },
         },
         select: {
-          variants: { variant: { soft: "bg-muted disabled:bg-muted", subtle: "hover:bg-accented" } },
           slots: {
-            item: "hover:bg-muted data-highlighted:not-data-disabled:before:bg-muted",
+            item: "data-highlighted:not-data-disabled:before:bg-accented",
           },
           defaultVariants: {
             size: "xl",
@@ -220,7 +219,12 @@ export default defineConfig({
         },
 
         selectMenu: {
-          variants: { variant: { subtle: { content: "bg-muted!" } } },
+          slots: {
+            item: "data-highlighted:not-data-disabled:before:bg-accented",
+          },
+          defaultVariants: {
+            size: "xl",
+          },
         },
 
         // Design checkboxes are 14–18px with a 4–5px radius — never circular.
@@ -277,7 +281,7 @@ export default defineConfig({
         },
         popover: {
           slots: {
-            content: "rounded-lg surface-3 border border-default ring-0",
+            content: "rounded-lg surface-2 border border-default ring-0",
           },
         },
         tooltip: {

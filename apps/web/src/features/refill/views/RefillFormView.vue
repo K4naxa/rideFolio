@@ -97,7 +97,6 @@ const { handleFuelAmountChange, handleCostTotalChange, handlePricePerUnitChange 
 // Quiet until a submit fails — without this, UForm's default validate-on
 // (input/blur/change) lights up untouched fields the moment they're tabbed
 // through, before the user has asked to submit anything.
-const { validateOn, onValidationError } = useEagerValidation();
 
 // Trip / Odometer input mode
 const preferenceStore = useRefillPreferencesStore();
@@ -181,9 +180,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
         v-else
         :schema="refillSchema"
         :state="formState"
-        :validate-on="validateOn"
         @submit="onSubmit"
-        @error="onValidationError"
         data-cy="refill-form"
         class="gaps-sm flex flex-col"
       >
@@ -193,9 +190,10 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
         <UFormField name="vehicleId" label="Vehicle" required>
           <VehicleSelect
             :disabled="!isNew"
-            :value="formState.vehicleId"
-            @valueChange="(value) => (formState.vehicleId = value)"
+            v-model:value="formState.vehicleId"
             placeholder="Select a vehicle"
+            class="w-full"
+            size="xl"
           />
         </UFormField>
 

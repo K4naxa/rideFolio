@@ -122,11 +122,7 @@ provide("partsList", partsList);
       <!-- Left column: form fields -->
       <div class="flex flex-col gap-4">
         <UFormField name="vehicleId" label="Vehicle" required>
-          <VehicleSelect
-            :value="formState.vehicleId"
-            @valueChange="(value) => (formState.vehicleId = value)"
-            placeholder="Select a vehicle"
-          />
+          <VehicleSelect v-model:value="formState.vehicleId" placeholder="Select a vehicle" class="w-full" />
         </UFormField>
 
         <div class="gaps-sm lg:gaps-md grid grid-cols-2">

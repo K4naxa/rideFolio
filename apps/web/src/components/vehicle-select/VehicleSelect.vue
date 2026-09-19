@@ -3,6 +3,7 @@ import { computed, type HTMLAttributes, ref } from "vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import VehicleSelectContent from "@/components/vehicle-select/VehicleSelectContent.vue";
+import { AppIcons } from "@/assets/AppIcons";
 
 interface VehicleSelectProps {
   placeholder?: string;
@@ -11,6 +12,7 @@ interface VehicleSelectProps {
   description?: string;
   triggerClass?: HTMLAttributes["class"];
   contentClass?: HTMLAttributes["class"];
+  showOdometer?: boolean;
 }
 const props = defineProps<VehicleSelectProps>();
 
@@ -66,8 +68,9 @@ function handleSelect(value: string) {
       :loading="isLoading"
       :error="isError"
       :ui="{
-        content: 'w-fit',
-        item: 'items-center',
+        base: 'bg-muted',
+        content: 'w-fit min-w-(--reka-popper-anchor-width) surface-2 ',
+        item: 'items-center ',
         itemDescription: 'text-xs text-dimmed',
         itemLabel: 'text-sm font-medium',
       }"
@@ -80,11 +83,16 @@ function handleSelect(value: string) {
 
   <!-- Mobile Drawer -->
   <UDrawer v-else v-model:open="isOpen" title="Select a vehicle" :description="props.description" handle-only>
-    <UButton type="button" variant="subtle">
-      <span v-if="!modelValue" class="text-muted">{{ props.placeholder }}</span>
-      <span v-else>{{ selectedVehicle?.name }}</span>
-      <Icon name="chevronDown" class="size-3.5" />
-    </UButton>
+    <UButton
+      type="button"
+      variant="subtle"
+      size="xl"
+      class="justify-between [&_svg]:text-muted"
+      :class="selectedVehicle ? 'text-highlighted' : 'text-muted'"
+      :label="selectedVehicle ? selectedVehicle.name : props.placeholder"
+      :trailing-icon="AppIcons.chevronDown"
+    />
+
     <template #body>
       <VehicleSelectContent :vehicles :isLoading :isError :selectedVehicle @select="handleSelect" />
     </template>

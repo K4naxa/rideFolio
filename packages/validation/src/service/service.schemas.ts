@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { PartPosition } from "./service.types";
+import { vehicleIdSchema } from "../vehicle";
 
 export const serviceItemSchema = z.object({
   rawPartName: z.string().max(255, "Max length 255 characters").trim(),
@@ -13,7 +14,7 @@ export const serviceItemSchema = z.object({
 export type ServiceItemInput = z.infer<typeof serviceItemSchema>;
 
 export const serviceBodySchema = z.object({
-  vehicleId: z.cuid2("Select a vehicle"),
+  vehicleId: vehicleIdSchema,
   date: z.coerce.date("Select a date"),
   odometer: z.coerce.number("odometer value required").min(0, "Odometer cannot be negative"),
   title: z.string("Give a title").trim().max(255, "Max length 255 characters"),
