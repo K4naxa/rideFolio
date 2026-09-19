@@ -47,7 +47,6 @@ const TABS = computed<NavigationMenuItem[]>(() => {
       variant="link"
       highlight
       highlight-color="primary"
-      class="max-w-wide mx-auto"
       :ui="{
         list: 'gap-1.5',
         link: 'after:inset-x-0  after:h-0.5',
