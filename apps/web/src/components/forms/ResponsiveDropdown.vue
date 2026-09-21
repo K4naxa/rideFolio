@@ -37,10 +37,14 @@ const isOpen = computed({
 
 /*
   Items carry an `action` callback across this codebase, but Nuxt UI's DropdownMenu only
-  invokes `onSelect`. Map it here so both branches honour the same item shape.
+  invokes `onSelect`. Map it here so both branches honour the same item shape. `hidden` is
+  ours as well — Nuxt UI pipes items through `pickLinkProps` and drops keys it does not
+  know, so a hidden item has to be filtered out before either surface renders it.
 */
-const desktopItems = computed(() =>
-  props.items.map((item) => ({ ...item, onSelect: item.onSelect ?? (() => item.action?.()) })),
+const menuItems = computed(() =>
+  props.items
+    .filter((item) => !item.hidden)
+    .map((item) => ({ ...item, onSelect: item.onSelect ?? ((event: Event) => item.action?.(event)) })),
 );
 
 defineSlots<{
@@ -52,7 +56,7 @@ defineSlots<{
 <template>
   <!-- Desktop DropdownMenu -->
   <UDropdownMenu
-    :items="desktopItems"
+    :items="menuItems"
     v-if="!isMobile"
     v-model:open="isOpen"
     :disabled="props.disabled"
@@ -102,18 +106,17 @@ defineSlots<{
     <template #body>
       <div class="flex flex-col gap-1">
         <AppMenuRow
-          v-for="item in props.items"
+          v-for="item in menuItems"
           type="button"
           :disabled="item.disabled"
           :label="item.label ?? ''"
           :description="item.description ?? undefined"
           :icon="item.icon ?? undefined"
           :color="item.color ?? undefined"
-          v-show="!item.hidden"
           :key="item.label"
           @click="
-            () => {
-              item.action();
+            (event: Event) => {
+              item.onSelect(event);
               isOpen = false;
             }
           "

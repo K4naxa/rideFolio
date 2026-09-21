@@ -35,6 +35,7 @@ import { type Component, computed, type HTMLAttributes } from "vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import { cn } from "@/lib/utils.ts";
+import type { DropdownMenuItem } from "@nuxt/ui";
 
 const props = withDefaults(
   defineProps<{
@@ -57,8 +58,11 @@ const props = withDefaults(
     as?: string | Component;
     disabled?: boolean;
     class?: HTMLAttributes["class"];
+
+    size?: "sm" | "default";
+    color?: DropdownMenuItem["color"];
   }>(),
-  { variant: "navigation", as: "button" },
+  { variant: "navigation", as: "button", size: "default", color: "neutral" },
 );
 
 const component = computed(() => (props.to ? RouterLink : props.as));
@@ -66,7 +70,9 @@ const isButton = computed(() => !props.to && props.as === "button");
 </script>
 
 <template>
-  <component
+  <UButton
+    :color="props.color"
+    variant="ghost"
     :is="component"
     :to="props.to"
     :type="isButton ? 'button' : undefined"
@@ -78,6 +84,7 @@ const isButton = computed(() => !props.to && props.as === "button");
         'hover:bg-elevated active:bg-accented',
         'focus-visible:ring-primary/50 focus-visible:ring-2 focus-visible:outline-none',
         props.disabled && 'pointer-events-none opacity-50',
+        props.size === 'sm' && 'min-h-12 py-1.5',
         props.class,
       )
     "
@@ -85,7 +92,14 @@ const isButton = computed(() => !props.to && props.as === "button");
     <slot name="leading">
       <span
         v-if="props.icon"
-        :class="cn('grid size-9 shrink-0 place-items-center rounded-lg ', props.iconClass || 'bg-accented text-toned')"
+        :class="
+          cn(
+            'grid size-9 shrink-0 place-items-center rounded-lg ',
+            'bg-accented text-toned',
+            props.color !== 'neutral' && 'bg-' + props.color + '/10 text-' + props.color,
+            props.iconClass,
+          )
+        "
       >
         <Icon v-if="typeof props.icon === 'string'" :name="props.icon" class="size-4.5" />
         <component :is="props.icon" v-else class="size-4.5" />
@@ -110,5 +124,5 @@ const isButton = computed(() => !props.to && props.as === "button");
         class="text-dimmed size-4 transition-transform duration-150 group-hover/menu-row:translate-x-0.5"
       />
     </span>
-  </component>
+  </UButton>
 </template>
