@@ -3,26 +3,18 @@ import { computed } from "vue";
 
 import VehicleScrollArea from "@/components/VehicleScrollArea.vue";
 
-import DashboardNotes from "./components/DashboardNotes.vue";
-import DashboardReminders from "./components/DashboardReminders.vue";
 import QuickLinkSection from "./components/QuickLinkSection.vue";
 import TodoPreviewSection from "@/features/todos/components/TodoPreviewSection.vue";
 
 import { useAuth } from "@/lib/authClient";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
-import { useRouter } from "vue-router";
 import { formatDate } from "@/lib/utils/date.ts";
-import { AppIcons } from "@/assets/AppIcons.ts";
-import { useEntitlements } from "@/lib/composables/useEntitlements";
+
 import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
 
 const { session } = useAuth();
 const { data: vehicles } = useVehicles();
 
-const router = useRouter();
-const { canCreateVehicle } = useEntitlements();
-
-// `dateStyle: undefined` clears formatDate's default — Intl rejects a preset
 // and individual components together.
 const today = formatDate(new Date(), {
   dateStyle: undefined,
@@ -48,21 +40,6 @@ const greeting = computed(() => {
         <h1 class="text-2xl lg:text-3xl">{{ greeting }}</h1>
       </div>
 
-      <div class="gap-3 hidden lg:flex">
-        <UButton
-          :icon="AppIcons.plus"
-          v-if="canCreateVehicle"
-          color="neutral"
-          variant="subtle"
-          class="shrink-0"
-          @click="router.push({ name: 'VehicleNew' })"
-        >
-          Add vehicle
-        </UButton>
-
-        <SidebarCreateLogPopover class="w-fit ml-auto text-sm" />
-      </div>
-
       <MobileProfileMenuDrawer class="block lg:hidden" />
     </header>
 
@@ -77,13 +54,13 @@ const greeting = computed(() => {
     </div>
 
     <div class="gaps-md grid min-h-0 w-full xl:grid-cols-2">
+      <!-- Needs attention -->
       <TodoPreviewSection showViewAll />
-      <DashboardReminders />
+
+      <!-- Garage Spend chart -->
+      <UEmpty title="Garage spent" variant="subtle" description="Coming soon" />
     </div>
-    <!-- Main 2-col grid -->
-    <div class="gaps-md grid min-h-0 w-full xl:grid-cols-3">
-      <DashboardNotes class="col-span-2" />
-      <QuickLinkSection />
-    </div>
+
+    <QuickLinkSection />
   </UContainer>
 </template>

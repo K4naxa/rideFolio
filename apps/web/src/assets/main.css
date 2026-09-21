@@ -823,6 +823,19 @@ img {
   opacity: 0;
 }
 
+@theme {
+  --animate-wiggle: wiggle 0.28s ease-in-out infinite;
+  @keyframes wiggle {
+    0%,
+    100% {
+      rotate: -1.5deg;
+    }
+    50% {
+      rotate: 1.5deg;
+    }
+  }
+}
+
 /* Part list transitions — <TransitionGroup name="list"> */
 .list-enter-active,
 .list-leave-active {

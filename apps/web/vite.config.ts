@@ -292,9 +292,7 @@ export default defineConfig({
         },
         dropdownMenu: {
           slots: {
-            content: "rounded-lg border border-default surface-3 ring-0",
-            item: "rounded-md text-sm",
-            label: "mono-label",
+            content: "rounded-lg border border-default surface-2 ring-0",
             separator: "bg-border",
           },
           variants: { active: { false: { item: solidMenuItem } } },
