@@ -94,20 +94,20 @@ function handleEditGroup() {
     :items="[
       {
         label: 'Edit Group',
-        icon: 'edit',
-        action: handleEditGroup,
+        icon: AppIcons.edit,
+        onSelect: handleEditGroup,
         hidden: !canManageGroup,
       },
       {
         label: 'Delete Group',
-        icon: 'trash',
-        action: () => (isDeleteModalOpen = true),
+        icon: AppIcons.trash,
+        onSelect: () => (isDeleteModalOpen = true),
         hidden: !canDeleteGroup,
       },
       {
         label: 'Leave Group',
-        icon: 'logout',
-        action: () => (isLeaveModalOpen = true),
+        icon: AppIcons.logout,
+        onSelect: () => (isLeaveModalOpen = true),
         hidden: !canLeaveGroup,
       },
     ]"

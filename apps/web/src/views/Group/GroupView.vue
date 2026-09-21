@@ -301,8 +301,8 @@ async function handleRemoveMember() {
                     :items="[
                       {
                         label: 'Cancel Invite',
-                        icon: 'close',
-                        action: () => cancelGroupInvite(invite.id),
+                        icon: AppIcons.close,
+                        onSelect: () => cancelGroupInvite(invite.id),
                       },
                     ]"
                   >

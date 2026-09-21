@@ -8,6 +8,7 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useRouter } from "vue-router";
 import AlertDialog from "@/components/AlertDialog.vue";
 import type { HTMLAttributes } from "vue";
+import { AppIcons } from "@/assets/AppIcons";
 
 /**
  * `triggerClass` exists for VehicleHero, which renders this menu over the
@@ -43,18 +44,19 @@ async function handleConfirmDelete() {
       {
         label: 'Details',
         action: () => modalStore.onOpen('vehicleDetails', currentVehicleId),
-        icon: 'fileText',
+        icon: AppIcons.fileText,
       },
       {
         label: 'Edit',
         action: () => router.push({ name: 'VehicleEdit', params: { id: currentVehicleId } }),
-        icon: 'edit',
+        icon: AppIcons.edit,
         disabled: !isOwner,
       },
       {
         label: 'Delete',
         action: handleDeleteClick,
-        icon: 'trash',
+        icon: AppIcons.trash,
+        color: 'error',
         disabled: !isOwner,
       },
     ]"

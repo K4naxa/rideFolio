@@ -8,6 +8,7 @@ import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 import Label from "../../../../../components/ui/label/Label.vue";
 import { safeParse, treeifyError } from "zod";
 import { profileImageSchema } from "@repo/validation";
+import type { DropdownMenuItem } from "@nuxt/ui";
 
 const { data: user } = useUser();
 const toast = useToast();
@@ -73,16 +74,16 @@ function removeAvatar() {
   });
 }
 
-const avatarDropdownItems = computed(() => [
+const avatarDropdownItems = computed<DropdownMenuItem[]>(() => [
   {
     label: "Upload Photo",
-    icon: "camera" as const,
-    action: () => fileInputRef.value?.click(),
+    icon: AppIcons.camera,
+    onSelect: () => fileInputRef.value?.click(),
   },
   {
     label: "Remove Current Photo",
-    icon: "trash" as const,
-    action: removeAvatar,
+    icon: AppIcons.trash,
+    onSelect: removeAvatar,
     disabled: !hasAvatar.value,
   },
 ]);

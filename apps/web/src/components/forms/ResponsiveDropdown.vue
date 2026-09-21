@@ -1,118 +1,114 @@
 <script setup lang="ts">
-import Icon, { type IconProps } from "@/components/icons/Icon.vue";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
+import Icon from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
-import { type HTMLAttributes, ref } from "vue";
-import DropdownMenuItem from "@/components/ui/dropdown-menu/DropdownMenuItem.vue";
-import DropdownMenuLabel from "@/components/ui/dropdown-menu/DropdownMenuLabel.vue";
-import Separator from "@/components/ui/separator/Separator.vue";
-
-interface DropdownItem {
-  label: string;
-  icon?: IconProps["name"];
-  action: () => void;
-  disabled?: boolean;
-  hidden?: boolean;
-}
+import { computed, type HTMLAttributes, ref } from "vue";
+import type { DropdownMenuItem } from "@nuxt/ui";
 
 interface Props {
   title?: string;
-  items: DropdownItem[];
+  items: DropdownMenuItem[];
   description?: string;
   triggerClass?: HTMLAttributes["class"];
-  contentClass?: HTMLAttributes["class"];
   align?: "start" | "center" | "end";
   testId?: string;
+  disabled?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   align: "end",
+  disabled: false,
 });
 
 const isMobile = useIsMobile();
-const isOpen = ref(false);
+
+/*
+  Gate the open state rather than the trigger: UDrawer has no `disabled` prop, so a
+  disabled menu whose trigger is also a link (quick link tiles) would otherwise open
+  the drawer on every tap. Keeping the component mounted-but-inert lets callers toggle
+  the menu on without remounting the trigger.
+*/
+const openState = ref(false);
+const isOpen = computed({
+  get: () => openState.value && !props.disabled,
+  set: (value) => {
+    if (!(value && props.disabled)) openState.value = value;
+  },
+});
+
+/*
+  Items carry an `action` callback across this codebase, but Nuxt UI's DropdownMenu only
+  invokes `onSelect`. Map it here so both branches honour the same item shape.
+*/
+const desktopItems = computed(() =>
+  props.items.map((item) => ({ ...item, onSelect: item.onSelect ?? (() => item.action?.()) })),
+);
 
 defineSlots<{
-  trigger: (props: { close?: () => void }) => void;
+  default?: () => void;
   header: (props: { close: () => void }) => void;
 }>();
 </script>
 
 <template>
   <!-- Desktop DropdownMenu -->
-  <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
-    <DropdownMenuTrigger as-child>
-      <slot name="trigger">
-        <UButton
-          color="neutral"
-          variant="ghost"
-          square
-          class="text-white"
-          :class="props.triggerClass"
-          :data-testid="props.testId"
-        >
-          <Icon name="dotsHorizontal" class="h-4 w-4" />
-          <span class="sr-only">Open menu</span>
-        </UButton>
-      </slot>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent
-      :align="props.align"
-      :class="props.contentClass"
-      :data-testid="props.testId ? `${props.testId}-content` : undefined"
-    >
-      <DropdownMenuLabel v-if="props.title">{{ props.title }}</DropdownMenuLabel>
-      <DropdownMenuItem
-        v-for="item in props.items"
-        v-show="!item.hidden"
-        :key="item.label"
-        @click="item.action"
-        :disabled="item.disabled"
+  <UDropdownMenu
+    :items="desktopItems"
+    v-if="!isMobile"
+    v-model:open="isOpen"
+    :disabled="props.disabled"
+    :content="{ align: props.align }"
+  >
+    <slot>
+      <UButton
+        color="neutral"
+        variant="ghost"
+        square
+        class="text-white"
+        :class="props.triggerClass"
+        :data-testid="props.testId"
       >
-        <Icon v-if="item.icon" :name="item.icon" />
-        {{ item.label }}
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
+        <Icon name="dotsHorizontal" class="h-4 w-4" />
+        <span class="sr-only">Open menu</span>
+      </UButton>
+    </slot>
+    <template #content-top v-if="props.title || props.description">
+      <div class="flex flex-col gap-1 px-2.5 pt-2">
+        <h3 v-if="props.title" class="text-sm font-semibold text-default">{{ props.title }}</h3>
+        <p v-if="props.description" class="text-xs text-muted">{{ props.description }}</p>
+      </div>
+    </template>
+  </UDropdownMenu>
 
   <!-- Mobile Drawer -->
-  <Drawer v-else v-model:open="isOpen" :data-testid="props.testId">
-    <DrawerTrigger as-child>
-      <slot name="trigger">
-        <UButton square color="neutral" variant="ghost" :class="props.triggerClass" :data-testid="props.testId">
-          <Icon name="dotsVertical" class="h-4 w-4" />
-          <span class="sr-only">Open menu</span>
-        </UButton>
-      </slot>
-    </DrawerTrigger>
-    <DrawerContent :data-testid="props.testId ? `${props.testId}-content` : undefined">
-      <DrawerHeader>
-        <template v-if="$slots.header">
-          <DrawerTitle class="sr-only">{{ props.title || "Options" }}</DrawerTitle>
-          <DrawerDescription class="sr-only">{{ props.description || "Available actions" }}</DrawerDescription>
-          <slot name="header" :close="() => (isOpen = false)" />
-        </template>
-        <template v-else>
-          <DrawerTitle>{{ props.title || "Options" }}</DrawerTitle>
-          <DrawerDescription v-if="props.description">{{ props.description }}</DrawerDescription>
-        </template>
-        <Separator class="mt-2" />
-      </DrawerHeader>
+  <UDrawer
+    v-else
+    v-model:open="isOpen"
+    handle-only
+    :data-testid="props.testId"
+    :title="props.title || 'Options'"
+    :description="props.description ?? undefined"
+  >
+    <slot>
+      <UButton square color="neutral" variant="ghost" :class="props.triggerClass" :data-testid="props.testId">
+        <Icon name="dotsVertical" class="h-4 w-4" />
+        <span class="sr-only">Open menu</span>
+      </UButton>
+    </slot>
 
-      <div class="flex flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-2">
-        <Button
-          variant="menu"
-          type="button"
+    <template #header v-if="$slots.header">
+      <slot :close="() => (isOpen = false)" name="header" />
+    </template>
+
+    <template #body>
+      <div class="flex flex-col gap-1">
+        <AppMenuRow
           v-for="item in props.items"
+          type="button"
+          :disabled="item.disabled"
+          :label="item.label ?? ''"
+          :description="item.description ?? undefined"
+          :icon="item.icon ?? undefined"
+          :color="item.color ?? undefined"
           v-show="!item.hidden"
           :key="item.label"
           @click="
@@ -121,12 +117,8 @@ defineSlots<{
               isOpen = false;
             }
           "
-          :disabled="item.disabled"
-        >
-          <Icon v-if="item.icon" :name="item.icon" />
-          {{ item.label }}
-        </Button>
+        />
       </div>
-    </DrawerContent>
-  </Drawer>
+    </template>
+  </UDrawer>
 </template>
