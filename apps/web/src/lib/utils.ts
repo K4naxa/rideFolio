@@ -22,7 +22,7 @@ export function getInitials(name?: string | null) {
 export function getFaviconUrl(url: string) {
   try {
     const { hostname } = new URL(url);
-    return `https://www.google.com/s2/favicons?domain=${hostname}`;
+    return `https://www.google.com/s2/favicons?sz=64&domain=${hostname}`;
   } catch {
     return "";
   }
