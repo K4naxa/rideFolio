@@ -23,7 +23,6 @@ import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import { applyServerError } from "@/lib/api";
 import { useRefillPreferencesStore, type RefillMode } from "../stores/refillPreferences";
 import { useRefillCostCalculations } from "../composables/useRefillCostCalculations";
-import { useEagerValidation } from "@/lib/composables/useEagerValidation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons";
 
@@ -170,7 +169,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
       </UButton>
     </template>
 
-    <Transition name="fade">
+    <Transition name="fade" mode="out-in">
       <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
       <RefillModalSuccess :isNew="isNew" :refill="successData" v-if="successData" @close="goBack" />
 

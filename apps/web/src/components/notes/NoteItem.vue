@@ -24,13 +24,11 @@ const selectNote = (note: NoteView) => {
     @click="selectNote(props.note)"
     @keydown.enter="selectNote(props.note)"
     @keydown.space.prevent="selectNote(props.note)"
-    class="hover:bg-elevated group flex w-full cursor-pointer flex-col gap-1 rounded border px-4 py-3 transition-colors"
+    padding="md"
+    class="hover:bg-elevated group flex w-full cursor-pointer flex-col gap-1"
   >
     <!--      Header-->
 
-    <span class="text-xs mono-data text-muted">
-      {{ formatDate(props.note.updatedAt) }}
-    </span>
     <span class="relative flex justify-between gap-4 font-medium">
       {{ props.note.title }}
 
@@ -43,6 +41,6 @@ const selectNote = (note: NoteView) => {
     </span>
 
     <!--      footer-->
-    <span class="text-muted mt-3 ml-auto text-xs">Last edited: {{ formatDate(note.updatedAt) }}</span>
+    <span class="text-muted pt-3 ml-auto text-xs mt-auto">Last edited: {{ formatDate(note.updatedAt) }}</span>
   </AppCard>
 </template>

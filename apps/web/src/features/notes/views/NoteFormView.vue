@@ -12,6 +12,7 @@ import { useNoteCreate, useNotePinToggle, useNoteUpdate } from "@/lib/queries/no
 import NoteDeleteDialog from "@/features/notes/dialogs/components/NoteDeleteDialog.vue";
 import { useNoteAutoSave } from "@/modals/composables/useNoteAutoSave";
 import { AUTO_SAVE_STATUS } from "@/lib/composables/useAutoSave";
+import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 
 /** The note to edit, from `/notes/:id/edit`. Absent on `/notes/new`. */
 const props = defineProps<{ id?: string }>();
@@ -19,6 +20,8 @@ const props = defineProps<{ id?: string }>();
 const router = useRouter();
 const toast = useToast();
 const { goBack } = useResponsiveFormNavigation(router);
+
+const { currentVehicleId } = useCurrentVehicle();
 
 const { data: editableNote } = useNote(computed(() => props.id));
 
@@ -39,7 +42,7 @@ const { formState, isNew } = useRecordForm<NoteView, Partial<NoteInput>>({
   defaults: () => ({
     title: "",
     content: "",
-    vehicleId: "",
+    vehicleId: currentVehicleId.value ?? undefined,
     pinned: false,
   }),
   toFormState: (note) => ({
