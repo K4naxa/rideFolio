@@ -60,7 +60,7 @@ useIntersectionObserver(
     class="scrollbar-thin relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]"
     :style="style"
   >
-    <Transition name="fade">
+    <Transition name="fade" mode="out-in">
       <ul :key="groupKey" class="space-y-2">
         <TransitionGroup name="list" :appear="false">
           <li

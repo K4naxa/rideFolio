@@ -834,16 +834,12 @@ img {
   }
 }
 
-/* <Transition name="fade"> */
+/* <Transition name="fade"> — plain opacity fade, nothing positional.
+   Swapping two elements (v-if/v-else, or a :key change) needs mode="out-in"
+   at the call site, or both sit in flow while they cross over. */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 200ms;
-  inset: 0;
-}
-
-.fade-leave-active {
-  position: absolute;
-  width: 100%;
 }
 
 .fade-enter-from,

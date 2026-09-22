@@ -78,7 +78,7 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
 </script>
 
 <template>
-  <Transition name="fade">
+  <Transition name="fade" mode="out-in">
     <template v-if="activeWindow === 'form'">
       <UForm
         @submit="onSubmit"

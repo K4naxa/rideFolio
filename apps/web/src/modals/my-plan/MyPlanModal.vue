@@ -80,7 +80,7 @@ watch(
   <Drawer :open="isOpen" @update:open="handleOpenChange" v-if="isMobile">
     <DrawerContent class="flex flex-col">
       <AnimatedSize>
-        <Transition name="fade">
+        <Transition name="fade" mode="out-in">
           <section v-if="activeTab === undefined">
             <DrawerHeader>
               <DrawerTitle>My Plan</DrawerTitle>

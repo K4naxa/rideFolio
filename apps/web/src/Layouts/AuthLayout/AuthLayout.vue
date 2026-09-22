@@ -51,7 +51,7 @@ function pinLeavingPane(el: Element) {
       </RouterView>
 
       <RouterView v-if="showRouteModal" v-slot="{ Component }">
-        <transition name="fade">
+        <transition name="fade" mode="out-in">
           <component :is="Component" />
         </transition>
       </RouterView>

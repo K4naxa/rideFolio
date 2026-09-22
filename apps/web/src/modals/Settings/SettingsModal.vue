@@ -104,7 +104,7 @@ watch(
 
     <template #body>
       <AnimatedSize>
-        <Transition name="fade">
+        <Transition name="fade" mode="out-in">
           <div v-if="activeTab === undefined" class="px-4 py-3">
             <AppMenuList>
               <AppMenuRow
