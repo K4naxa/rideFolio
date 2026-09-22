@@ -4,19 +4,35 @@
 @import "@nuxt/ui";
 @import "tw-animate-css";
 
-@import "@fontsource/space-grotesk/400.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/600.css";
-@import "@fontsource/space-grotesk/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: "Space Grotesk", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Inter first, with the platform UI faces directly behind it — Inter is drawn
+     on SF Pro's and Roboto's metrics, so a fallback swap stays invisible. The
+     `opsz` build carries Inter's optical-size axis, which is what keeps the 10px
+     mono-labels and the 30px headings each looking drawn for their own size. */
+  --font-sans:
+    "Inter Variable", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+
+  /* The mono utilities want uppercase tracking (mono-label) and aligned digits
+     (mono-data, which carries its own tabular-nums) — neither needs a genuinely
+     monospaced face, and a coding font pulls against the warm palette. Swap this
+     one line back to a mono stack to A/B it. */
+  --font-mono: var(--font-sans);
+
+  /* Linear's weight nudge. Inter's true 500 barely separates from 400 on screen
+     and 600 lands heavy, so each step moves up ~10 on the variable axis. This
+     retunes every font-medium / font-semibold, Nuxt UI components included. */
+  --font-weight-medium: 510;
+  --font-weight-semibold: 590;
+  --font-weight-bold: 680;
+
+  /* Tracking tightens as type grows; Tailwind's stock -0.025em overshoots. */
+  --tracking-tight: -0.013em;
+  --tracking-tighter: -0.022em;
 
   /* Tailwind's type scale bottoms out at --text-xs (12px), but the design's
      mono micro-labels sit at 9–10px. This extends the scale downward so those
@@ -52,6 +68,18 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   background-color: var(--ui-bg);
+
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-style: normal;
+
+  /* Linear applies these to every run of text and never varies them: cv01 is
+     Inter's alternate "1", ss03 its round quotes and commas. Optical sizing is
+     the browser default, but spelled out so it survives anyone later adding a
+     font-variation-settings rule (which silently disables it). */
+  font-feature-settings: "cv01", "ss03";
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
 
   /* hide scrollbar on mobile */
   @apply scrollbar-none md:scrollbar-thin;
