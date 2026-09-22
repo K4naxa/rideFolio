@@ -7,9 +7,7 @@ import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveForm
 import { useNote } from "@/lib/queries/notes/note-queries";
 import { noteSchema, type NoteInput, type NoteView } from "@repo/validation";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
-import type { EditorCustomHandlers, EditorToolbarItem, FormSubmitEvent } from "@nuxt/ui";
-import type { Editor } from "@tiptap/vue-3";
-import { ImageUpload } from "./../components/editor/EditorImageUploadExtension";
+import type { EditorToolbarItem, FormSubmitEvent } from "@nuxt/ui";
 import { useNoteCreate, useNotePinToggle, useNoteUpdate } from "@/lib/queries/notes/note-mutations";
 import NoteDeleteDialog from "@/features/notes/dialogs/components/NoteDeleteDialog.vue";
 import { useNoteAutoSave } from "@/modals/composables/useNoteAutoSave";
@@ -73,15 +71,6 @@ async function onSubmit(event: FormSubmitEvent<NoteInput>) {
     formError.value = (error as Error)?.message || "Unknown error";
   }
 }
-
-const customHandlers = {
-  imageUpload: {
-    canExecute: (editor: Editor) => editor.can().insertContent({ type: "imageUpload" }),
-    execute: (editor: Editor) => editor.chain().focus().insertContent({ type: "imageUpload" }),
-    isActive: (editor: Editor) => editor.isActive("imageUpload"),
-    isDisabled: undefined,
-  },
-} satisfies EditorCustomHandlers;
 
 const floatingToolbarItems: EditorToolbarItem[][] = [
   [
@@ -206,12 +195,6 @@ const suggestionMenuItems: EditorToolbarItem[][] = [
   ],
 
   [
-    // {
-    //   kind: "imageUpload",
-    //   icon: "i-lucide-image",
-    //   disabled: true,
-    //   tooltip: { text: "Image" },
-    // },
     {
       kind: "blockquote",
       icon: "i-lucide-text-quote",
@@ -363,8 +346,6 @@ const statusChip = computed(() => {
             placeholder: 'Write your note here..',
             mode: 'firstLine',
           }"
-          :extensions="[ImageUpload]"
-          :handlers="customHandlers"
         >
           <UEditorToolbar :items="floatingToolbarItems" :editor="editor" layout="bubble" />
           <UEditorToolbar
