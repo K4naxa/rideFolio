@@ -31,6 +31,7 @@ const props = withDefaults(
   defineProps<{
     /** Left-hand caption. Omit and use the `label` slot for richer content. */
     label?: string;
+    unit?: string;
     /**
      * Right-hand value. Omit and use the default slot when the value needs
      * markup — a UBadge, a unit suffix, a link.
@@ -73,6 +74,7 @@ const props = withDefaults(
       "
     >
       <slot>{{ props.value ?? "—" }}</slot>
+      <span v-if="props.unit" class="text-muted ml-2">{{ props.unit }}</span>
     </div>
   </div>
 </template>

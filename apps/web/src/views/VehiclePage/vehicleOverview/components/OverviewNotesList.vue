@@ -7,9 +7,6 @@ import { useNotesByVehicleId } from "@/lib/queries/notes/note-queries";
 import { useRouter } from "vue-router";
 import type { NoteView } from "@repo/validation";
 
-import { AppIcons } from "@/assets/AppIcons.ts";
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-
 const { currentVehicleId } = useCurrentVehicle();
 
 const {
@@ -24,28 +21,22 @@ function handleNoteClick(note: NoteView) {
 }
 
 const router = useRouter();
-const isMobile = useIsMobile();
 </script>
 
 <template>
   <section class="w-full">
     <header class="flex shrink-0 items-center gap-2 pb-2">
-      <h3>
-        <!--        <LogTypeIcon type="notes" size="default" icon="notes" />-->
-        Notes
-      </h3>
+      <LogTypeIcon type="note" class="size-8" icon="notes" />
+      <h3>Notes</h3>
       <span class="mono-data text-xs text-muted">{{ notes?.length || 0 }}</span>
 
       <div class="ml-auto flex items-center gap-2">
-        <UButton
-          label="All notes"
+        <ULink
           :to="currentVehicleId ? `/vehicles/${currentVehicleId}/notes` : '/notes'"
-          :trailing-icon="AppIcons.chevronRight"
-          :variant="isMobile ? 'link' : 'outline'"
-          class="uppercase font-mono px3.5 rounded-md"
-          color="info"
-          size="md"
-        />
+          class="text-sm flex items-center gap-1"
+        >
+          All notes <Icon name="chevronRight" class="h-fit" />
+        </ULink>
       </div>
     </header>
 

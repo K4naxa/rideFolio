@@ -251,7 +251,7 @@ const statusChip = computed(() => {
     @close="goBack()"
     :title="isNew ? 'New note' : lastServerState?.title || 'Edit note'"
     eyebrow="Note"
-    eyebrow-class="text-notes bg-notes/10"
+    eyebrow-class="text-note bg-note/10"
     icon="notes"
     content-class="max-w-4xl pb-4 lg:max-h-50vh!"
     hide-footer

@@ -36,7 +36,7 @@ export function useActionOptions() {
       description: "Create vehicle spesific note",
       icon: "notes",
       onClick: () => void router.push({ name: "NoteNew" }),
-      iconClass: "bg-notes/10 text-notes",
+      iconClass: "bg-note/10 text-note",
       testid: "create-note-button",
     },
     {

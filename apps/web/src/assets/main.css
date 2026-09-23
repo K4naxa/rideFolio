@@ -62,6 +62,18 @@
   --color-ash-925: hsl(40 4% 9%); /* dark floating panel — between page and card */
   --color-ash-940: hsl(40 4% 8.2%); /* dark sheet / modal */
   --color-ash-950: hsl(40 3.2% 6.3%); /* dark page bg */
+
+  --color-bone-300: #d7d1b0; /* dark primary — design swatch */
+  --color-bone-400: #c2bb93;
+  --color-bone-500: #a8a075;
+  --color-bone-600: #8c8351; /* light primary fill — design */
+  --color-bone-700: #6e6535; /* light primary text — design */
+
+  --color-refill: var(--color-teal-600);
+  --color-service: var(--color-blue-600);
+  --color-expense: var(--color-pink-600);
+  --color-note: var(--color-stone-500);
+  --color-todo: var(--color-violet-600);
 }
 
 html {
@@ -144,6 +156,7 @@ html {
 
 :root {
   --ui-primary: hsl(33.3 84.7% 50.6%);
+  --ui-secondary: var(--color-bone-600);
 
   /* Light fills */
   --surface-0: hsl(45 25% 95.6%); /* canvas */
@@ -181,6 +194,13 @@ html {
 
 :root.dark {
   --ui-primary: hsl(33.3 84.7% 61.6%);
+  --ui-secondary: var(--color-bone-400);
+
+  --color-refill: var(--color-teal-500);
+  --color-service: var(--color-blue-500);
+  --color-expense: var(--color-pink-400);
+  --color-note: var(--color-stone-400);
+  --color-todo: var(--color-violet-400);
 
   /* Dark fills */
   --surface-0: hsl(30 8% 4%); /* canvas */
@@ -228,6 +248,17 @@ html {
   --ui-border-accented: var(--hairline-strong);
 }
 
+@theme {
+  /* Scrollbar */
+  --color-scrollbar-thumb: var(--color-ash-300);
+  --color-scrollbar-track: var(--ui-bg);
+}
+
+.dark {
+  --color-scrollbar-thumb: var(--color-ash-700);
+  --color-scrollbar-track: var(--ui-bg);
+}
+
 /* ── 4. Sizing, radii, motion ────────────────────────────────────────────────
    Radii tightened to the design: chips 5px, cards/rows 10px, panels 12px,
    large surfaces 18px.
@@ -267,36 +298,6 @@ html {
    (--color-background / --color-foreground / --color-muted / --color-accent
     are read there too but currently unused by any chart.)
    ────────────────────────────────────────────────────────────────────────── */
-
-@theme {
-  /* Scrollbar */
-  --color-scrollbar-thumb: var(--color-ash-300);
-  --color-scrollbar-track: var(--ui-bg);
-}
-
-.dark {
-  --color-scrollbar-thumb: var(--color-ash-700);
-  --color-scrollbar-track: var(--ui-bg);
-}
-
-@theme {
-  /* Log — Refill */
-  --color-refill: var(--color-teal-600);
-
-  /* Log — Service */
-  --color-service: hsl(38 85% 48%);
-  --color-service-foreground: hsl(0 0% 100%);
-
-  /* Log — Notes */
-  --color-notes: hsl(215, 74%, 51%);
-  --color-notes-foreground: hsl(210 30% 98%);
-
-  /* Log — Todo */
-  --color-todo: hsl(258 75% 60%);
-  --color-todo-foreground: hsl(252 80% 97%);
-}
-
-/* ── 7. Base styles ──────────────────────────────────────────────────────── */
 
 html,
 body {
