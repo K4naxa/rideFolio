@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { VitePWA } from "vite-plugin-pwa";
 import ui from "@nuxt/ui/vite";
+import { analyzer } from "vite-bundle-analyzer";
 
 // Vitest sets this when it loads the (inherited) Vite config. Dev-only plugins
 // below are disabled under test — Vite ignores falsy plugin entries.
@@ -306,13 +307,6 @@ export default defineConfig({
           variants: { active: { false: { item: solidMenuItem } } },
         },
 
-        tabs: {
-          slots: {
-            list: "rounded-lg bg-elevated border border-default p-1",
-            trigger: "rounded-md font-mono text-2xs uppercase tracking-wider",
-            indicator: "rounded-md",
-          },
-        },
         navigationMenu: {
           slots: {
             link: "rounded-lg text-sm font-medium",
@@ -390,7 +384,7 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
-    // analyzer(),
+    analyzer(),
     isVitest ? null : vueDevTools({}),
     VitePWA({
       registerType: "prompt",
@@ -401,7 +395,10 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
+        /* woff2 only: Fontsource lists a .woff fallback in every src, so those
+           files land in dist but no browser that supports service workers will
+           ever request them. Precaching them doubled the font payload. */
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         runtimeCaching: [
           {
             urlPattern: /\/api\/files\/.*/,
