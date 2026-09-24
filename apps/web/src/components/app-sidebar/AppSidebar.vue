@@ -95,6 +95,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
     :ui="{
       container: 'border-0 pt-[calc(var(--safe-area-top)+(--spacing(4)))]',
       header: 'border-0 min-h-0',
+      footer: 'pb-0',
     }"
   >
     <template #header>

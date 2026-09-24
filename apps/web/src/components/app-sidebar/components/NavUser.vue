@@ -1,78 +1,114 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
-import DropdownMenu from "../../ui/dropdown-menu/DropdownMenu.vue";
-import DropdownMenuContent from "../../ui/dropdown-menu/DropdownMenuContent.vue";
-import DropdownMenuGroup from "../../ui/dropdown-menu/DropdownMenuGroup.vue";
-import DropdownMenuItem from "../../ui/dropdown-menu/DropdownMenuItem.vue";
-import DropdownMenuLabel from "../../ui/dropdown-menu/DropdownMenuLabel.vue";
-import DropdownMenuSeparator from "../../ui/dropdown-menu/DropdownMenuSeparator.vue";
-import DropdownMenuTrigger from "../../ui/dropdown-menu/DropdownMenuTrigger.vue";
 import { useAuth } from "@/lib/authClient.ts";
 import { useUser } from "@/lib/queries/user/user-queries";
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useModalStore } from "@/stores/modal.ts";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
-import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import type { DropdownMenuItem } from "@nuxt/ui";
+import { useThemeStore } from "@/stores/theme.ts";
 
-const isMobile = useIsMobile();
 const { data: user } = useUser();
 const modalStore = useModalStore();
 
+// Mirrors the dropdown's open state onto the trigger item, which otherwise loses its hover style once the menu takes focus.
+const isOpen = ref(false);
+
 const auth = useAuth();
 
-const isOpen = ref(false);
+const themeStore = useThemeStore();
+
+const active = computed({
+  get: () => themeStore.theme,
+  set: (theme) => themeStore.setTheme(theme),
+});
+
+const items = computed<DropdownMenuItem[][]>(() => [
+  [
+    {
+      label: user.value?.name,
+      description: user.value?.email,
+      type: "label",
+      slot: "user" as const,
+    },
+  ],
+  [
+    {
+      label: "Theme",
+      icon:
+        active.value === "light"
+          ? AppIcons.lightMode
+          : active.value === "dark"
+            ? AppIcons.darkMode
+            : AppIcons.systemMode,
+      children: [
+        {
+          label: "Light",
+          value: "light",
+          icon: AppIcons.lightMode,
+          onClick: () => themeStore.setTheme("light"),
+          active: active.value === "light",
+        },
+        {
+          label: "Dark",
+          value: "dark",
+          icon: AppIcons.darkMode,
+          onClick: () => themeStore.setTheme("dark"),
+          active: active.value === "dark",
+        },
+        {
+          label: "System",
+          value: "system",
+          icon: AppIcons.systemMode,
+          onClick: () => themeStore.setTheme("system"),
+          active: active.value === "system",
+        },
+      ],
+    },
+    {
+      label: "My Plan",
+      icon: AppIcons.billing,
+      onClick: () => modalStore.onOpen("my-plan"),
+    },
+    {
+      label: "Settings",
+      icon: AppIcons.settings,
+      onClick: () => modalStore.onOpen("settings"),
+    },
+  ],
+
+  [
+    {
+      label: "Log out",
+      icon: AppIcons.logout,
+      onClick: () => auth.signOut(),
+    },
+  ],
+]);
 </script>
 
 <template>
-  <DropdownMenu v-if="!isMobile" v-model:open="isOpen">
-    <DropdownMenuTrigger asChild>
-      <UButton class="h-fit w-full py-2 px-0" color="neutral" variant="ghost" :trailing-icon="AppIcons.dotsVertical">
-        <UserAvatar :name="user?.name" :image="user?.image" />
-
-        <div class="grid flex-1 text-left text-sm leading-tight">
-          <span class="truncate font-medium">{{ user?.name }}</span>
-          <span class="text-muted truncate text-xs">
-            {{ user?.subscriptionPlan.name }}
-          </span>
-        </div>
-      </UButton>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent class="min-w-64" side="right" align="end">
-      <DropdownMenuLabel class="p-0 font-normal">
-        <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-          <UserAvatar class="size-9" :name="user?.name" :image="user?.image" />
-
-          <div class="grid flex-1 text-left text-sm leading-tight">
-            <span class="text-default truncate font-medium">{{ user?.name }}</span>
-            <span class="text-muted truncate text-xs"> {{ user?.email }} </span>
+  <UDropdownMenu v-model:open="isOpen" :items="items" :content="{ side: 'right', align: 'end', sideOffset: 8 }">
+    <UNavigationMenu
+      orientation="vertical"
+      class="w-full"
+      :items="[
+        { label: user?.name, subscriptionPlan: user?.subscriptionPlan.name, uAvatar: user?.image, active: isOpen },
+      ]"
+    >
+      <template #item="{ item }">
+        <div class="flex items-center gap-2 w-full">
+          <UserAvatar :name="item.label" :image="item.uAvatar" />
+          <div class="grid text-left text-sm leading-tight">
+            <span class="truncate font-medium text-default">{{ item.label }}</span>
+            <span class="text-muted truncate text-xs">{{ item.subscriptionPlan }}</span>
           </div>
         </div>
-      </DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      <DropdownMenuGroup>
-        <div class="flex items-center gap-2 p-2 py-1.5">
-          <Icon name="lightMode" class="size-4.5" />
-          Theme
+      </template>
+    </UNavigationMenu>
 
-          <ThemeSelectionGroup variant="small" class="ml-auto" />
-        </div>
-
-        <DropdownMenuItem @click="modalStore.onOpen('my-plan')">
-          <Icon name="billing" class="size-4.5" />
-          My Plan
-        </DropdownMenuItem>
-        <DropdownMenuItem @click="modalStore.onOpen('settings')">
-          <Icon name="settings" class="size-4.5" />
-          Settings
-        </DropdownMenuItem>
-      </DropdownMenuGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem @click="auth.signOut()">
-        <Icon name="logout" class="size-4.5" />
-        Log out
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
+    <template #user-leading>
+      <UserAvatar :name="user?.name" :image="user?.image" class="mr-1.5 size-8" />
+    </template>
+  </UDropdownMenu>
 </template>
