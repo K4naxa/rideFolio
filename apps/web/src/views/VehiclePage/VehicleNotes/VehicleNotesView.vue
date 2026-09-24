@@ -63,7 +63,7 @@ const filteredNotes = computed(() => {
       <!-- ── Empty state ──────────────────────────────────────────── -->
       <Empty v-if="!notes?.length" class="">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-notes text-notes-foreground">
+          <EmptyMedia variant="icon" class="bg-note/10 text-note">
             <Icon name="notes" />
           </EmptyMedia>
           <EmptyTitle>No notes found</EmptyTitle>

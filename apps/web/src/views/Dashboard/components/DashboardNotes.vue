@@ -21,7 +21,7 @@ const { getVehicleName } = useVehicleLookup();
 <template>
   <AppCard class="flex min-h-0 flex-col w-full">
     <header class="flex shrink-0 justify-between gap-3 items-baseline">
-      <AppIcons :icon="AppIcons.notes" class="size-5 text-notes" />
+      <AppIcons :icon="AppIcons.notes" class="size-5 text-note" />
       <h3>Notes</h3>
     </header>
 

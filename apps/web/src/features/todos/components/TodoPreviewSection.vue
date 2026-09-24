@@ -21,9 +21,9 @@ const { visibleTodos, loadMore, canLoadMore, openTodos } = useTodoPreviewPaginat
 </script>
 
 <template>
-  <section>
-    <header class="flex shrink-0 items-center justify-between gap-2 py-2">
-      <div class="flex min-w-0 items-center gap-2 w-full">
+  <section class="flex flex-col">
+    <header class="flex items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2 w-full pb-2">
         <LogTypeIcon type="todo" class="size-8" icon="todo" />
         <h3>To-dos</h3>
 
@@ -32,7 +32,7 @@ const { visibleTodos, loadMore, canLoadMore, openTodos } = useTodoPreviewPaginat
         </ULink>
       </div>
     </header>
-    <AppCard class="flex h-64 min-h-0 flex-col overflow-hidden rounded-2xl p-4 gap-3">
+    <AppCard class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl p-4 gap-3">
       <div v-if="isLoading" class="grid min-h-0 flex-1 place-items-center">
         <Spinner class="text-muted size-8" />
       </div>

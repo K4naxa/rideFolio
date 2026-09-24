@@ -67,7 +67,7 @@ useIntersectionObserver(
             v-for="todo in props.todos"
             :key="todo.id"
             data-testid="todoItem"
-            class="flex gap-2.5 cursor-pointer hover:text-primary group items-center"
+            class="flex gap-2.5 cursor-pointer hover:text-primary py-2 group items-center"
             @click="openTodoDetails(todo.id)"
           >
             <UCheckbox

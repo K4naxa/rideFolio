@@ -29,7 +29,7 @@ async function handleDeleteQuicklink(id: string) {
   <AppCard>
     <header class="mb-1 flex items-center justify-between gap-2">
       <h3 class="mb-1 flex items-center gap-2">
-        <LogTypeIcon type="notes" icon="link" />
+        <LogTypeIcon type="note" icon="link" />
         Quick links
       </h3>
       <!-- One button in both modes: toggling `v-if` siblings here reflows the header. -->

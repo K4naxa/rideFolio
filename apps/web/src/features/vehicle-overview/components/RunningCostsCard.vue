@@ -270,8 +270,8 @@ const isEmpty = computed(() => series.value.total === 0);
           class="motion-safe:transition-opacity motion-safe:duration-150"
           :class="selected !== null && selected !== index ? 'opacity-35' : 'opacity-100'"
         >
-          <path v-if="bar.fuel" :d="bar.fuel" class="fill-(--color-refill)" />
-          <path v-if="bar.other" :d="bar.other" class="fill-(--ui-text-dimmed)" />
+          <path v-if="bar.fuel" :d="bar.fuel" class="fill-refill" />
+          <path v-if="bar.other" :d="bar.other" class="fill-service" />
         </g>
 
         <text
@@ -289,12 +289,12 @@ const isEmpty = computed(() => series.value.total === 0);
 
     <footer class="flex items-center gap-4">
       <span class="flex items-center gap-1.5">
-        <span class="bg-(--color-refill) size-2 rounded-xs" />
+        <span class="bg-refill size-2 rounded-xs" />
         <span class="text-muted text-xs">Fuel</span>
       </span>
       <span class="flex items-center gap-1.5">
-        <span class="size-2 rounded-xs bg-(--ui-text-dimmed)" />
-        <span class="text-muted text-xs">Service &amp; other</span>
+        <span class="bg-service size-2 rounded-xs" />
+        <span class="text-muted text-xs">Service</span>
       </span>
     </footer>
   </AppCard>
