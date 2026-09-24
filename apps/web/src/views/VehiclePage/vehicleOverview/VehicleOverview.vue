@@ -14,7 +14,7 @@ const { currentVehicleId } = useCurrentVehicle();
     <VehicleOverviewCharts />
 
     <!-- second row -->
-    <div class="gaps-md grid min-h-0 w-full xl:grid-cols-2">
+    <div class="gaps-md grid min-h-0 w-full xl:grid-cols-2 items-stretch">
       <!-- Right column -->
       <TodoPreviewSection :vehicleId="currentVehicleId" />
       <DashboardReminders />

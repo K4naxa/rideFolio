@@ -26,7 +26,7 @@ const todosRoute = computed(() =>
 </script>
 
 <template>
-  <section class="flex min-w-0 flex-col">
+  <section class="flex min-w-0 flex-col h-full">
     <header class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 items-center gap-2 w-full pb-2">
         <LogTypeIcon type="todo" class="size-8" icon="todo" />
@@ -48,7 +48,7 @@ const todosRoute = computed(() =>
     </header>
     <!-- Desktop caps the height and the list scrolls inside; mobile is capped by count instead
          (see useTodoPreviewPagination), so it never gets tall enough to need the cap. -->
-    <AppCard class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl p-0 gap-3 lg:max-h-80">
+    <AppCard class="flex flex-1 flex-col overflow-hidden rounded-2xl p-0 gap-3 lg:min-h-60 lg:max-h-80">
       <div v-if="isLoading" class="grid min-h-0 flex-1 place-items-center">
         <Spinner class="text-muted size-8" />
       </div>
