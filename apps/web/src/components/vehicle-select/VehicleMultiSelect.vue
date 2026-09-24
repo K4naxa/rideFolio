@@ -19,6 +19,8 @@ const props = withDefaults(
     title?: string;
     description?: string;
     disabled?: boolean;
+    /** Set when rendered inside another drawer, so vaul stacks the two instead of fighting. */
+    nested?: boolean;
   }>(),
   { placeholder: "Select vehicles", title: "Select vehicles" },
 );
@@ -103,7 +105,7 @@ function toggle(id: string) {
   </USelectMenu>
 
   <!-- Mobile drawer: rows toggle, Done closes -->
-  <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" handle-only>
+  <UDrawer v-else v-model:open="isOpen" :nested="props.nested" :title="props.title" :description="props.description" handle-only>
     <UButton
       type="button"
       variant="subtle"

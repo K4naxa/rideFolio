@@ -9,7 +9,6 @@ import {
   type GroupMemberRoleCode,
 } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
-import { useToast } from "@nuxt/ui/composables";
 import { useGroupInviteUser } from "@/lib/queries/groups/group-mutations";
 import { useGroupDetails } from "@/lib/queries/groups/group-queries";
 import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
@@ -31,7 +30,6 @@ const ROLE_ITEMS = Object.values(GROUP_MEMBER_ROLES)
   }));
 
 const router = useRouter();
-const toast = useToast();
 const { goBack } = useResponsiveFormNavigation(router);
 
 const { data: group } = useGroupDetails(computed(() => props.groupId));
