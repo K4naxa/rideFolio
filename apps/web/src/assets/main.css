@@ -190,6 +190,8 @@ html {
   --hairline: hsl(45 18% 90%);
   --hairline-strong: hsl(40 10% 82%);
   --hairline-tertiary: hsl(40 10% 76.5%);
+
+  --hatch-strength: 14%;
 }
 
 :root.dark {
@@ -232,6 +234,8 @@ html {
   --hairline: hsl(35 5% 17%);
   --hairline-strong: hsl(35 5% 23%);
   --hairline-tertiary: hsl(36 4% 29%);
+
+  --hatch-strength: 9%;
 }
 
 /* Nuxt UI's tokens, pointed at the ladder. This is the canvas context; the
@@ -482,7 +486,10 @@ img {
 @utility hatch-surface {
   --hatch-angle: 115deg;
   --hatch-bg: var(--ui-bg-muted);
-  --hatch-fg: var(--ui-bg-elevated);
+  /* Mixed toward the text colour rather than using --ui-bg-elevated: in light
+     mode muted and elevated are the same step on the canvas, so the stripes
+     vanished entirely. Strength is per theme (--hatch-strength in §3). */
+  --hatch-fg: color-mix(in oklab, var(--hatch-bg), var(--ui-text-muted) var(--hatch-strength));
 
   --hatch-size: 5px;
 
