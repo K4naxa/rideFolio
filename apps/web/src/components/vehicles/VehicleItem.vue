@@ -31,15 +31,12 @@ defineEmits<{
       <h3 :class="cn('truncate text-start text-base leading-tight font-medium')">
         {{ props.vehicle?.name }}
       </h3>
-      <div :class="cn('text-muted flex text-xs')">
-        <AppMonoLabel v-if="props.vehicle?.make" class="truncate">
+      <div class="text-muted flex text-xs items-end">
+        <span v-if="props.vehicle?.make" class="truncate">
           {{ props.vehicle?.make }}
 
           {{ props.vehicle?.model }}
-        </AppMonoLabel>
-        <AppMonoLabel v-if="props.vehicle?.licensePlate" class="beforeDot">
-          {{ props.vehicle?.licensePlate }}
-        </AppMonoLabel>
+        </span>
       </div>
     </div>
 

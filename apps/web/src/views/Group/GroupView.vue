@@ -30,7 +30,6 @@ import {
 import { PlusIcon } from "@lucide/vue";
 
 import GroupAddVehicleForm from "./components/GroupAddVehicleForm.vue";
-import GroupSendInviteModal from "./components/GroupSendInviteModal.vue";
 import Label from "@/components/ui/label/Label.vue";
 import { useTimeAgoIntl } from "@vueuse/core";
 import ScrollableNav from "@/components/ui/ScrollableNav.vue";
@@ -41,7 +40,9 @@ import UserAvatar from "@/components/ui/UserAvatar.vue";
 import AlertDialog from "@/components/AlertDialog.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useToast } from "@nuxt/ui/composables";
+import { useRouter } from "vue-router";
 
+const router = useRouter();
 const isMobile = useIsMobile();
 const toast = useToast();
 
@@ -56,8 +57,6 @@ const canManageGroup = computed(() => {
   if (!data.value) return false;
   return ["OWNER", "ADMIN"].includes(data.value.userRole);
 });
-
-const showInviteModal = ref(false);
 
 const showRoleUpdateAlert = ref(false);
 const pendingRoleUpdate = ref<{ userId: string; role: GroupMemberRoleCode } | null>(null);
@@ -196,7 +195,7 @@ async function handleRemoveMember() {
         <section>
           <div class="mb-3 flex items-center justify-between gap-4">
             <h2 class="flex items-center gap-2"><Icon name="users" /> Members</h2>
-            <Button v-if="canManageGroup" variant="outline" size="sm" @click="showInviteModal = true">
+            <Button v-if="canManageGroup" variant="outline" size="sm" @click="router.push({ name: 'GroupInvite', params: { groupId: data.id } })">
               <Icon name="userPlus" class="mr-1.5" />
               Invite
             </Button>
@@ -624,9 +623,6 @@ async function handleRemoveMember() {
       This will also remove all the data associated with
     </p>
   </AlertDialog>
-
-  <!-- Invite Modal -->
-  <GroupSendInviteModal v-if="data" v-model="showInviteModal" :group="data" />
 
   <!-- Add vehicles form -->
   <GroupAddVehicleForm v-if="data" v-model:open="showAddVehicleModal" :group="data" />

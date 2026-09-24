@@ -6,6 +6,7 @@ import QuickLinkFormView from "@/views/QuickLinks/QuickLinkFormView.vue";
 import FeedbackFormView from "@/views/Feedback/FeedbackFormView.vue";
 import VehicleFormView from "@/views/Vehicles/VehicleFormView.vue";
 import GroupFormView from "@/views/Group/GroupFormView.vue";
+import GroupInviteFormView from "@/views/Group/GroupInviteFormView.vue";
 import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormView.vue";
 import RefillFormView from "@/features/refill/views/RefillFormView.vue";
 import NoteFormView from "@/features/notes/views/NoteFormView.vue";
@@ -250,6 +251,15 @@ const router = createRouter({
           path: "/groups/:id/edit",
           name: "GroupEdit",
           component: GroupFormView,
+          props: true,
+          meta: { isForm: true },
+        },
+        {
+          // `groupId`, not `id`: the group page reads that param, and it keeps
+          // resolving the group while the form is open over it.
+          path: "/groups/:groupId/invite",
+          name: "GroupInvite",
+          component: GroupInviteFormView,
           props: true,
           meta: { isForm: true },
         },

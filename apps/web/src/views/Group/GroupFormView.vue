@@ -1,38 +1,19 @@
-<!--
-  GroupFormView.vue - the group form as a route.
-
-  Replaces GroupModal, the last form still built on the raw `Dialog` primitives.
-  Two changes at once, then: it moves onto a route, and it moves onto
-  ResponsiveFormDialog, so on mobile it gets the same full-screen page shell as
-  every other form instead of a desktop dialog squeezed onto a phone.
-
-  Field markup is carried over unchanged. DialogHeader/Title/Description become
-  the shell's `title` and `description` props; DialogFooter becomes the `footer`
-  slot.
--->
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
-import { ErrorMessage, Field, useForm } from "vee-validate";
-import { groupSchema } from "@repo/validation";
+import { groupSchema, type GroupDetails, type GroupInput } from "@repo/validation";
+import type { FormSubmitEvent } from "@nuxt/ui";
 import { useToast } from "@nuxt/ui/composables";
 import { useGroupCreate, useGroupUpdate } from "@/lib/queries/groups/group-mutations";
 import { useGroupDetails } from "@/lib/queries/groups/group-queries";
 import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
+import { useRecordForm } from "@/lib/composables/useRecordForm";
 import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
-import { cn } from "@/lib/utils.ts";
+import { applyServerError } from "@/lib/api";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
-import FormInput from "@/components/forms/FormInput.vue";
-import Icon from "@/components/icons/Icon.vue";
-import Button from "@/components/ui/button/Button.vue";
-import Checkbox from "@/components/ui/checkbox/Checkbox.vue";
-import Empty from "@/components/ui/empty/Empty.vue";
-import EmptyDescription from "@/components/ui/empty/EmptyDescription.vue";
-import EmptyTitle from "@/components/ui/empty/EmptyTitle.vue";
-import Label from "@/components/ui/label/Label.vue";
-import Spinner from "@/components/ui/spinner/Spinner.vue";
-import Textarea from "@/components/ui/textarea/Textarea.vue";
-import VehicleItem from "@/components/vehicles/VehicleItem.vue";
+import FormError from "@/components/forms/FormError.vue";
+import VehicleMultiSelect from "@/components/vehicle-select/VehicleMultiSelect.vue";
 
 /** The group to edit, from `/groups/:id/edit`. Absent on `/groups/new`. */
 const props = defineProps<{ id?: string }>();
@@ -41,243 +22,151 @@ const router = useRouter();
 const toast = useToast();
 const { goBack } = useResponsiveFormNavigation(router);
 
-/*
-  Keyed off the route, not off the loaded record. This drives which vehicle list
-  is offered - your own when creating, the group's when editing - so getting it
-  wrong for the length of a fetch would show the wrong list on a deep link.
-*/
-const isEditing = computed(() => !!props.id);
-
 const { data: group } = useGroupDetails(computed(() => props.id));
 const { ownedVehicles } = useVehicleAccess();
 
 const { mutateAsync: createGroup } = useGroupCreate();
 const { mutateAsync: updateGroup } = useGroupUpdate();
 
-const { handleSubmit, isSubmitting, resetForm } = useForm({
-  validationSchema: groupSchema,
-  initialValues: {
+const formRef = useTemplateRef("form");
+const formError = ref<string | null>(null);
+
+// The schema allows a null description; the textarea only takes a string.
+const { formState, isNew } = useRecordForm<GroupDetails, GroupInput & { description: string }>({
+  id: computed(() => props.id),
+  record: group,
+  defaults: () => ({
     name: "",
     description: "",
     vehicleIds: [],
     membersCanAddVehicles: false,
-  },
+  }),
+  toFormState: (groupData) => ({
+    name: groupData.name,
+    description: groupData.description ?? "",
+    vehicleIds: groupData.vehicles.map(({ vehicle }) => vehicle.id),
+    membersCanAddVehicles: groupData.rules.membersCanAddVehicles,
+  }),
 });
 
-// On an edit the record arrives after mount.
-watch(group, (groupData) => {
-  if (!groupData) return;
-  resetForm({
-    values: {
-      name: groupData.name,
-      description: groupData.description || "",
-      vehicleIds: groupData.vehicles.map(({ vehicle }) => vehicle.id),
-      membersCanAddVehicles: Boolean(groupData.rules.membersCanAddVehicles),
-    },
-  });
-});
+/*
+  Keyed off the route (isNew), not off the loaded record: creating offers your
+  own vehicles, editing offers the group's. Getting it wrong for the length of a
+  fetch would show the wrong list on a deep link.
+*/
+const pickerVehicles = computed(() =>
+  isNew.value ? ownedVehicles.value : (group.value?.vehicles.map(({ vehicle }) => vehicle) ?? []),
+);
+// Unticking a group vehicle only takes effect on save, so say so.
+const removedVehicleNames = computed(() =>
+  isNew.value
+    ? []
+    : (group.value?.vehicles ?? [])
+        .filter(({ vehicle }) => !formState.vehicleIds.includes(vehicle.id))
+        .map(({ vehicle }) => vehicle.name),
+);
 
-const onSubmit = handleSubmit(async (values) => {
-  if (group.value) {
-    try {
-      await updateGroup(
-        { groupId: group.value.id, values },
-        {
-          onSuccess: () => goBack(),
-          onError: () => {
-            toast.add({
-              title: "Failed to update group",
-              description: "please try again.",
-              color: "error",
-            });
-          },
-        },
-      );
-    } catch (error) {
-      console.error("Error updating group:", error);
+async function onSubmit(event: FormSubmitEvent<GroupInput>) {
+  formError.value = null;
+  try {
+    if (isNew.value) {
+      const { newGroupId } = await createGroup(event.data);
+      toast.add({ title: "Group created", color: "success" });
+      /*
+        `replace`, so Back from the new group goes wherever the user came from
+        rather than into the form that just created it.
+      */
+      void router.replace("/groups/" + newGroupId);
+    } else if (group.value) {
+      // useGroupUpdate toasts on success itself.
+      await updateGroup({ groupId: group.value.id, values: event.data });
+      goBack();
     }
-  } else {
-    await createGroup(values, {
-      onSuccess: (data) => {
-        toast.add({
-          title: "Group created",
-          description: "Your group has been created successfully.",
-          color: "success",
-        });
-        /*
-          `replace`, so Back from the new group goes wherever the user came from
-          rather than into the form that just created it.
-        */
-        void router.replace("/groups/" + data.newGroupId);
-      },
-      onError: () => {
-        toast.add({
-          title: "Failed to create group",
-          description: "please try again.",
-          color: "error",
-        });
-      },
-    });
+  } catch (error) {
+    applyServerError(error, formRef, formError);
   }
-});
+}
 </script>
 
 <template>
   <ResponsiveFormDialog
     :open="true"
     @close="goBack()"
-    :title="group?.name || 'Create a New Group'"
+    :title="isNew ? 'New group' : 'Edit group'"
     eyebrow="Group"
-    :description="
-      isEditing
-        ? 'Edit your group details and manage its vehicles and permissions.'
-        : 'Fill out the details below to create a new group and start sharing your vehicles.'
-    "
-    content-class="max-w-4xl"
-    :submit-label="isEditing ? 'Save' : 'Create'"
+    eyebrow-class="text-primary bg-primary/10"
+    icon="users"
+    :submit-label="isNew ? 'Create' : 'Save'"
     submit-data-cy="submit-group-btn"
-    @submit="onSubmit"
+    @submit="formRef?.submit()"
   >
-    <form @submit.prevent="onSubmit" class="gaps-md flex flex-col justify-between">
-      <!-- Group info -->
-      <div class="flex flex-col gap-4">
-        <!-- name / type -->
-        <FormInput
-          name="name"
-          type="text"
-          label="Name"
-          placeholder="Family Group"
-          maxlength="50"
-          required
+    <UForm ref="form" :schema="groupSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
+      <FormError :message="formError" />
+
+      <UFormField label="Name" name="name" required>
+        <template #hint>
+          <span class="text-dimmed text-xs tabular-nums">{{ formState.name?.length ?? 0 }} / 50</span>
+        </template>
+        <UInput v-model="formState.name" placeholder="Family garage" maxlength="50" class="w-full" />
+      </UFormField>
+
+      <UFormField label="Description" name="description">
+        <UTextarea
+          v-model="formState.description"
+          placeholder="Who's in it and what it's for"
+          maxlength="300"
+          autoresize
+          class="w-full"
         />
+      </UFormField>
 
-        <!-- description -->
-        <Textarea
-          name="description"
-          placeholder="Describe your group"
-          :maxlength="200"
-          label="Description"
+      <UFormField name="membersCanAddVehicles">
+        <USwitch
+          v-model="formState.membersCanAddVehicles"
+          label="Members can add vehicles"
+          description="They can share their own vehicles here. A vehicle can be removed by its owner or an admin."
+          class="rounded-lg border border-default px-3.5 py-3"
         />
-      </div>
+      </UFormField>
 
-      <!-- Member permissions -->
-      <div class="overflow-hidden">
-        <Label class="text-muted mb-1">Member Permissions</Label>
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field v-slot="{ value, handleChange }" name="membersCanAddVehicles">
-            <label
-              class="flex items-center gap-4 rounded border p-3"
-              data-cy="membersCanAddVehicles-checkbox"
-            >
-              <Checkbox :model-value="value" @update:model-value="handleChange" />
-              <div>
-                <h4>Allow members to add vehicles</h4>
-                <p class="text-muted text-sm">
-                  Members can add their own vehicles to the group. Only group admins can remove
-                  vehicles
-                </p>
-              </div>
-              <ErrorMessage name="membersCanAddVehicles" class="text-error mt-1 ml-2 text-sm" />
-            </label>
-          </Field>
-        </div>
-      </div>
+      <UEmpty
+        v-if="pickerVehicles.length === 0"
+        size="sm"
+        variant="naked"
+        :icon="AppIcons.car"
+        :title="isNew ? 'No vehicles to share yet' : 'No vehicles in this group'"
+        :description="isNew ? 'You can create the group now and add vehicles later.' : undefined"
+      />
+      <UFormField
+        v-else
+        name="vehicleIds"
+        :label="isNew ? 'Share vehicles' : 'Vehicles'"
+        :help="isNew ? 'You can add more later from the group page.' : undefined"
+      >
+        <VehicleMultiSelect
+          v-model="formState.vehicleIds"
+          :vehicles="pickerVehicles"
+          :placeholder="isNew ? 'Select vehicles to share' : 'No vehicles'"
+          :title="isNew ? 'Share vehicles' : 'Group vehicles'"
+        />
+        <p v-if="removedVehicleNames.length" class="text-error mt-2 text-xs">
+          {{ removedVehicleNames.join(", ") }} will be removed from the group when you save.
+        </p>
+      </UFormField>
 
-      <!-- Vehicles -->
-      <div>
-        <header class="mb-1 px-0">
-          <Label v-if="!isEditing" class="text-muted">Add vehicles</Label>
-          <Label v-else class="text-muted">Manage vehicles</Label>
-        </header>
-
-        <div class="">
-          <Empty v-if="ownedVehicles.length < 1 && !isEditing" class="h-24">
-            <EmptyTitle>No vehicles available</EmptyTitle>
-            <EmptyDescription>
-              You don't have any vehicles to add to this group. Create a vehicle first to add it to
-              the group.
-            </EmptyDescription>
-          </Empty>
-
-          <Field v-else v-slot="{ value, handleChange }" name="vehicleIds" class="">
-            <ErrorMessage name="vehicleIds" class="text-error mt-1 ml-2 text-sm" />
-
-            <!-- Add own vehicles if creating -->
-            <ul
-              v-if="!isEditing"
-              class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3"
-            >
-              <li
-                v-for="vehicle in ownedVehicles"
-                :key="vehicle.id"
-                @click="
-                  handleChange(
-                    value?.includes(vehicle.id)
-                      ? value.filter((id: string) => id !== vehicle.id)
-                      : [...(value || []), vehicle.id],
-                  )
-                "
-                :class="
-                  cn(
-                    'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
-                    value?.includes(vehicle.id) ? 'border-primary!' : 'border-default',
-                  )
-                "
-              >
-                <VehicleItem :vehicle="vehicle" variant="small" />
-                <Icon
-                  name="check"
-                  class="text-primary mr-2 ml-auto"
-                  v-show="value?.includes(vehicle.id)"
-                />
-              </li>
-            </ul>
-
-            <!-- Manage existing vehicles if editing -->
-            <ul v-else class="scrollbar-macos w-full min-w-0 space-y-3 overflow-hidden pb-3">
-              <li
-                v-for="{ vehicle } in group?.vehicles"
-                :key="vehicle.id"
-                @click="
-                  handleChange(
-                    value?.includes(vehicle.id)
-                      ? value.filter((id: string) => id !== vehicle.id)
-                      : [...(value || []), vehicle.id],
-                  )
-                "
-                :class="
-                  cn(
-                    'listHover flex cursor-pointer items-center gap-3 rounded border p-2',
-                    value?.includes(vehicle.id) ? 'border-primary!' : 'border-default',
-                  )
-                "
-              >
-                <VehicleItem :vehicle="vehicle" variant="small" />
-                <Icon
-                  name="check"
-                  class="text-primary mr-2 ml-auto"
-                  v-show="value?.includes(vehicle.id)"
-                />
-              </li>
-            </ul>
-          </Field>
-        </div>
-      </div>
-    </form>
+      <button type="submit" class="hidden" />
+    </UForm>
 
     <template #footer>
-      <Button type="button" variant="outline" @click="goBack" data-cy="cancel-group-btn">
-        Cancel
-      </Button>
-      <Button :disabled="isSubmitting" data-cy="submit-group-btn" @click="onSubmit">
-        <span v-if="!isSubmitting">
-          {{ isEditing ? "Save Changes" : "Create Group" }}
-        </span>
-        <span v-else>
-          <Spinner />
-          {{ isEditing ? "Saving…" : "Creating…" }}
-        </span>
-      </Button>
+      <UButton
+        @click="formRef?.submit()"
+        loading-auto
+        color="primary"
+        variant="solid"
+        data-cy="submit-group-btn"
+        :label="isNew ? 'Create group' : 'Save changes'"
+        class="ml-auto w-full justify-center sm:w-auto"
+      />
     </template>
   </ResponsiveFormDialog>
 </template>
