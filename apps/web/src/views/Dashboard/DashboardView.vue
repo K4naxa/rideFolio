@@ -5,7 +5,7 @@ import VehicleScrollArea from "@/components/VehicleScrollArea.vue";
 
 import QuickLinkSection from "./components/QuickLinkSection.vue";
 import GarageSpendCard from "./components/GarageSpendCard.vue";
-import TodoPreviewSection from "@/features/todos/components/TodoPreviewSection.vue";
+import NeedsAttentionSection from "@/features/needs-attention/components/NeedsAttentionSection.vue";
 
 import { useAuth } from "@/lib/authClient";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
@@ -56,11 +56,11 @@ const greeting = computed(() => {
 
     <div class="gaps-md grid w-full grid-cols-1 lg:grid-cols-2">
       <!--
-        On desktop the garage card sets the row height; the to-dos are taken out of
-        flow so they fill that row and scroll instead of growing it. On mobile they size themselves.
+        On desktop the garage card sets the row height; needs-attention is taken out of
+        flow so it fills that row and scrolls instead of growing it. On mobile it sizes itself.
       -->
       <div class="relative min-h-0">
-        <TodoPreviewSection showViewAll class="lg:absolute lg:inset-0" />
+        <NeedsAttentionSection class="lg:absolute lg:inset-0" />
       </div>
 
       <GarageSpendCard class="flex flex-col [&>article]:flex-1" />
