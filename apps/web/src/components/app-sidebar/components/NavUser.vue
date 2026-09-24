@@ -30,6 +30,9 @@ const items = computed<DropdownMenuItem[][]>(() => [
       description: user.value?.email,
       type: "label",
       slot: "user" as const,
+      ui: {
+        itemDescription: "font-normal text-xs",
+      },
     },
   ],
   [

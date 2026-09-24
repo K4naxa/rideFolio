@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useActiveTodos } from "../queries/todo-queries";
 
 import TodoList from "./TodoList.vue";
@@ -18,21 +19,36 @@ const props = withDefaults(
 const { data: todos, isLoading, isError, isFetching, refetch } = useActiveTodos({ vehicleId: () => props.vehicleId });
 
 const { visibleTodos, loadMore, canLoadMore, openTodos } = useTodoPreviewPagination(todos);
+
+const todosRoute = computed(() =>
+  props.vehicleId ? { name: "to-dos", params: { vehicleId: props.vehicleId } } : { name: "To-Dos" },
+);
 </script>
 
 <template>
-  <section class="flex flex-col">
+  <section class="flex min-w-0 flex-col">
     <header class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 items-center gap-2 w-full pb-2">
         <LogTypeIcon type="todo" class="size-8" icon="todo" />
-        <h3>To-dos</h3>
+        <!-- Count is mono because it is data about the section, not part of its name. -->
+        <h3 class="flex items-baseline gap-2">
+          To-dos
+          <span class="text-dimmed text-xs" v-if="openTodos">{{ openTodos }}</span>
+        </h3>
 
-        <ULink class="ml-auto text-sm" :to="vehicleId ? { name: 'to-dos', params: { vehicleId } } : { name: 'To-Dos' }">
-          {{ openTodos }} open
+        <!-- The one way out to the full list — on mobile it is also where the rows past the cap live. -->
+        <ULink
+          class="text-muted hover:text-primary ml-auto inline-flex items-center gap-1 text-sm transition-colors"
+          :to="todosRoute"
+        >
+          View all
+          <Icon name="arrowRight" class="size-3.5" />
         </ULink>
       </div>
     </header>
-    <AppCard class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl p-4 gap-3">
+    <!-- Desktop caps the height and the list scrolls inside; mobile is capped by count instead
+         (see useTodoPreviewPagination), so it never gets tall enough to need the cap. -->
+    <AppCard class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl p-0 gap-3 lg:max-h-80">
       <div v-if="isLoading" class="grid min-h-0 flex-1 place-items-center">
         <Spinner class="text-muted size-8" />
       </div>
@@ -49,7 +65,7 @@ const { visibleTodos, loadMore, canLoadMore, openTodos } = useTodoPreviewPaginat
       the padding so it clears the dates, `pr-2` puts the rows back where they
       were. A full `-mr-4` would sit the bar under the rounded corner.
     -->
-      <TodoList v-else class="-mr-2 pr-2" :todos="visibleTodos" :can-load-more="canLoadMore" @load-more="loadMore" />
+      <TodoList v-else class="" :todos="visibleTodos" :can-load-more="canLoadMore" @load-more="loadMore" />
     </AppCard>
   </section>
 </template>
