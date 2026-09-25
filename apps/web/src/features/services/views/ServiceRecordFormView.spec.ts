@@ -219,14 +219,14 @@ describe("ServiceRecordFormView", () => {
       await expect.element(screen.getByText("Give a title")).not.toBeInTheDocument();
     });
 
-    // Unlike refills, a service record's vehicle is editable after creation —
-    // there is no per-vehicle consumption chain tying it down.
-    test("leaves the vehicle selector editable while editing", async () => {
+    // Like refills, a record stays on the vehicle it was logged against, so a
+    // shared-vehicle member can't move it out of the owner's history.
+    test("locks the vehicle selector while editing", async () => {
       const vehicle = buildAccessibleVehicle({ name: "Old Tractor" });
       const serviceRecord = buildServiceRecord({ vehicleId: vehicle.id });
       renderEditForm(serviceRecord, [vehicle]);
 
-      await expect.element(vehicleSelect.trigger("Old Tractor")).toBeEnabled();
+      await expect.element(vehicleSelect.trigger("Old Tractor")).toBeDisabled();
     });
   });
 

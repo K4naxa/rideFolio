@@ -31,8 +31,12 @@ const selectedDate = computed({
     if (!val) modelValue.value = undefined;
     else {
       const newValue = toDate(val);
-      // Preserve the time from the previous value if it exists
-      if (modelValue.value) newValue.setHours(modelValue.value.getHours(), modelValue.value.getMinutes(), 0, 0);
+      // Preserve the time from the previous value if it exists. Edit forms seed the model straight
+      // from API JSON, so despite the Date type it can be an ISO string here — wrap it like the getter does.
+      if (modelValue.value) {
+        const previous = new Date(modelValue.value);
+        newValue.setHours(previous.getHours(), previous.getMinutes(), 0, 0);
+      }
       modelValue.value = newValue;
     }
   },

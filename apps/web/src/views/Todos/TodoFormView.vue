@@ -122,7 +122,12 @@ async function updateTodoData(data: TodoInput) {
   >
     <UForm ref="form" :schema="todoSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
       <UFormField label="Vehicle" required name="vehicleId">
-        <VehicleSelect v-model:value="formState.vehicleId" placeholder="Select a vehicle" class="w-full" />
+        <VehicleSelect
+          :disabled="!isNew"
+          v-model:value="formState.vehicleId"
+          placeholder="Select a vehicle"
+          class="w-full"
+        />
       </UFormField>
 
       <UFormField label="Title" required name="title">

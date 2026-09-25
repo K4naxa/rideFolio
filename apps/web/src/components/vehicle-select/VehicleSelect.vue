@@ -88,6 +88,7 @@ function handleSelect(value: string) {
       type="button"
       variant="subtle"
       size="xl"
+      :disabled="props.disabled"
       class="justify-between [&_svg]:text-muted"
       :class="selectedVehicle ? 'text-highlighted' : 'text-muted'"
       :label="selectedVehicle ? selectedVehicle.name : props.placeholder"

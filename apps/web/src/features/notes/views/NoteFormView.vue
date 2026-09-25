@@ -7,8 +7,8 @@ import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveForm
 import { useNote } from "@/lib/queries/notes/note-queries";
 import { noteSchema, type NoteInput, type NoteView } from "@repo/validation";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
-import type { EditorToolbarItem, FormSubmitEvent } from "@nuxt/ui";
-import { useNoteCreate, useNotePinToggle, useNoteUpdate } from "@/lib/queries/notes/note-mutations";
+import type { EditorToolbarItem } from "@nuxt/ui";
+import { useNotePinToggle } from "@/lib/queries/notes/note-mutations";
 import NoteDeleteDialog from "@/features/notes/dialogs/components/NoteDeleteDialog.vue";
 import { useNoteAutoSave } from "@/modals/composables/useNoteAutoSave";
 import { AUTO_SAVE_STATUS } from "@/lib/composables/useAutoSave";
@@ -18,7 +18,6 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 const props = defineProps<{ id?: string }>();
 
 const router = useRouter();
-const toast = useToast();
 const { goBack } = useResponsiveFormNavigation(router);
 
 const { currentVehicleId } = useCurrentVehicle();
@@ -26,8 +25,6 @@ const { currentVehicleId } = useCurrentVehicle();
 const { data: editableNote } = useNote(computed(() => props.id));
 
 // Queries and mutations
-const { mutateAsync: createNote } = useNoteCreate();
-const { mutateAsync: updateNote } = useNoteUpdate();
 const { mutateAsync: togglePin } = useNotePinToggle();
 
 const isDeleteModalOpen = ref(false);
@@ -35,7 +32,6 @@ const isDeleteModalOpen = ref(false);
 // Keep track of the last server state to determine if there are unsaved changes
 const lastServerState = ref<NoteView | undefined>(editableNote.value);
 
-const formError = ref<string | null>(null);
 const { formState, isNew } = useRecordForm<NoteView, Partial<NoteInput>>({
   id: computed(() => props.id),
   record: editableNote,
@@ -52,28 +48,6 @@ const { formState, isNew } = useRecordForm<NoteView, Partial<NoteInput>>({
     pinned: note.pinned || false,
   }),
 });
-
-async function onSubmit(event: FormSubmitEvent<NoteInput>) {
-  formError.value = null;
-  try {
-    if (isNew.value) lastServerState.value = await createNote(event.data);
-    else {
-      if (!editableNote.value?.id) {
-        toast.add({
-          color: "error",
-          title: "Error saving note",
-          description: "No note ID provided for update.",
-        });
-        console.log("No note ID provided for update.");
-        return;
-      }
-
-      lastServerState.value = await updateNote({ noteId: editableNote.value.id, data: event.data });
-    }
-  } catch (error) {
-    formError.value = (error as Error)?.message || "Unknown error";
-  }
-}
 
 const floatingToolbarItems: EditorToolbarItem[][] = [
   [
@@ -324,15 +298,21 @@ const statusChip = computed(() => {
       </div>
     </template>
 
+    <!-- No @submit: useNoteAutoSave owns every save. A submit handler here fired on Enter in the
+         title and raced the autosave's create, leaving two copies of a new note. -->
     <UForm
       :state="formState"
       :schema="noteSchema"
-      @submit="onSubmit"
       ref="form"
       class="gap-2.5 flex flex-col overflow-y-auto lg:max-h-[80vh] scrollbar-thin"
     >
       <UFormField name="vehicleId" required>
-        <VehicleSelect v-model:value="formState.vehicleId" placeholder="Select a vehicle" class="rounded-full" />
+        <VehicleSelect
+          :disabled="!isNew"
+          v-model:value="formState.vehicleId"
+          placeholder="Select a vehicle"
+          class="rounded-full"
+        />
       </UFormField>
       <UFormField name="title" required>
         <UInput

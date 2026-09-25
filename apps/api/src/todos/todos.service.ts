@@ -190,8 +190,9 @@ export class TodosService {
       })
       .then((r) => r.vehicle);
 
-    // Normalize odometer values
-    const { dueOdometer, dueDate, ...directFields } = todoDto;
+    // vehicleId is dropped: a todo can't be moved to another vehicle, and the access filter above
+    // only covers the todo's current one.
+    const { vehicleId: _vehicleId, dueOdometer, dueDate, ...directFields } = todoDto;
     const normalizedDueOdometer = dueOdometer
       ? this.unitConversion.normalizeOdometer(dueOdometer, vehicle.odometerType)
       : null;

@@ -13,9 +13,10 @@ export function useServiceRecordCreate() {
     mutationFn: async (data: ServiceBodyCreate) => {
       return await api.post("/services", data);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.services.parts.suggestions });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detailsForVehicle(variables.vehicleId) });
     },
     onError: (error) => {
       console.error("SERVICE CREATION API ERROR: ", error);
@@ -41,6 +42,7 @@ export function useServiceRecordUpdate() {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.services.parts.suggestions });
       queryClient.invalidateQueries({ queryKey: queryKeys.services.byId(variables.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detailsForVehicle(variables.data.vehicleId) });
     },
     onError: (error) => {
       console.error("SERVICE UPDATE API ERROR: ", error);
@@ -63,6 +65,7 @@ export function useServiceRecordDelete() {
       queryClient.invalidateQueries({ queryKey: queryKeys.timelines.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.services.byId(variables.serviceRecordId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.services.parts.suggestions });
+      queryClient.invalidateQueries({ queryKey: queryKeys.vehicles.detailsForVehicle(variables.vehicleId) });
       toast.add({
         title: "Service deleted successfully",
         color: "success",

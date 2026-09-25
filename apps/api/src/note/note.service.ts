@@ -28,12 +28,16 @@ export class NoteService {
   }
 
   async updateNote(userSession: UserSession, noteId: string, data: NoteInput): Promise<NoteView> {
+    // A note can't be moved to another vehicle: the access filter below only covers the note's
+    // current vehicle, so honouring vehicleId would let a user write onto any vehicle by id.
+    const { vehicleId: _vehicleId, ...noteData } = data;
+
     const updatedNote = await this.prisma.note.update({
       where: {
         id: noteId,
         ...VehicleAccessPrisma.nestedForUser(userSession.user.id),
       },
-      data,
+      data: noteData,
     });
     return this.toNoteFormat(updatedNote);
   }

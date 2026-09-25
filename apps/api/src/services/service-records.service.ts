@@ -89,37 +89,38 @@ export class ServiceRecordServices {
 
     if (!existingServiceRecord) throw new AppNotFoundException();
 
-    // The target vehicle can change on edit (the form lets the user reassign it), so it needs
-    // its own access check and its type/positions must be re-resolved rather than reused from
-    // the existing record.
+    // vehicleId removed as users cannot move a service record to another vehicle: everything
+    // below resolves against the record's own vehicle instead.
+    const { vehicleId: _vehicleId, ...recordData } = serviceData;
+    const vehicleId = existingServiceRecord.vehicleId;
+
     const [vehicle, allowedItemPositions, partAliases] = await Promise.all([
-      this.authValidation.hasAccessToVehicle(userSession.user.id, serviceData.vehicleId),
+      this.authValidation.hasAccessToVehicle(userSession.user.id, vehicleId),
       this.prisma.vehicleType
         .findFirstOrThrow({
-          where: { vehicles: { some: { id: serviceData.vehicleId } } },
+          where: { vehicles: { some: { id: vehicleId } } },
           select: { allowedPositions: true },
         })
         .then((vt) => vt.allowedPositions),
 
       this.prisma.partAlias.findMany({
-        where: { normalized: { in: getNormalizedPartNames(serviceData.parts) } },
+        where: { normalized: { in: getNormalizedPartNames(recordData.parts) } },
         select: { normalized: true, canonicalPartId: true },
       }),
     ]);
 
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(serviceData.odometer, vehicle.odometerType);
+    const normalizedOdometer = this.unitConversion.normalizeOdometer(recordData.odometer, vehicle.odometerType);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.serviceRecord.update({
         where: { id: serviceRecordId },
         data: {
-          vehicleId: serviceData.vehicleId,
-          date: serviceData.date,
+          date: recordData.date,
           odometer: normalizedOdometer,
-          title: serviceData.title,
-          serviceProvider: serviceData.serviceProvider,
-          costTotal: serviceData.costTotal,
-          notes: serviceData.notes,
+          title: recordData.title,
+          serviceProvider: recordData.serviceProvider,
+          costTotal: recordData.costTotal,
+          notes: recordData.notes,
         },
       });
 
@@ -130,7 +131,7 @@ export class ServiceRecordServices {
       const itemsToCreate = await buildServiceItemsInput(
         tx,
         serviceRecordId,
-        serviceData.parts,
+        recordData.parts,
         vehicle.type,
         allowedItemPositions,
         partAliases,
