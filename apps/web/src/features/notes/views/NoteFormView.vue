@@ -220,7 +220,13 @@ const { status, flush } = useNoteAutoSave({
   noteId: () => props.id,
   note: editableNote,
   formState,
-  onCreated: (note) => router.replace({ name: "notes-edit", params: { id: note.id } }),
+  // The create can land after the form is gone — closing a new note flushes it
+  // on unmount — and swapping the URL then would reopen the form on the page
+  // the user just went back to. Only move to the edit URL while still on it.
+  onCreated: (note) => {
+    if (router.currentRoute.value.name !== "NoteNew") return;
+    void router.replace({ name: "NoteEdit", params: { id: note.id } });
+  },
 });
 
 const statusChip = computed(() => {

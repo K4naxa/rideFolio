@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, ref, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { useEventListener, watchDebounced } from "@vueuse/core";
 
+export const AUTO_SAVE_DEBOUNCE = 1500;
+export const AUTO_SAVE_MAX_WAIT = 8000;
 export const AUTO_SAVE_STATUS = {
   Idle: "idle",
   Pending: "pending",
@@ -32,8 +34,8 @@ export function useAutoSave<T extends object>(options: UseAutoSaveOptions<T>) {
     save,
     canSave = () => true,
     isEqual = shallowEqual,
-    debounce = 1500,
-    maxWait = 8000,
+    debounce = AUTO_SAVE_DEBOUNCE,
+    maxWait = AUTO_SAVE_MAX_WAIT,
   } = options;
 
   const isSaving = ref(false);
