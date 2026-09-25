@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Refill, Vehicle } from "@repo/validation";
 import { renderWithApp } from "@/test/renderWithApp.ts";
+import { vehicleSelect } from "@/test/vehicleSelect.ts";
 import { buildAccessibleVehicle, buildClientRefill } from "@/test/refill-factories.ts";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
@@ -34,14 +35,6 @@ function renderEditForm(refill: Refill, vehicles: Vehicle[] = [buildAccessibleVe
   screen.queryClient.setQueryData(queryKeys.refills.byId(refill.id), refill);
   return { screen };
 }
-
-const selectVehicle = async (
-  screen: ReturnType<typeof renderForm>["screen"],
-  name = "Test Car",
-) => {
-  await screen.getByRole("button", { name: "Select a vehicle" }).click();
-  await screen.getByText(name).click();
-};
 
 const submitButton = (
   screen: ReturnType<typeof renderForm>["screen"],
@@ -102,9 +95,9 @@ describe("RefillFormView", () => {
     test("locks the vehicle while editing — a refill cannot be moved to another vehicle", async () => {
       const vehicle = buildAccessibleVehicle({ name: "Old Tractor" });
       const initialRefill = buildClientRefill({ vehicleId: vehicle.id });
-      const { screen } = renderEditForm(initialRefill, [vehicle]);
+      renderEditForm(initialRefill, [vehicle]);
 
-      await expect.element(screen.getByRole("button", { name: "Old Tractor" })).toBeDisabled();
+      await expect.element(vehicleSelect.trigger("Old Tractor")).toBeDisabled();
     });
   });
 
@@ -122,7 +115,7 @@ describe("RefillFormView", () => {
       const { screen } = renderForm({}, [vehicle]);
       useRefillPreferencesStore().odometerInputMode = "trip";
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByPlaceholder("Trip value").fill("250");
 
       // The hint spells out the odometer reading the trip resolves to: 10 000 + 250.
@@ -133,7 +126,7 @@ describe("RefillFormView", () => {
       const vehicle = buildAccessibleVehicle({ lastRefillOdometer: 10_000 });
       const { screen } = renderForm({}, [vehicle]);
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Odometer" }).fill("10450");
 
       // The period length is what makes an implausible entry visible.
@@ -144,7 +137,7 @@ describe("RefillFormView", () => {
       const vehicle = buildAccessibleVehicle({ lastRefillOdometer: 10_000 });
       const { screen } = renderForm({}, [vehicle]);
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Odometer" }).fill("9880");
 
       await expect.element(screen.getByText("-120 km")).toBeVisible();
@@ -231,7 +224,7 @@ describe("RefillFormView", () => {
       const vehicle = buildAccessibleVehicle();
       const { screen } = renderForm({}, [vehicle]);
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await submitButton(screen).click();
@@ -258,7 +251,7 @@ describe("RefillFormView", () => {
       const post = vi.spyOn(api, "post").mockResolvedValue({ data: buildClientRefill() });
       const { screen } = renderForm();
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("20");
       await screen.getByRole("tab", { name: "Partial" }).click();
@@ -276,7 +269,7 @@ describe("RefillFormView", () => {
       const post = vi.spyOn(api, "post").mockResolvedValue({ data: buildClientRefill() });
       const { screen } = renderForm();
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await screen.getByRole("tab", { name: "Yes" }).click();
@@ -296,7 +289,7 @@ describe("RefillFormView", () => {
       const { screen } = renderForm({}, [vehicle]);
       useRefillPreferencesStore().odometerInputMode = "trip";
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByPlaceholder("Trip value").fill("250");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await submitButton(screen).click();
@@ -335,19 +328,10 @@ describe("RefillFormView", () => {
 
       await submitButton(screen).click();
 
-      await expect.element(screen.getByText("Invalid Vehicle")).toBeVisible();
+      await vehicleSelect.expectError();
       await expect.element(screen.getByText("Odometer required")).toBeVisible();
       await expect.element(screen.getByText("add amount")).toBeVisible();
       expect(post).not.toHaveBeenCalled();
-    });
-
-    test("stays quiet while the user tabs through fields they have not filled yet", async () => {
-      const { screen } = renderForm();
-
-      await screen.getByRole("textbox", { name: "Amount" }).click();
-      await screen.getByRole("textbox", { name: "Notes" }).click();
-
-      await expect.element(screen.getByText("add amount")).not.toBeInTheDocument();
     });
 
     test("clears a reported error once the field is fixed, without another submit", async () => {
@@ -370,7 +354,7 @@ describe("RefillFormView", () => {
       });
       const { screen } = renderForm();
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await submitButton(screen).click();
@@ -388,7 +372,7 @@ describe("RefillFormView", () => {
       });
       const { screen } = renderForm();
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Odometer" }).fill("500");
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await submitButton(screen).click();

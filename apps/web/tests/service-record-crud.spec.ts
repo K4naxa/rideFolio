@@ -1,5 +1,6 @@
 import { expect, test } from "./playwright/fixtures";
 import { createServiceRecord } from "./helpers/service";
+import { vehicleSelect } from "./helpers/vehicle-select";
 
 /**
  * Service record CRUD flows. Vehicles (and their service records, via cascade)
@@ -26,8 +27,8 @@ function waitForServiceResponse(page: import("@playwright/test").Page, method: k
 /** Opens the service creation modal from the sidebar's "new activity" popover. */
 async function openCreateServiceModal(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "New activity" }).first().click();
-  await page.locator('[data-cy="create-service-button"]').click();
-  await expect(page.getByRole("dialog", { name: "Log service" })).toBeVisible();
+  await page.getByTestId("create-service-button").click();
+  await expect(page.getByRole("dialog", { name: "New service" })).toBeVisible();
 }
 
 /**
@@ -69,9 +70,7 @@ test.describe("Create service record", () => {
 
     await page.getByRole("button", { name: "Create" }).click();
 
-    // "Select a vehicle" also matches VehicleSelect's own placeholder text —
-    // the validation message is the second match, rendered below the control.
-    await expect(page.getByText("Select a vehicle").last()).toBeVisible();
+    await vehicleSelect(page).expectError();
     await expect(page.getByText("Give a title")).toBeVisible();
     await expect(page.getByText("odometer value required")).toBeVisible();
   });
@@ -82,8 +81,7 @@ test.describe("Create service record", () => {
     await page.goto("/dashboard");
     await openCreateServiceModal(page);
 
-    await page.getByRole("button", { name: "Select a vehicle" }).click();
-    await page.getByRole("menu").getByText(vehicle.name).click();
+    await vehicleSelect(page).select(vehicle.name);
 
     await page.getByRole("textbox", { name: "Title" }).fill("Created service via e2e");
     await page.getByRole("textbox", { name: "Odometer" }).fill("10500");
@@ -101,7 +99,7 @@ test.describe("Create service record", () => {
 
     // Unlike refills, there is no in-place success view — a successful submit
     // just leaves the form, the same way closing it does.
-    await expect(page.getByRole("dialog", { name: "Log service" })).not.toBeVisible();
+    await expect(page.getByRole("dialog", { name: "New service" })).not.toBeVisible();
 
     // The new record shows up on the timeline with everything it was given.
     await page.goto("/timeline");
@@ -144,8 +142,10 @@ test.describe("Read service record", () => {
     await expect(detailsDialog.getByText("Details Garage")).toBeVisible();
     await expect(detailsDialog.getByText("Details service notes")).toBeVisible();
 
-    // The seeded part shows up in its own section.
-    await expect(detailsDialog.getByText("Parts · 1")).toBeVisible();
+    // The seeded part shows up in its own section, with a count badge next to
+    // the "Parts" label rather than a combined "Parts · 1" string.
+    const partsSection = detailsDialog.locator("section").filter({ hasText: "Parts" });
+    await expect(partsSection.getByText("1", { exact: true })).toBeVisible();
     await expect(detailsDialog.getByText("Brake pads")).toBeVisible();
   });
 });

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { ServiceRecordView, Vehicle } from "@repo/validation";
 import { renderWithApp } from "@/test/renderWithApp.ts";
+import { vehicleSelect } from "@/test/vehicleSelect.ts";
 import { buildAccessibleVehicle } from "@/test/refill-factories.ts";
 import { buildServiceRecord } from "@/test/service-factories.ts";
 import { api } from "@/lib/api.ts";
@@ -34,11 +35,6 @@ function renderEditForm(serviceRecord: ServiceRecordView, vehicles: Vehicle[] = 
   return { screen };
 }
 
-const selectVehicle = async (screen: ReturnType<typeof renderForm>["screen"], name = "Test Car") => {
-  await screen.getByRole("button", { name: "Select a vehicle" }).click();
-  await screen.getByText(name).click();
-};
-
 const submitButton = (
   screen: ReturnType<typeof renderForm>["screen"],
   label: "Create" | "Save Changes" = "Create",
@@ -63,7 +59,7 @@ describe("ServiceRecordFormView", () => {
     test("titles the dialog for a new record", async () => {
       const { screen } = renderForm();
 
-      await expect.element(screen.getByText("Log service")).toBeVisible();
+      await expect.element(screen.getByText("New service")).toBeVisible();
       await expect.element(submitButton(screen, "Create")).toBeVisible();
     });
 
@@ -126,7 +122,7 @@ describe("ServiceRecordFormView", () => {
       const vehicle = buildAccessibleVehicle();
       const { screen } = renderForm({}, [vehicle]);
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Title" }).fill("Oil change");
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await submitButton(screen).click();
@@ -143,7 +139,7 @@ describe("ServiceRecordFormView", () => {
       const post = vi.spyOn(api, "post").mockResolvedValue({ data: buildServiceRecord() });
       const { screen } = renderForm();
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Title" }).fill("Oil change");
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await screen.getByPlaceholder("What parts were serviced?").fill("Oil filter");
@@ -186,7 +182,7 @@ describe("ServiceRecordFormView", () => {
       const replace = vi.spyOn(screen.router, "replace");
       const back = vi.spyOn(screen.router, "back");
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Title" }).fill("Oil change");
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await submitButton(screen).click();
@@ -203,11 +199,9 @@ describe("ServiceRecordFormView", () => {
 
       await submitButton(screen).click();
 
-      // "Select a vehicle" also matches VehicleSelect's own placeholder text — the
-      // validation message is the second match, rendered below the control.
       // Date has no equivalent message: the form defaults it to "now", so it is
       // never actually empty and always passes validation.
-      await expect.element(screen.getByText("Select a vehicle").last()).toBeVisible();
+      await vehicleSelect.expectError();
       await expect.element(screen.getByText("Give a title")).toBeVisible();
       await expect.element(screen.getByText("odometer value required")).toBeVisible();
       expect(post).not.toHaveBeenCalled();
@@ -230,9 +224,9 @@ describe("ServiceRecordFormView", () => {
     test("leaves the vehicle selector editable while editing", async () => {
       const vehicle = buildAccessibleVehicle({ name: "Old Tractor" });
       const serviceRecord = buildServiceRecord({ vehicleId: vehicle.id });
-      const { screen } = renderEditForm(serviceRecord, [vehicle]);
+      renderEditForm(serviceRecord, [vehicle]);
 
-      await expect.element(screen.getByRole("button", { name: "Old Tractor" })).toBeEnabled();
+      await expect.element(vehicleSelect.trigger("Old Tractor")).toBeEnabled();
     });
   });
 
@@ -243,7 +237,7 @@ describe("ServiceRecordFormView", () => {
       });
       const { screen } = renderForm();
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Title" }).fill("Oil change");
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await submitButton(screen).click();
@@ -261,7 +255,7 @@ describe("ServiceRecordFormView", () => {
       });
       const { screen } = renderForm();
 
-      await selectVehicle(screen);
+      await vehicleSelect.select();
       await screen.getByRole("textbox", { name: "Title" }).fill("Oil change");
       await screen.getByRole("textbox", { name: "Odometer" }).fill("500");
       await submitButton(screen).click();

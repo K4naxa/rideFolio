@@ -1,5 +1,6 @@
 import { expect, test } from "./playwright/fixtures";
 import { createRefill } from "./helpers/refill";
+import { vehicleSelect } from "./helpers/vehicle-select";
 
 /**
  * Refill CRUD flows. Vehicles (and their refills, via cascade) are cleaned up by
@@ -30,7 +31,7 @@ function waitForRefillResponse(page: import("@playwright/test").Page, method: ke
 /** Opens the refill creation modal from the sidebar's "new activity" popover. */
 async function openCreateRefillModal(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "New activity" }).first().click();
-  await page.locator('[data-cy="create-refill-button"]').click();
+  await page.getByTestId("create-refill-button").click();
   await expect(page.getByRole("dialog", { name: "New refill" })).toBeVisible();
 }
 
@@ -72,7 +73,7 @@ test.describe("Create refill", () => {
 
     await page.locator('[data-cy="submit-refill-btn"]').click();
 
-    await expect(page.getByText("Invalid Vehicle")).toBeVisible();
+    await vehicleSelect(page).expectError();
     await expect(page.getByText("Odometer required")).toBeVisible();
     await expect(page.getByText("add amount")).toBeVisible();
   });
@@ -95,9 +96,7 @@ test.describe("Create refill", () => {
     await page.goto("/dashboard");
     await openCreateRefillModal(page);
 
-    // Vehicle picker (desktop dropdown)
-    await page.getByRole("button", { name: "Select a vehicle" }).click();
-    await page.getByRole("menu").getByText(vehicle.name).click();
+    await vehicleSelect(page).select(vehicle.name);
 
     await page.getByRole("textbox", { name: "Odometer" }).fill("10500");
     await page.getByRole("textbox", { name: "Amount" }).fill("40");

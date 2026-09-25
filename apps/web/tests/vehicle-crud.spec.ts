@@ -91,10 +91,10 @@ test.describe("Edit vehicle", () => {
     await expect(vehicleHero.getByText(vehicle.model!)).toBeVisible();
     await expect(vehicleHero.getByText(vehicle.year!.toString())).toBeVisible();
 
-    // Open the vehicle edit modal
+    // Open the vehicle edit modal. The dropdown's items render as a UDropdownMenu
+    // (role="menu" / "menuitem"), not a container carrying its own testid.
     await page.getByTestId("vehicle-controls").click();
-    const vehicleControlsContent = page.getByTestId("vehicle-controls-content");
-    await vehicleControlsContent.getByText("Edit").click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
 
     // Validate that the modal is open and contains the correct data
     await expect(page.getByRole("textbox", { name: "Vehicle name*" })).toHaveValue(vehicle.name);
@@ -124,8 +124,7 @@ test.describe("Delete vehicle", () => {
 
     // Open the dropdown and click Delete
     await page.getByTestId("vehicle-controls").click();
-    const vehicleControlsContent = page.getByTestId("vehicle-controls-content");
-    await vehicleControlsContent.getByText("Delete").click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
 
     // confirmation dialog should be visible
     const deleteDialog = page.getByRole("dialog", { name: "Delete Vehicle" });

@@ -3,7 +3,8 @@ import { createTestingPinia } from "@pinia/testing";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { vi } from "vitest";
-import type { Component } from "vue";
+import { defineComponent, h, type Component } from "vue";
+import { TooltipProvider } from "reka-ui";
 
 type RenderOptions = Parameters<typeof render>[1];
 
@@ -39,7 +40,19 @@ export function renderWithApp(component: Component, options: RenderOptions = {})
 
   const { global: globalOptions = {}, ...rest } = options ?? {};
 
-  const result = render(component, {
+  // UApp (mounted once, for real, at the app root) is what normally provides this
+  // context — it's what makes UTooltip work at all. Tests render a view in isolation,
+  // never inside UApp, so anything using UTooltip (e.g. ResponsiveFormDialog's close
+  // button) would otherwise crash with "must be used within TooltipProvider".
+  const withTooltipProvider = defineComponent({
+    name: "RenderWithAppTooltipProvider",
+    inheritAttrs: false,
+    setup(_props, { attrs, slots }) {
+      return () => h(TooltipProvider, { ignoreNonKeyboardFocus: true }, () => h(component, attrs, slots));
+    },
+  });
+
+  const result = render(withTooltipProvider, {
     ...rest,
     global: {
       ...globalOptions,

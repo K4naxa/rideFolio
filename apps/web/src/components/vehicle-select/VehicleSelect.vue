@@ -56,6 +56,7 @@ function handleSelect(value: string) {
       v-model:search-term="searchTerm"
       v-model="modelValue"
       :placeholder="props.placeholder"
+      :aria-label="selectedVehicle?.name ?? props.placeholder"
       variant="subtle"
       :disabled="props.disabled"
       :title="props.title"

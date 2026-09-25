@@ -93,10 +93,6 @@ async function onSubmit(event: FormSubmitEvent<RefillOutput>) {
 const { handleFuelAmountChange, handleCostTotalChange, handlePricePerUnitChange } =
   useRefillCostCalculations(formState);
 
-// Quiet until a submit fails — without this, UForm's default validate-on
-// (input/blur/change) lights up untouched fields the moment they're tabbed
-// through, before the user has asked to submit anything.
-
 // Trip / Odometer input mode
 const preferenceStore = useRefillPreferencesStore();
 const tripValue = ref<number | undefined>(undefined);
