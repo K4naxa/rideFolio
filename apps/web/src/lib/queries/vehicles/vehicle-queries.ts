@@ -35,7 +35,7 @@ export function useVehicle(vehicleId: MaybeRef<string | undefined>) {
 
 export function useVehicleTypes(options?: { enabled?: MaybeRef<boolean> }) {
   return useQuery({
-    queryKey: ["vehicleTypes"],
+    queryKey: queryKeys.vehicles.types,
     queryFn: async () => await fetchApi<VehicleCategory[]>("vehicles/types"),
     staleTime: 1000 * 60 * 60,
     enabled: options?.enabled ?? true,

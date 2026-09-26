@@ -133,6 +133,7 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
         :label="canCreateVehicle ? 'Add a vehicle' : 'Vehicle limit reached'"
         :icon="canCreateVehicle ? 'i-lucide-plus' : 'i-lucide-alert-circle'"
         :disabled="!canCreateVehicle"
+        @click="handleCreateVehicleClick"
         class="justify-center"
         color="primary"
         size="xl"

@@ -4,7 +4,7 @@ import { installNavigationTransition } from "@/lib/composables/useResponsiveForm
 import TodoFormView from "@/views/Todos/TodoFormView.vue";
 import QuickLinkFormView from "@/views/QuickLinks/QuickLinkFormView.vue";
 import FeedbackFormView from "@/views/Feedback/FeedbackFormView.vue";
-import VehicleFormView from "@/views/Vehicles/VehicleFormView.vue";
+import VehicleFormView from "@/features/vehicles/views/VehicleFormView.vue";
 import GroupFormView from "@/views/Group/GroupFormView.vue";
 import GroupInviteFormView from "@/views/Group/GroupInviteFormView.vue";
 import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormView.vue";

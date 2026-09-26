@@ -58,4 +58,17 @@ export const vehicleCreateSchema = vehicleCreateBodySchema.extend({
 export type VehicleCreateInput = z.infer<typeof vehicleCreateSchema>;
 export type VehicleCreateBodyInput = z.infer<typeof vehicleCreateBodySchema>;
 
+/*
+  Update adds one field create has no use for: `removeImage` clears the current
+  photo without sending a replacement. The body is multipart, so every field
+  arrives as a string — `stringbool` reads the "true" / "false" the client sends.
+  A new `image` file wins over the flag; it replaces the photo either way.
+*/
+export const vehicleUpdateBodySchema = vehicleCreateBodySchema.extend({
+  removeImage: z.stringbool().optional(),
+});
+
+export type VehicleUpdateBodyInput = z.infer<typeof vehicleUpdateBodySchema>;
+export type VehicleUpdateInput = VehicleCreateInput & { removeImage?: boolean };
+
 export const vehicleIdSchema = z.cuid2("Select a vehicle").trim().min(1, "Select a vehicle");

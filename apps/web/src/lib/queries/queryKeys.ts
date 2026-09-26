@@ -7,6 +7,9 @@ export const queryKeys = {
     detailsForVehicle: (vehicleId: string) => ["vehicles", "details", vehicleId] as const,
 
     refillSeries: (vehicleId: string) => ["vehicles", "details", vehicleId, "refill-series"] as const,
+    // Outside the "vehicles" prefix on purpose: reference data, so invalidating
+    // `vehicles.all` after every vehicle mutation must not refetch it.
+    types: ["vehicleTypes"] as const,
   },
 
   groups: {

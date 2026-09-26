@@ -6,6 +6,7 @@ import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
 import {
   Vehicle,
   VehicleCreateBodyInput,
+  VehicleUpdateBodyInput,
   VehicleDetails,
   VehicleCategory,
   calculateConsumption,
@@ -96,19 +97,22 @@ export class VehiclesService {
   async update(
     userSession: UserSession,
     vehicleId: string,
-    vehicleData: VehicleCreateBodyInput,
+    vehicleData: VehicleUpdateBodyInput,
     image?: Express.Multer.File,
   ) {
     try {
-      const { odometer: _odometer, odometerType: _odometerType, type: _type, ...updateData } = vehicleData;
+      const { odometer: _odometer, odometerType: _odometerType, type: _type, removeImage, ...updateData } = vehicleData;
 
-      if (image) {
-        const oldImageAsset = await this.prisma.vehicle
+      const findOldImageAsset = () =>
+        this.prisma.vehicle
           .findUnique({
             where: { id: vehicleId },
             select: { imageAsset: { include: { files: true } } },
           })
           .then((vehicle) => vehicle?.imageAsset);
+
+      if (image) {
+        const oldImageAsset = await findOldImageAsset();
 
         await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
           const assetId = await linkAsset({
@@ -123,6 +127,25 @@ export class VehiclesService {
               ...updateData,
               imageAssetId: assetId,
             },
+          });
+
+          if (oldImageAsset) {
+            await tx.mediaAsset.delete({ where: { id: oldImageAsset.id } });
+          }
+        });
+
+        if (oldImageAsset) {
+          await this.filesService.deleteS3Files(oldImageAsset.files);
+        }
+      } else if (removeImage) {
+        const oldImageAsset = await findOldImageAsset();
+
+        // The vehicle update goes first: its ownerId filter is the authorization
+        // check, and a non-owner's failed update rolls the asset delete back with it.
+        await this.prisma.$transaction(async (tx) => {
+          await tx.vehicle.update({
+            where: { id: vehicleId, ownerId: userSession.user.id },
+            data: { ...updateData, imageAssetId: null },
           });
 
           if (oldImageAsset) {
