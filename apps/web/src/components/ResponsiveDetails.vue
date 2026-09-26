@@ -69,7 +69,7 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
     v-else
     v-model:open="open"
     :content="contentAttrs"
-    :ui="{ footer: 'justify', content: 'divide-y-0', body: 'py-0!' }"
+    :ui="{ footer: 'justify', content: 'divide-y-0', body: 'pt-0!' }"
   >
     <slot name="trigger" />
 

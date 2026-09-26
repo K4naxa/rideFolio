@@ -19,7 +19,6 @@ const props = withDefaults(
     disableFuture: false,
     disabled: false,
     placeholder: "Pick a date",
-    monthControls: true,
   },
 );
 

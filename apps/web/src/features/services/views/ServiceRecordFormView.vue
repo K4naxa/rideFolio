@@ -21,6 +21,7 @@ import { applyServerError } from "@/lib/api.ts";
 
 const router = useRouter();
 const isMobile = useIsMobile();
+const toast = useToast();
 
 const props = defineProps<{ id?: string }>();
 const { data: editableServiceRecord } = useServiceRecord(computed(() => props.id));
@@ -82,8 +83,18 @@ async function onSubmit(event: FormSubmitEvent<ServiceBodyCreate>) {
   try {
     if (isNew.value) {
       await serviceRecordCreate(event.data);
+      toast.add({
+        color: "success",
+        title: "Service record created.",
+        description: "You can view it from timeline",
+      });
     } else {
       await serviceRecordUpdate({ id: props.id!, data: event.data });
+      toast.add({
+        color: "success",
+        title: "Service record updated.",
+        description: "Your changes have been saved.",
+      });
     }
   } catch (error) {
     applyServerError(error, formRef, formError);
