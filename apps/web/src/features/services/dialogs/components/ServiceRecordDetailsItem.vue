@@ -2,6 +2,7 @@
 import type { ServiceItemView } from "@repo/validation";
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { AppIcons } from "@/assets/AppIcons";
+import ResponsiveDetails from "@/components/ResponsiveDetails.vue";
 
 defineProps<{
   item: ServiceItemView;
