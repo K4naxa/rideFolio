@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 RideFolio is a vehicle logging and statistics tracking app, where users can log their vehicles refills, services, create notes and todo lists. Users can also create groups where they can share access rights to shared vehicles so everyone can create logs and track the shared vehicles. pnpm + Turborepo monorepo:
 
-- `apps/api` — NestJS 11 REST API (`/api` prefix), Prisma 7 + Postgres, Better Auth, BullMQ, Redis, S3/MinIO
+- `apps/api` — NestJS 11 REST API (`/api` prefix), Prisma 7 + Postgres, Better Auth, BullMQ, Redis, S3 (Garage locally, Hetzner Object Storage in prod)
 - `apps/web` — Vue 3 + Vite SPA (PWA), Nuxt UI 4 + Tailwind 4, TanStack Query, Pinia, vue-router
 - `packages/validation` (`@repo/validation`) — Zod schemas + shared types, the contract between API and web
 - `packages/{eslint,oxlint,prettier,typescript}-config` — shared tooling configs
@@ -18,7 +18,7 @@ The root `README.md` is unmodified Turborepo starter boilerplate — ignore it.
 All turbo tasks run from the repo root; use `--filter api` / `--filter web` to scope.
 
 ```bash
-docker compose up -d          # Postgres :5432, Redis :6379, MinIO :9000/:9001, Mailpit :1025/:8025, RedisInsight :5540
+docker compose up -d          # Postgres :5432, Redis :6379, Garage (S3) :3900, Mailpit :1025/:8025, RedisInsight :5540
 pnpm dev                      # api (:3001) + web (:5173) in watch mode
 pnpm build                    # runs `generate` (prisma) first via turbo dependsOn
 pnpm lint                     # oxlint --fix then eslint --fix
@@ -140,7 +140,7 @@ Nuxt UI 4 with a large per-component theme override block in `apps/web/vite.conf
 - Lint is oxlint (`-D correctness`) then eslint, both with `--fix` locally. Prettier config comes from `@repo/prettier-config`.
 - API imports use the `src/...` path alias; web uses `@/...`.
 - Non-obvious decisions are documented as block comments right above the code (see `vite.config.ts` drawer slots, the notification-definition variance note, `queryKeys.ts`). Follow that habit instead of writing a separate doc.
-- CI (`.github/workflows/ci.yml`) runs lint+build, then unit/component tests, then Playwright e2e against `docker-compose.test.yml`. E2E uses ports offset from dev: api :3101, web :5174 (:4173 in CI), Postgres :5433, Redis :6380, MinIO :9011, Mailpit :1026.
+- CI (`.github/workflows/ci.yml`) runs lint+build, then unit/component tests, then Playwright e2e against `docker-compose.test.yml`. E2E uses ports offset from dev: api :3101, web :5174 (:4173 in CI), Postgres :5433, Redis :6380, Garage :3910, Mailpit :1026.
 - `.env` at the repo root; see `.env.example`. `ENCRYPTION_MASTER_KEY` must be exactly 64 hex chars or the API refuses to boot.
 
 ## Design Context

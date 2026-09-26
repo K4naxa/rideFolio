@@ -1,0 +1,23 @@
+# Garage config for the local dev and e2e stacks (docker-compose.yml, docker-compose.test.yml).
+# Production uses Hetzner Object Storage and never reads this file.
+#
+# Both stacks start Garage with `server --single-node --default-bucket`, which assigns the
+# cluster layout and creates the access key + bucket from the GARAGE_DEFAULT_* env vars on
+# each compose service — so there is no init container, and everything here is shared.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "sqlite"
+
+replication_factor = 1
+
+# RPC is only reachable inside the compose network (the port is never published), so a
+# fixed, committed secret is fine for these throwaway stacks.
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+rpc_secret = "5c1915fa04d0b6739675c61bf5907eb0fe3d9c69850c83820f51b52e1b1f6c68"
+
+[s3_api]
+# Must match S3_REGION on the API, or Garage rejects the request signature.
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.garage.localhost"

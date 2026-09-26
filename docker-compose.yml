@@ -11,29 +11,30 @@ services:
     ports:
       - "5432:5432"
 
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
+  # S3-compatible storage for local dev. Config lives in docker/garage/garage.toml;
+  # `--single-node --default-bucket` sets up the layout, key and bucket from the env
+  # below on every boot (idempotent), so there's no separate init container.
+  garage:
+    image: dxflrs/garage:v2.4.1
+    container_name: garage-ridefolio
+    restart: unless-stopped
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
     ports:
-      - "9000:9000"   # S3 API
-      - "9001:9001"   # Web console
+      - "3900:3900"   # S3 API
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      # Access key ids must be "GK" + 24 hex chars, secrets 64 hex chars.
+      GARAGE_DEFAULT_ACCESS_KEY: GK000000000000000000000001
+      GARAGE_DEFAULT_SECRET_KEY: "1111111111111111111111111111111111111111111111111111111111111111"
+      GARAGE_DEFAULT_BUCKET: ridefolio-dev
     volumes:
-      - minio-data:/data
-
-  minio-init:
-    image: minio/mc:latest
-    depends_on:
-      - minio
-    entrypoint: >
-      /bin/sh -c "
-      until /usr/bin/mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 1; done;
-      /usr/bin/mc mb --ignore-existing local/ridefolio-dev;
-      /usr/bin/mc anonymous set download local/ridefolio-dev;
-      "
-
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
+      - garage-data:/var/lib/garage
+    healthcheck:
+      # The image has no shell or curl; the CLI talks to the node over RPC instead.
+      test: ["CMD", "/garage", "status"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
 
   redis:
     image: redis:latest
@@ -64,4 +65,4 @@ services:
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
 volumes:
-  minio-data:
+  garage-data:
