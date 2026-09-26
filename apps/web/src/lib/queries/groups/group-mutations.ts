@@ -10,6 +10,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import axios, { AxiosError } from "axios";
 import { useToast } from "@nuxt/ui/composables";
+import { AppIcons } from "@/assets/AppIcons";
 
 export function useGroupCreate() {
   const queryClient = useQueryClient();
@@ -180,6 +181,7 @@ export function useGroupMemberRemove() {
 
 export function useGroupInviteUser() {
   const queryClient = useQueryClient();
+  const toast = useToast();
   return useMutation({
     mutationKey: ["group-invite-user"],
     mutationFn: async (data: GroupInviteInput) => {
@@ -190,6 +192,12 @@ export function useGroupInviteUser() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.groups.all });
+      toast.add({
+        title: "Invite sent successfully",
+        description: "The user now has not accept or decline the invitation.",
+        icon: AppIcons.check,
+        color: "success",
+      });
     },
   });
 }

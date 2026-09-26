@@ -17,7 +17,7 @@ function close() {
 </script>
 
 <template>
-  <USlideover title="Notifications" close side="left" v-model:open="isOpen">
+  <USlideover title="Notifications" close side="left" v-model:open="isOpen" :ui="{ body: 'p-0 sm:p-0' }">
     <!-- Notification list -->
     <template #header>
       <div class="flex w-full items-center justify-between">

@@ -2,12 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { AppNotFoundException } from "src/exceptions";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { PrismaService } from "src/prisma/prisma.service";
-import {
-  CurrencyCode,
-  UserProfile,
-  UserStats,
-  UserPreferenceUpdateInput,
-} from "@repo/validation";
+import { CurrencyCode, UserProfile, UserStats, UserPreferenceUpdateInput } from "@repo/validation";
 
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { FilesService } from "../media/files/files.service";
@@ -81,7 +76,7 @@ export class UsersService {
           select: {
             ownedVehicles: true,
             createdRefills: true,
-            createdMaintenances: true,
+            createdServiceRecords: true,
           },
         },
       },
@@ -91,22 +86,19 @@ export class UsersService {
       throw new AppNotFoundException();
     }
 
-    const { ownedVehicles, createdRefills, createdMaintenances } = user._count;
+    const { ownedVehicles, createdRefills, createdServiceRecords } = user._count;
 
     return {
       vehicleCount: ownedVehicles,
       entries: {
-        total: createdRefills + createdMaintenances,
+        total: createdRefills + createdServiceRecords,
         refills: createdRefills,
-        maintenances: createdMaintenances,
+        services: createdServiceRecords,
       },
     };
   }
 
-  async updatePreferences(
-    userId: string,
-    data: UserPreferenceUpdateInput,
-  ): Promise<UserProfile> {
+  async updatePreferences(userId: string, data: UserPreferenceUpdateInput): Promise<UserProfile> {
     await this.prisma.user.update({
       where: { id: userId },
       data: {

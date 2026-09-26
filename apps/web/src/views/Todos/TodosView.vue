@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { ref } from "vue";
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
@@ -9,7 +9,7 @@ import TodoSections from "@/features/todos/components/TodoSections.vue";
 import { useTodoFilters } from "@/features/todos/composables/useTodoFilters.ts";
 import TodoFilterDrawer from "@/features/todos/components/TodoFilterDrawer.vue";
 
-const modalStore = useModalStore();
+const router = useRouter();
 
 const searchQuery = ref("");
 // Undefined means "every vehicle" — the only thing this page adds over the
@@ -46,7 +46,7 @@ const filters = useTodoFilters();
             <UButton
               size="lg"
               class="flex-1 sm:w-auto"
-              @click="modalStore.onOpen('createTodo')"
+              @click="router.push({ name: 'TodoNew' })"
               aria-label="create Todo"
               square
             >

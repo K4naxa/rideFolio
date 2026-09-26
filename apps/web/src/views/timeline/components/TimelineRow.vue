@@ -2,8 +2,7 @@
 import type { TimelineItem } from "@repo/validation";
 
 import { computed } from "vue";
-import { formatDate, formatDateMonth, formatDay } from "@/lib/utils/date.ts";
-import { formatDateTime } from "@/lib/utils/date.ts";
+import { formatDate, formatDateMonth, formatDay, formatDateTime } from "@/lib/utils/date.ts";
 
 import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { useModalStore } from "@/stores/modal.ts";
@@ -29,9 +28,7 @@ const date = computed(() => new Date(props.item.timestamp));
 
 // `dateStyle: undefined` overrides formatDate's "medium" default — Intl throws
 // when dateStyle is combined with individual components.
-const time = computed(() =>
-  formatDate(date.value, { dateStyle: undefined, hour: "2-digit", minute: "2-digit" }),
-);
+const time = computed(() => formatDate(date.value, { dateStyle: undefined, hour: "2-digit", minute: "2-digit" }));
 
 function money(value: number | null | undefined) {
   return value == null ? null : `${value.toFixed(2)} ${currencySymbol.value}`;
@@ -62,49 +59,43 @@ const entry = computed<Entry>(() => {
 
   switch (item.type) {
     case "refill": {
-      const { fuelVolume, odometer, consumption, fullRefill, skippedRefill, costTotal } = item.data;
+      const { fuelVolume, odometer, consumption, cost } = item;
       return {
         tag: "Refill",
         accent: true,
         headline: `${fuelVolume.value} ${fuelVolume.unit}`,
-        meta: [
-          distance(odometer),
-          fullRefill ? "Full tank" : "Partial fill",
-          skippedRefill ? "Missed prior" : null,
-        ].filter((part): part is string => part != null),
-        metric:
-          consumption?.value != null ? `${consumption.value.toFixed(1)} ${consumption.unit}` : null,
-        cost: money(costTotal),
+        meta: [distance(odometer)].filter((part): part is string => part != null),
+        metric: consumption?.value != null ? `${consumption.value.toFixed(1)} ${consumption.unit}` : null,
+        cost: money(cost),
         done: false,
       };
     }
 
-    case "maintenance": {
-      const { title, odometerData, serviceProvider, parts, costTotal } = item.data;
+    case "serviceRecord": {
+      const { title, odometer, serviceProvider, partCount, cost } = item;
       return {
         tag: "Service",
         accent: false,
         headline: title,
         meta: [
-          distance(odometerData),
+          distance(odometer),
           serviceProvider,
-          parts.length ? `${parts.length} ${parts.length === 1 ? "part" : "parts"}` : null,
+          partCount ? `${partCount} ${partCount === 1 ? "part" : "parts"}` : null,
         ].filter((part): part is string => part != null),
         metric: null,
-        cost: money(costTotal),
+        cost: money(cost),
         done: false,
       };
     }
 
     case "todo": {
-      const { title, completedData } = item.data;
+      // No metadata of its own: a completed todo's timestamp *is* its
+      // completion, so the date column beside this already prints it.
       return {
         tag: "Todo",
         accent: false,
-        headline: title,
-        meta: completedData?.date
-          ? [`Done ${formatDate(completedData.date, { dateStyle: "medium" })}`]
-          : [],
+        headline: item.title,
+        meta: [],
         metric: "Done",
         cost: null,
         done: true,
@@ -116,22 +107,20 @@ const entry = computed<Entry>(() => {
 function openDetails() {
   switch (props.item.type) {
     case "refill":
-      modalStore.onOpen("refillDetails", props.item.data.id);
+      modalStore.onOpen("refillDetails", props.item.id);
       break;
-    case "maintenance":
-      modalStore.onOpen("maintenanceDetails", props.item.data.id);
+    case "serviceRecord":
+      modalStore.onOpen("serviceDetails", props.item.id);
       break;
     case "todo":
-      modalStore.onOpen("todoDetails", props.item.data.id);
+      modalStore.onOpen("todoDetails", props.item.id);
       break;
   }
 }
 
 /** Screen readers get the full sentence the visual columns spell out. */
 const label = computed(() =>
-  [entry.value.tag, entry.value.headline, props.vehicleName, formatDateTime(date.value)]
-    .filter(Boolean)
-    .join(", "),
+  [entry.value.tag, entry.value.headline, props.vehicleName, formatDateTime(date.value)].filter(Boolean).join(", "),
 );
 </script>
 
@@ -140,7 +129,7 @@ const label = computed(() =>
     <button
       type="button"
       :aria-label="label"
-      class="hover:bg-muted focus-visible:ring-primary flex w-full cursor-pointer gap-3 rounded px-2 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:items-center sm:gap-4"
+      class="hover:bg-muted focus-visible:ring-primary flex w-full cursor-pointer gap-3 px-4 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset sm:items-center sm:gap-4"
       @click="openDetails"
     >
       <!-- ── Date ─────────────────────────────────────────────────── -->
@@ -185,24 +174,20 @@ const label = computed(() =>
             <span>{{ part }}</span>
           </template>
         </span>
-
-        <!-- The numeric columns have nowhere to sit on a phone, so they fold
-             in under the headline rather than being dropped. -->
-        <div v-if="entry.metric || entry.cost" class="flex items-center gap-3 sm:hidden">
-          <span v-if="entry.metric" class="mono-data text-brand text-xs">{{ entry.metric }}</span>
-          <span v-if="entry.cost" class="mono-data text-xs">{{ entry.cost }}</span>
-        </div>
       </div>
 
       <!-- ── Numeric columns ──────────────────────────────────────── -->
-      <span class="mono-data text-brand hidden w-24 shrink-0 text-right text-[13px] sm:block">
-        <template v-if="entry.metric">{{ entry.metric }}</template>
-        <span v-else class="text-dimmed" aria-hidden="true">—</span>
-      </span>
-      <span class="mono-data hidden w-20 shrink-0 text-right text-[13px] sm:block">
-        <template v-if="entry.cost">{{ entry.cost }}</template>
-        <span v-else class="text-dimmed" aria-hidden="true">—</span>
-      </span>
+
+      <div class="flex flex-col lg:flex-row gap-1.5 lg:gap-4 items-end">
+        <span class="mono-data text-primary w-24 shrink-0 text-right text-[13px] sm:block">
+          <template v-if="entry.metric">{{ entry.metric }}</template>
+          <span v-else class="text-dimmed" aria-hidden="true">—</span>
+        </span>
+        <span class="mono-data w-20 shrink-0 text-right text-[13px] sm:block">
+          <template v-if="entry.cost">{{ entry.cost }}</template>
+          <span v-else class="text-dimmed" aria-hidden="true">—</span>
+        </span>
+      </div>
     </button>
   </li>
 </template>

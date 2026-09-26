@@ -32,7 +32,7 @@ const isOpen = ref<boolean>(false);
 </script>
 
 <template>
-  <UDrawer title="Filters" v-model:open="isOpen">
+  <UDrawer title="Filters" v-model:open="isOpen" handle-only>
     <UChip :show="activeCount > 0" :text="activeCount" size="3xl">
       <UButton
         color="neutral"

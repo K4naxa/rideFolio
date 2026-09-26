@@ -4,7 +4,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useActiveTodos, useCompletedTodos } from "@/features/todos/queries/todo-queries.ts";
 import { useTodoSearch } from "@/features/todos/composables/useTodoSearch.ts";
 import type { TodoFilters } from "@/features/todos/composables/useTodoFilters.ts";
-import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import TodoTable from "@/features/todos/components/TodoTable.vue";
 import TodosEmptyState from "@/features/todos/components/TodosEmptyState.vue";
 
@@ -25,9 +25,9 @@ const props = defineProps<{
   filters?: TodoFilters;
 }>();
 
-const modalStore = useModalStore();
+const router = useRouter();
 function createTodo() {
-  modalStore.onOpen("createTodo");
+  void router.push({ name: "TodoNew" });
 }
 
 const {
@@ -113,7 +113,7 @@ const filteredToNothing = computed(
       />
 
       <template v-else>
-        <AppMonoLabel class="text-brand">
+        <AppMonoLabel class="text-primary">
           Open · {{ visibleActiveTodos?.length ?? "-" }}
         </AppMonoLabel>
         <TodoTable :todos="visibleActiveTodos" variant="open" :show-vehicle="showVehicle" />

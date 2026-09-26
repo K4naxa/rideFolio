@@ -28,8 +28,7 @@ export class EmailService implements OnModuleDestroy {
     });
 
     const fromEmail = this.configService.getOrThrow<string>("MAIL_FROM_EMAIL");
-    const fromName =
-      this.configService.get<string>("MAIL_FROM_NAME") ?? "RideFolio";
+    const fromName = this.configService.get<string>("MAIL_FROM_NAME") ?? "RideFolio";
     this.fromAddress = `"${fromName}" <${fromEmail}>`;
   }
 
@@ -37,13 +36,7 @@ export class EmailService implements OnModuleDestroy {
     this.transporter.close();
   }
 
-  async sendEmailVerification({
-    userEmail,
-    url,
-  }: {
-    userEmail: string;
-    url: string;
-  }) {
+  async sendEmailVerification({ userEmail, url }: { userEmail: string; url: string }) {
     try {
       await this.sendEmail({
         to: userEmail,
@@ -53,21 +46,12 @@ export class EmailService implements OnModuleDestroy {
       });
       this.logger.log(`Sent email verification to ${userEmail}`);
     } catch (error) {
-      this.logger.error(
-        `Failed to send email verification to ${userEmail}`,
-        error,
-      );
+      this.logger.error(`Failed to send email verification to ${userEmail}`, error);
       throw new Error("Failed to send email verification", { cause: error });
     }
   }
 
-  async sendPasswordResetEmail({
-    userEmail,
-    url,
-  }: {
-    userEmail: string;
-    url: string;
-  }) {
+  async sendPasswordResetEmail({ userEmail, url }: { userEmail: string; url: string }) {
     try {
       await this.sendEmail({
         to: userEmail,
@@ -77,23 +61,14 @@ export class EmailService implements OnModuleDestroy {
       });
       this.logger.log(`Sent password reset email to ${userEmail}`);
     } catch (error) {
-      this.logger.error(
-        `Failed to send password reset email to ${userEmail}`,
-        error,
-      );
+      this.logger.error(`Failed to send password reset email to ${userEmail}`, error);
       throw new Error("Failed to send password reset email to" + userEmail, {
         cause: error,
       });
     }
   }
 
-  async sendOtpVerificationEmail({
-    userEmail,
-    otp,
-  }: {
-    userEmail: string;
-    otp: string;
-  }) {
+  async sendOtpVerificationEmail({ userEmail, otp }: { userEmail: string; otp: string }) {
     try {
       await this.sendEmail({
         to: userEmail,
@@ -103,27 +78,14 @@ export class EmailService implements OnModuleDestroy {
       });
       this.logger.log(`Sent OTP verification email to ${userEmail}`);
     } catch (error) {
-      this.logger.error(
-        `Failed to send OTP verification email to ${userEmail}`,
-        error,
-      );
+      this.logger.error(`Failed to send OTP verification email to ${userEmail}`, error);
       throw new Error("Failed to send OTP verification email", {
         cause: error,
       });
     }
   }
 
-  private async sendEmail({
-    to,
-    subject,
-    html,
-    text,
-  }: {
-    to: string;
-    subject: string;
-    html: string;
-    text: string;
-  }) {
+  private async sendEmail({ to, subject, html, text }: { to: string; subject: string; html: string; text: string }) {
     await this.transporter.sendMail({
       from: this.fromAddress,
       to,

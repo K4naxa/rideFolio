@@ -78,7 +78,7 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
 </script>
 
 <template>
-  <Transition name="fade">
+  <Transition name="fade" mode="out-in">
     <template v-if="activeWindow === 'form'">
       <UForm
         @submit="onSubmit"
@@ -105,11 +105,11 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
     <template v-else-if="activeWindow === 'success'">
       <div class="flex flex-col items-center justify-center gap-4 text-center" v-if="redeemedGrant">
         <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
-          <Icon name="check" class="text-brand size-8" />
+          <Icon name="check" class="text-primary size-8" />
         </div>
         <div>
-          <h3 class="text-foreground text-xl font-semibold">{{ redeemedGrant.name }}</h3>
-          <p class="text-muted-foreground mt-2 text-sm">
+          <h3 class="text-default text-xl font-semibold">{{ redeemedGrant.name }}</h3>
+          <p class="text-muted mt-2 text-sm">
             {{ redeemedGrant.description || "Code successfully redeemed!" }}
           </p>
         </div>
@@ -121,8 +121,8 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
             redeemedGrant.grantedValues.extraFileStorageBytes
           "
         >
-          <h4 class="text-foreground mb-3 text-sm font-medium">Rewards unlocked:</h4>
-          <ul class="text-muted-foreground space-y-2 text-sm">
+          <h4 class="text-default mb-3 text-sm font-medium">Rewards unlocked:</h4>
+          <ul class="text-muted space-y-2 text-sm">
             <li v-if="redeemedGrant.grantedValues.extraVehicles" class="flex items-center gap-2">
               <Icon name="plus" class="size-4" />
               {{ redeemedGrant.grantedValues.extraVehicles }} Extra Vehicles
@@ -136,7 +136,7 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
               Storage Space
             </li>
           </ul>
-          <div class="text-muted-foreground mt-4 flex items-center gap-2 text-sm">
+          <div class="text-muted mt-4 flex items-center gap-2 text-sm">
             <Icon name="calendar" class="size-4" />
             <span v-if="redeemedGrant.expiresAt">
               Valid until

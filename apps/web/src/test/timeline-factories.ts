@@ -1,79 +1,65 @@
-import type {
-  Maintenance,
-  MaintenancePartDisplay,
-  Refill,
-  TimelineMaintenanceItem,
-  TimelineRefillItem,
-  TimelineTodoCompletedItem,
-  Todo,
-} from "@repo/validation";
+import type { TimelineServiceRecord, TimelineRefillItem, TimelineTodoItem } from "@repo/validation";
 import { buildConversionResult } from "../../tests/helpers/utils.ts";
-import { buildClientRefill, cuid } from "./refill-factories.ts";
-import { buildCompletedTodo } from "./todo-factories.ts";
+import { cuid } from "./refill-factories.ts";
 
 /**
- * The three shapes the timeline can hold, each already wrapped in its union
- * member so a test hands the row exactly what the list would.
+ * The three shapes the timeline can hold.
  *
- * Every default is deliberately boring and *complete* — a full tank with a
+ * A timeline item is a projection of an event rather than the event itself, so
+ * these build the projection directly — they do not go through the `Refill` /
+ * `Service` / `Todo` factories, which exist for the detail views and carry
+ * a great deal the row cannot see.
+ *
+ * Every default is deliberately boring and *complete* — a tank with a
  * consumption figure, a service with a provider — because the row's per-type
  * branches are mostly about what happens when a field is missing. That is what
- * a test should have to say out loud.
+ * a test should have to say out loud. Overrides are spread last so passing a
+ * deliberate `null` reads as one, which is exactly the case worth testing.
  */
 
 const DEFAULT_DATE = new Date("2026-07-12T15:24:00Z");
 
-export function buildRefillEvent(values?: Partial<Refill>): TimelineRefillItem {
-  const data = buildClientRefill({ date: DEFAULT_DATE, ...values });
-
-  // `buildClientRefill` defaults with `??`, which swallows a deliberate null —
-  // and "no cost recorded" / "no consumption yet" are precisely the cases the
-  // row branches on, so they are put back here.
-  if (values && "costTotal" in values) data.costTotal = values.costTotal!;
-  if (values && "consumption" in values) data.consumption = values.consumption!;
-
-  return { type: "refill", timestamp: data.date, data };
-}
-
-export function buildMaintenanceEvent(values?: Partial<Maintenance>): TimelineMaintenanceItem {
-  const data = buildMaintenance(values);
-  return { type: "maintenance", timestamp: data.date, data };
-}
-
-/** `completedDate` is the one part of `completedData` the row actually prints. */
-export function buildTodoEvent(
-  values?: Partial<Todo> & { completedDate?: Date },
-): TimelineTodoCompletedItem {
-  const { completedDate, ...todo } = values ?? {};
-  const data = buildCompletedTodo(todo);
-  if (completedDate && data.completedData) data.completedData.date = completedDate;
-
-  return { type: "todo", timestamp: data.completedData?.date ?? DEFAULT_DATE, data };
-}
-
-export function buildMaintenance(values?: Partial<Maintenance>): Maintenance {
+export function buildRefillEvent(values?: Partial<TimelineRefillItem>): TimelineRefillItem {
   return {
-    id: values?.id ?? cuid(),
-    date: values?.date ?? DEFAULT_DATE,
-    title: values?.title ?? "Brake fluid flush",
-    // `?? ` would swallow a deliberate null, which is the case worth testing.
-    serviceProvider:
-      values?.serviceProvider !== undefined ? values.serviceProvider : "Halland Motors",
-    vehicleId: values?.vehicleId ?? cuid(),
-    notes: values?.notes ?? null,
-    costTotal: values?.costTotal !== undefined ? values.costTotal : 312.4,
-    creator: values?.creator ?? null,
-    parts: values?.parts ?? [],
-    odometerData:
-      values?.odometerData ??
-      buildConversionResult({ value: 148_240, unit: "km", type: "DISTANCE" }),
+    type: "refill",
+    id: cuid(),
+    vehicleId: cuid(),
+    timestamp: DEFAULT_DATE,
+    cost: 84.18,
+    notes: "",
+    fuelVolume: buildConversionResult({ value: 45.5 }),
+    odometer: buildConversionResult({ value: 12_345, unit: "km", type: "DISTANCE" }),
+    consumption: buildConversionResult({ value: 6.4, unit: "l/100km" }),
+    ...values,
   };
 }
 
-/** The row only ever counts parts, so they are built no deeper than that. */
-export function buildParts(count: number): MaintenancePartDisplay[] {
-  return Array.from(
-    { length: count },
-    (_, i) => ({ partId: cuid(), name: `Part ${i + 1}` }) as unknown as MaintenancePartDisplay,
-  );
+export function buildServiceEvent(values?: Partial<TimelineServiceRecord>): TimelineServiceRecord {
+  return {
+    type: "serviceRecord",
+    id: cuid(),
+    vehicleId: cuid(),
+    timestamp: DEFAULT_DATE,
+    cost: 312.4,
+    title: "Brake fluid flush",
+    serviceProvider: "Halland Motors",
+    notes: null,
+    partCount: 0,
+    odometer: buildConversionResult({ value: 148_240, unit: "km", type: "DISTANCE" }),
+    ...values,
+  };
+}
+
+export function buildTodoEvent(values?: Partial<TimelineTodoItem>): TimelineTodoItem {
+  return {
+    type: "todo",
+    id: cuid(),
+    vehicleId: cuid(),
+    // For a todo the timestamp is the completion — nothing else puts it here.
+    timestamp: DEFAULT_DATE,
+    cost: null,
+    title: "Replace cabin filter",
+    description: "",
+    ...values,
+  };
 }

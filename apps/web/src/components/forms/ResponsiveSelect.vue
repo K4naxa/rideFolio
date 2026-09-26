@@ -1,4 +1,8 @@
-<script setup lang="ts" generic="T extends Record<string, any>, VK extends keyof T | undefined = undefined">
+<script
+  setup
+  lang="ts"
+  generic="T extends Record<string, any>, VK extends keyof T | undefined = undefined"
+>
 import Icon from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { computed, type HTMLAttributes, ref } from "vue";
@@ -71,16 +75,21 @@ const selectedOption = computed(() => {
 });
 
 const getLabel = (item: T) => item[props.labelKey];
-const getValue = (item: T): ModelValue => (props.valueKey ? item[props.valueKey] : item) as ModelValue;
+const getValue = (item: T): ModelValue =>
+  (props.valueKey ? item[props.valueKey] : item) as ModelValue;
 const getSymbol = (item: T) => item[props.symbolKey];
 const isSelected = (item: T) =>
-  props.valueKey ? item[props.valueKey] === modelValue.value : item === (modelValue.value as unknown as T);
+  props.valueKey
+    ? item[props.valueKey] === modelValue.value
+    : item === (modelValue.value as unknown as T);
 </script>
 
 <template>
   <!-- Desktop -->
   <div class="group relative flex flex-col gap-1" :class="props.contentClass">
-    <Label v-if="label" class="group-aria-invalid:text-destructive mb-1 ml-1 font-medium">{{ label }}</Label>
+    <Label v-if="label" class="group-aria-invalid:text-error mb-1 ml-1 font-medium">{{
+      label
+    }}</Label>
 
     <USelect
       v-model:open="isOpen"
@@ -98,12 +107,18 @@ const isSelected = (item: T) =>
     >
       <template #item="{ item }">
         <Icon :name="item?.icon" v-if="item && item.icon" class="h-4 w-4" />
-        <span v-else-if="item?.symbol" class="text-muted-foreground">{{ getSymbol(item) }}</span>
+        <span v-else-if="item?.symbol" class="text-muted">{{ getSymbol(item) }}</span>
         {{ getLabel(item) }}
       </template>
     </USelect>
 
-    <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" handleOnly>
+    <UDrawer
+      v-else
+      v-model:open="isOpen"
+      :title="props.title"
+      :description="props.description"
+      handleOnly
+    >
       <UButton
         :variant="variant"
         :color="color"
@@ -136,7 +151,7 @@ const isSelected = (item: T) =>
           >
             <template #leading>
               <Icon :name="item.icon" v-if="item.icon" class="h-4 w-4" />
-              <span v-if="item.symbol" class="text-muted-foreground">{{ item.symbol }}</span>
+              <span v-if="item.symbol" class="text-muted">{{ item.symbol }}</span>
             </template>
           </UButton>
         </div>

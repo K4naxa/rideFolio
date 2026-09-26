@@ -105,7 +105,7 @@ function openTodo(todoId: string) {
     tall as its content.
   -->
   <aside
-    class="[--rail-top:calc(var(--header-height,0px)+var(--vehicle-nav-height,0px))] p-4 hidden lg:block lg:self-start sticky top-(--rail-top) h-[calc(100svh-var(--rail-top))] overflow-y-auto overscroll-contain rounded-none border-l space-y-6"
+    class="[--rail-top:var(--vehicle-nav-height,0px)] p-4 hidden lg:block lg:self-start sticky top-(--rail-top) h-[calc(var(--app-height)-var(--rail-top))] overflow-y-auto overscroll-contain rounded-none border-l space-y-6"
   >
     <!-- ── Due breakdown ─────────────────────────────────────────── -->
     <section class="space-y-3">

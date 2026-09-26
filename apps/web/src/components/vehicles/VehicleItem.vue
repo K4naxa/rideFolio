@@ -7,9 +7,11 @@ const props = withDefaults(
   defineProps<{
     vehicle: Vehicle | null | undefined;
     variant?: "default" | "small";
+    showOdometer?: boolean;
   }>(),
   {
     variant: "default",
+    showOdometer: false,
   },
 );
 
@@ -29,25 +31,20 @@ defineEmits<{
       <h3 :class="cn('truncate text-start text-base leading-tight font-medium')">
         {{ props.vehicle?.name }}
       </h3>
-      <div :class="cn('text-muted-foreground flex text-xs')">
-        <AppMonoLabel v-if="props.vehicle?.make" class="truncate">
+      <div class="text-muted flex text-xs items-end">
+        <span v-if="props.vehicle?.make" class="truncate">
           {{ props.vehicle?.make }}
 
           {{ props.vehicle?.model }}
-        </AppMonoLabel>
-        <AppMonoLabel v-if="props.vehicle?.licensePlate" class="beforeDot">
-          {{ props.vehicle?.licensePlate }}
-        </AppMonoLabel>
+        </span>
       </div>
     </div>
 
-    <div class="ml-auto flex gap-3 items-center">
+    <div class="ml-auto flex gap-3 items-center" v-if="props.showOdometer">
       <span class="mono-data text-xs text-toned">
         {{ vehicle?.odometerData.value }}
         {{ vehicle?.odometerData.unit }}
       </span>
-
-      <Icon name="chevronRight" size="sm" class="text-muted" />
     </div>
   </div>
 </template>

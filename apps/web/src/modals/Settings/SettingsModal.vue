@@ -83,7 +83,7 @@ watch(
       content: 'bottom-safe-area',
       container: 'gap-0 p-0',
       header: 'border-b border-default px-4 pb-3',
-      body: 'flex-1 overflow-y-auto overscroll-contain p-0',
+      body: 'p-0',
       overlay: 'bg-black/50 backdrop-blur-sm',
     }"
   >
@@ -104,7 +104,7 @@ watch(
 
     <template #body>
       <AnimatedSize>
-        <Transition name="fade">
+        <Transition name="fade" mode="out-in">
           <div v-if="activeTab === undefined" class="px-4 py-3">
             <AppMenuList>
               <AppMenuRow
@@ -145,15 +145,15 @@ watch(
     <template #body>
       <div class="flex h-full flex-1">
         <!-- Sidebar -->
-        <div class="bg-card flex w-56 shrink-0 flex-col border-r lg:w-60">
+        <div class="bg-elevated flex w-56 shrink-0 flex-col border-r lg:w-60">
           <div class="border-b px-4 py-5 lg:px-5">
             <div class="flex items-center gap-3">
               <UserAvatar :name="user?.name" :image="user?.image" />
               <div class="min-w-0">
-                <p class="text-foreground truncate text-sm leading-tight font-medium">
+                <p class="text-default truncate text-sm leading-tight font-medium">
                   {{ user?.name }}
                 </p>
-                <p class="text-muted-foreground truncate text-xs">
+                <p class="text-muted truncate text-xs">
                   {{ user?.email }}
                 </p>
               </div>
@@ -170,7 +170,7 @@ watch(
                   'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
                   activeTab?.id === tab.id
                     ? 'sidebar-active-item font-medium'
-                    : 'text-muted-foreground hover:bg-popover-hover hover:text-foreground',
+                    : 'text-muted hover:bg-elevated-hover hover:text-default',
                 )
               "
               @click="activeTab = tab"
@@ -193,7 +193,7 @@ watch(
           />
           <section v-if="activeTab">
             <header class="mb-8">
-              <h2 class="text-foreground text-xl font-semibold">{{ activeTab.label }}</h2>
+              <h2 class="text-default text-xl font-semibold">{{ activeTab.label }}</h2>
             </header>
             <PreferencesTab v-if="activeTab.id === 'preferences'" />
             <AccountTab v-else-if="activeTab.id === 'account'" />

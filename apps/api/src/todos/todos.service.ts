@@ -1,11 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { AppNotFoundException } from "src/exceptions";
-import {
-  CompletedTodoQuery,
-  CompletedTodos,
-  Todo,
-  TodoInput,
-} from "@repo/validation";
+import { CompletedTodoQuery, CompletedTodos, Todo, TodoInput } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
@@ -36,16 +31,9 @@ export class TodosService {
     private readonly todoFormatter: TodoFormatterService,
   ) {}
 
-  async createTodo(
-    userSession: UserSession,
-    todoDto: TodoInput,
-  ): Promise<Todo> {
+  async createTodo(userSession: UserSession, todoDto: TodoInput): Promise<Todo> {
     // validate and enforce access
-    const vehicle = await this.authValidation.canCreateRecord(
-      userSession.user.id,
-      todoDto.vehicleId,
-      "Todo",
-    );
+    const vehicle = await this.authValidation.canCreateRecord(userSession.user.id, todoDto.vehicleId, "Todo");
 
     const newTodo = await this.prisma.$transaction(async (tx) => {
       return tx.todo.create({
@@ -56,10 +44,7 @@ export class TodosService {
           isCompleted: false,
           dueDate: todoDto.dueDate ? new Date(todoDto.dueDate) : null,
           dueOdometer: todoDto.dueOdometer
-            ? this.unitConversion.normalizeOdometer(
-                todoDto.dueOdometer,
-                vehicle.odometerType,
-              )
+            ? this.unitConversion.normalizeOdometer(todoDto.dueOdometer, vehicle.odometerType)
             : null,
           createdById: userSession.user.id,
         },
@@ -78,15 +63,10 @@ export class TodosService {
       },
       include: this.todoFormatter.DB_include_baseTodo(),
       // Undated todos are a backlog, so they sort behind everything with a deadline.
-      orderBy: [
-        { dueDate: { sort: "asc", nulls: "last" } },
-        { createdAt: "desc" },
-      ],
+      orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
     });
 
-    const formattedTodos = todos.map((todo) =>
-      this.todoFormatter.toBaseTodo(todo),
-    );
+    const formattedTodos = todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
 
     // Odometer overdue is derived from the vehicle's current reading, so it cannot be
     // expressed in the SQL ordering. Sort is stable, so the due-date order survives
@@ -94,10 +74,7 @@ export class TodosService {
     return formattedTodos.sort((a, b) => overdueRank(a) - overdueRank(b));
   }
 
-  async getCompletedTodos(
-    userSession: UserSession,
-    query: CompletedTodoQuery,
-  ): Promise<CompletedTodos> {
+  async getCompletedTodos(userSession: UserSession, query: CompletedTodoQuery): Promise<CompletedTodos> {
     // An unreachable vehicleId simply yields nothing — the access filter still applies,
     // so this never leaks whether the vehicle exists.
     const scope = {
@@ -110,16 +87,11 @@ export class TodosService {
       this.prisma.todo.findMany({
         where: {
           ...scope,
-          ...(query.range === "recent"
-            ? { completedAt_date: { gte: recentCompletedCutoff() } }
-            : {}),
+          ...(query.range === "recent" ? { completedAt_date: { gte: recentCompletedCutoff() } } : {}),
         },
         include: this.todoFormatter.DB_include_baseTodo(),
         // Legacy rows can have no completion date; they sort last rather than first.
-        orderBy: [
-          { completedAt_date: { sort: "desc", nulls: "last" } },
-          { createdAt: "desc" },
-        ],
+        orderBy: [{ completedAt_date: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
       }),
       this.prisma.todo.count({ where: scope }),
     ]);
@@ -143,36 +115,22 @@ export class TodosService {
     return this.todoFormatter.toBaseTodo(todo);
   }
 
-  async getVehicleTodos(
-    userSession: UserSession,
-    vehicleId: string,
-  ): Promise<Todo[]> {
+  async getVehicleTodos(userSession: UserSession, vehicleId: string): Promise<Todo[]> {
     // Validate vehicle access
-    await this.authValidation.hasAccessToVehicle(
-      userSession.user.id,
-      vehicleId,
-    );
+    await this.authValidation.hasAccessToVehicle(userSession.user.id, vehicleId);
 
     // fetch todos
     const todos = await this.prisma.todo.findMany({
       where: { vehicleId },
       include: this.todoFormatter.DB_include_baseTodo(),
       // Array form: multi-key ordering needs a defined precedence.
-      orderBy: [
-        { isCompleted: "asc" },
-        { dueDate: { sort: "asc", nulls: "last" } },
-        { createdAt: "asc" },
-      ],
+      orderBy: [{ isCompleted: "asc" }, { dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
     });
 
     return todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
   }
 
-  async toggleTodoCompletion(
-    userSession: UserSession,
-    todoId: string,
-    complete: boolean,
-  ): Promise<Todo> {
+  async toggleTodoCompletion(userSession: UserSession, todoId: string, complete: boolean): Promise<Todo> {
     // Find the vehicle and validate access
     const vehicle = await this.prisma.todo
       .findUniqueOrThrow({
@@ -221,11 +179,7 @@ export class TodosService {
     });
   }
 
-  async updateTodo(
-    userSession: UserSession,
-    todoId: string,
-    todoDto: TodoInput,
-  ): Promise<Todo> {
+  async updateTodo(userSession: UserSession, todoId: string, todoDto: TodoInput): Promise<Todo> {
     const vehicle = await this.prisma.todo
       .findFirstOrThrow({
         where: {
@@ -236,8 +190,9 @@ export class TodosService {
       })
       .then((r) => r.vehicle);
 
-    // Normalize odometer values
-    const { dueOdometer, dueDate, ...directFields } = todoDto;
+    // vehicleId is dropped: a todo can't be moved to another vehicle, and the access filter above
+    // only covers the todo's current one.
+    const { vehicleId: _vehicleId, dueOdometer, dueDate, ...directFields } = todoDto;
     const normalizedDueOdometer = dueOdometer
       ? this.unitConversion.normalizeOdometer(dueOdometer, vehicle.odometerType)
       : null;

@@ -6,10 +6,25 @@ import tailwindcss from "@tailwindcss/vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { VitePWA } from "vite-plugin-pwa";
 import ui from "@nuxt/ui/vite";
+// import { analyzer } from "vite-bundle-analyzer";
 
 // Vitest sets this when it loads the (inherited) Vite config. Dev-only plugins
 // below are disabled under test — Vite ignores falsy plugin entries.
 const isVitest = process.env.VITEST === "true";
+
+/* Nuxt UI tints several neutral fills with opacity (`bg-elevated/50`), which
+   lets the layer below bleed through. These re-declare the same classes solid;
+   tailwind-variants merges them over the defaults, so the opaque one wins.
+   Surfaces themselves come from the `surface-N` utilities in main.css. */
+const solidSoftInput = {
+  variants: {
+    variant: {
+      soft: "bg-elevated disabled:bg-muted",
+      subtle: "bg-muted! disabled:opacity/50",
+    },
+  },
+};
+const solidMenuItem = "data-highlighted:before:bg-elevated data-[state=open]:before:bg-elevated";
 
 export default defineConfig({
   plugins: [
@@ -20,33 +35,27 @@ export default defineConfig({
       },
       ui: {
         colors: {
-          primary: "bone",
-          neutral: "ash" as "neutral",
-          secondary: "olive",
-          success: "sage",
-          warning: "olive",
-          error: "clay",
+          primary: "amber",
+          // Typed as Tailwind's neutrals only, but resolved at runtime as
+          // var(--color-ash-N), which main.css defines statically.
+          neutral: "ash" as "stone",
           info: "ash",
         },
         container: {
-          base: "max-w-wide w-full mx-auto px-4 sm:px-6 lg:px-6",
+          base: " max-w-full w-full mx-auto px-4 sm:px-6 lg:px-6",
         },
 
         formField: {
           slots: {
-            label: "mono-label",
+            label: "mono-label text-dimmed text-2xs",
             description: "text-muted text-xs",
-            help: "text-dimmed text-xs",
+            help: "text-dimmed text-xs ",
             error: "text-error text-xs",
           },
         },
 
         badge: {
-          slots: {
-            base: "font-mono tracking-widest rounded-sm",
-          },
           defaultVariants: {
-            size: "sm",
             variant: "soft",
             color: "neutral",
           },
@@ -57,9 +66,9 @@ export default defineConfig({
         },
 
         button: {
-          slots: {
-            base: "rounded-lg font-medium",
-          },
+          compoundVariants: [
+            { color: "neutral", variant: ["soft", "subtle"], class: "hover:bg-accented active:bg-accented" },
+          ],
           defaultVariants: {
             size: "md",
             color: "neutral",
@@ -67,27 +76,14 @@ export default defineConfig({
           },
         },
 
-        fieldGroup: {
-          base: "rounded-lg",
-        },
-
-        link: {
-          base: "font-medium",
-        },
-
-        /* ══ Surfaces ══════════════════════════════════════════════════════════
-           Design card: bg #201F1E (elevated), 1px alpha border, 10px radius.
-           Nuxt UI ships `ring ring-default` on these, so the ring is zeroed
-           rather than layered underneath a border.
-           ═══════════════════════════════════════════════════════════════════ */
-
         card: {
           slots: {
-            root: "rounded-lg bg-elevated ring-0 border border-default",
+            root: "rounded-lg surface-2 ring-0",
             header: "px-5 py-4",
             body: "px-5 py-4",
             footer: "px-5 py-4",
           },
+          variants: { variant: { soft: { root: "bg-default" }, subtle: { root: "bg-default" } } },
         },
 
         alert: {
@@ -117,12 +113,6 @@ export default defineConfig({
           },
         },
 
-        /* ══ Avatars ═══════════════════════════════════════════════════════════
-           The design has NO circular avatars — every one is a squircle at
-           roughly 30% of its size (34px→11px, 40px→13px, 44px→14px, 26px→8px).
-           The only 999px radius in the whole design is a switch knob.
-           ═══════════════════════════════════════════════════════════════════ */
-
         avatar: {
           slots: {
             fallback: "font-mono uppercase font-medium",
@@ -131,7 +121,7 @@ export default defineConfig({
 
         toaster: {
           slots: {
-            base: "bg-panel",
+            base: "surface-3",
           },
         },
 
@@ -148,90 +138,90 @@ export default defineConfig({
           },
         },
 
-        /* ══ Form controls ═════════════════════════════════════════════════════
-           Design field: bg #201F1E (elevated), 1px alpha border, 9–10px radius,
-           Space Grotesk 400 13px. Nuxt UI's `outline` variant uses `bg-default`
-           (the PAGE background) plus a ring, which reads as inset rather than
-           raised. The `!` on bg/ring is what overrides the variant classes.
-
-           Caveat: this hits every variant, so a `variant="ghost"` input would
-           also get an elevated fill. Move these into
-           `variants.variant.outline` if that ever bites.
-           ═══════════════════════════════════════════════════════════════════ */
-
         input: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-          },
+          ...solidSoftInput,
           defaultVariants: {
             size: "xl",
+            variant: "subtle",
           },
         },
+
         inputNumber: {
+          ...solidSoftInput,
           slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg font-mono tabular-nums",
+            base: "font-mono tabular-nums ",
           },
           defaultVariants: {
             size: "xl",
-          },
-          variants: {
-            size: {},
+            variant: "subtle",
           },
         },
         inputDate: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-          },
+          ...solidSoftInput,
+          slots: {},
           defaultVariants: {
             size: "xl",
+            variant: "subtle",
+          },
+        },
+        inputTime: {
+          ...solidSoftInput,
+          slots: {},
+          defaultVariants: {
+            size: "xl",
+            variant: "subtle",
           },
         },
         inputMenu: {
+          ...solidSoftInput,
           slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-panel ring-0",
+            item: "data-highlighted:not-data-disabled:before:bg-muted",
           },
           defaultVariants: {
             size: "xl",
+            variant: "subtle",
           },
         },
         inputTags: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-          },
+          slots: {},
           defaultVariants: {
             size: "xl",
           },
         },
         pinInput: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg font-mono",
-          },
+          slots: {},
           defaultVariants: {
             size: "xl",
           },
         },
         textarea: {
-          slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-          },
+          ...solidSoftInput,
+          slots: {},
           defaultVariants: {
             size: "md",
+            variant: "subtle",
+          },
+        },
+        editor: {
+          slots: {
+            // UEditor declares no font size, so it inherits the wrapping UFormField's
+            // (md -> text-sm = 14px) and iOS zooms the viewport on focus. 16px is the
+            // threshold; the theme's heading/code sizes are arbitrary variants and still win.
+            base: "text-base!",
           },
         },
         select: {
           slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-panel ring-0",
+            item: "data-highlighted:not-data-disabled:before:bg-accented",
           },
           defaultVariants: {
             size: "xl",
           },
         },
+
         selectMenu: {
           slots: {
-            base: "bg-elevated! ring-0! border border-default rounded-lg",
-            content: "rounded-lg border border-default bg-panel ring-0",
+            item: "data-highlighted:not-data-disabled:before:bg-accented",
           },
           defaultVariants: {
             size: "xl",
@@ -265,75 +255,70 @@ export default defineConfig({
         modal: {
           slots: {
             overlay: "bg-black/50! backdrop-blur-sm pt-[env(safe-area-inset-top)] ",
-            content: "rounded-2xl border border-default ring-0",
-            title: "text-lg font-semibold tracking-tight",
+            content: "rounded-2xl! surface-2 border border-default ring-0",
             description: "text-muted text-sm",
           },
         },
         slideover: {
           slots: {
-            content:
-              "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 border-default",
+            overlay: "bg-black/50! backdrop-blur-sm",
+            content: "surface-2 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ring-0 border-default",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
           },
         },
         drawer: {
           slots: {
-            container: "bottom-safe-area pt-2",
-            content: "drawer-max-h! bg-panel rounded-t-2xl border-t border-default ring-0",
+            content: "pb-[env(safe-area-inset-bottom)] surface-2 rounded-t-2xl! border-t border-default ring-0",
             overlay: "bg-black/50! backdrop-blur-sm fixed",
             title: "text-lg font-semibold tracking-tight",
             description: "text-muted text-sm",
-            footer: "border-t -mx-4 px-4 pt-4",
+            header: "shrink-0",
+
+            body: "min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain",
+
+            footer: "border-t -mx-4 px-4 pt-4 shrink-0",
           },
         },
         popover: {
           slots: {
-            content: "rounded-lg bg-panel border border-default ring-0",
+            content: "rounded-lg surface-2 border border-default ring-0",
           },
         },
         tooltip: {
           slots: {
-            content: "rounded-md border border-default bg-panel ring-0 text-xs",
+            content: "rounded-md border border-default surface-3 ring-0 text-xs",
             text: "text-highlighted",
           },
         },
         dropdownMenu: {
           slots: {
-            content: "rounded-lg border border-default bg-panel ring-0",
-            item: "rounded-md text-sm",
-            label: "mono-label",
+            content: "rounded-lg border border-default surface-2 ring-0",
             separator: "bg-border",
           },
+          variants: { active: { false: { item: solidMenuItem } } },
         },
         contextMenu: {
           slots: {
-            content: "rounded-lg border border-default bg-panel ring-0",
+            content: "rounded-lg border border-default surface-3 ring-0",
             item: "rounded-md text-sm",
             label: "mono-label",
           },
+          variants: { active: { false: { item: solidMenuItem } } },
         },
 
-        /* ══ Navigation ════════════════════════════════════════════════════════
-           Design segmented control: pill container, each trigger centred with
-           9px/8px padding, 8px radius, mono 10px at 0.06em tracking.
-
-           `text-2xs` is the 10px step added to the scale in main.css; the
-           canvas's 0.06em rounds to `tracking-wider` (0.05em).
-           ═══════════════════════════════════════════════════════════════════ */
-
-        tabs: {
-          slots: {
-            list: "rounded-lg bg-elevated border border-default p-1",
-            trigger: "rounded-md font-mono text-2xs uppercase tracking-wider",
-            indicator: "rounded-md",
-          },
-        },
         navigationMenu: {
           slots: {
             link: "rounded-lg text-sm font-medium",
           },
+          variants: { active: { false: { childLink: "hover:before:bg-elevated" } } },
+          compoundVariants: [
+            {
+              variant: "pill",
+              disabled: false,
+              class: { link: "hover:before:bg-elevated data-[state=open]:before:bg-elevated" },
+            },
+          ],
         },
         accordion: {
           slots: {
@@ -377,6 +362,11 @@ export default defineConfig({
           },
         },
 
+        fileUpload: {
+          variants: { dropzone: { true: "data-[dragging=true]:bg-elevated" } },
+          compoundVariants: [{ interactive: true, disabled: false, class: "hover:bg-elevated" }],
+        },
+
         empty: {
           defaultVariants: {
             variant: "naked",
@@ -394,11 +384,8 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
-    isVitest
-      ? null
-      : vueDevTools({
-          launchEditor: "webstorm",
-        }),
+    // analyzer(),
+    isVitest ? null : vueDevTools({}),
     VitePWA({
       registerType: "prompt",
       manifest: false,
@@ -408,7 +395,10 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
+        /* woff2 only: Fontsource lists a .woff fallback in every src, so those
+           files land in dist but no browser that supports service workers will
+           ever request them. Precaching them doubled the font payload. */
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         runtimeCaching: [
           {
             urlPattern: /\/api\/files\/.*/,

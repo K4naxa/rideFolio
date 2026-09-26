@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "./playwright/fixtures";
 
@@ -24,26 +25,19 @@ test.describe("Create vehicle", () => {
     await page.getByRole("button", { name: "Create Vehicle", exact: true }).click();
 
     const fileChooserPromise = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Drop the vehicles image here" }).click();
+    await page.getByRole("button", { name: /Add a photo/ }).click();
     const fileChooser = await fileChooserPromise;
     await fileChooser.setFiles(VEHICLE_IMAGE_PATH);
 
-    await page.getByRole("textbox", { name: "Vehicle name*" }).fill("Test vehicle");
-    await page.getByTestId("vehicle-type-select").click();
-    await page.getByText("car").click();
+    await page.getByRole("textbox", { name: /^Name/ }).fill("Test vehicle");
+    await page.getByRole("radio", { name: "Car" }).click();
 
     await page.getByRole("textbox", { name: "Make" }).fill("Audi");
     await page.getByRole("textbox", { name: "Model" }).fill("R8");
-    await page.getByRole("spinbutton", { name: "Year" }).fill("2022");
-
-    await page.getByTestId("odometer-type-select").click();
-
-    await page.getByText("Mile").click();
-
-    await page.getByRole("spinbutton", { name: "Odometer" }).fill("20000");
-
-    await page.getByTestId("fuel-type-select").click();
-    await page.getByText("Diesel").click();
+    await page.getByRole("textbox", { name: "Year" }).fill("2022");
+    await page.getByRole("tab", { name: "Miles" }).click();
+    await page.getByRole("textbox", { name: "Current odometer" }).fill("20000");
+    await page.getByRole("tab", { name: "Diesel" }).click();
 
     await page.getByRole("textbox", { name: "VIN" }).fill("JKAVN2C1XCA049464");
     await page.getByRole("textbox", { name: "License plate" }).fill("8PXZ551");
@@ -91,20 +85,20 @@ test.describe("Edit vehicle", () => {
     await expect(vehicleHero.getByText(vehicle.model!)).toBeVisible();
     await expect(vehicleHero.getByText(vehicle.year!.toString())).toBeVisible();
 
-    // Open the vehicle edit modal
+    // Open the vehicle edit modal. The dropdown's items render as a UDropdownMenu
+    // (role="menu" / "menuitem"), not a container carrying its own testid.
     await page.getByTestId("vehicle-controls").click();
-    const vehicleControlsContent = page.getByTestId("vehicle-controls-content");
-    await vehicleControlsContent.getByText("Edit").click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
 
     // Validate that the modal is open and contains the correct data
-    await expect(page.getByRole("textbox", { name: "Vehicle name*" })).toHaveValue(vehicle.name);
+    await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue(vehicle.name);
     await expect(page.getByRole("textbox", { name: "License plate" })).toHaveValue(
       vehicle.licensePlate!,
     );
-    await page.getByRole("textbox", { name: "Vehicle name*" }).fill("Edit Completed");
+    await page.getByRole("textbox", { name: /^Name/ }).fill("Edit Completed");
     await page.getByRole("textbox", { name: "Make" }).fill("make edit");
     await page.getByRole("textbox", { name: "Model" }).fill("model edit");
-    await page.getByRole("spinbutton", { name: "Year" }).fill("1999");
+    await page.getByRole("textbox", { name: "Year" }).fill("1999");
     await page.getByRole("textbox", { name: "License plate" }).fill("ZZ-99");
     await page.getByTestId("submit").click();
 
@@ -117,6 +111,38 @@ test.describe("Edit vehicle", () => {
   });
 });
 
+test.describe("Remove vehicle photo", () => {
+  test("should remove the photo on save", async ({ page }) => {
+    // The factory posts JSON; a photo needs the multipart body the form sends.
+    const res = await page.request.post("/api/vehicles", {
+      multipart: {
+        name: "Photo Vehicle",
+        type: "car",
+        odometerType: "KILOMETER",
+        fuelType: "GASOLINE",
+        image: { name: "vehicle-image.jpg", mimeType: "image/jpeg", buffer: readFileSync(VEHICLE_IMAGE_PATH) },
+      },
+    });
+    expect(res.ok()).toBeTruthy();
+    const { newVehicleId } = (await res.json()) as { newVehicleId: string };
+
+    await page.goto(`/vehicles/${newVehicleId}/edit`);
+
+    await page.getByRole("button", { name: "Edit photo" }).click();
+    await page.getByRole("menuitem", { name: "Remove photo" }).click();
+    await expect(page.getByText("Photo will be removed when you save.")).toBeVisible();
+    await page.getByTestId("submit").click();
+
+    await expect(page.getByRole("listitem").filter({ hasText: "Vehicle updated" })).toBeVisible();
+
+    // Reopening the form proves the server dropped it, not just this form's state.
+    await page.goto(`/vehicles/${newVehicleId}/edit`);
+    await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Photo Vehicle");
+    await expect(page.getByRole("button", { name: /Add a photo/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit photo" })).toHaveCount(0);
+  });
+});
+
 test.describe("Delete vehicle", () => {
   test("should delete vehicle", async ({ page, vehicles }) => {
     const vehicle = await vehicles.create({ name: "Doomed Vehicle" });
@@ -124,8 +150,7 @@ test.describe("Delete vehicle", () => {
 
     // Open the dropdown and click Delete
     await page.getByTestId("vehicle-controls").click();
-    const vehicleControlsContent = page.getByTestId("vehicle-controls-content");
-    await vehicleControlsContent.getByText("Delete").click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
 
     // confirmation dialog should be visible
     const deleteDialog = page.getByRole("dialog", { name: "Delete Vehicle" });

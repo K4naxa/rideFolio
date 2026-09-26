@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -11,7 +11,7 @@ import TodoFilterDrawer from "@/features/todos/components/TodoFilterDrawer.vue";
 import { useTodoFilters } from "@/features/todos/composables/useTodoFilters.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
-const modalStore = useModalStore();
+const router = useRouter();
 
 const searchQuery = ref("");
 
@@ -43,7 +43,7 @@ const filters = useTodoFilters();
             <UButton
               size="lg"
               class="flex-1 sm:w-auto shrink-0"
-              @click="modalStore.onOpen('createTodo')"
+              @click="router.push({ name: 'TodoNew' })"
               aria-label="create Todo"
               square
             >

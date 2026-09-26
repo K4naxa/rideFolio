@@ -55,7 +55,7 @@ const TONE: Record<Tone, string> = {
   muted: "text-muted",
   default: "text-default",
   highlighted: "text-highlighted",
-  primary: "text-brand",
+  primary: "text-primary",
 };
 </script>
 

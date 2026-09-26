@@ -1,8 +1,6 @@
 import { Prisma } from "prisma/generated/client";
 
-export async function seedSubscriptionPlans(
-  tx: Prisma.TransactionClient,
-): Promise<void> {
+export async function seedSubscriptionPlans(tx: Prisma.TransactionClient): Promise<void> {
   console.log("🌱 Seeding subscription plans...");
 
   const GB = 1024 * 1024 * 1024;

@@ -2,6 +2,7 @@
 import { useThemeStore } from "@/stores/theme.ts";
 import { computed } from "vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import type { TabsItem } from "@nuxt/ui";
 
 const props = withDefaults(
   defineProps<{
@@ -34,7 +35,7 @@ const items = [
     label: "system",
     value: "system",
   },
-];
+] satisfies TabsItem[];
 </script>
 
 <template>

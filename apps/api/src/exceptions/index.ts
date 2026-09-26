@@ -1,5 +1,1 @@
-export {
-  AppBadRequestException,
-  AppForbiddenException,
-  AppNotFoundException,
-} from "./app-exceptions";
+export { AppBadRequestException, AppForbiddenException, AppNotFoundException } from "./app-exceptions";

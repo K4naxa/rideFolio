@@ -1,65 +1,53 @@
 <script setup lang="ts">
 import Icon from "@/components/icons/Icon.vue";
-import { useTimeline } from "@/lib/queries/timeline/timeline-query.ts";
+import { useTimeline } from "@/lib/queries/timeline/timeline-query";
 import type { TimelineItem } from "@repo/validation";
-import { computed } from "vue";
 
-import { useUserPreferences } from "@/lib/composables/useUserPreferences";
 import { Spinner } from "@/components/ui/spinner";
 import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
-import { AppIcons } from "@/assets/AppIcons.ts";
+import { AppIcons } from "@/assets/AppIcons";
 import TimelineRow from "./components/TimelineRow.vue";
-import { useTimelineGroups, type TimelineGroup } from "./composables/useTimelineGroups.ts";
-import TimelineFilterRail from "@/views/timeline/components/TimelineFilterRail.vue";
-import TimelineFilterDrawer from "@/views/timeline/components/TimelineFilterDrawer.vue";
-import { useTimelineFilters } from "@/views/timeline/composables/useTimelineFilters.ts";
+import TimelineFilterBar from "@/views/timeline/components/TimelineFilterBar.vue";
+import { useTimelineFilters } from "@/views/timeline/composables/useTimelineFilters";
+import { useTemplateRef } from "vue";
+import { useElementSize } from "@vueuse/core";
 
 // ─── Query ───────────────────────────────────────────────────────────────────
 
-const { currencySymbol } = useUserPreferences();
 const { getVehicleName } = useVehicleLookup();
-const { activeFilterCount, reset, queryInput, searchInput, totalEventCount } = useTimelineFilters();
-const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } = useTimeline(queryInput);
+const { activeFilterCount, reset, searchInput, filteredItems } = useTimelineFilters();
 
-const allItems = computed<TimelineItem[]>(() => data.value?.pages.flatMap((p) => p.items) ?? []);
+// The list itself comes back through `useTimelineFilters` — one query, filtered
+// on device — so this is only here for the first-paint spinner. vue-query hands
+// both callers the same cache entry.
+const { isLoading } = useTimeline();
 
-// ─── Grouping ────────────────────────────────────────────────────────────────
-
-const groups = useTimelineGroups(allItems, () => queryInput.value.timeZone);
+// get height of the filter bar so we can pin the timeline rows underneath it. The
+const bar = useTemplateRef<HTMLElement>("bar");
+const { height: barHeight } = useElementSize(bar, undefined, { box: "border-box" });
 
 // Resolved once for the whole list — `useVehicleLookup` can't be called per row.
-const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.data.vehicleId);
-
-function groupSummary(group: TimelineGroup) {
-  const count = group.items.length;
-  const cost = group.cost;
-  const entries = `${count} ${count === 1 ? "entry" : "entries"}`;
-
-  return cost == null ? entries : `${entries} · ${cost.toFixed(2)} ${currencySymbol.value}`;
-}
+const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
 </script>
 
 <template>
-  <header class="lg:border-b">
-    <UContainer class="py-4 space-y-3">
-      <div class="flex flex-col lg:flex-row justify-between gap-3">
-        <!--        First row ( filter button for mobile )-->
-        <div class="flex gap-3 justify-between">
-          <div>
-            <AppMonoLabel>{{ totalEventCount }} entries</AppMonoLabel>
-            <h1 class="leading-tight">Timeline</h1>
-          </div>
-          <TimelineFilterDrawer />
-        </div>
+  <header>
+    <UContainer class="pt-4">
+      <h1 class="leading-tight">Timeline</h1>
+      <span class="text-muted"> View your garages' full activity history </span>
+    </UContainer>
+  </header>
 
+  <UContainer class="pb-6" :style="{ '--filter-bar-h': `${barHeight}px` }">
+    <div ref="bar" class="sticky surface-1 top-(--sticky-top) z-20 -mx-4 px-2 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+      <div class="flex gap-2 lg:items-center lg:gap-4">
         <UInput
-          ref="searchField"
           v-model="searchInput"
-          class="w-full lg:w-80"
+          class="w-full lg:w-96"
           :leading-icon="AppIcons.search"
           placeholder="Search titles, notes, providers…"
           aria-label="Search the timeline"
-          size="lg"
+          size="md"
         >
           <template #trailing>
             <UButton
@@ -73,108 +61,84 @@ function groupSummary(group: TimelineGroup) {
             />
           </template>
         </UInput>
-      </div>
-    </UContainer>
-  </header>
 
-  <UContainer class="grid gap-6 grid-cols-1 lg:grid-cols-[minMax(0,1fr)_16rem] relative">
-    <Transition
-      enter-active-class="transition-opacity duration-200 ease-out"
-      leave-active-class="transition-opacity duration-200 ease-in"
-      enter-from-class="opacity-0"
-      leave-to-class="opacity-0"
-      mode="out-in"
-    >
-      <!-- ── Loading ──────────────────────────────────────────────── -->
-      <div v-if="isLoading" key="loading" class="flex flex-col">
-        <Spinner class="mx-auto size-12" />
+        <TimelineFilterBar />
       </div>
 
-      <!-- ── Empty state ──────────────────────────────────────────── -->
+      <!-- The card's top edge, pinned under the controls. Transparent inside so
+         rows show through; the spread shadow paints page background into the
+         corners and clip-path trims it back to this box. -->
+
       <div
-        v-else-if="allItems.length === 0"
-        key="empty"
-        class="flex flex-col items-center justify-center py-20 text-center"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 top-full h-(--radius-xl) rounded-t-xl border border-b-0 border-default shadow-[0_0_0_100vmax_var(--ui-bg)] [clip-path:inset(0)]"
+      />
+    </div>
+
+    <div
+      class="-mx-4 surface-2 [--row-px:1rem] sm:-mx-6 sm:[--row-px:1.5rem] lg:mx-0 rounded-xl border border-default overflow-clip lg:[--row-px:1rem]"
+    >
+      <Transition
+        enter-active-class="transition-opacity duration-200 ease-out"
+        leave-active-class="transition-opacity duration-200 ease-in"
+        enter-from-class="opacity-0"
+        leave-to-class="opacity-0"
+        mode="out-in"
       >
-        <div class="bg-muted mb-4 rounded-full p-4">
-          <Icon name="calendar" class="text-muted-foreground" size="lg" />
+        <!-- ── Loading ──────────────────────────────────────────────── -->
+        <div v-if="isLoading" key="loading" class="flex flex-col py-20">
+          <Spinner class="mx-auto size-12" />
         </div>
-        <p class="font-medium">No events found</p>
-        <p class="text-muted-foreground mt-1 max-w-xs text-sm">
-          Try adjusting your filters or check back once you've logged some activity.
-        </p>
-        <UButton
-          v-if="activeFilterCount > 0"
-          variant="outline"
-          color="neutral"
-          class="mt-5"
-          label="Clear filters"
-          @click="reset"
-        />
-      </div>
 
-      <!-- ── Timeline ─────────────────────────────────────────────── -->
-      <div v-else key="timeline" class="flex gap-8">
-        <div class="min-w-0 flex-1">
-          <section
-            v-for="group in groups"
-            :key="group.key"
-            :data-month="group.key"
-            class="tl-anchor"
-          >
-            <!-- The month heading is the ledger's only structural rule: it
-                 stays put while its own entries scroll past, so you always know
-                 where you are without a date on every row.
-                 -->
-            <h2
-              class="tl-month fade-backdrop [--fade-bleed:16px] lg:bg-background sticky z-10 flex items-baseline gap-3 pt-4 pb-4"
-            >
-              <AppMonoLabel size="sm" tone="primary">{{ group.label }}</AppMonoLabel>
-              <span class="bg-border h-px flex-1" aria-hidden="true" />
-              <AppMonoLabel v-if="groupSummary(group)">{{ groupSummary(group) }}</AppMonoLabel>
-            </h2>
-
-            <ul>
-              <TimelineRow
-                v-for="item in group.items"
-                :key="`${item.data.id}`"
-                :item="item"
-                :vehicle-name="vehicleNameFor(item)"
-              />
-            </ul>
-          </section>
-
-          <!-- Load more / End indicator -->
-          <div class="my-6 flex justify-center">
-            <UButton
-              v-if="hasNextPage"
-              variant="outline"
-              color="neutral"
-              :loading="isFetchingNextPage"
-              :label="isFetchingNextPage ? 'Loading…' : 'Load older'"
-              @click="fetchNextPage()"
-            />
-            <AppMonoLabel v-else>All events loaded</AppMonoLabel>
+        <!-- ── Empty state ──────────────────────────────────────────── -->
+        <div
+          v-else-if="filteredItems.length === 0"
+          key="empty"
+          class="flex flex-col items-center justify-center py-20 text-center"
+        >
+          <div class="bg-muted mb-4 rounded-full p-4">
+            <Icon name="calendar" class="text-muted" size="lg" />
           </div>
+          <p class="font-medium">No events found</p>
+          <p class="text-muted mt-1 max-w-xs text-sm">
+            Try adjusting your filters or check back once you've logged some activity.
+          </p>
+          <UButton
+            v-if="activeFilterCount > 0"
+            variant="outline"
+            color="neutral"
+            class="mt-5"
+            label="Clear filters"
+            @click="reset"
+          />
         </div>
-      </div>
-    </Transition>
 
-    <TimelineFilterRail />
+        <!-- ── Timeline ─────────────────────────────────────────────── -->
+        <div v-else key="timeline">
+          <!-- The table's contract with its rows. Column widths mirror
+               TimelineRow's — the two have to move together. Decorative:
+               every row already spells its own values out for screen readers. -->
+          <div
+            class="bg-muted sticky top-[calc(var(--sticky-top)+var(--filter-bar-h))] z-10 hidden items-baseline border-default border-b gap-4 px-(--row-px) py-3 lg:flex"
+            aria-hidden="true"
+          >
+            <span class="mono-label w-18 shrink-0">Date</span>
+            <span class="mono-label w-24 shrink-0">Type</span>
+            <span class="mono-label flex-1">Activity</span>
+            <span class="mono-label w-24 shrink-0 text-right">Rate</span>
+            <span class="mono-label w-20 shrink-0 text-right">Cost</span>
+          </div>
+
+          <ul>
+            <TimelineRow
+              v-for="item in filteredItems"
+              :key="item.id"
+              :item="item"
+              :vehicle-name="vehicleNameFor(item)"
+            />
+          </ul>
+        </div>
+      </Transition>
+    </div>
   </UContainer>
 </template>
-
-<style scoped>
-/* Where the month heading comes to rest. On mobile that is under the fixed app
-   header; from `md` the filter bar is stuck above it instead, and `--tl-bar-h`
-   carries its measured height. */
-.tl-month {
-  top: var(--header-height, 0px);
-}
-
-/* A jumped-to month has to clear whatever is stuck above it, or it lands
-   underneath the bar it was scrolled to. */
-.tl-anchor {
-  scroll-margin-top: var(--header-height, 0px);
-}
-</style>

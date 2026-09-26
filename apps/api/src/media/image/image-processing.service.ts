@@ -30,13 +30,9 @@ export class ImageProcessingService {
    * Generate 3 resized WebP variants + BlurHash from a raw image buffer.
    * Does NOT include the original — that is uploaded separately before this runs.
    */
-  async processVariants(
-    buffer: Buffer,
-    originalName: string,
-  ): Promise<ProcessedImage> {
+  async processVariants(buffer: Buffer, originalName: string): Promise<ProcessedImage> {
     const start = performance.now();
-    const time = (since: number) =>
-      `${(performance.now() - since).toFixed(0)}ms`;
+    const time = (since: number) => `${(performance.now() - since).toFixed(0)}ms`;
 
     try {
       // Decode once, share decoded pixels across all pipelines via clone()
@@ -99,17 +95,13 @@ export class ImageProcessingService {
         ],
       };
     } catch (error) {
-      this.logger.error(
-        `Failed to process "${originalName}" after ${time(start)}`,
-      );
+      this.logger.error(`Failed to process "${originalName}" after ${time(start)}`);
       throw error;
     }
   }
 
   /** Extract image dimensions from a buffer without full decoding */
-  async getImageMetadata(
-    buffer: Buffer,
-  ): Promise<{ width: number; height: number }> {
+  async getImageMetadata(buffer: Buffer): Promise<{ width: number; height: number }> {
     const meta = await sharp(buffer).metadata();
     return { width: meta.width ?? 0, height: meta.height ?? 0 };
   }
@@ -119,17 +111,8 @@ export class ImageProcessingService {
    * Decodes the WebP to raw RGBA (inexpensive at 200px), then encodes the blurhash.
    */
   private async generateBlurHash(thumbnailBuffer: Buffer): Promise<string> {
-    const { data, info } = await sharp(thumbnailBuffer)
-      .ensureAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
+    const { data, info } = await sharp(thumbnailBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 
-    return encode(
-      new Uint8ClampedArray(data),
-      info.width,
-      info.height,
-      BLURHASH_COMPONENT_X,
-      BLURHASH_COMPONENT_Y,
-    );
+    return encode(new Uint8ClampedArray(data), info.width, info.height, BLURHASH_COMPONENT_X, BLURHASH_COMPONENT_Y);
   }
 }

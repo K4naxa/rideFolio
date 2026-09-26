@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { type RouteLocationRaw, useRouter } from "vue-router";
 import { type ModalType, useModalStore } from "@/stores/modal.ts";
 import { useUser, useUserStats } from "@/lib/queries/user/user-queries.ts";
 import { useAuth } from "@/lib/authClient.ts";
@@ -11,22 +12,23 @@ import MobileGroupsDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/
 const isOpen = ref(false);
 
 const modalStore = useModalStore();
+const router = useRouter();
 const { data: user } = useUser();
-const {
-  hasUnreadNotifications,
-  unreadNotificationCount,
-  isOpen: notificationsIsOpen,
-} = useNotifications();
+const { hasUnreadNotifications, unreadNotificationCount, isOpen: notificationsIsOpen } = useNotifications();
 
 const auth = useAuth();
 
 const { data: stats } = useUserStats(isOpen);
-const memberSinceYear = computed(() =>
-  user.value ? new Date(user.value.createdAt).getFullYear() : undefined,
-);
+const memberSinceYear = computed(() => (user.value ? new Date(user.value.createdAt).getFullYear() : undefined));
 
 function handleModalOpen(modal: ModalType) {
   modalStore.onOpen(modal);
+  isOpen.value = false;
+}
+
+/** Same job as handleModalOpen, for the entries that are routes now. */
+function handleRouteOpen(to: RouteLocationRaw) {
+  void router.push(to);
   isOpen.value = false;
 }
 
@@ -49,16 +51,20 @@ function handleClose() {
   <UDrawer
     v-model:open="isOpen"
     handleOnly
-    :ui="{ body: 'flex flex-col gap-4', footer: 'border-t -mx-4 px-4 pt-4' }"
+    :ui="{
+      body: 'flex flex-col gap-4 min-w-0',
+      header: 'min-w-0',
+      footer: 'border-t -mx-4 px-4 pt-4',
+    }"
   >
-    <UButton size="xl" variant="link" color="neutral" class="">
+    <UButton size="xl" variant="link" color="neutral" class="" aria-label="Open profile menu">
       <UChip :show="hasUnreadNotifications" inset :ui="{ base: 'bg-success size-2.5' }">
         <UAvatar
-          class="size-11 rounded-full border-brand text-brand bg-primary/15"
+          class="size-11 rounded-full border-brand text-primary bg-primary/15"
           :alt="user?.name"
           :src="user?.image?.thumbnail.url"
           :ui="{
-            fallback: 'text-brand uppercase',
+            fallback: 'text-primary uppercase',
             root: ' rounded-full overflow-hidden bg-primary/5',
           }"
         />
@@ -67,19 +73,24 @@ function handleClose() {
 
     <template #header>
       <UAvatar
-        class="size-13 rounded-full border-brand text-brand"
+        class="size-13 rounded-full border-brand text-primary"
         :alt="user?.name"
         :src="user?.image?.thumbnail.url"
         :ui="{
-          fallback: 'text-brand uppercase',
+          fallback: 'text-primary uppercase',
           root: ' rounded-full overflow-hidden bg-primary/10',
         }"
       />
-      <div class="flex flex-col ml-3">
-        <span class="font-medium text-xl">{{ user?.name }}</span>
-        <AppMonoLabel class="text-2xs">{{ user?.email }}</AppMonoLabel>
+      <!--
+        min-w-0 because a flex item will not shrink below its longest
+        unbreakable word, and an email address is exactly that. The theme's own
+        `wrapper` slot carries this; writing the block by hand opts out of it.
+      -->
+      <div class="ml-3 flex min-w-0 flex-col">
+        <span class="truncate font-medium text-xl">{{ user?.name }}</span>
+        <AppMonoLabel class="truncate text-2xs">{{ user?.email }}</AppMonoLabel>
       </div>
-      <UBadge v-if="user" variant="soft" color="primary" class="ml-auto text-brand" size="md">
+      <UBadge v-if="user" variant="soft" color="primary" class="ml-auto text-primary" size="md">
         {{ capitalize(user?.subscriptionPlan.name.toLowerCase()) }}
       </UBadge>
     </template>
@@ -131,7 +142,7 @@ function handleClose() {
           label="Send Feedback"
           description="Ideas, praise or a bug report"
           icon="feedback"
-          @click="handleModalOpen('feedback')"
+          @click="handleRouteOpen({ name: 'FeedbackNew' })"
         />
       </AppMenuList>
 
@@ -142,13 +153,7 @@ function handleClose() {
     </template>
 
     <template #footer>
-      <UButton
-        label="Log Out"
-        @click="handleLogout"
-        size="xl"
-        variant="subtle"
-        class="justify-center"
-      />
+      <UButton label="Log Out" @click="handleLogout" size="xl" variant="subtle" class="justify-center" />
     </template>
   </UDrawer>
 </template>

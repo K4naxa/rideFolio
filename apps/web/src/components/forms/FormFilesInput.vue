@@ -119,7 +119,9 @@ function addFiles(fileList: FileList | null) {
   const remaining = props.max != null ? props.max - files.value.length : Infinity;
   if (remaining <= 0) return;
 
-  const existingKeys = new Set(files.value.filter((e): e is File => e instanceof File).map(fileKey));
+  const existingKeys = new Set(
+    files.value.filter((e): e is File => e instanceof File).map(fileKey),
+  );
 
   const maxBytes = props.maxSize;
   const filtered: File[] = [];
@@ -139,7 +141,10 @@ function addFiles(fileList: FileList | null) {
     }
 
     // Validate image MIME types specifically
-    if (f.type.startsWith("image/") && !ALLOWED_IMAGE_TYPES.includes(f.type as (typeof ALLOWED_IMAGE_TYPES)[number])) {
+    if (
+      f.type.startsWith("image/") &&
+      !ALLOWED_IMAGE_TYPES.includes(f.type as (typeof ALLOWED_IMAGE_TYPES)[number])
+    ) {
       blockedCount++;
       continue;
     }
@@ -210,11 +215,16 @@ function handleDragLeave(e: DragEvent) {
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-2" @dragover="handleDragOver" @dragleave="handleDragLeave" @drop="handleDrop">
+  <div
+    class="flex w-full flex-col gap-2"
+    @dragover="handleDragOver"
+    @dragleave="handleDragLeave"
+    @drop="handleDrop"
+  >
     <!-- Label -->
     <label v-if="label" class="ml-1 text-sm font-medium">
       {{ label }}
-      <span v-if="max" class="text-muted-foreground font-normal"> ({{ files.length }}/{{ max }}) </span>
+      <span v-if="max" class="text-muted font-normal"> ({{ files.length }}/{{ max }}) </span>
     </label>
 
     <!-- Hidden inputs -->
@@ -239,25 +249,25 @@ function handleDragLeave(e: DragEvent) {
     />
 
     <!-- Input buttons -->
-    <div class="bg-input relative flex h-12 items-center overflow-hidden rounded p-0! py-0">
+    <div class="bg-elevated relative flex h-12 items-center overflow-hidden rounded p-0! py-0">
       <button
         type="button"
         :disabled="!canAddMore"
         @click.prevent="openImagePicker()"
-        class="hover:bg-popover-hover flex h-full flex-1 cursor-pointer items-center justify-center gap-2 p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+        class="hover:bg-elevated-hover flex h-full flex-1 cursor-pointer items-center justify-center gap-2 p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Icon name="camera" class="size-5" />
-        <span class="text-muted-foreground text-xs">Camera</span>
+        <span class="text-muted text-xs">Camera</span>
       </button>
-      <Separator orientation="vertical" class="bg-card h-full" />
+      <Separator orientation="vertical" class="bg-elevated h-full" />
       <button
         type="button"
         :disabled="!canAddMore"
         @click.prevent="openFilePicker()"
-        class="hover:bg-popover-hover flex h-full flex-1 cursor-pointer items-center justify-center gap-2 p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+        class="hover:bg-elevated-hover flex h-full flex-1 cursor-pointer items-center justify-center gap-2 p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Icon name="paperclip" class="size-5" />
-        <span class="text-muted-foreground text-xs">Files</span>
+        <span class="text-muted text-xs">Files</span>
       </button>
 
       <!-- Drag overlay -->
@@ -266,8 +276,8 @@ function handleDragLeave(e: DragEvent) {
           v-if="isDragging && canAddMore"
           class="bg-primary/10 ring-primary/30 pointer-events-none absolute inset-0 flex items-center justify-center rounded ring-2"
         >
-          <Icon name="download" class="text-brand size-5 animate-bounce" />
-          <span class="text-brand ml-2 text-sm font-medium">Drop files here</span>
+          <Icon name="download" class="text-primary size-5 animate-bounce" />
+          <span class="text-primary ml-2 text-sm font-medium">Drop files here</span>
         </div>
       </Transition>
     </div>
@@ -298,7 +308,12 @@ function handleDragLeave(e: DragEvent) {
     </TransitionGroup>
 
     <!-- ── File list (audio, pdf, other) ──────────────────────────────────── -->
-    <TransitionGroup v-if="listFiles.length > 0" tag="div" name="slide-up" class="flex flex-col gap-1.5">
+    <TransitionGroup
+      v-if="listFiles.length > 0"
+      tag="div"
+      name="slide-up"
+      class="flex flex-col gap-1.5"
+    >
       <template v-for="entry in listFiles" :key="fileKey(entry.file)">
         <FileAudioPlayer
           v-if="entry.category === 'audio'"
@@ -328,7 +343,7 @@ function handleDragLeave(e: DragEvent) {
     <Transition name="slide-up">
       <p
         v-if="inlineError"
-        class="text-destructive bg-destructive/10 ml-1 flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium"
+        class="text-error bg-destructive/10 ml-1 flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium"
         role="status"
       >
         <Icon name="alert" class="size-3.5 shrink-0" />
@@ -337,7 +352,7 @@ function handleDragLeave(e: DragEvent) {
     </Transition>
 
     <!-- ── Validation error ────────────────────────────────────────────────── -->
-    <p v-if="errorMessage" class="text-destructive ml-1 text-sm" role="alert">
+    <p v-if="errorMessage" class="text-error ml-1 text-sm" role="alert">
       {{ errorMessage }}
     </p>
   </div>

@@ -4,7 +4,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 </script>
 
 <template>
-  <main class="bg-background flex min-h-svh items-start justify-center">
+  <main class="bg-default flex min-h-app items-start justify-center">
     <UContainer class="w-full max-w-3xl">
       <div class="mb-8">
         <UButton
@@ -15,30 +15,28 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           class="mb-2"
           label="Back to login"
         />
-        <h1 class="text-foreground text-3xl font-bold tracking-tight">Terms of Service</h1>
-        <p class="text-muted-foreground mt-2 text-sm">Last updated: March 29, 2026</p>
+        <h1 class="text-default text-3xl font-bold tracking-tight">Terms of Service</h1>
+        <p class="text-muted mt-2 text-sm">Last updated: March 29, 2026</p>
       </div>
 
-      <div
-        class="prose prose-neutral dark:prose-invert text-foreground/90 max-w-none space-y-8 text-sm leading-relaxed"
-      >
+      <div class="prose prose-neutral dark:prose-invert text-default/90 max-w-none space-y-8 text-sm leading-relaxed">
         <!-- Introduction -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">1. Agreement to Terms</h2>
+          <h2 class="text-default text-lg font-semibold">1. Agreement to Terms</h2>
           <p>
             By accessing or using RideFolio ("the Service"), you agree to be bound by these Terms of Service ("Terms").
             If you do not agree to these Terms, you may not use the Service.
           </p>
           <p>
-            RideFolio is a vehicle management application that helps you track maintenance, fuel consumption, and
-            vehicle history. These Terms govern your use of the application, including all features, content, and
-            services provided.
+            RideFolio is a vehicle management application that helps you track services, fuel consumption, and vehicle
+            history. These Terms govern your use of the application, including all features, content, and services
+            provided.
           </p>
         </section>
 
         <!-- Eligibility -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">2. Eligibility</h2>
+          <h2 class="text-default text-lg font-semibold">2. Eligibility</h2>
           <p>
             You must be at least 16 years old to use RideFolio. By creating an account, you represent that you meet this
             age requirement and that the information you provide is accurate and complete.
@@ -47,7 +45,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Account -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">3. Your Account</h2>
+          <h2 class="text-default text-lg font-semibold">3. Your Account</h2>
           <p>You are responsible for maintaining the security of your account credentials. You agree to:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li>Provide a valid email address and keep it up to date</li>
@@ -63,7 +61,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Acceptable Use -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">4. Acceptable Use</h2>
+          <h2 class="text-default text-lg font-semibold">4. Acceptable Use</h2>
           <p>You agree not to:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li>Use the Service for any illegal or unauthorized purpose</li>
@@ -85,10 +83,10 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Your Data -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">5. Your Data & Content</h2>
+          <h2 class="text-default text-lg font-semibold">5. Your Data & Content</h2>
           <p>RideFolio distinguishes between two categories of data. Each has different ownership and usage rights:</p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">5.1 Private Content (You Own Fully)</h3>
+          <h3 class="text-default mt-4 text-base font-medium">5.1 Private Content (You Own Fully)</h3>
           <p>You retain <strong>full and exclusive ownership</strong> of all personal content you submit, including:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li>Notes and their contents</li>
@@ -101,13 +99,13 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             This content is <strong>always private to you</strong> (and anyone you explicitly share with via groups). We
             will never access, analyze, sell, share, or use your private content for any purpose other than storing and
             displaying it back to you. All uploaded files are encrypted at rest (see our
-            <RouterLink to="/privacy" class="text-brand hover:text-brand/80 underline underline-offset-4"
+            <RouterLink to="/privacy" class="text-primary hover:text-primary/80 underline underline-offset-4"
               >Privacy Policy</RouterLink
             >
             for details).
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">
+          <h3 class="text-default mt-4 text-base font-medium">
             5.2 Anonymized Statistics & Analytics (Licensed to Us)
           </h3>
           <p>
@@ -117,7 +115,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           </p>
           <ul class="list-disc space-y-1 pl-6">
             <li>
-              Improving the Service and user experience (e.g., smarter maintenance reminders, average cost benchmarks)
+              Improving the Service and user experience (e.g., smarter service reminders, average cost benchmarks)
             </li>
             <li>Building aggregated data products, reports, or datasets</li>
             <li>Research, analytics, and business intelligence</li>
@@ -126,7 +124,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           <p class="mt-2">This includes data such as:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li>Fuel consumption patterns and averages</li>
-            <li>Maintenance frequency, types, and cost ranges</li>
+            <li>Service frequency, types, and cost ranges</li>
             <li>Vehicle make/model usage statistics</li>
             <li>General odometer and mileage patterns</li>
           </ul>
@@ -137,7 +135,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             or share data in a form that could be traced back to you.
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">5.3 Data Accuracy</h3>
+          <h3 class="text-default mt-4 text-base font-medium">5.3 Data Accuracy</h3>
           <p>
             You are responsible for the accuracy of the data you enter. RideFolio stores and calculates values (such as
             fuel consumption and costs) based on the data you provide.
@@ -146,7 +144,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Groups & Sharing -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">6. Groups & Shared Access</h2>
+          <h2 class="text-default text-lg font-semibold">6. Groups & Shared Access</h2>
           <p>
             RideFolio allows you to share vehicle data with other users through groups. When you add a vehicle to a
             group:
@@ -164,7 +162,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Subscriptions -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">7. Subscriptions & Payments</h2>
+          <h2 class="text-default text-lg font-semibold">7. Subscriptions & Payments</h2>
           <p>
             RideFolio may offer free and paid subscription plans. Paid plans are processed through Stripe, a third-party
             payment provider. By subscribing to a paid plan:
@@ -185,7 +183,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Storage Limits -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">8. Storage & Limits</h2>
+          <h2 class="text-default text-lg font-semibold">8. Storage & Limits</h2>
           <p>
             Each subscription plan includes storage and vehicle limits. You are responsible for managing your usage
             within these limits. If you exceed your plan's limits, you may need to upgrade your plan or remove data to
@@ -199,13 +197,13 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Service Availability -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">9. Service Availability</h2>
+          <h2 class="text-default text-lg font-semibold">9. Service Availability</h2>
           <p>
             We strive to keep RideFolio available and reliable, but we do not guarantee uninterrupted or error-free
             operation. The Service may be temporarily unavailable due to:
           </p>
           <ul class="list-disc space-y-1 pl-6">
-            <li>Scheduled or unscheduled maintenance</li>
+            <li>Scheduled or unscheduled services</li>
             <li>Server or infrastructure issues</li>
             <li>Updates, improvements, or changes to the Service</li>
             <li>Circumstances beyond our reasonable control</li>
@@ -215,7 +213,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Limitation of Liability -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">10. Limitation of Liability</h2>
+          <h2 class="text-default text-lg font-semibold">10. Limitation of Liability</h2>
           <p>
             <strong>The Service is provided "as is" and "as available" without warranties of any kind</strong>, whether
             express or implied, including but not limited to implied warranties of merchantability, fitness for a
@@ -236,7 +234,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             </li>
             <li>
               We are not responsible for decisions you make based on data displayed in the Service, including but not
-              limited to vehicle maintenance decisions, cost calculations, or scheduling
+              limited to vehicle service decisions, cost calculations, or scheduling
             </li>
             <li>
               We do not guarantee the accuracy of computed values (such as fuel consumption averages or cost totals), as
@@ -251,7 +249,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Indemnification -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">11. Indemnification</h2>
+          <h2 class="text-default text-lg font-semibold">11. Indemnification</h2>
           <p>
             You agree to indemnify and hold harmless RideFolio, its operators, and affiliates from any claims, damages,
             losses, or expenses (including reasonable legal fees) arising from:
@@ -266,7 +264,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Intellectual Property -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">12. Intellectual Property</h2>
+          <h2 class="text-default text-lg font-semibold">12. Intellectual Property</h2>
           <p>
             The RideFolio application, including its design, code, logos, and documentation, is our intellectual
             property and is protected by applicable laws. You may not copy, modify, distribute, or create derivative
@@ -280,7 +278,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Account Termination -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">13. Account Termination</h2>
+          <h2 class="text-default text-lg font-semibold">13. Account Termination</h2>
           <p>
             <strong>By you:</strong> You may delete your account at any time through the settings page. Account deletion
             is permanent and removes all associated data, including vehicles, logs, files, and group memberships.
@@ -294,7 +292,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Modifications -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">14. Changes to These Terms</h2>
+          <h2 class="text-default text-lg font-semibold">14. Changes to These Terms</h2>
           <p>
             We may update these Terms from time to time. When we make significant changes, we will update the "Last
             updated" date at the top of this page and, where practical, notify you via the application or email.
@@ -304,7 +302,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Governing Law -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">15. Governing Law</h2>
+          <h2 class="text-default text-lg font-semibold">15. Governing Law</h2>
           <p>
             These Terms are governed by and construed in accordance with the laws of Finland. Any disputes arising from
             these Terms or the Service shall be resolved in the courts of Finland.
@@ -313,7 +311,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Severability -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">16. Severability</h2>
+          <h2 class="text-default text-lg font-semibold">16. Severability</h2>
           <p>
             If any provision of these Terms is found to be unenforceable or invalid, that provision will be limited or
             eliminated to the minimum extent necessary, and the remaining provisions will remain in full force and
@@ -323,23 +321,23 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Contact -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">17. Contact</h2>
+          <h2 class="text-default text-lg font-semibold">17. Contact</h2>
           <p>
             If you have questions about these Terms, please contact us through the in-app feedback feature or by email
             at
             <a
               href="mailto:support@ridefolio.app"
-              class="text-brand hover:text-brand/80 underline underline-offset-4"
+              class="text-primary hover:text-primary/80 underline underline-offset-4"
               >support@ridefolio.app</a
             >.
           </p>
         </section>
       </div>
 
-      <div class="border-border mt-12 border-t py-4 text-center">
-        <p class="text-muted-foreground text-xs">
+      <div class="border-default mt-12 border-t py-4 text-center">
+        <p class="text-muted text-xs">
           See also:
-          <RouterLink to="/privacy" class="text-brand hover:text-brand/80 underline underline-offset-4"
+          <RouterLink to="/privacy" class="text-primary hover:text-primary/80 underline underline-offset-4"
             >Privacy Policy</RouterLink
           >
         </p>

@@ -59,7 +59,7 @@ function handleChange(key: string, value: string | undefined) {
       <div class="flex flex-col gap-2 sm:flex-row">
         <div class="flex flex-1 flex-col">
           <Label class="text-sm font-medium">Fuel volume</Label>
-          <span class="text-muted-foreground text-sm">What volume unit do you use when refueling? </span>
+          <span class="text-muted text-sm">What volume unit do you use when refueling? </span>
         </div>
         <ResponsiveSelect
           :items="volumeUnits"
@@ -76,7 +76,7 @@ function handleChange(key: string, value: string | undefined) {
       <div class="flex flex-col gap-2 sm:flex-row">
         <div class="flex flex-1 flex-col">
           <Label class="text-sm font-medium">Currency</Label>
-          <span class="text-muted-foreground text-sm">Only used for visual representation * </span>
+          <span class="text-muted text-sm">Only used for visual representation * </span>
         </div>
         <ResponsiveSelect
           :items="currencies"
@@ -95,7 +95,7 @@ function handleChange(key: string, value: string | undefined) {
         <div class="mt-4 flex flex-col gap-2 sm:flex-row">
           <div class="flex flex-1 flex-col">
             <Label class="text-sm font-medium">Distance odometer</Label>
-            <span class="text-muted-foreground text-sm"> Preferred units for distance consumption. </span>
+            <span class="text-muted text-sm"> Preferred units for distance consumption. </span>
           </div>
           <ResponsiveSelect
             :items="distanceConsumptionOptions"
@@ -112,7 +112,7 @@ function handleChange(key: string, value: string | undefined) {
         <div class="mt-4 flex flex-col gap-2 sm:flex-row">
           <div class="flex flex-1 flex-col">
             <Label class="text-sm font-medium">Hourly odometer</Label>
-            <span class="text-muted-foreground text-sm"> Preferred units for hourly consumption. </span>
+            <span class="text-muted text-sm"> Preferred units for hourly consumption. </span>
           </div>
           <ResponsiveSelect
             :items="hourlyConsumptionOptions"

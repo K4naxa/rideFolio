@@ -21,7 +21,7 @@ async function deleteAccount() {
 
 <template>
   <div class="flex flex-col gap-4">
-    <SectionHeader class="text-destructive">Danger zone</SectionHeader>
+    <SectionHeader class="text-error">Danger zone</SectionHeader>
 
     <AlertDialog
       title="Delete Account"

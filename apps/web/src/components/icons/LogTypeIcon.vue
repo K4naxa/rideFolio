@@ -9,8 +9,8 @@ const logTypeIconVariants = cva("inline-flex items-center justify-center rounded
   variants: {
     type: {
       refill: "bg-refill/10 text-refill",
-      maintenance: "bg-maintenance/10 text-maintenance",
-      notes: "bg-notes/10 text-notes",
+      service: "bg-service/10 text-service",
+      note: "bg-note/10 text-note",
       todo: "bg-todo/10 text-todo",
     },
     size: {
@@ -19,7 +19,6 @@ const logTypeIconVariants = cva("inline-flex items-center justify-center rounded
     },
   },
   defaultVariants: {
-    type: "notes",
     size: "default",
   },
 });

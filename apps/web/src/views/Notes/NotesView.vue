@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import NotesList from "@/components/notes/NotesList.vue";
 import { useNotes } from "@/lib/queries/notes/note-queries.ts";
-import { useModalStore } from "@/stores/modal.ts";
+import { useRouter } from "vue-router";
 import { computed } from "vue";
-
-import Button from "../../components/ui/button/Button.vue";
 
 import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
 import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
 import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useFilters } from "@/lib/composables/useFilters.ts";
-import MobileHeader from "@/Layouts/AuthLayout/MobileHeader.vue";
 import { Spinner } from "@/components/ui/spinner";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -18,7 +15,7 @@ const { data: notes, isLoading } = useNotes();
 
 const { ownedVehicles } = useVehicleAccess();
 
-const modalStore = useModalStore();
+const router = useRouter();
 
 const typeFilters = [
   { type: "pinned", label: "Pinned" },
@@ -42,23 +39,18 @@ const filteredNotes = computed(() => {
   if (!notes.value) return [];
 
   return notes.value.filter((note) => {
-    if (vehicleIdFilter.value && note.vehicle.id !== vehicleIdFilter.value) return false;
+    if (vehicleIdFilter.value && note.vehicleId !== vehicleIdFilter.value) return false;
 
     if (searchQuery.value) {
       const qr = searchQuery.value.toLowerCase();
-      if (!note.title?.toLowerCase().includes(qr) && !note.content?.toLowerCase().includes(qr))
-        return false;
+      if (!note.title?.toLowerCase().includes(qr) && !note.content?.toLowerCase().includes(qr)) return false;
     }
 
     // Type filters
     if (activeTypes.value.length > 0) {
       const types = activeTypes.value;
       if (types.includes("pinned") && !note.pinned) return false;
-      if (
-        types.includes("own") &&
-        !ownedVehicles.value.some((v) => v.id === note.vehicle.id)
-      )
-        return false;
+      if (types.includes("own") && !ownedVehicles.value.some((v) => v.id === note.vehicleId)) return false;
     }
 
     return true;
@@ -67,50 +59,13 @@ const filteredNotes = computed(() => {
 </script>
 
 <template>
-  <MobileHeader title="Your Notes">
-    <template #actions>
-      <ResponsivePopover title="Filters" description="Select custom filters for the timeline view.">
-        <template #trigger>
-          <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
-            <UButton color="neutral" :leading-icon="AppIcons.filter" square variant="outline" />
-          </UChip>
-        </template>
-
-        <template #content>
-          <VehicleSelect
-            placeholder="Select a vehicle"
-            :value="vehicleIdFilter"
-            @value-change="(value: string) => (vehicleIdFilter = value)"
-          />
-        </template>
-
-        <template #footer="{ close }">
-          <Button
-            variant="outline"
-            @click="
-              clearAllFilters();
-              close();
-            "
-          >
-            Clear filters
-          </Button>
-        </template>
-      </ResponsivePopover>
-
-      <UButton
-        variant="outline"
-        :leading-icon="AppIcons.plus"
-        square
-        @click="modalStore.onOpen('createNote')"
-      />
-    </template>
-  </MobileHeader>
-
   <UContainer class="flex flex-1 flex-col">
-    <header class="mb-4 hidden justify-between gap-4 md:flex">
+    <header class="mb-4 flex items-center justify-between gap-4">
       <h1>Your Notes</h1>
 
-      <UButton :icon="AppIcons.plus" label="Create Note" @click="modalStore.onOpen('createNote')" />
+      <UButton :icon="AppIcons.plus" aria-label="Create note" @click="router.push({ name: 'NoteNew' })">
+        <span class="hidden md:inline">Create Note</span>
+      </UButton>
     </header>
 
     <!-- controls -->
@@ -160,7 +115,7 @@ const filteredNotes = computed(() => {
                 active-color="primary"
                 :active="!!vehicleIdFilter"
                 size="lg"
-                class="relative hidden md:flex"
+                class="relative"
                 :leading-icon="AppIcons.filter"
                 label="Filters"
               />
@@ -207,9 +162,7 @@ const filteredNotes = computed(() => {
         class="mt-6"
         title="No notes found"
         :description="
-          hasActiveFilters
-            ? 'Try adjusting your filters or search query.'
-            : 'Get started by creating a new note'
+          hasActiveFilters ? 'Try adjusting your filters or search query.' : 'Get started by creating a new note'
         "
         :actions="[
           hasActiveFilters
@@ -222,7 +175,7 @@ const filteredNotes = computed(() => {
             : {
                 label: 'Create your first note',
                 variant: 'subtle',
-                onClick: () => modalStore.onOpen('createNote'),
+                onClick: () => router.push({ name: 'NoteNew' }),
               },
         ]"
       />

@@ -30,13 +30,19 @@ const props = withDefaults(
     "
   >
     <div class="bg-destructive/10 grid size-10 place-items-center rounded-lg">
-      <Icon name="alert" class="text-destructive size-5" />
+      <Icon name="alert" class="text-error size-5" />
     </div>
     <div class="flex flex-col gap-1">
       <p class="text-sm font-medium">{{ props.title }}</p>
-      <p class="text-muted-foreground text-xs">{{ props.message }}</p>
+      <p class="text-muted text-xs">{{ props.message }}</p>
     </div>
-    <Button v-if="refetch" variant="outline" size="sm" :disabled="props.isFetching" @click="props.refetch">
+    <Button
+      v-if="refetch"
+      variant="outline"
+      size="sm"
+      :disabled="props.isFetching"
+      @click="props.refetch"
+    >
       <Spinner v-if="props.isFetching" class="size-3" />
       <Icon v-else name="retry" class="size-3" />
       Retry

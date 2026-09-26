@@ -96,7 +96,7 @@ function handleClick() {
       </div>
     </div>
 
-    <p v-if="isExpanded" class="ml-9 mt-2 text-sm text-muted-foreground">
+    <p v-if="isExpanded" class="ml-9 mt-2 text-sm text-muted">
       {{ todo.description }}
     </p>
   </li>

@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  UploadedFiles,
-  UseInterceptors,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, UploadedFiles, UseInterceptors } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import {
   createFeedbackBodySchema,
@@ -57,9 +48,7 @@ export class FeedbackController {
 
   @Roles(["admin"])
   @Delete(":feedbackId")
-  async deleteFeedback(
-    @Param("feedbackId", new ZodValidationPipe(cuid2())) feedbackId: string,
-  ) {
+  async deleteFeedback(@Param("feedbackId", new ZodValidationPipe(cuid2())) feedbackId: string) {
     await this.feedbackService.deleteFeedback(feedbackId);
   }
 }

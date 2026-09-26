@@ -1,14 +1,10 @@
-import { useRoute } from "vue-router";
 import { computed } from "vue";
 import { useGroupSummaries } from "@/lib/queries/groups/group-queries";
+import { useRouteParam } from "@/lib/composables/useResponsiveFormNavigation.ts";
 
 export function useCurrentGroup() {
-  const route = useRoute();
-
-  // Get active vehicle ID from URL params
-  const currentGroupId = computed(() => {
-    return route.params.groupId as string | undefined;
-  });
+  // Get active group ID from URL params, or from the page a form was opened over
+  const currentGroupId = useRouteParam("groupId");
 
   // Check if there's an active vehicle
   const hasCurrentGroup = computed(() => !!currentGroupId.value);

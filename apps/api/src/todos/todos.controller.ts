@@ -1,20 +1,5 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Put,
-  Query,
-} from "@nestjs/common";
-import {
-  completedTodoQuerySchema,
-  todoSchema,
-  type CompletedTodoQuery,
-  type TodoInput,
-} from "@repo/validation";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from "@nestjs/common";
+import { completedTodoQuerySchema, todoSchema, type CompletedTodoQuery, type TodoInput } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
@@ -27,10 +12,7 @@ export class TodosController {
   constructor(private todoservice: TodosService) {}
 
   @Post()
-  async createTodo(
-    @Session() userSession: UserSession,
-    @Body(new ZodValidationPipe(todoSchema)) todoDto: TodoInput,
-  ) {
+  async createTodo(@Session() userSession: UserSession, @Body(new ZodValidationPipe(todoSchema)) todoDto: TodoInput) {
     return await this.todoservice.createTodo(userSession, todoDto);
   }
 
@@ -69,11 +51,7 @@ export class TodosController {
     @Param("todoId", new ZodValidationPipe(z.cuid2())) todoId: string,
     @Body("complete", new ZodValidationPipe(z.boolean())) complete: boolean,
   ) {
-    return await this.todoservice.toggleTodoCompletion(
-      userSession,
-      todoId,
-      complete,
-    );
+    return await this.todoservice.toggleTodoCompletion(userSession, todoId, complete);
   }
   @Delete(":todoId")
   async deleteTodo(

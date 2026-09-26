@@ -2,33 +2,24 @@
 import Icon from "@/components/icons/Icon.vue";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { useModalStore } from "@/stores/modal.ts";
 import { useToast } from "@nuxt/ui/composables";
 import { useEntitlements } from "@/lib/composables/useEntitlements";
 import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useUser } from "@/lib/queries/user/user-queries";
 import Skeleton from "../../../../components/ui/skeleton/Skeleton.vue";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: vehicles, isLoading, isError } = useVehicles();
 const { data: user } = useUser();
 const { canCreateVehicle, entitlements } = useEntitlements();
-const { ownedVehicles, sharedVehicles, ownedVehiclesCount, sharedVehiclesCount } =
-  useVehicleAccess();
+const { ownedVehicles, sharedVehicles, ownedVehiclesCount, sharedVehiclesCount } = useVehicleAccess();
 
 const route = useRoute();
-const modalStore = useModalStore();
+const router = useRouter();
 const toast = useToast();
 const isOpen = ref(false);
 
@@ -43,13 +34,11 @@ function handleCreateVehicleClick() {
 
     return;
   }
-  modalStore.onOpen("createVehicle");
+  void router.push({ name: "VehicleNew" });
   isOpen.value = false;
 }
 
-const isVehiclePage = computed(() =>
-  route.matched.some((route) => route.name === "vehicle-layout"),
-);
+const isVehiclePage = computed(() => route.matched.some((route) => route.name === "vehicle-layout"));
 </script>
 
 <template>
@@ -61,13 +50,11 @@ const isVehiclePage = computed(() =>
       :active="isVehiclePage"
       class="flex flex-1 justify-center"
     >
-      <AppMonoLabel :class="isVehiclePage ? 'text-brand' : ''">Garage</AppMonoLabel>
+      <AppMonoLabel :class="isVehiclePage ? 'text-primary' : ''">Garage</AppMonoLabel>
     </UButton>
 
     <template #actions>
-      <AppMonoLabel>
-        {{ ownedVehiclesCount }} vehicles · {{ sharedVehiclesCount }} shared
-      </AppMonoLabel>
+      <AppMonoLabel> {{ ownedVehiclesCount }} vehicles · {{ sharedVehiclesCount }} shared </AppMonoLabel>
     </template>
 
     <template #body>
@@ -84,35 +71,29 @@ const isVehiclePage = computed(() =>
       <!-- Error state -->
       <div v-else-if="isError" class="flex flex-col items-center gap-3 px-6 py-10 text-center">
         <div class="bg-destructive/10 flex size-12 items-center justify-center rounded-full">
-          <Icon name="alert" class="text-destructive size-6" />
+          <Icon name="alert" class="text-error size-6" />
         </div>
         <div>
-          <p class="text-foreground font-medium">Couldn't load vehicles</p>
-          <p class="text-muted-foreground mt-1 text-sm">
-            Something went wrong. Pull down to refresh or try again later.
-          </p>
+          <p class="text-default font-medium">Couldn't load vehicles</p>
+          <p class="text-muted mt-1 text-sm">Something went wrong. Pull down to refresh or try again later.</p>
         </div>
       </div>
 
       <!-- Empty state -->
       <Empty v-else-if="!vehicles || vehicles.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-brand size-12">
+          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
             <Icon name="car" />
           </EmptyMedia>
           <EmptyTitle>No vehicles found</EmptyTitle>
-          <EmptyDescription>
-            Add your first vehicle to start tracking refills, maintenance, and more.
-          </EmptyDescription>
+          <EmptyDescription> Add your first vehicle to start tracking refills, services, and more. </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button v-if="canCreateVehicle" class="mt-1" @click="handleCreateVehicleClick">
             <Icon name="plus" class="size-4" />
             Add your first vehicle
           </Button>
-          <p v-else class="text-muted-foreground text-xs">
-            You've reached your vehicle limit. Upgrade your plan to get started.
-          </p>
+          <p v-else class="text-muted text-xs">You've reached your vehicle limit. Upgrade your plan to get started.</p>
         </EmptyContent>
       </Empty>
 
@@ -152,13 +133,14 @@ const isVehiclePage = computed(() =>
         :label="canCreateVehicle ? 'Add a vehicle' : 'Vehicle limit reached'"
         :icon="canCreateVehicle ? 'i-lucide-plus' : 'i-lucide-alert-circle'"
         :disabled="!canCreateVehicle"
+        @click="handleCreateVehicleClick"
         class="justify-center"
         color="primary"
         size="xl"
       />
       <AppMonoLabel class="text-center">
-        {{ user?.subscriptionPlan.name }} · {{ entitlements?.usedVehicles }} of
-        {{ entitlements?.maxVehicles }} own vehicles used
+        {{ user?.subscriptionPlan.name }} · {{ entitlements?.usedVehicles }} of {{ entitlements?.maxVehicles }} own
+        vehicles used
       </AppMonoLabel>
     </template>
   </UDrawer>

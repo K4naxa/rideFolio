@@ -70,7 +70,9 @@ function formatDate(date: Date) {
           <span class="text-sm font-medium">{{ browserInformation }}</span>
           <Badge v-if="props.isCurrent" variant="default" class="text-xs">Current</Badge>
         </div>
-        <p class="text-muted-foreground mt-0.5 text-xs">Last active {{ formatDate(props.session.updatedAt) }}</p>
+        <p class="text-muted mt-0.5 text-xs">
+          Last active {{ formatDate(props.session.updatedAt) }}
+        </p>
       </div>
 
       <Button
@@ -80,7 +82,7 @@ function formatDate(date: Date) {
         size="sm"
         aria-label="Log out session"
         @click="emits('RevokeSession', props.session.token)"
-        class="text-muted-foreground hover:text-destructive shrink-0 transition-opacity md:opacity-0 md:group-hover:opacity-100"
+        class="text-muted hover:text-error shrink-0 transition-opacity md:opacity-0 md:group-hover:opacity-100"
       >
         <Icon name="trash" class="size-4" />
         <span class="sr-only md:not-sr-only">Remove</span>

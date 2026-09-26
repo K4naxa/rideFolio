@@ -21,7 +21,7 @@ const ADMIN_TABS = computed<AdminTab[]>(() => [
 <template>
   <div class="flex flex-1 flex-col">
     <div
-      class="bg-background sticky top-0 z-10 mb-0 flex h-(--vehicle-navbar-height) items-center gap-4 border-b px-4 shadow-sm md:top-0 md:px-8"
+      class="bg-default sticky top-0 z-10 mb-0 flex h-(--vehicle-navbar-height) items-center gap-4 border-b px-4 shadow-sm md:top-0 md:px-8"
     >
       <SectionHeader>Admin layout</SectionHeader>
       <RouterLink
@@ -30,7 +30,7 @@ const ADMIN_TABS = computed<AdminTab[]>(() => [
         :to="tab.to"
         draggable="false"
         class="flex h-full items-center gap-2 px-2"
-        exactActiveClass="border-b-2 border-primary text-brand border-b"
+        exactActiveClass="border-b-2 border-primary text-primary border-b"
       >
         <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
         <span class="">{{ tab.label }}</span>

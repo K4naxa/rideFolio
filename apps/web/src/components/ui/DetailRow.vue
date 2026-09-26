@@ -16,7 +16,7 @@ const props = withDefaults(
 <template>
   <div class="flex flex-col gap-0.5">
     <span
-      class="text-muted-foreground"
+      class="text-muted"
       :class="
         cn(
           props.size === 'sm'
@@ -30,7 +30,7 @@ const props = withDefaults(
       {{ props.label }}
     </span>
     <span
-      class="text-foreground font-medium"
+      class="text-default font-medium mono-data"
       :class="
         cn(
           props.size === 'sm'
@@ -41,7 +41,7 @@ const props = withDefaults(
         )
       "
     >
-      {{ props.value }}
+      <slot name="value">{{ props.value }}</slot>
     </span>
   </div>
 </template>

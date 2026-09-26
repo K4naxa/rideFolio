@@ -17,18 +17,25 @@ const props = defineProps<{
 <template>
   <div
     v-bind="$attrs"
-    :class="cn('bg-muted/50 flex items-center gap-3 rounded px-3 py-2.5', size === 'sm' && 'px-2 py-1.5')"
+    :class="
+      cn('bg-muted flex items-center gap-3 rounded px-3 py-2.5', size === 'sm' && 'px-2 py-1.5')
+    "
   >
-    <Icon v-if="props.icon" :name="props.icon" class="text-muted-foreground shrink-0" />
+    <Icon v-if="props.icon" :name="props.icon" class="text-muted shrink-0" />
 
     <div class="flex flex-col">
       <!--      Label -->
       <span
-        :class="cn('text-foreground leading-tight font-medium tabular-nums', size === 'sm' ? 'text-xs' : 'text-base')"
+        :class="
+          cn(
+            'text-default leading-tight font-medium tabular-nums',
+            size === 'sm' ? 'text-xs' : 'text-base',
+          )
+        "
       >
         {{ props.value }}
       </span>
-      <span class="text-muted-foreground text-xs leading-tight"> {{ props.label }}</span>
+      <span class="text-muted text-xs leading-tight"> {{ props.label }}</span>
     </div>
   </div>
 </template>

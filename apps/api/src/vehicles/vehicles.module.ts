@@ -12,12 +12,7 @@ import { VehicleStatsService } from "./vehicle.stats.service";
 import { UsersModule } from "src/user/user.module";
 
 @Module({
-  imports: [
-    PrismaModule,
-    forwardRef(() => TodosModule),
-    AuthValidationModule,
-    UsersModule,
-  ],
+  imports: [PrismaModule, forwardRef(() => TodosModule), AuthValidationModule, UsersModule],
   providers: [
     VehiclesService,
     VehicleRepository,

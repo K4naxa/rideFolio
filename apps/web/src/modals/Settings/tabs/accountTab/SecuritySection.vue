@@ -104,25 +104,37 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
     <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Email</Label>
-        <span class="text-muted-foreground text-sm">
+        <span class="text-muted text-sm">
           {{ user?.email }}
         </span>
       </div>
-      <UButton color="neutral" variant="outline" @click="showEmailChangeDialog = true" label="Change" />
+      <UButton
+        color="neutral"
+        variant="outline"
+        @click="showEmailChangeDialog = true"
+        label="Change"
+      />
     </div>
 
     <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Password</Label>
-        <span class="text-muted-foreground text-sm"> Change your password to login to your account </span>
+        <span class="text-muted text-sm"> Change your password to login to your account </span>
       </div>
-      <UButton color="neutral" variant="outline" @click="showPasswordChangeDialog = true" label="Change" />
+      <UButton
+        color="neutral"
+        variant="outline"
+        @click="showPasswordChangeDialog = true"
+        label="Change"
+      />
     </div>
 
     <!-- Email dialog -->
     <ResponsiveFormDialog
       :open="showEmailChangeDialog"
-      @update:open="(val) => (val ? (showEmailChangeDialog = val) : (showEmailChangeDialog = false))"
+      @update:open="
+        (val) => (val ? (showEmailChangeDialog = val) : (showEmailChangeDialog = false))
+      "
       title="Change Email"
       description="We'll send a confirmation email to the email address you provide to confirm that it's really you"
     >
@@ -134,7 +146,12 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
         class="flex flex-col gap-4"
       >
         <UFormField name="newEmail" label="New Email Address" required>
-          <UInput v-model="emailFormState.newEmail" type="email" placeholder="email@example.com" class="w-full" />
+          <UInput
+            v-model="emailFormState.newEmail"
+            type="email"
+            placeholder="email@example.com"
+            class="w-full"
+          />
         </UFormField>
       </UForm>
 
@@ -146,7 +163,9 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
     <!-- Password dialog -->
     <ResponsiveFormDialog
       :open="showPasswordChangeDialog"
-      @update:open="(val) => (val ? (showPasswordChangeDialog = val) : (showPasswordChangeDialog = false))"
+      @update:open="
+        (val) => (val ? (showPasswordChangeDialog = val) : (showPasswordChangeDialog = false))
+      "
       title="Change Password"
       description="Update your account password. Make sure it's strong and secure."
     >
@@ -166,7 +185,12 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
           />
         </UFormField>
         <UFormField name="newPassword" label="New Password" required>
-          <UInput v-model="passwordState.newPassword" type="password" placeholder="New password" class="w-full" />
+          <UInput
+            v-model="passwordState.newPassword"
+            type="password"
+            placeholder="New password"
+            class="w-full"
+          />
         </UFormField>
         <UFormField name="newPasswordConfirmation" label="Confirm New Password" required>
           <UInput
@@ -176,7 +200,11 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
             class="w-full"
           />
         </UFormField>
-        <UCheckbox v-model="passwordState.revokeOtherSessions" label="Revoke other sessions" size="lg" />
+        <UCheckbox
+          v-model="passwordState.revokeOtherSessions"
+          label="Revoke other sessions"
+          size="lg"
+        />
       </UForm>
 
       <template #footer>

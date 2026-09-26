@@ -79,7 +79,7 @@ export type VehicleDetails = {
 
   counts: {
     refills: number;
-    maintenances: number;
+    serviceRecords: number;
     todos: number;
     notes: number;
   };

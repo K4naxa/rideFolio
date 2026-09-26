@@ -2,7 +2,6 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { renderWithApp } from "@/test/renderWithApp";
 import { buildTodo } from "@/test/todo-factories.ts";
 import { mockTodoApi } from "@/test/todo-api-mock.ts";
-import { useModalStore } from "@/stores/modal";
 import VehicleTodosView from "./VehicleTodosView.vue";
 
 /**
@@ -88,12 +87,15 @@ describe("VehicleTodosView", () => {
     await expect.element(screen.getByText("Rotate tires")).not.toBeInTheDocument();
   });
 
-  test("its toolbar action opens the createTodo modal", async () => {
+  test("its toolbar action opens the new-todo route", async () => {
     mockTodoApi({ active: [buildTodo({ title: "Change oil", vehicleId: VEHICLE_ID })] });
     const screen = renderView();
+    const push = vi.spyOn(screen.router, "push").mockResolvedValue(undefined);
 
     await screen.getByRole("button", { name: /create todo/i }).click();
 
-    expect(useModalStore().onOpen).toHaveBeenCalledWith("createTodo");
+    // Nothing rides along: the form recovers this vehicle from the page it was
+    // opened over, via `backgroundRoute`. See `useRouteParam`.
+    expect(push).toHaveBeenCalledWith({ name: "TodoNew" });
   });
 });

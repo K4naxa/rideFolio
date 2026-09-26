@@ -5,7 +5,7 @@ export * from "./user/index.js";
 export * from "./vehicle/index.js";
 export * from "./group/index.js";
 export * from "./refill/index.js";
-export * from "./maintenance/index.js";
+export * from "./service/index.js";
 export * from "./todo/index.js";
 export * from "./note/index.js";
 export * from "./notification/index.js";

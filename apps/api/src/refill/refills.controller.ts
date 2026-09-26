@@ -1,14 +1,5 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Put,
-  Query,
-} from "@nestjs/common";
-import { consumptionChartFilterSchema, refillSchema } from "@repo/validation";
+import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { refillSchema } from "@repo/validation";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
 
@@ -16,8 +7,7 @@ import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
 import { RefillsService } from "./refills.service";
 import type { RefillOutput } from "@repo/validation";
-import type { ConsumptionChartFilterInput } from "@repo/validation";
-import type { ConsumptionChartValue } from "@repo/validation";
+import type { RefillSeries } from "@repo/validation";
 
 @Controller("refills")
 export class RefillsController {
@@ -39,11 +29,7 @@ export class RefillsController {
     @Body(new ZodValidationPipe(refillSchema))
     refillDto: RefillOutput,
   ) {
-    return await this.refillService.editRefill(
-      SessionUser,
-      refillId,
-      refillDto,
-    );
+    return await this.refillService.editRefill(SessionUser, refillId, refillDto);
   }
 
   @Delete(":refillId")
@@ -63,17 +49,11 @@ export class RefillsController {
     return await this.refillService.getRefillById(SessionUser, refillId);
   }
 
-  @Get("chart/:vehicleId")
-  async getRefills(
+  @Get("series/:vehicleId")
+  async getRefillSeries(
     @Session() SessionUser: UserSession,
     @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
-    @Query(new ZodValidationPipe(consumptionChartFilterSchema))
-    filter: ConsumptionChartFilterInput,
-  ): Promise<ConsumptionChartValue[]> {
-    return await this.refillService.getRefillsForChart(
-      SessionUser,
-      vehicleId,
-      filter,
-    );
+  ): Promise<RefillSeries> {
+    return await this.refillService.getRefillSeries(SessionUser, vehicleId);
   }
 }

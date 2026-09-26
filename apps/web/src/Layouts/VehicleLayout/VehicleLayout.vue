@@ -38,7 +38,6 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
     <!--
       Sticky lives on the container, not the <nav>: a sticky element only travels inside its
       own parent's box, so wrapping the nav in a nav-height container gives it nowhere to go.
-      Offset by the fixed mobile header (see AuthLayout) so it parks below it instead of under it.
       The padding is load-bearing: ScrollableNav bleeds itself out with -mx-4/-6 and re-adds the
       same padding inside, so without it here the tab strip overflows the viewport on mobile.
       Dropped at lg, where that strip is hidden and the desktop toolbar wants to run full width.
@@ -49,8 +48,7 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
       veil is switched off and the container carries a plain blur itself.
     -->
     <div
-      class="fade-backdrop lg:fade-backdrop-none lg:bg-background/50 sticky z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm"
-      :style="{ top: 'var(--header-height, 0px)' }"
+      class="fade-backdrop lg:fade-backdrop-none sticky top-(--sticky-top) z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm"
     >
       <!-- Vehicle navigation tabs -->
       <nav>

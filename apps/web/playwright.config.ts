@@ -73,7 +73,7 @@ export default defineConfig({
     {
       command: isCI
         ? "pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && pnpm --filter api start:prod"
-        : // `down -v` wipes ALL volumes (postgres, redis, minio) so each run starts
+        : // `down -v` wipes ALL volumes (postgres, redis, garage) so each run starts
           // pristine — this kills the orphaned-session bug where Redis kept sessions
           // for users a recreated Postgres no longer had.
           "docker compose -f docker-compose.test.yml down -v && docker compose -f docker-compose.test.yml up -d --wait && pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && pnpm --filter api dev",
@@ -89,10 +89,11 @@ export default defineConfig({
         FRONTEND_URL: FRONTEND_URL,
         DATABASE_URL: "postgresql://root:root@localhost:5433/ridefolio-test?schema=public",
         REDIS_URL: "redis://default:password@localhost:6380",
-        S3_ENDPOINT: "http://localhost:9011",
-        S3_REGION: "hel1",
-        S3_ACCESS_KEY_ID: "minioadmin",
-        S3_SECRET_ACCESS_KEY: "minioadmin",
+        // Garage from docker-compose.test.yml; region must match s3_region in garage.toml.
+        S3_ENDPOINT: "http://localhost:3910",
+        S3_REGION: "garage",
+        S3_ACCESS_KEY_ID: "GK000000000000000000000002",
+        S3_SECRET_ACCESS_KEY: "2222222222222222222222222222222222222222222222222222222222222222",
         S3_BUCKET: "ridefolio-test",
         SMTP_PORT: "1026",
       },

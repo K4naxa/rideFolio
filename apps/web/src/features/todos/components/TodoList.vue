@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Todo } from "@repo/validation";
-import { useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
 import { useScrollShadow } from "@nuxt/ui/composables";
 import { useIntersectionObserver } from "@vueuse/core";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { formatDate } from "@/lib/utils/date.ts";
+import { cn } from "@/lib/utils.ts";
 import { useTodoToggle } from "@/features/todos/queries/todo-mutations.ts";
+import { getDueSignals } from "@/features/todos/composables/useTodoDueFormatting.ts";
 import { useModalStore } from "@/stores/modal.ts";
 
 const props = defineProps<{
@@ -24,6 +25,17 @@ const modalStore = useModalStore();
 function openTodoDetails(todoId: string) {
   modalStore.onOpen("todoDetails", todoId);
 }
+
+// The preview is too narrow for both deadlines, so it shows one: overdue wins, then the calendar.
+const dueById = computed(
+  () =>
+    new Map(
+      props.todos.map((todo) => {
+        const signals = getDueSignals(todo);
+        return [todo.id, signals.find((signal) => signal.overdue) ?? signals[0]];
+      }),
+    ),
+);
 
 const wrapperEl = useTemplateRef("wrapper");
 const { style } = useScrollShadow(wrapperEl);
@@ -57,38 +69,51 @@ useIntersectionObserver(
   -->
   <div
     ref="wrapper"
-    class="scrollbar-thin relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]"
+    class="scrollbar-thin relative flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-gutter-stable"
     :style="style"
   >
-    <Transition name="fade">
-      <ul :key="groupKey" class="space-y-2">
+    <Transition name="fade" mode="out-in">
+      <ul :key="groupKey">
         <TransitionGroup name="list" :appear="false">
-          <li
-            v-for="todo in props.todos"
-            :key="todo.id"
-            data-testid="todoItem"
-            class="flex gap-2.5 cursor-pointer hover:text-brand group items-center"
-            @click="openTodoDetails(todo.id)"
-          >
-            <UCheckbox
-              @click.stop
-              :model-value="todo.isCompleted"
-              size="xl"
-              class="group-hover:border-brand!"
-              @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"
-            />
+          <!-- Same row skeleton as NeedsAttentionRow; the checkbox takes the icon's slot and
+               can't nest inside the button, so the hover surface sits on the wrapper. -->
+          <li v-for="todo in props.todos" :key="todo.id" data-testid="todoItem" class="row-divider-inset">
+            <div class="hover:bg-muted flex items-center gap-3 px-4 transition-colors">
+              <UCheckbox
+                :aria-label="`Mark ${todo.title} as ${todo.isCompleted ? 'incomplete' : 'complete'}`"
+                :model-value="todo.isCompleted"
+                size="xl"
+                class="shrink-0"
+                @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"
+              />
 
-            <span class="hover:text-brand text-sm">
-              {{ todo.title }}
-            </span>
+              <button
+                type="button"
+                :aria-label="[todo.title, dueById.get(todo.id)?.label].filter(Boolean).join(', ')"
+                class="focus-visible:ring-primary flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                @click="openTodoDetails(todo.id)"
+              >
+                <span
+                  class="flex-1 truncate leading-snug"
+                  :class="todo.isCompleted ? 'text-muted line-through' : 'text-default'"
+                >
+                  {{ todo.title }}
+                </span>
 
-            <SectionHeader
-              v-if="todo.dueDate"
-              class="mono-data ml-auto"
-              :class="todo.dueDate.overdue || todo.dueOdometer?.overdue ? 'text-error ' : ''"
-            >
-              {{ formatDate(todo.dueDate.date) }}
-            </SectionHeader>
+                <span
+                  v-if="dueById.get(todo.id)"
+                  :class="
+                    cn(
+                      'mono-data ml-auto inline-flex shrink-0 items-center gap-1 text-[13px] text-muted',
+                      dueById.get(todo.id)!.overdue && 'text-error',
+                    )
+                  "
+                >
+                  <Icon :name="dueById.get(todo.id)!.icon" class="size-3 shrink-0" />
+                  {{ dueById.get(todo.id)!.text }}
+                </span>
+              </button>
+            </div>
           </li>
         </TransitionGroup>
       </ul>

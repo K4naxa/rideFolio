@@ -1,6 +1,7 @@
 import type { ClassValue } from "clsx";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { Measurement } from "../../../../packages/validation/src/core";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -21,7 +22,7 @@ export function getInitials(name?: string | null) {
 export function getFaviconUrl(url: string) {
   try {
     const { hostname } = new URL(url);
-    return `https://www.google.com/s2/favicons?domain=${hostname}`;
+    return `https://www.google.com/s2/favicons?sz=64&domain=${hostname}`;
   } catch {
     return "";
   }
@@ -72,4 +73,10 @@ export function formatNumber(num: number | string, options?: Intl.NumberFormatOp
 // DEVELOPMENT UTILITY ONLY
 export async function addNetworkDelay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function formatMeasurement(measurement: Measurement) {
+  const { value, unit } = measurement;
+  if (value == null) return null;
+  return `${value.toLocaleString()} ${unit}`;
 }

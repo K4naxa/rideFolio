@@ -1,9 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post } from "@nestjs/common";
-import {
-  Quicklink,
-  quicklinkSchema,
-  type QuicklinkInput,
-} from "@repo/validation";
+import { Quicklink, quicklinkSchema, type QuicklinkInput } from "@repo/validation";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { Session } from "@thallesp/nestjs-better-auth";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
@@ -15,9 +11,7 @@ export class QuicklinksController {
   constructor(private readonly quicklinksService: QuicklinksService) {}
 
   @Get()
-  getUsersQuicklinks(
-    @Session() userSession: UserSession,
-  ): Promise<Quicklink[]> {
+  getUsersQuicklinks(@Session() userSession: UserSession): Promise<Quicklink[]> {
     return this.quicklinksService.getQuicklinksForUser(userSession);
   }
 
@@ -31,10 +25,7 @@ export class QuicklinksController {
   }
 
   @Delete(":id")
-  deleteQuicklink(
-    @Session() userSession: UserSession,
-    @Param("id", new ZodValidationPipe(z.cuid2())) id: string,
-  ) {
+  deleteQuicklink(@Session() userSession: UserSession, @Param("id", new ZodValidationPipe(z.cuid2())) id: string) {
     return this.quicklinksService.deleteQuicklink(userSession, id);
   }
 }

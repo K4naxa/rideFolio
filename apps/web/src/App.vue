@@ -1,24 +1,16 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
-import VehicleFormModal from "./modals/VehicleFormModal.vue";
-import RefillModal from "./features/refill/dialogs/RefillModal.vue";
-import NoteModal from "./modals/NoteModal.vue";
-import TodoModal from "./features/todos/dialogs/TodoModal.vue";
-import GroupModal from "./modals/GroupModal.vue";
-import QuickLinkModal from "@/modals/QuickLinkModal.vue";
-import CreateMaintenanceModal from "@/modals/Maintenance/createMaintenanceModal.vue";
 import SettingsModal from "@/modals/Settings/SettingsModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
-import MaintenanceDetailsDialog from "@/modals/MaintenanceDetailsDialog.vue";
 import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
-import FeedbackModal from "@/modals/FeedbackModal.vue";
 import MyPlanModal from "@/modals/my-plan/MyPlanModal.vue";
 import { watch } from "vue";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { usePwa } from "@/lib/composables/usePwa.ts";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import ServiceRecordDetailsDialog from "./features/services/dialogs/ServiceRecordDetailsDialog.vue";
 
 const toast = useToast();
 const { needRefresh, updateServiceWorker } = usePwa();
@@ -53,23 +45,20 @@ const isMobile = useIsMobile();
 
 <template>
   <!--  Nuxt Wrapper -->
-  <UApp :toaster="{ position: isMobile ? 'top-center' : 'bottom-right' }">
+  <!-- ignoreNonKeyboardFocus: dialogs auto-focus their first focusable element on
+       open (e.g. a modal's close/delete button). UTooltip opens on any `focus`
+       event by default, so that programmatic focus was popping tooltips open
+       immediately instead of on hover/keyboard-tab. This restricts opening to
+       real `:focus-visible` keyboard focus. -->
+  <UApp :toaster="{ position: isMobile ? 'top-center' : 'bottom-right' }" :tooltip="{ ignoreNonKeyboardFocus: true }">
     <RouterView />
 
     <!-- Modals -->
-    <VehicleFormModal />
-    <RefillModal />
-    <TodoModal />
-    <NoteModal />
-    <CreateMaintenanceModal />
-    <GroupModal />
-    <QuickLinkModal />
     <SettingsModal />
     <VehicleDetailsDialog />
     <RefillDetailsDialog />
-    <MaintenanceDetailsDialog />
+    <ServiceRecordDetailsDialog />
     <TodoDetailsDialog />
-    <FeedbackModal />
     <MyPlanModal />
   </UApp>
 </template>

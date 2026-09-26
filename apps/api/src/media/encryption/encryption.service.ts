@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  OnModuleInit,
-} from "@nestjs/common";
+import { Injectable, InternalServerErrorException, Logger, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as crypto from "crypto";
 import { Decipheriv } from "node:crypto";
@@ -38,21 +33,15 @@ export class EncryptionService implements OnModuleInit {
   onModuleInit(): any {
     const masterKeyHex = this.config.get<string>("ENCRYPTION_MASTER_KEY");
     if (!masterKeyHex) {
-      throw new Error(
-        "ENCRYPTION_MASTER_KEY is not set. All file operations require encryption.",
-      );
+      throw new Error("ENCRYPTION_MASTER_KEY is not set. All file operations require encryption.");
     }
     if (masterKeyHex.length !== 64) {
-      throw new Error(
-        "ENCRYPTION_MASTER_KEY must be exactly 64 hex characters (32 bytes).",
-      );
+      throw new Error("ENCRYPTION_MASTER_KEY must be exactly 64 hex characters (32 bytes).");
     }
 
     // Convert hex string to raw bytes (64 hex chars = 32 bytes)
     const masterKey = Buffer.from(masterKeyHex, "hex");
-    this.kek = Buffer.from(
-      crypto.hkdfSync("sha256", masterKey, HKDF_SALT, HKDF_INFO, DEK_LENGTH),
-    );
+    this.kek = Buffer.from(crypto.hkdfSync("sha256", masterKey, HKDF_SALT, HKDF_INFO, DEK_LENGTH));
 
     masterKey.fill(0);
 
@@ -69,10 +58,7 @@ export class EncryptionService implements OnModuleInit {
     const cipher = crypto.createCipheriv(ALGORITHM, dek, fileIv, {
       authTagLength: AUTH_TAG_LENGTH,
     });
-    const encryptedBlob = Buffer.concat([
-      cipher.update(buffer),
-      cipher.final(),
-    ]);
+    const encryptedBlob = Buffer.concat([cipher.update(buffer), cipher.final()]);
     const fileAuthTag = cipher.getAuthTag();
 
     // Encrypt the DEK using global kek and random iv
@@ -80,10 +66,7 @@ export class EncryptionService implements OnModuleInit {
     const dekCipher = crypto.createCipheriv(ALGORITHM, kek, dekIv, {
       authTagLength: AUTH_TAG_LENGTH,
     });
-    const encryptedDek = Buffer.concat([
-      dekCipher.update(dek),
-      dekCipher.final(),
-    ]);
+    const encryptedDek = Buffer.concat([dekCipher.update(dek), dekCipher.final()]);
     const dekAuthTag = dekCipher.getAuthTag();
 
     // zero out the dek from memory
@@ -104,10 +87,7 @@ export class EncryptionService implements OnModuleInit {
     return Buffer.concat([fileDecipher.update(buffer), fileDecipher.final()]);
   }
 
-  getDecryptStream(
-    s3Stream: Readable,
-    encryptedFile: EncryptedFileData,
-  ): Readable {
+  getDecryptStream(s3Stream: Readable, encryptedFile: EncryptedFileData): Readable {
     const fileDecipher = this.getDecipherer(encryptedFile);
     return s3Stream.pipe(fileDecipher);
   }
@@ -125,10 +105,7 @@ export class EncryptionService implements OnModuleInit {
     // Validate the DEK auth tag
     dekDecipher.setAuthTag(encryptedFile.dekAuthTag);
 
-    const dek = Buffer.concat([
-      dekDecipher.update(encryptedDek),
-      dekDecipher.final(),
-    ]);
+    const dek = Buffer.concat([dekDecipher.update(encryptedDek), dekDecipher.final()]);
 
     //   Use the decrypted dek to decrypt the buffer
     const fileIv = Buffer.from(encryptedFile.fileIv);
@@ -146,9 +123,7 @@ export class EncryptionService implements OnModuleInit {
   private ensureReady() {
     const kek = this.kek;
     if (!kek) {
-      throw new InternalServerErrorException(
-        "Encryption service is not configured. Set ENCRYPTION_MASTER_KEY.",
-      );
+      throw new InternalServerErrorException("Encryption service is not configured. Set ENCRYPTION_MASTER_KEY.");
     }
     return kek;
   }

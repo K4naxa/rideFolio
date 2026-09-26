@@ -40,11 +40,7 @@ const isMobile = useIsMobile();
     />
     <div aria-hidden="true" class="hero-scrim absolute inset-0" />
 
-    <!--
-      Top overlay — desktop only. On mobile MobileHeader already owns the back
-      affordance and the controls menu; repeating them here would stack two
-      headers over the same photo.
-    -->
+    <!-- Top overlay — this hero owns the route's back affordance and controls menu. -->
     <div class="absolute inset-x-0 top-0">
       <UContainer class="flex items-center gap-4 py-4! justify-between">
         <UButton

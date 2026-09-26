@@ -44,6 +44,21 @@ export function formatDate(dateStr: string | Date | number, options?: Intl.DateT
   }).format(date);
 }
 
+/** Time only, 24h, in the viewer's zone unless a timeZone is given. */
+export function formatTime(
+  dateStr: string | Date | number,
+  timeZone?: string,
+  options?: Intl.DateTimeFormatOptions,
+) {
+  return new Intl.DateTimeFormat(FORMAT_LOCALE, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+    ...options,
+  }).format(new Date(dateStr));
+}
+
 export function formatMonthYear(dateStr: string | Date | number, timeZone?: string) {
   return new Intl.DateTimeFormat(FORMAT_LOCALE, {
     month: "long",

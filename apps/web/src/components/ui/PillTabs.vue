@@ -95,13 +95,13 @@ onBeforeUnmount(() => observer?.disconnect());
     ref="listRef"
     role="tablist"
     aria-orientation="horizontal"
-    class="bg-elevated relative flex rounded-lg p-1 select-none"
+    class="relative flex rounded-lg p-1 select-none surface-0 ring ring-inset ring-accented text-sm"
     :class="grow ? 'w-full' : 'w-fit'"
   >
     <!-- sliding pill -->
     <span
       aria-hidden="true"
-      class="bg-default absolute inset-y-1 left-0 rounded-md shadow-xs"
+      class="surface-3 absolute inset-y-1 left-0 rounded-md shadow-xs"
       :class="ready ? 'transition-[translate,width] duration-200 ease-out' : ''"
       :style="indicatorStyle"
     />
@@ -115,9 +115,9 @@ onBeforeUnmount(() => observer?.disconnect());
       :aria-selected="index === activeIndex"
       :tabindex="index === activeIndex ? 0 : -1"
       :disabled="item.disabled"
-      class="focus-visible:ring-primary/50 relative z-[1] inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-75"
+      class="focus-visible:ring-primary/50 relative z-1 inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-75"
       :class="[
-        index === activeIndex ? 'text-default' : 'text-muted hover:text-default',
+        index === activeIndex ? 'text-highlighted' : 'text-muted hover:text-default',
         grow ? 'flex-1' : 'flex-initial',
       ]"
       @click="select(item)"

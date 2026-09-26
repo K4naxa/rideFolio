@@ -15,7 +15,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <VideoLightbox :src="src" :alt="name" class="group bg-muted relative aspect-square overflow-hidden rounded-xl border">
+  <VideoLightbox
+    :src="src"
+    :alt="name"
+    class="group bg-muted relative aspect-square overflow-hidden rounded-xl border"
+  >
     <!-- Video thumbnail via native element -->
     <video
       :src="src"
@@ -28,8 +32,10 @@ const emit = defineEmits<{
     <div
       class="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/20 transition-colors hover:bg-black/30"
     >
-      <div class="flex size-10 items-center justify-center rounded-full bg-black/20 shadow-lg backdrop-blur-sm">
-        <Icon name="play" class="text-foreground ml-0.5 size-4" />
+      <div
+        class="flex size-10 items-center justify-center rounded-full bg-black/20 shadow-lg backdrop-blur-sm"
+      >
+        <Icon name="play" class="text-default ml-0.5 size-4" />
       </div>
     </div>
 

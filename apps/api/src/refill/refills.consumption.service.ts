@@ -3,10 +3,7 @@ import { RefillOutput } from "@repo/validation";
 import { Prisma } from "prisma/generated/client";
 import { RefillsRepository } from "./refills.repository.service";
 
-type ConsumptionResult = Pick<
-  Prisma.RefillModel,
-  "validUnits" | "validFuelVolume"
->;
+type ConsumptionResult = Pick<Prisma.RefillModel, "validUnits" | "validFuelVolume" | "validPeriodCost">;
 
 @Injectable()
 export class RefillsConsumptionService {
@@ -16,6 +13,7 @@ export class RefillsConsumptionService {
   nullResult = {
     validUnits: null,
     validFuelVolume: null,
+    validPeriodCost: null,
   };
 
   /**
@@ -37,11 +35,7 @@ export class RefillsConsumptionService {
     const hasMissed = refill.skippedRefill;
     if (!refill.fullRefill || hasMissed) return this.nullResult;
 
-    const previousFullRefill = await this.refillsRepo.findPreviousFullRefill(
-      refill.vehicleId,
-      refill.date,
-      tx,
-    );
+    const previousFullRefill = await this.refillsRepo.findPreviousFullRefill(refill.vehicleId, refill.date, tx);
 
     // Early return if no valid previous full refill was found
     if (!previousFullRefill) return this.nullResult;
@@ -56,18 +50,23 @@ export class RefillsConsumptionService {
     );
 
     // calculate period total fuel volume
-    const totalFuelVolume =
-      periodRefills.reduce(
-        (sum: number, refill) => sum + refill.fuelAmount_L,
-        0,
-      ) + fuelLiters;
+    const totalFuelVolume = periodRefills.reduce((sum: number, refill) => sum + refill.fuelAmount_L, 0) + fuelLiters;
     // Calculate period distance/hours
     const totalUnits = odometerValue - previousFullRefill.odometer;
+
+    // Cost is optional per refill, so it is all-or-nothing: a single unpriced
+    // refill in the period would silently understate the total.
+    const refillCost = refill.costTotal ?? null;
+    const hasCompleteCosts =
+      refillCost !== null && periodRefills.every((periodRefill) => periodRefill.costTotal !== null);
 
     // calculate and return consumption
     return {
       validUnits: totalUnits,
       validFuelVolume: totalFuelVolume,
+      validPeriodCost: hasCompleteCosts
+        ? periodRefills.reduce((sum: number, periodRefill) => sum + (periodRefill.costTotal ?? 0), refillCost ?? 0)
+        : null,
     };
   }
 
@@ -78,16 +77,8 @@ export class RefillsConsumptionService {
    * @param date
    * @param tx
    */
-  async recalculateNextFullRefill(
-    vehicleId: string,
-    date: Date,
-    tx: Prisma.TransactionClient,
-  ) {
-    const nextFullRefill = await this.refillsRepo.findNextFullRefillFromDate(
-      vehicleId,
-      date,
-      tx,
-    );
+  async recalculateNextFullRefill(vehicleId: string, date: Date, tx: Prisma.TransactionClient) {
+    const nextFullRefill = await this.refillsRepo.findNextFullRefillFromDate(vehicleId, date, tx);
     if (!nextFullRefill) return;
 
     const newConsumptionValues = await this.calculateRefillConsumption(
@@ -102,35 +93,28 @@ export class RefillsConsumptionService {
       data: {
         validUnits: newConsumptionValues.validUnits,
         validFuelVolume: newConsumptionValues.validFuelVolume,
+        validPeriodCost: newConsumptionValues.validPeriodCost,
       },
     });
   }
 
-  async syncAffectedFullRefills(
-    newRefill: Prisma.RefillModel,
-    tx: Prisma.TransactionClient,
-  ) {
-    const nextFullRefillOrNull =
-      await this.refillsRepo.findNextFullRefillFromDate(
-        newRefill.vehicleId,
-        newRefill.date,
-        tx,
-      );
+  async syncAffectedFullRefills(newRefill: Prisma.RefillModel, tx: Prisma.TransactionClient) {
+    const nextFullRefillOrNull = await this.refillsRepo.findNextFullRefillFromDate(
+      newRefill.vehicleId,
+      newRefill.date,
+      tx,
+    );
     if (!nextFullRefillOrNull) return;
 
     if (newRefill.skippedRefill && !newRefill.fullRefill) {
       // Invalidate the next full refill period
       await tx.refill.update({
         where: { id: nextFullRefillOrNull.id },
-        data: { validUnits: null, validFuelVolume: null },
+        data: this.nullResult,
       });
     } else {
       // Whether it's a full or partial refill, recalculating the next one from scratch guarantees 100% accuracy
-      await this.recalculateNextFullRefill(
-        newRefill.vehicleId,
-        newRefill.date,
-        tx,
-      );
+      await this.recalculateNextFullRefill(newRefill.vehicleId, newRefill.date, tx);
     }
   }
 }

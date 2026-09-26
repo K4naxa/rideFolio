@@ -1,114 +1,64 @@
-import { ref, type Ref, watch } from "vue";
-import { useDebounceFn } from "@vueuse/core";
-import { useToast } from "@nuxt/ui/composables";
-import { AppIcons } from "@/assets/AppIcons.ts";
-import type { Note, NoteInput } from "@repo/validation";
-import { isHtmlEmpty } from "@/lib/utils/html";
+// modals/composables/useNoteAutoSave.ts
+import { shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { noteSchema, type NoteView, type NoteInput } from "@repo/validation";
+import { useNoteCreate, useNoteUpdate } from "@/lib/queries/notes/note-mutations";
+import { useAutoSave } from "@/lib/composables/useAutoSave";
 
-interface AutoSaveOptions {
-  formValues: Ref<NoteInput>;
-  serverState: Ref<Note | undefined>;
-  isFormDirty: Ref<boolean>;
-  onSave: (noteId: string | undefined, data: NoteInput) => Promise<Note>;
+type NoteSnapshot = { title: string; content: string; vehicleId: string | undefined };
+
+const toSnapshot = (s: {
+  title?: string | null;
+  content?: string | null;
+  vehicleId?: string | null;
+}): NoteSnapshot => ({
+  title: s.title ?? "",
+  content: s.content ?? "",
+  vehicleId: s.vehicleId ?? undefined,
+});
+
+interface UseNoteAutoSaveOptions {
+  noteId: MaybeRefOrGetter<string | undefined>;
+  note: MaybeRefOrGetter<NoteView | undefined>;
+  formState: Partial<NoteInput>;
+  onCreated: (note: NoteView) => void;
 }
 
-export function useNoteAutoSave(options: AutoSaveOptions) {
-  const { formValues, serverState, isFormDirty, onSave } = options;
-  const toast = useToast();
+export function useNoteAutoSave({ noteId, note, formState, onCreated }: UseNoteAutoSaveOptions) {
+  const { mutateAsync: createNote } = useNoteCreate();
+  const { mutateAsync: updateNote } = useNoteUpdate();
 
-  const pendingSaves = ref(new Map<string | undefined, NoteInput>());
-  const isSaving = ref(false);
+  const createdId = shallowRef<string>();
+  const baseline = shallowRef<NoteSnapshot>();
 
-  // Check if the note has actual changes worth saving
-  function hasContentChanged(initial: Note | undefined, current: NoteInput): boolean {
-    if (!initial) return true;
-    return current.title !== initial.title || current.content !== initial.content;
-  }
-
-  // Check if the note has minimum required content
-  function hasMinimumContent(note: NoteInput): boolean {
-    // Vehicle Id always required
-    if (!note.vehicleId) return false;
-    const hasTitle = note.title && note.title.trim().length > 0;
-    const hasContent = !isHtmlEmpty(note.content);
-    return hasTitle || hasContent;
-  }
-
-  function shouldAutoSave(): boolean {
-    if (!isFormDirty.value) return false;
-    if (!hasContentChanged(serverState.value, formValues.value)) return false;
-    return hasMinimumContent(formValues.value);
-  }
-
-  // Perform the actual save
-  async function executeSave() {
-    if (!pendingSaves.value.size || isSaving.value) return;
-
-    isSaving.value = true;
-    for (const [noteId, data] of pendingSaves.value.entries()) {
-      try {
-        // Update the server state to match what we just saved
-        serverState.value = await onSave(noteId, data);
-        pendingSaves.value.delete(noteId);
-      } catch (error) {
-        toast.add({
-          title: "Failed to save note",
-          description: (error as Error)?.message || "Unknown error",
-          color: "error",
-          icon: AppIcons.error,
-          actions: [
-            {
-              label: "Retry",
-              onClick: () => executeSave(),
-            },
-          ],
-        });
-        console.error("Auto-save failed:", error);
-      } finally {
-        isSaving.value = false;
-      }
-    }
-  }
-
-  // Debounced save execution
-  const debouncedSave = useDebounceFn(executeSave, 1500, { maxWait: 8000 });
-
-  // Watch for form changes and queue saves
+  // Seed once: from defaults for a new note, from the record once it loads.
+  // Deliberately not re-seeded on refetch; see the SSE note below.
   watch(
-    () => [formValues.value.title, formValues.value.content, formValues.value.vehicleId],
-    () => {
-      if (shouldAutoSave()) {
-        pendingSaves.value.set(serverState.value?.id || undefined, { ...formValues.value });
-        debouncedSave();
-      } else {
-        pendingSaves.value.delete(serverState.value?.id || undefined);
-      }
+    () => toValue(note),
+    (n) => {
+      if (baseline.value) return;
+      if (n) baseline.value = toSnapshot({ ...n, vehicleId: n.vehicleId });
+      else if (!toValue(noteId)) baseline.value = toSnapshot({});
     },
+    { immediate: true },
   );
 
-  // Handle page unload - save any pending changes
-  function handleBeforeUnload() {
-    if (!pendingSaves.value.size) return;
+  const toInput = (s: NoteSnapshot) => ({ ...s, pinned: formState.pinned ?? false });
 
-    for (const [noteId, data] of pendingSaves.value.entries()) {
-      const endpoint = noteId === "new" ? "/api/notes" : `/api/notes/${noteId}`;
-
-      const method = noteId === "new" ? "POST" : "PATCH";
-
-      // Use keepalive to ensure request completes
-      fetch(endpoint, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-        keepalive: true,
-      });
-    }
-  }
-
-  return {
-    pendingSaves,
-    isSaving,
-    debouncedSave,
-    handleBeforeUnload,
-  };
+  return useAutoSave({
+    source: () => toSnapshot(formState),
+    baseline,
+    canSave: (s) => noteSchema.safeParse(toInput(s)).success,
+    save: async (s) => {
+      const id = toValue(noteId) ?? createdId.value;
+      const data = noteSchema.parse(toInput(s));
+      if (id) {
+        await updateNote({ noteId: id, data });
+      } else {
+        const created = await createNote(data);
+        createdId.value = created.id;
+        onCreated(created);
+      }
+      baseline.value = s;
+    },
+  });
 }

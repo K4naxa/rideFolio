@@ -5,7 +5,9 @@ import { type HTMLAttributes } from "vue";
 import { reactiveOmit } from "@vueuse/core";
 import { cn } from "@/lib/utils.ts";
 
-const props = defineProps<DialogContentProps & { class?: HTMLAttributes["class"]; noPadding?: boolean }>();
+const props = defineProps<
+  DialogContentProps & { class?: HTMLAttributes["class"]; noPadding?: boolean }
+>();
 const emits = defineEmits<DialogContentEmits>();
 
 const delegatedProps = reactiveOmit(props, "class");
@@ -27,7 +29,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
         ref="dialogContentRef"
         :class="
           cn(
-            'bg-card bottom-safe-area relative isolate z-50 flex h-full max-h-full w-full min-w-0 flex-col overflow-hidden rounded border-0 shadow-lg sm:rounded-lg md:my-8 md:h-fit md:max-h-[calc(100vh-4rem)] md:w-full md:border',
+            'bg-elevated bottom-safe-area relative isolate z-50 flex h-full max-h-full w-full min-w-0 flex-col overflow-hidden rounded border-0 shadow-lg sm:rounded-lg md:my-8 md:h-fit md:max-h-[calc(100vh-4rem)] md:w-full md:border',
             'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-250',
             'focus-visible:outline-none',
             props.class,

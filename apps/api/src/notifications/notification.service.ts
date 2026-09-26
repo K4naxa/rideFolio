@@ -22,11 +22,8 @@ export class NotificationService {
     const def = this.registry.get(params.type);
     const message = params.overrides?.message ?? def.buildMessage(params.meta);
     const title = params.overrides?.title ?? def.defaultTitle;
-    const requiresAction =
-      params.overrides?.requiresAction ?? def.requiresAction;
-    const expiresAt = def.ttlSeconds
-      ? new Date(Date.now() + def.ttlSeconds * 1000)
-      : null;
+    const requiresAction = params.overrides?.requiresAction ?? def.requiresAction;
+    const expiresAt = def.ttlSeconds ? new Date(Date.now() + def.ttlSeconds * 1000) : null;
 
     if (params.transactionClient) {
       await params.transactionClient.notification.create({
@@ -75,9 +72,7 @@ export class NotificationService {
         title: def.defaultTitle,
         message: def.buildMessage(n.meta),
         requiresAction: def.requiresAction,
-        expiresAt: def.ttlSeconds
-          ? new Date(Date.now() + def.ttlSeconds * 1000)
-          : null,
+        expiresAt: def.ttlSeconds ? new Date(Date.now() + def.ttlSeconds * 1000) : null,
         metadata: n.meta,
       };
     });

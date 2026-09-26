@@ -106,7 +106,7 @@ export const AppIcons = {
   pin: Pin,
   pinOff: PinOff,
   refill: Fuel,
-  maintenance: Wrench,
+  service: Wrench,
   consumption: GaugeIcon,
   notes: StickyNote,
   todo: SquareCheckBig,

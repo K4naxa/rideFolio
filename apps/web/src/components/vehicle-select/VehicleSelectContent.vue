@@ -8,8 +8,14 @@ const props = defineProps<{
   vehicles: Vehicle[] | undefined;
   isLoading: boolean;
   isError: boolean;
-  selectedVehicle: Vehicle | undefined;
+  selectedVehicle?: Vehicle | undefined;
+  /** Multi-select: every id in here is marked selected, instead of `selectedVehicle`. */
+  selectedIds?: string[];
 }>();
+
+function isSelected(vehicle: Vehicle) {
+  return props.selectedIds ? props.selectedIds.includes(vehicle.id) : vehicle.id === props.selectedVehicle?.id;
+}
 
 const emit = defineEmits<{
   select: [value: string];
@@ -33,25 +39,21 @@ const emit = defineEmits<{
     description="Create your first vehicle to see it here"
   />
 
-  <ul v-else class="scrollbar-macos max-h-72 w-full space-y-2 overflow-y-auto">
+  <ul v-else class="scrollbar-macos w-full space-y-2 overflow-y-auto">
     <li
       v-for="vehicle in vehicles"
       v-bind:key="vehicle.id"
       @click="emit('select', vehicle.id)"
-      class="hover:bg-sidebar-accent flex cursor-pointer items-center justify-between rounded select-none"
+      class="hover:bg-elevated flex cursor-pointer items-center justify-between rounded select-none"
     >
       <VehicleItem
         variant="small"
-        :is-active="vehicle.id === props.selectedVehicle?.id"
+        :is-active="isSelected(vehicle)"
         :key="vehicle.id"
         :vehicle="vehicle"
         class=""
       />
-      <Icon
-        name="check"
-        v-if="selectedVehicle?.id === vehicle.id"
-        class="text-muted-foreground mr-2"
-      />
+      <Icon name="check" v-if="isSelected(vehicle)" class="text-muted mr-2" />
     </li>
   </ul>
 </template>

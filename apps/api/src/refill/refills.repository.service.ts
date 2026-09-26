@@ -22,9 +22,7 @@ export class RefillsRepository {
       where: {
         vehicleId,
         date: { lt: dateTime },
-        NOT: options?.excludeRefillId
-          ? { id: options.excludeRefillId }
-          : undefined,
+        NOT: options?.excludeRefillId ? { id: options.excludeRefillId } : undefined,
       },
       orderBy: { date: "desc" },
     });
@@ -33,9 +31,7 @@ export class RefillsRepository {
       where: {
         vehicleId,
         date: { gt: dateTime },
-        NOT: options?.excludeRefillId
-          ? { id: options.excludeRefillId }
-          : undefined,
+        NOT: options?.excludeRefillId ? { id: options.excludeRefillId } : undefined,
       },
       orderBy: { date: "asc" },
     });
@@ -89,7 +85,7 @@ export class RefillsRepository {
     laterDate: Date,
     earlierDate: Date,
     tx?: Prisma.TransactionClient,
-  ): Promise<Pick<Prisma.RefillModel, "fuelAmount_L">[]> {
+  ): Promise<Pick<Prisma.RefillModel, "fuelAmount_L" | "costTotal">[]> {
     const transactionClient = tx ? tx : this.prisma;
 
     return transactionClient.refill.findMany({
@@ -100,6 +96,7 @@ export class RefillsRepository {
       orderBy: { date: "desc" },
       select: {
         fuelAmount_L: true,
+        costTotal: true,
       },
     });
   }

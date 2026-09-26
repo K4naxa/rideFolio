@@ -47,7 +47,6 @@ const TABS = computed<NavigationMenuItem[]>(() => {
       variant="link"
       highlight
       highlight-color="primary"
-      class="max-w-wide mx-auto"
       :ui="{
         list: 'gap-1.5',
         link: 'after:inset-x-0  after:h-0.5',
@@ -61,10 +60,7 @@ const TABS = computed<NavigationMenuItem[]>(() => {
     hero these sit on the page surface, not on a photo, so they use the theme
     colours and follow light/dark correctly.
   -->
-  <ScrollableNav
-    aria-label="Vehicle sections"
-    class="scrollbar-none flex gap-2 overflow-x-auto py-2 lg:hidden"
-  >
+  <ScrollableNav aria-label="Vehicle sections" class="scrollbar-none flex gap-2 overflow-x-auto py-2 lg:hidden">
     <UButton
       v-for="tab in TABS"
       :key="tab.to as string"

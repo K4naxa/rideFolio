@@ -47,7 +47,7 @@ async function onSubmit(event: FormSubmitEvent<UserEmailInput>) {
 </script>
 
 <template>
-  <main class="flex min-h-svh flex-col p-2">
+  <main class="flex min-h-app flex-col p-2">
     <div class="safe-top absolute top-0 right-2 left-2 mb-4 flex items-center justify-between">
       <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
         Back to login
@@ -55,18 +55,19 @@ async function onSubmit(event: FormSubmitEvent<UserEmailInput>) {
 
       <UColorModeButton />
     </div>
-    <UContainer class="flex flex-1 flex-col items-center justify-center">
-      <div class="w-full max-w-md space-y-6 lg:space-y-8">
+    <UContainer class="flex flex-1 max-w-sm flex-col items-center justify-center">
+      <div class="w-full max-w-xs space-y-6">
         <header class="flex flex-col items-center gap-2 text-center">
-          <h1>Forgot Password?</h1>
-          <p class="text-muted-foreground">Enter your email address to reset your password.</p>
+          <AppLogo class="size-14 mx-auto" />
+          <h1 class="text-xl">Forgot your password?</h1>
         </header>
-        <UForm :state="formState" :schema="userEmailSchema" @submit="onSubmit" class="space-y-4">
+        <UForm :state="formState" :schema="userEmailSchema" @submit="onSubmit" class="space-y-4 text-center">
           <UFormField name="email" label="Email">
             <UInput v-model="formState.email" placeholder="Enter your email" class="w-full" />
           </UFormField>
           <UButton
             :disabled="countdownIsActive"
+            variant="soft"
             color="neutral"
             size="lg"
             loadingAuto
@@ -75,9 +76,11 @@ async function onSubmit(event: FormSubmitEvent<UserEmailInput>) {
             class="w-full justify-center"
           >
             <template #trailing>
-              <span v-if="countdownIsActive" class="text-muted-foreground text-sm"> {{ remainingCountdown }}s </span>
+              <span v-if="countdownIsActive" class="text-muted text-sm"> {{ remainingCountdown }}s </span>
             </template>
           </UButton>
+
+          <ULink to="/login" color="neutral" class="text-sm"> Back to login </ULink>
         </UForm>
       </div>
     </UContainer>

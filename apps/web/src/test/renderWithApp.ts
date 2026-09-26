@@ -3,7 +3,8 @@ import { createTestingPinia } from "@pinia/testing";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { vi } from "vitest";
-import type { Component } from "vue";
+import { defineComponent, h, type Component } from "vue";
+import { TooltipProvider } from "reka-ui";
 
 type RenderOptions = Parameters<typeof render>[1];
 
@@ -12,7 +13,7 @@ type RenderOptions = Parameters<typeof render>[1];
  * (Pinia, Vue Query, Router) on every call — Pinia's testing guide insists on a
  * fresh store per test so state never leaks between them.
  *
- * Returns the render result augmented with `queryClient`, so a test can seed
+ * Returns the render result augmented with `queryClient` and `router`, so a test can seed
  * query data (`queryClient.setQueryData(...)`) and let the REAL composables
  * resolve it — instead of mocking the composable itself.
  *
@@ -29,12 +30,29 @@ export function renderWithApp(component: Component, options: RenderOptions = {})
 
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: "/:pathMatch(.*)*", component: { template: "<div />" } }],
+    routes: [
+      // Named so `useResponsiveFormNavigation`'s `goBack` fallback (`router.replace({ name: "Dashboard" })`)
+      // resolves instead of rejecting when a test's memory history has nowhere to go back to.
+      { path: "/", name: "Dashboard", component: { template: "<div />" } },
+      { path: "/:pathMatch(.*)*", component: { template: "<div />" } },
+    ],
   });
 
   const { global: globalOptions = {}, ...rest } = options ?? {};
 
-  const result = render(component, {
+  // UApp (mounted once, for real, at the app root) is what normally provides this
+  // context — it's what makes UTooltip work at all. Tests render a view in isolation,
+  // never inside UApp, so anything using UTooltip (e.g. ResponsiveFormDialog's close
+  // button) would otherwise crash with "must be used within TooltipProvider".
+  const withTooltipProvider = defineComponent({
+    name: "RenderWithAppTooltipProvider",
+    inheritAttrs: false,
+    setup(_props, { attrs, slots }) {
+      return () => h(TooltipProvider, { ignoreNonKeyboardFocus: true }, () => h(component, attrs, slots));
+    },
+  });
+
+  const result = render(withTooltipProvider, {
     ...rest,
     global: {
       ...globalOptions,
@@ -47,5 +65,8 @@ export function renderWithApp(component: Component, options: RenderOptions = {})
     },
   });
 
-  return Object.assign(result, { queryClient });
+  // `router` comes back so a test can spy on `push` — the app navigates to
+  // form routes now rather than opening a store-driven modal, and this router
+  // only knows the catch-all.
+  return Object.assign(result, { queryClient, router });
 }

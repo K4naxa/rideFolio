@@ -45,16 +45,24 @@ onUnmounted(() => {
   <div class="relative -mx-4 h-fit min-w-0 sm:-mx-6 lg:-mx-8">
     <!-- Left fade + chevron -->
     <Transition name="fade">
-      <div v-if="canScrollLeft" class="pointer-events-none absolute top-0 left-0 z-10 flex h-full items-center">
+      <div
+        v-if="canScrollLeft"
+        class="pointer-events-none absolute top-0 left-0 z-10 flex h-full items-center"
+      >
         <!-- Gradient fade -->
-        <div class="from-background via-background/50 absolute inset-y-0 left-0 w-10 bg-linear-to-r to-transparent" />
+        <div
+          class="from-background via-background/50 absolute inset-y-0 left-0 w-10 bg-linear-to-r to-transparent"
+        />
         <!-- Chevron button -->
-        <Icon name="chevronLeft" class="text-muted-foreground relative z-10 size-4" />
+        <Icon name="chevronLeft" class="text-muted relative z-10 size-4" />
       </div>
     </Transition>
 
     <!-- Scrollable content -->
-    <div ref="scrollContainer" class="scrollbar-none overflow-x-auto scroll-smooth px-4 sm:px-6 lg:px-8">
+    <div
+      ref="scrollContainer"
+      class="scrollbar-none overflow-x-auto scroll-smooth px-4 sm:px-6 lg:px-8"
+    >
       <div :class="cn('min-w-fit', props.class)">
         <slot />
       </div>
@@ -67,9 +75,11 @@ onUnmounted(() => {
         class="pointer-events-none absolute top-0 right-0 z-10 flex h-full items-center justify-end"
       >
         <!-- Gradient fade -->
-        <div class="from-background via-background/50 absolute inset-y-0 right-0 w-10 bg-linear-to-l to-transparent" />
+        <div
+          class="from-background via-background/50 absolute inset-y-0 right-0 w-10 bg-linear-to-l to-transparent"
+        />
         <!-- Chevron button -->
-        <Icon name="chevronRight" class="text-muted-foreground relative z-10 size-4" />
+        <Icon name="chevronRight" class="text-muted relative z-10 size-4" />
       </div>
     </Transition>
   </div>

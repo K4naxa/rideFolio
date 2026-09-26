@@ -37,10 +37,7 @@ export const imageSchema = z
   .file()
   .refine((f) => f.size <= MAX_IMAGE_SIZE, "Image must be under 20MB")
   .refine(
-    (f) =>
-      ALLOWED_IMAGE_TYPES.includes(
-        f.type as (typeof ALLOWED_IMAGE_TYPES)[number],
-      ),
+    (f) => ALLOWED_IMAGE_TYPES.includes(f.type as (typeof ALLOWED_IMAGE_TYPES)[number]),
     "Must be JPEG, PNG, or WebP",
   );
 
@@ -51,16 +48,10 @@ export const MAX_GENERAL_FILE_SIZE = 1024 * 1024 * 100; // 100MB
 export const generalFileSchema = z
   .file()
   .refine((f) => f.size <= MAX_GENERAL_FILE_SIZE, "File must be under 100MB")
-  .refine(
-    (f) =>
-      !BLOCKED_MIMETYPES.includes(f.type as (typeof BLOCKED_MIMETYPES)[number]),
-    "File type not allowed",
-  )
+  .refine((f) => !BLOCKED_MIMETYPES.includes(f.type as (typeof BLOCKED_MIMETYPES)[number]), "File type not allowed")
   .refine((f) => {
     const ext = f.name.slice(f.name.lastIndexOf(".")).toLowerCase();
-    return !BLOCKED_EXTENSIONS.includes(
-      ext as (typeof BLOCKED_EXTENSIONS)[number],
-    );
+    return !BLOCKED_EXTENSIONS.includes(ext as (typeof BLOCKED_EXTENSIONS)[number]);
   }, "File type not allowed");
 
 // ── Context-specific schemas ──
@@ -70,29 +61,16 @@ export const generalFileSchema = z
 export const MAX_FEEDBACK_FILE_SIZE = 1024 * 1024 * 10;
 export const feedbackFileSchema = z
   .file()
-  .refine(
-    (f) => f.size <= MAX_FEEDBACK_FILE_SIZE,
-    "Feedback files must be under 10MB",
-  )
-  .refine(
-    (f) =>
-      !BLOCKED_MIMETYPES.includes(f.type as (typeof BLOCKED_MIMETYPES)[number]),
-    "File type not allowed",
-  );
+  .refine((f) => f.size <= MAX_FEEDBACK_FILE_SIZE, "Feedback files must be under 10MB")
+  .refine((f) => !BLOCKED_MIMETYPES.includes(f.type as (typeof BLOCKED_MIMETYPES)[number]), "File type not allowed");
 
 /** Profile picture: images only, small */
 export const MAX_PROFILE_IMAGE_SIZE = 1024 * 1024 * 10;
 export const profileImageSchema = z
   .file()
+  .refine((f) => f.size <= MAX_PROFILE_IMAGE_SIZE, "Profile image must be under 10MB")
   .refine(
-    (f) => f.size <= MAX_PROFILE_IMAGE_SIZE,
-    "Profile image must be under 10MB",
-  )
-  .refine(
-    (f) =>
-      ALLOWED_IMAGE_TYPES.includes(
-        f.type as (typeof ALLOWED_IMAGE_TYPES)[number],
-      ),
+    (f) => ALLOWED_IMAGE_TYPES.includes(f.type as (typeof ALLOWED_IMAGE_TYPES)[number]),
     "Must be JPEG, PNG, or WebP",
   );
 
@@ -101,7 +79,7 @@ export type ProfileImageInput = z.infer<typeof profileImageSchema>;
 /** Vehicle documents: general files, user's storage */
 export const vehicleDocumentSchema = generalFileSchema;
 
-/** Maintenance: images + general files, user's storage */
-export const maintenanceFileSchema = generalFileSchema;
+/** Service: images + general files, user's storage */
+export const serviceFileSchema = generalFileSchema;
 
 // ── Helpers ──

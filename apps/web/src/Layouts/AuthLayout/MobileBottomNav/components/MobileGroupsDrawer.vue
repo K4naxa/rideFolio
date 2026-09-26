@@ -12,17 +12,17 @@ import {
 } from "@/components/ui/empty";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { useGroupSummaries } from "@/lib/queries/groups/group-queries";
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import { computed, ref } from "vue";
 import { getGroupMemberRoleLabel } from "@repo/validation";
 
 const { data: groups, isLoading, isError } = useGroupSummaries();
-const modalStore = useModalStore();
+const router = useRouter();
 
 const isOpen = ref(false);
 
 function handleCreateGroupClick() {
-  modalStore.onOpen("group");
+  void router.push({ name: "GroupNew" });
   isOpen.value = false;
 }
 
@@ -41,7 +41,7 @@ const groupsDescription = computed(() =>
 </script>
 
 <template>
-  <UDrawer v-model:open="isOpen" title="Groups">
+  <UDrawer v-model:open="isOpen" title="Groups" handle-only>
     <AppMenuRow label="Groups" :description="groupsDescription" icon="users">
       <template #trailing>
         <span class="mono-data text-muted text-xs">{{ groups?.length ?? 0 }}</span>
@@ -63,16 +63,16 @@ const groupsDescription = computed(() =>
       <!-- Error -->
       <div v-else-if="isError" class="flex flex-col items-center gap-3 px-6 py-10 text-center">
         <div class="bg-destructive/10 flex size-12 items-center justify-center rounded-full">
-          <Icon name="alert" class="text-destructive size-6" />
+          <Icon name="alert" class="text-error size-6" />
         </div>
-        <p class="text-foreground font-medium">Couldn't load groups</p>
-        <p class="text-muted-foreground text-sm">Pull down to refresh or try again later.</p>
+        <p class="text-default font-medium">Couldn't load groups</p>
+        <p class="text-muted text-sm">Pull down to refresh or try again later.</p>
       </div>
 
       <!-- Empty -->
       <Empty v-else-if="!groups || groups.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-brand size-12">
+          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
             <Icon name="users" />
           </EmptyMedia>
           <EmptyTitle>No groups yet</EmptyTitle>

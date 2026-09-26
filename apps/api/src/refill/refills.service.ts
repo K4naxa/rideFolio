@@ -1,13 +1,7 @@
 import { UnitConversionService } from "../utils/unit-conversion.service";
 import { Injectable } from "@nestjs/common";
 import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
-import type { Prisma } from "prisma/generated/client";
-import {
-  ConsumptionChartFilterInput,
-  ConsumptionChartValue,
-  RefillOutput,
-  Refill,
-} from "@repo/validation";
+import { RefillOutput, Refill, RefillSeries } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
@@ -16,6 +10,10 @@ import { RefillsValidationService } from "./refills.validation.service";
 import { RefillsConsumptionService } from "./refills.consumption.service";
 import { RefillsRepository } from "./refills.repository.service";
 import { UserRepository } from "../user/user.repository.service";
+
+// Bounds the payload for pathological histories (fleet vehicles refuelled daily
+// for years). Ordinary vehicles never come close.
+const REFILL_SERIES_LIMIT = 1000;
 
 @Injectable()
 export class RefillsService {
@@ -30,54 +28,30 @@ export class RefillsService {
     private userRepository: UserRepository,
   ) {}
 
-  async createRefill(
-    userSession: UserSession,
-    refillDto: RefillOutput,
-  ): Promise<Refill> {
+  async createRefill(userSession: UserSession, refillDto: RefillOutput): Promise<Refill> {
     // 1. Check if the user has permission to create logs for the vehicle
-    const vehicle = await this.authValidation.canCreateRecord(
-      userSession.user.id,
-      refillDto.vehicleId,
-      "Refill",
-    );
+    const vehicle = await this.authValidation.canCreateRecord(userSession.user.id, refillDto.vehicleId, "Refill");
 
     // 2. Fetch user unit preferences
-    const preferences = await this.userRepository.getUserPreferredUnits(
-      userSession.user.id,
-    );
+    const preferences = await this.userRepository.getUserPreferredUnits(userSession.user.id);
 
     // normalize values
     const { odometer, fuelAmount, ...refillData } = refillDto;
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(
-      odometer,
-      vehicle.odometerType,
-    );
-    const normalizedFuelLiters = this.unitConversion.normalizeFuelAmount(
-      fuelAmount,
-      preferences.volumeUnit,
-    );
+    const normalizedOdometer = this.unitConversion.normalizeOdometer(odometer, vehicle.odometerType);
+    const normalizedFuelLiters = this.unitConversion.normalizeFuelAmount(fuelAmount, preferences.volumeUnit);
 
     // fetch adjacent refills by date and validate odometer value
     // And validate that refillData has valid odometer value for the date.
-    const { previousRefill, nextRefill } =
-      await this.refillRepository.findAdjacentRefills(
-        vehicle.id,
-        refillData.date,
-      );
-    this.refillValidation.validateOdometerValue(
-      normalizedOdometer,
-      previousRefill,
-      nextRefill,
-    );
+    const { previousRefill, nextRefill } = await this.refillRepository.findAdjacentRefills(vehicle.id, refillData.date);
+    this.refillValidation.validateOdometerValue(normalizedOdometer, previousRefill, nextRefill);
 
     // 3. Calculate consumption values for the new refill
     // Returns consumption values and validFuel amount and valid units
-    const consumptionResult =
-      await this.refillConsumption.calculateRefillConsumption(
-        refillDto,
-        normalizedOdometer,
-        normalizedFuelLiters,
-      );
+    const consumptionResult = await this.refillConsumption.calculateRefillConsumption(
+      refillDto,
+      normalizedOdometer,
+      normalizedFuelLiters,
+    );
 
     // 5. Start transaction to create the refill and update affected refills
     const createdRefill = await this.prisma.$transaction(async (tx) => {
@@ -114,19 +88,13 @@ export class RefillsService {
     return this.refillTransformer.toClientRefill(createdRefill, preferences);
   }
 
-  async deleteRefill(
-    userSession: UserSession,
-    refillId: string,
-  ): Promise<void> {
+  async deleteRefill(userSession: UserSession, refillId: string): Promise<void> {
     const refillToDelete = await this.prisma.refill.findUnique({
       where: { id: refillId },
     });
     if (!refillToDelete) throw new AppNotFoundException();
 
-    const vehicle = await this.authValidation.hasAccessToVehicle(
-      userSession.user.id,
-      refillToDelete.vehicleId,
-    );
+    const vehicle = await this.authValidation.hasAccessToVehicle(userSession.user.id, refillToDelete.vehicleId);
 
     const { nextRefill } = await this.refillRepository.findAdjacentRefills(
       refillToDelete.vehicleId,
@@ -139,22 +107,13 @@ export class RefillsService {
 
       // If not latest, recalculate possible next full refill
       if (nextRefill) {
-        await this.refillConsumption.recalculateNextFullRefill(
-          refillToDelete.vehicleId,
-          refillToDelete.date,
-          tx,
-        );
+        await this.refillConsumption.recalculateNextFullRefill(refillToDelete.vehicleId, refillToDelete.date, tx);
         return;
       }
 
       // Validate and correct the vehicle odometer values
-      const absoluteLatestRefill = await this.refillRepository.findLatestRefill(
-        vehicle.id,
-        tx,
-      );
-      const currentOdometer = absoluteLatestRefill
-        ? absoluteLatestRefill.odometer
-        : vehicle.initialOdometer || null;
+      const absoluteLatestRefill = await this.refillRepository.findLatestRefill(vehicle.id, tx);
+      const currentOdometer = absoluteLatestRefill ? absoluteLatestRefill.odometer : vehicle.initialOdometer || null;
 
       await tx.vehicle.update({
         where: { id: vehicle.id },
@@ -166,11 +125,7 @@ export class RefillsService {
     });
   }
 
-  async editRefill(
-    userSession: UserSession,
-    refillId: string,
-    refillDto: RefillOutput,
-  ): Promise<Refill> {
+  async editRefill(userSession: UserSession, refillId: string, refillDto: RefillOutput): Promise<Refill> {
     const existingRefill = await this.prisma.refill.findUnique({
       where: { id: refillId },
     });
@@ -178,53 +133,31 @@ export class RefillsService {
 
     // VehicleId removed as users cannot change refill vehicle
 
-    const {
-      vehicleId: _vehicleId,
-      odometer,
-      fuelAmount,
-      ...refillData
-    } = refillDto;
+    const { vehicleId: _vehicleId, odometer, fuelAmount, ...refillData } = refillDto;
 
     // Validate user access to the log and fetch user unit preferences
-    const vehicle = await this.authValidation.hasAccessToVehicle(
-      userSession.user.id,
-      existingRefill.vehicleId,
-    );
-    const userPreferences = await this.userRepository.getUserPreferredUnits(
-      userSession.user.id,
-    );
+    const vehicle = await this.authValidation.hasAccessToVehicle(userSession.user.id, existingRefill.vehicleId);
+    const userPreferences = await this.userRepository.getUserPreferredUnits(userSession.user.id);
 
     // Normalize values
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(
-      odometer,
-      vehicle.odometerType,
-    );
-    const normalizedFuelVolume = this.unitConversion.normalizeFuelAmount(
-      fuelAmount,
-      userPreferences.volumeUnit,
-    );
+    const normalizedOdometer = this.unitConversion.normalizeOdometer(odometer, vehicle.odometerType);
+    const normalizedFuelVolume = this.unitConversion.normalizeFuelAmount(fuelAmount, userPreferences.volumeUnit);
 
     // Validate odometer against adjacent refills, excluding self
-    const { previousRefill, nextRefill } =
-      await this.refillRepository.findAdjacentRefills(
-        vehicle.id,
-        refillData.date,
-        undefined,
-        { excludeRefillId: refillId },
-      );
-    this.refillValidation.validateOdometerValue(
-      normalizedOdometer,
-      previousRefill,
-      nextRefill,
+    const { previousRefill, nextRefill } = await this.refillRepository.findAdjacentRefills(
+      vehicle.id,
+      refillData.date,
+      undefined,
+      { excludeRefillId: refillId },
     );
+    this.refillValidation.validateOdometerValue(normalizedOdometer, previousRefill, nextRefill);
 
     // Calculate new consumption values
-    const newConsumptionResult =
-      await this.refillConsumption.calculateRefillConsumption(
-        refillDto,
-        normalizedOdometer,
-        normalizedFuelVolume,
-      );
+    const newConsumptionResult = await this.refillConsumption.calculateRefillConsumption(
+      refillDto,
+      normalizedOdometer,
+      normalizedFuelVolume,
+    );
 
     const updatedRefill = await this.prisma.$transaction(async (tx) => {
       //  1. Update the refill and add its new calculated consumption values
@@ -241,30 +174,17 @@ export class RefillsService {
 
       if (nextRefill) {
         // 2. recalculate the new consumption for the next full refill from the original date
-        await this.refillConsumption.recalculateNextFullRefill(
-          updatedRefill.vehicleId,
-          existingRefill.date,
-          tx,
-        );
+        await this.refillConsumption.recalculateNextFullRefill(updatedRefill.vehicleId, existingRefill.date, tx);
 
         // 2.5 recalculate the new consumption for the next full refill from the new date
         if (refillData.date !== existingRefill.date) {
-          await this.refillConsumption.recalculateNextFullRefill(
-            updatedRefill.vehicleId,
-            updatedRefill.date,
-            tx,
-          );
+          await this.refillConsumption.recalculateNextFullRefill(updatedRefill.vehicleId, updatedRefill.date, tx);
         }
       }
 
       // Validate and correct the vehicle odometer values
-      const absoluteLatestRefill = await this.refillRepository.findLatestRefill(
-        vehicle.id,
-        tx,
-      );
-      const currentOdometer = absoluteLatestRefill
-        ? absoluteLatestRefill.odometer
-        : vehicle.initialOdometer || null;
+      const absoluteLatestRefill = await this.refillRepository.findLatestRefill(vehicle.id, tx);
+      const currentOdometer = absoluteLatestRefill ? absoluteLatestRefill.odometer : vehicle.initialOdometer || null;
 
       await tx.vehicle.update({
         where: { id: vehicle.id },
@@ -277,16 +197,10 @@ export class RefillsService {
       return updatedRefill;
     });
 
-    return this.refillTransformer.toClientRefill(
-      updatedRefill,
-      userPreferences,
-    );
+    return this.refillTransformer.toClientRefill(updatedRefill, userPreferences);
   }
 
-  async getRefillById(
-    userSession: UserSession,
-    refillId: string,
-  ): Promise<Refill> {
+  async getRefillById(userSession: UserSession, refillId: string): Promise<Refill> {
     const refill = await this.prisma.refill.findUnique({
       where: { id: refillId },
       include: this.refillTransformer.DB_refill_include(),
@@ -295,10 +209,7 @@ export class RefillsService {
     if (!refill) throw new AppNotFoundException();
 
     // Validate user has access to the vehicle this refill belongs to
-    await this.authValidation.hasAccessToVehicle(
-      userSession.user.id,
-      refill.vehicle.id,
-    );
+    await this.authValidation.hasAccessToVehicle(userSession.user.id, refill.vehicle.id);
 
     const user = await this.prisma.user.findUnique({
       where: { id: userSession.user.id },
@@ -314,88 +225,54 @@ export class RefillsService {
     return this.refillTransformer.toClientRefill(refill, user);
   }
 
-  async getRefillsForChart(
-    UserSession: UserSession,
-    vehicleId: string,
-    filter: ConsumptionChartFilterInput,
-  ): Promise<ConsumptionChartValue[]> {
-    const vehicle = await this.authValidation.hasAccessToVehicle(
-      UserSession.user.id,
-      vehicleId,
-    );
+  /**
+   * The vehicle's full consumption history, unfiltered.
+   *
+   * Ranges and buckets are the client's job: one cache entry per vehicle lets
+   * every chart slice it differently without a refetch, and at ~60 bytes a
+   * point even a decade of refills is a fraction of the JS needed to draw it.
+   */
+  async getRefillSeries(UserSession: UserSession, vehicleId: string): Promise<RefillSeries> {
+    const vehicle = await this.authValidation.hasAccessToVehicle(UserSession.user.id, vehicleId);
 
     const user = await this.prisma.user.findUnique({
       where: { id: UserSession.user.id },
       select: {
-        volumeUnit: true,
         consumptionUnitCode_distance: true,
         consumptionUnitCode_hour: true,
       },
     });
 
-    let refills: Pick<
-      Prisma.RefillModel,
-      "date" | "validFuelVolume" | "validUnits"
-    >[];
-    switch (filter.mode) {
-      case "count": {
-        const recentRefills = await this.prisma.refill.findMany({
-          where: {
-            vehicleId,
-            OR: [
-              { validUnits: { not: null } },
-              { validFuelVolume: { not: null } },
-            ],
-          },
-          select: { date: true, validFuelVolume: true, validUnits: true },
-          orderBy: { date: "desc" }, // Get newest first
-          take: filter.count,
-        });
-
-        // Reverse to make it chronological for the chart
-        refills = recentRefills.reverse();
-        break;
-      }
-
-      case "range": {
-        refills = await this.prisma.refill.findMany({
-          where: {
-            vehicleId,
-            OR: [
-              { validUnits: { not: null } },
-              { validFuelVolume: { not: null } },
-            ],
-            AND: [
-              { date: { gte: filter.startDate } },
-              { date: { lte: filter.endDate } },
-            ],
-          },
-          select: {
-            date: true,
-            validUnits: true,
-            validFuelVolume: true,
-          },
-          orderBy: { date: "asc" },
-        });
-        break;
-      }
-
-      default: {
-        // Exhaustiveness check: TS will throw an error here for unhandled mode
-        const _exhaustiveCheck: never = filter;
-        throw new Error(
-          `Unhandled filter mode: ${JSON.stringify(_exhaustiveCheck)}`,
-        );
-      }
-    }
-
     if (!user) throw AppBadRequestException.formError("User not found");
 
-    // Single-pass grouping with running average
-    return this.refillTransformer.toConsumptionChartValues(
-      refills,
-      vehicle.odometerType,
-      user,
-    );
+    // Newest first so the cap keeps recent history, then flipped for the client
+    const recentPoints = await this.prisma.refill.findMany({
+      where: {
+        vehicleId,
+        validUnits: { not: null },
+        validFuelVolume: { not: null },
+      },
+      select: {
+        date: true,
+        odometer: true,
+        validUnits: true,
+        validFuelVolume: true,
+        validPeriodCost: true,
+      },
+      orderBy: { date: "desc" },
+      take: REFILL_SERIES_LIMIT + 1,
+    });
+
+    const truncated = recentPoints.length > REFILL_SERIES_LIMIT;
+
+    return {
+      points: recentPoints.slice(0, REFILL_SERIES_LIMIT).reverse(),
+      units: {
+        consumptionUnitCode:
+          vehicle.odometerType === "HOUR" ? user.consumptionUnitCode_hour : user.consumptionUnitCode_distance,
+        odometerType: vehicle.odometerType,
+      },
+      truncated,
+    };
   }
 }

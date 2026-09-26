@@ -3,12 +3,9 @@ import NoteItem from "@/components/notes/NoteItem.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
-import { useVehicleNotes } from "@/lib/queries/notes/note-queries";
-import { useModalStore } from "@/stores/modal";
-import type { Note } from "@repo/validation";
-
-import { AppIcons } from "@/assets/AppIcons.ts";
-import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { useNotesByVehicleId } from "@/lib/queries/notes/note-queries";
+import { useRouter } from "vue-router";
+import type { NoteView } from "@repo/validation";
 
 const { currentVehicleId } = useCurrentVehicle();
 
@@ -18,40 +15,34 @@ const {
   isError: isNotesError,
   isFetching,
   refetch,
-} = useVehicleNotes(currentVehicleId);
-function handleNoteClick(note: Note) {
-  modalStore.onOpen("createNote", note.id);
+} = useNotesByVehicleId(currentVehicleId);
+function handleNoteClick(note: NoteView) {
+  void router.push({ name: "NoteEdit", params: { id: note.id } });
 }
 
-const modalStore = useModalStore();
-const isMobile = useIsMobile();
+const router = useRouter();
 </script>
 
 <template>
   <section class="w-full">
     <header class="flex shrink-0 items-center gap-2 pb-2">
-      <h3>
-        <!--        <LogTypeIcon type="notes" size="default" icon="notes" />-->
-        Notes
-      </h3>
+      <LogTypeIcon type="note" class="size-8" icon="notes" />
+      <h3>Notes</h3>
       <span class="mono-data text-xs text-muted">{{ notes?.length || 0 }}</span>
 
       <div class="ml-auto flex items-center gap-2">
-        <UButton
-          label="All notes"
+        <ULink
           :to="currentVehicleId ? `/vehicles/${currentVehicleId}/notes` : '/notes'"
-          :trailing-icon="AppIcons.chevronRight"
-          :variant="isMobile ? 'link' : 'outline'"
-          class="uppercase font-mono px3.5 rounded-md"
-          color="info"
-          size="md"
-        />
+          class="text-sm flex items-center gap-1"
+        >
+          All notes <Icon name="chevronRight" class="h-fit" />
+        </ULink>
       </div>
     </header>
 
     <div class="scrollbar-macos w-full min-w-0 overflow-x-auto">
       <div v-if="isNotesLoading" class="grid flex-1 place-items-center">
-        <Spinner class="text-muted-foreground size-10" />
+        <Spinner class="text-muted size-10" />
       </div>
       <FetchError v-else-if="isNotesError" title="Failed to load notes" :refetch :isFetching />
 
@@ -62,12 +53,7 @@ const isMobile = useIsMobile();
       />
 
       <ul class="gaps-md grid w-full md:grid-cols-2 lg:grid-cols-3">
-        <NoteItem
-          v-for="note in notes?.slice(0, 3)"
-          :key="note.id"
-          :note="note"
-          @note-click="handleNoteClick"
-        />
+        <NoteItem v-for="note in notes?.slice(0, 3)" :key="note.id" :note="note" @note-click="handleNoteClick" />
       </ul>
     </div>
   </section>

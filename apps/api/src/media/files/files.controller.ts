@@ -18,10 +18,7 @@ export class FilesController {
     @Param("fileId", new ZodValidationPipe(cuid2())) fileId: string,
     @Res() res: Response,
   ) {
-    const { stream, mimeType, originalName } = await this.filesService.getFile(
-      fileId,
-      userSession,
-    );
+    const { stream, mimeType, originalName } = await this.filesService.getFile(fileId, userSession);
 
     res.set({
       "Content-Type": mimeType,

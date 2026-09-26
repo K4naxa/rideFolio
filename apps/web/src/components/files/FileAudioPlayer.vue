@@ -67,7 +67,10 @@ function seek(e: MouseEvent) {
 }
 
 const timeDisplay = computed(() => {
-  const secs = isPlaying.value && audio.value ? audio.value.duration - audio.value.currentTime : duration.value;
+  const secs =
+    isPlaying.value && audio.value
+      ? audio.value.duration - audio.value.currentTime
+      : duration.value;
   if (!secs || !isFinite(secs)) return "";
   const m = Math.floor(secs / 60);
   const s = Math.floor(secs % 60);
@@ -85,13 +88,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="group bg-muted/40 flex h-10 items-center gap-2.5 overflow-hidden rounded-lg border px-3 transition-all duration-300"
+    class="group bg-muted flex h-10 items-center gap-2.5 overflow-hidden rounded-lg border px-3 transition-all duration-300"
     :class="isPlaying ? 'ring-primary/20 ring-1' : ''"
   >
     <!-- Play / pause -->
     <button
       type="button"
-      class="bg-primary/10 text-brand hover:bg-primary/20 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
+      class="bg-primary/10 text-primary hover:bg-primary/20 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
       :aria-label="isPlaying ? 'Pause' : 'Play'"
       @click.stop="toggle"
     >
@@ -115,12 +118,12 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Filename (shown when not playing) -->
-    <span v-if="!isPlaying && progress === 0" class="text-muted-foreground min-w-0 flex-1 truncate text-xs">
+    <span v-if="!isPlaying && progress === 0" class="text-muted min-w-0 flex-1 truncate text-xs">
       {{ name }}
     </span>
 
     <!-- Time -->
-    <span v-if="timeDisplay" class="text-muted-foreground shrink-0 text-[11px] tabular-nums">
+    <span v-if="timeDisplay" class="text-muted shrink-0 text-[11px] tabular-nums">
       {{ timeDisplay }}
     </span>
 
@@ -128,7 +131,7 @@ onBeforeUnmount(() => {
     <button
       v-if="removable"
       type="button"
-      class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive ml-auto flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-0 transition-all group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+      class="text-muted hover:bg-destructive/10 hover:text-error ml-auto flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-0 transition-all group-hover:opacity-100 [@media(hover:none)]:opacity-100"
       aria-label="Remove audio"
       @click.stop="emit('remove')"
     >

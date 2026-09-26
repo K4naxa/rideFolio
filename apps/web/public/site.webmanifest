@@ -1,7 +1,7 @@
 {
   "name": "RideFolio",
   "short_name": "RideFolio",
-  "description": "Track vehicle maintenance, refills, and history with confidence.",
+  "description": "Track vehicle services, refills, and history with confidence.",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

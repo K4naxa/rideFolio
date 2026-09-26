@@ -1,42 +1,38 @@
-/* ==========================================================================
-   Ridefolio — main.css
-
-   Section map:
-     1. Imports & fonts
-     2. Design ramps            — bone / ash / sage / clay / olive
-     3. Nuxt UI semantic tokens — the single source of truth
-     4. Sizing, radii, motion
-     5. LEGACY compat layer     — DEPRECATED, aliases only. See notes.
-     6. LEGACY activity colors  — DEPRECATED, intentionally retained.
-     7. Base styles
-     8. Component classes
-     9. Utilities
-
-   Rule going forward: new code uses Nuxt UI tokens
-   (bg-default / bg-elevated / bg-accented / text-default / text-muted /
-   text-dimmed / border-default / text-primary). Sections 5 and 6 exist only
-   to keep the ~570 legacy class usages alive during the migration.
-   ========================================================================== */
-
 /* ── 1. Imports & fonts ──────────────────────────────────────────────────── */
 
 @import "tailwindcss";
 @import "@nuxt/ui";
 @import "tw-animate-css";
 
-@import "@fontsource/space-grotesk/400.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/600.css";
-@import "@fontsource/space-grotesk/700.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: "Space Grotesk", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Inter first, with the platform UI faces directly behind it — Inter is drawn
+     on SF Pro's and Roboto's metrics, so a fallback swap stays invisible. The
+     `opsz` build carries Inter's optical-size axis, which is what keeps the 10px
+     mono-labels and the 30px headings each looking drawn for their own size. */
+  --font-sans:
+    "Inter Variable", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+
+  /* The mono utilities want uppercase tracking (mono-label) and aligned digits
+     (mono-data, which carries its own tabular-nums) — neither needs a genuinely
+     monospaced face, and a coding font pulls against the warm palette. Swap this
+     one line back to a mono stack to A/B it. */
+  --font-mono: var(--font-sans);
+
+  /* Linear's weight nudge. Inter's true 500 barely separates from 400 on screen
+     and 600 lands heavy, so each step moves up ~10 on the variable axis. This
+     retunes every font-medium / font-semibold, Nuxt UI components included. */
+  --font-weight-medium: 510;
+  --font-weight-semibold: 590;
+  --font-weight-bold: 680;
+
+  /* Tracking tightens as type grows; Tailwind's stock -0.025em overshoots. */
+  --tracking-tight: -0.013em;
+  --tracking-tighter: -0.022em;
 
   /* Tailwind's type scale bottoms out at --text-xs (12px), but the design's
      mono micro-labels sit at 9–10px. This extends the scale downward so those
@@ -50,126 +46,221 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 @theme static {
-  /* Brand — "bone". Dark mode reads 300, light mode reads 600/700. */
-  --color-bone-50: #faf9f3;
-  --color-bone-100: #f4f2e8;
-  --color-bone-200: #e9e5d2;
+  /* Neutral — "ash". Every value below appears in the design. */
+  --color-ash-0: hsl(45 3% 100%);
+  --color-ash-25: hsl(45 10% 99%);
+  --color-ash-50: hsl(45 9% 98%);
+  --color-ash-100: hsl(45 25% 95.6%); /* light accented */
+  --color-ash-200: hsl(45 21.6% 90.5%);
+  --color-ash-300: hsl(40 10% 76.5%);
+  --color-ash-400: hsl(36 6.5% 54.7%); /* light text-dimmed */
+  --color-ash-500: hsl(35 5% 47.1%); /* light text-muted */
+  --color-ash-600: hsl(35 6.7% 34.9%);
+  --color-ash-700: hsl(34.3 5.3% 25.7%);
+  --color-ash-800: hsl(45 5% 15.7%); /* dark accented */
+  --color-ash-900: hsl(40 3.2% 12.2%); /* dark card / elevated */
+  --color-ash-925: hsl(40 4% 9%); /* dark floating panel — between page and card */
+  --color-ash-940: hsl(40 4% 8.2%); /* dark sheet / modal */
+  --color-ash-950: hsl(40 3.2% 6.3%); /* dark page bg */
+
   --color-bone-300: #d7d1b0; /* dark primary — design swatch */
   --color-bone-400: #c2bb93;
   --color-bone-500: #a8a075;
   --color-bone-600: #8c8351; /* light primary fill — design */
   --color-bone-700: #6e6535; /* light primary text — design */
-  --color-bone-800: #554e2a;
-  --color-bone-900: #3d3820;
-  --color-bone-950: #221f12;
 
-  /* Neutral — "ash". Every value below appears in the design. */
-  --color-ash-50: #f6f4ee; /* on-accent text */
-  --color-ash-100: #edeae1; /* light accented */
-  --color-ash-200: #e2ded2;
-  --color-ash-300: #c9c5bd;
-  --color-ash-400: #938d84; /* light text-dimmed */
-  --color-ash-500: #7e7972; /* light text-muted */
-  --color-ash-600: #5f5a53;
-  --color-ash-700: #45423e;
-  --color-ash-800: #2a2926; /* dark accented */
-  --color-ash-900: #201f1e; /* dark card / elevated */
-  --color-ash-925: #1a1918; /* dark floating panel — between page and card */
-  --color-ash-950: #11100f; /* dark page bg */
-
-  /* Success — "sage" (#8FA98B in the design) */
-  --color-sage-300: #bfcebc;
-  --color-sage-400: #a8bca4;
-  --color-sage-500: #8fa98b;
-  --color-sage-600: #74906f;
-  --color-sage-700: #5f7a5b;
-
-  /* Error — "clay" (#C08A6E in the design) */
-  --color-clay-300: #e0bda9;
-  --color-clay-400: #d0a28b;
-  --color-clay-500: #c08a6e;
-  --color-clay-600: #ab7154;
-  --color-clay-700: #9a5f42;
-
-  /* Warning / chart secondary — "olive" (#8E8969 in the design) */
-  --color-olive-300: #c4c0a4;
-  --color-olive-400: #a9a483;
-  --color-olive-500: #8e8969;
-  --color-olive-600: #767155;
-  --color-olive-700: #5e5a43;
+  --color-refill: var(--color-teal-600);
+  --color-service: var(--color-blue-600);
+  --color-expense: var(--color-pink-600);
+  --color-note: var(--color-stone-500);
+  --color-todo: var(--color-violet-600);
 }
 
-/* ── 3. Nuxt UI semantic tokens ──────────────────────────────────────────────
-   Unlayered on purpose so these win over @theme defaults.
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--ui-bg);
 
-   Note on light mode: the design is NOT "white page, gray cards" — it is
-   a warm off-white page (#F2F0EA) with pure white cards. So --ui-bg and
-   --ui-bg-elevated are deliberately inverted relative to Nuxt UI's default.
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-style: normal;
 
-   Light mode also uses two olives: #8C8351 for fills, #6E6535 for text
-   (3.8:1 vs 5.9:1 on white). Dark mode uses #D7D1B0 for both.
-   ────────────────────────────────────────────────────────────────────────── */
+  /* Linear applies these to every run of text and never varies them: cv01 is
+     Inter's alternate "1", ss03 its round quotes and commas. Optical sizing is
+     the browser default, but spelled out so it survives anyone later adding a
+     font-variation-settings rule (which silently disables it). */
+  font-feature-settings: "cv01", "ss03";
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
 
+  /* hide scrollbar on mobile */
+  @apply scrollbar-none md:scrollbar-thin;
+}
+
+/* Global values */
 :root {
-  --ui-primary: var(--color-bone-600); /* #8C8351 — fills, borders, charts */
-  --ui-primary-text: var(--color-bone-700); /* #6E6535 — text, via text-brand */
-
-  --ui-bg: #f2f0ea; /* the design's paper */
-  --ui-bg-muted: var(--color-ash-100);
-  --ui-bg-elevated: #ffffff; /* cards */
-  --ui-bg-accented: var(--color-ash-100); /* hover / fills */
-  --ui-bg-panel: var(--ui-bg-elevated); /* floating surfaces — same white as cards */
-
-  --ui-text-highlighted: #171512;
-  --ui-text: #2a2723;
-  --ui-text-toned: #4a4640;
-  --ui-text-muted: #6b665f;
-  --ui-text-dimmed: #7e7972;
-
-  /* Borders are alpha in the design, never a solid hex. */
-  --ui-border: color-mix(in srgb, #11100f 12%, transparent);
-  --ui-border-muted: color-mix(in srgb, #11100f 9%, transparent);
-  --ui-border-accented: color-mix(in srgb, #11100f 20%, transparent);
-
   --ui-radius: 0.5rem;
   --ui-header-height: 3.5rem;
 
-  /* Nuxt UI parks this in @layer theme, so it has to be set unlayered like the
-     rest of this block to win. UContainer takes `max-w-wide` directly, but
-     other Nuxt UI components read this variable — keep the two in agreement. */
   --ui-container: var(--container-wide);
+
+  /* The spacer in index.html holds the document clear of the OS status bar, so every page
+     already starts below it. A page that then claims the *whole* `100svh` is that inset
+     taller than the room left for it, which overflows the viewport and gives the document
+     a scrollbar behind the page's own scroll container. `--app-height` is the height
+     actually available; fill the window with the `*-h-app` utilities, never `*-h-svh`. */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --app-height: calc(100svh - var(--safe-area-top));
+
+  /* Where a sticky header pins. A sticky offset is measured from the top of its scrollport,
+     and AuthLayout only turns `main` into one at lg (`lg:overflow-y-auto`). Below lg the
+     document scrolls, so `top: 0` lands on the visual viewport — behind the spacer — and the
+     header has to clear the inset itself. At lg the scrollport already starts below the
+     spacer, so the same offset would be counted twice and push the header down by an inset.
+     Sticky headers take this, never a bare 0 and never `--safe-area-top`. */
+  --sticky-top: var(--safe-area-top);
+
+  * {
+    border-color: var(--ui-border);
+  }
+}
+
+/* Keep in step with the `lg:` that flips `main` to a scroll container — a media query can't
+   read `--breakpoint-lg`, so the value is spelled out. */
+@media (width >= 64rem) {
+  :root {
+    --sticky-top: 0px;
+  }
+}
+
+/* ── 3. Surface ladder ────────────────────────────────────────────────────────
+   Every neutral fill and border is a solid value — no `/50` opacity. Translucent
+   neutrals let whatever sits underneath bleed through, so a layer's hue changed
+   with its context.
+
+   Levels: 0 canvas
+    1 main panel/sidebar
+    2 cards 
+    3 floating (menus, popovers, modals) 
+   4 ceiling. Each level N also names the three steps its
+   *children* use for Nuxt UI's muted / elevated / accented. The `surface-N`
+   utilities (§9) rebind `--ui-bg-*` to those, so any Nuxt component inside a
+   surface resolves one step above it without per-component overrides.
+
+   Dark climbs the ladder (lighter = higher). Light keeps raised surfaces white
+   and steps *down* for interaction, hence the separate step values.
+
+   Tune the ramps here; nothing else hardcodes a neutral fill.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --ui-primary: hsl(33.3 84.7% 50.6%);
+  --ui-secondary: var(--color-bone-600);
+
+  /* Light fills */
+  --surface-0: hsl(45 25% 95.6%); /* canvas */
+  --surface-1: hsl(45 20% 99%);
+  --surface-2: hsl(0 0% 100%);
+  --surface-3: hsl(0 0% 100%);
+  --surface-4: hsl(0 0% 100%);
+
+  /* Light interaction steps (darker than the surface they sit on) */
+  --step-1: hsl(45 18% 97%);
+  --step-2: hsl(45 20% 94.5%);
+  --step-3: hsl(45 20% 92%);
+  --step-4: hsl(45 20% 89.5%);
+
+  --surface-0-muted: var(--step-3);
+  --surface-0-elevated: var(--step-3);
+  --surface-0-accented: var(--step-4);
+  --surface-1-muted: var(--step-2);
+  --surface-1-elevated: var(--step-2);
+  --surface-1-accented: var(--step-3);
+  --surface-2-muted: var(--step-1);
+  --surface-2-elevated: var(--step-2);
+  --surface-2-accented: var(--step-3);
+  --surface-3-muted: var(--step-1);
+  --surface-3-elevated: var(--step-2);
+  --surface-3-accented: var(--step-3);
+  --surface-4-muted: var(--step-1);
+  --surface-4-elevated: var(--step-2);
+  --surface-4-accented: var(--step-3);
+
+  --hairline: hsl(45 18% 90%);
+  --hairline-strong: hsl(40 10% 82%);
+  --hairline-tertiary: hsl(40 10% 76.5%);
+
+  --hatch-strength: 14%;
+}
+
+:root.dark {
+  --ui-primary: hsl(33.3 84.7% 61.6%);
+  --ui-secondary: var(--color-bone-400);
+
+  --color-refill: var(--color-teal-500);
+  --color-service: var(--color-blue-500);
+  --color-expense: var(--color-pink-400);
+  --color-note: var(--color-stone-400);
+  --color-todo: var(--color-violet-400);
+
+  /* Dark fills */
+  --surface-0: hsl(30 8% 4%); /* canvas */
+  --surface-1: hsl(30 6% 7%);
+  --surface-2: hsl(32 5% 9.2%);
+  --surface-3: hsl(33 5% 11.5%);
+  --surface-4: hsl(34 5% 14%);
+
+  /* Above the ceiling — only ever used as hover/pressed on levels 3–4 */
+  --step-5: hsl(35 5% 16.5%);
+  --step-6: hsl(35 5% 19%);
+
+  --surface-0-muted: var(--surface-1);
+  --surface-0-elevated: var(--surface-2);
+  --surface-0-accented: var(--surface-3);
+  --surface-1-muted: var(--surface-2);
+  --surface-1-elevated: var(--surface-3);
+  --surface-1-accented: var(--surface-4);
+  --surface-2-muted: var(--surface-3);
+  --surface-2-elevated: var(--surface-4);
+  --surface-2-accented: var(--step-5);
+  --surface-3-muted: var(--surface-4);
+  --surface-3-elevated: var(--step-5);
+  --surface-3-accented: var(--step-6);
+  --surface-4-muted: var(--step-5);
+  --surface-4-elevated: var(--step-5);
+  --surface-4-accented: var(--step-6);
+
+  --hairline: hsl(35 5% 17%);
+  --hairline-strong: hsl(35 5% 23%);
+  --hairline-tertiary: hsl(36 4% 29%);
+
+  --hatch-strength: 9%;
+}
+
+/* Nuxt UI's tokens, pointed at the ladder. This is the canvas context; the
+   `surface-N` utilities re-point them for their subtree. */
+:root,
+:root.dark {
+  --ui-bg: var(--surface-0);
+  --ui-bg-muted: var(--surface-0-muted);
+  --ui-bg-elevated: var(--surface-0-elevated);
+  --ui-bg-accented: var(--surface-0-accented);
+
+  --ui-border: var(--hairline);
+  --ui-border-muted: var(--hairline);
+  --ui-border-accented: var(--hairline-strong);
+}
+
+@theme {
+  /* Scrollbar */
+  --color-scrollbar-thumb: var(--color-ash-300);
+  --color-scrollbar-track: var(--ui-bg);
 }
 
 .dark {
-  --ui-primary: var(--color-bone-300); /* the brand bone */
-  --ui-primary-text: var(--color-bone-300); /* dark does not split */
-
-  --ui-bg: var(--color-ash-950); /* #11100F page */
-  --ui-bg-muted: var(--color-ash-900);
-  --ui-bg-elevated: var(--color-ash-900); /* #201F1E cards */
-  --ui-bg-accented: var(--color-ash-800); /* #2A2926 hover */
-
-  /* Dark is the only mode where floating surfaces diverge from cards: Nuxt UI
-     collapses muted/elevated onto one value here, so overlays would either
-     disappear into the page (bg-default) or read as flat cards (bg-elevated).
-     #1A1918 is the design's own step between the two. */
-  --ui-bg-panel: var(--color-ash-925);
-
-  --ui-text-highlighted: #f4f2ed;
-  --ui-text: #dad7d1;
-  --ui-text-toned: #b4b0a9;
-  --ui-text-muted: #8b8783;
-  --ui-text-dimmed: #736f6a;
-
-  --ui-border: color-mix(in srgb, #ffffff 10%, transparent);
-  --ui-border-muted: color-mix(in srgb, #ffffff 7%, transparent);
-  --ui-border-accented: color-mix(in srgb, #ffffff 16%, transparent);
-}
-
-
-@theme {
-  --color-brand: var(--ui-primary-text);
-  --color-panel: var(--ui-bg-panel);
+  --color-scrollbar-thumb: var(--color-ash-700);
+  --color-scrollbar-track: var(--ui-bg);
 }
 
 /* ── 4. Sizing, radii, motion ────────────────────────────────────────────────
@@ -189,6 +280,11 @@
   --transition-property-height: height;
   --transition-property-size: width, height;
 
+  /* Tailwind gives every bare `transition*` class 150ms, and Nuxt UI puts
+     `transition-colors` on nearly every control — so hovers faded in instead
+     of landing. Zero makes motion opt-in: add a `duration-*` where it's wanted. */
+  --default-transition-duration: 0s;
+
   --container-page: 80rem; /* 1280 — document pages */
   --container-wide: 92.5rem; /* 1480 — data-dense default */
   --container-prose: 66ch; /* the measure — inner cap only */
@@ -207,122 +303,22 @@
     are read there too but currently unused by any chart.)
    ────────────────────────────────────────────────────────────────────────── */
 
-@theme {
-  /* Surfaces */
-  --color-background: var(--ui-bg);
-  --color-background-light: var(--ui-bg-elevated);
-  --color-card: var(--ui-bg-elevated);
-  --color-card-hover: var(--ui-bg-accented);
-  --color-popover: var(--ui-bg-elevated);
-  --color-popover-hover: var(--ui-bg-accented);
-  --color-muted: var(--ui-bg-muted);
-  --color-input: var(--ui-bg-elevated);
-
-  /* `bg-accent` is used as a subtle hover surface by the shadcn components
-     (dropdown item, skeleton, toggle) — a surface, not the brand color. */
-  --color-accent: var(--ui-bg-accented);
-  --color-accent-foreground: var(--ui-text-highlighted);
-
-  --color-secondary: var(--ui-bg-accented);
-  --color-secondary-foreground: var(--ui-text-highlighted);
-  --color-secondary-hover: var(--ui-bg-muted);
-
-  --color-sidebar-accent: var(--ui-bg-accented);
-  --color-sidebar-accent-foreground: var(--ui-text-highlighted);
-
-  --color-table-header-background: var(--ui-bg-elevated);
-  --color-table-header-foreground: var(--ui-text-muted);
-  --color-table-row-hover: var(--ui-bg-accented);
-
-  /* Text */
-  --color-foreground: var(--ui-text);
-  --color-card-foreground: var(--ui-text);
-  --color-popover-foreground: var(--ui-text);
-  --color-muted-foreground: var(--ui-text-muted);
-
-  /* Lines */
-  --color-border: var(--ui-border);
-  --color-ring: var(--color-primary);
-
-  /* Light primary is olive (#8C8351) → near-white text, per the design.
-     Dark primary is bone (#D7D1B0) → ink text. */
-  --color-primary-foreground: var(--color-ash-50);
-
-  /* Status — repointed at the design's sage / clay / olive.
-     status-fg is now ink, not white: white on #8FA98B is ~2.3:1 and fails
-     contrast, ink is ~8:1. */
-  --color-success: var(--color-sage-700);
-  --color-warning: var(--color-olive-600);
-  --color-destructive: var(--color-clay-700);
-  --color-status-fg: var(--color-ash-950);
-
-  /* Scrollbar */
-  --color-scrollbar-thumb: var(--color-ash-300);
-  --color-scrollbar-track: var(--ui-bg);
-}
-
-.dark {
-  --color-primary-foreground: var(--color-ash-950);
-
-  --color-success: var(--color-sage-500);
-  --color-warning: var(--color-olive-400);
-  --color-destructive: var(--color-clay-500);
-  --color-status-fg: var(--color-ash-950);
-
-  --color-scrollbar-thumb: var(--color-ash-700);
-  --color-scrollbar-track: var(--ui-bg);
-}
-
-/* Only two components still reference --surface-3 (VehicleItem, DrawerContent).
-   surface-0 / -1 / -2 are gone; the chart-1..5 tokens were dead and removed. */
-@theme {
-  --surface-3: var(--ui-bg-elevated);
-}
-
-/* ── 6. LEGACY activity colors ───────────────────────────────────────────────
-   DEPRECATED but intentionally retained.
-
-   The new design does not color-code log types — refill / maintenance /
-   notes / todo all render in neutral grays, distinguished by uppercase mono
-   labels and diagonal hatch patterns instead. These tokens are kept as-is so
-   nothing regresses while we decide how (or whether) to bring log-type
-   identity into the new theme.
-
-   Note: `refill` and `maintenance` are also registered as Nuxt UI color
-   aliases in vite.config.ts. Keep both in sync until this block is resolved.
-   ────────────────────────────────────────────────────────────────────────── */
-
-@theme {
-  /* Log — Refill */
-  --color-refill: var(--color-teal-600);
-
-  /* Log — Maintenance */
-  --color-maintenance: hsl(38, 85%, 48%);
-  --color-maintenance-foreground: hsl(0, 0%, 100%);
-
-  /* Log — Notes */
-  --color-notes: hsl(215, 18%, 44%);
-  --color-notes-foreground: hsl(210, 30%, 98%);
-
-  /* Log — Todo */
-  --color-todo: hsl(258, 75%, 60%);
-  --color-todo-foreground: hsl(252, 80%, 97%);
-}
-
-/* ── 7. Base styles ──────────────────────────────────────────────────────── */
-
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-  background-color: var(--ui-bg);
-
-  /* hide scrollbar on mobile */
-  @apply scrollbar-none md:scrollbar-thin;
-}
-
+html,
 body {
+  /*
+    No rubber-band. Installed as a PWA there is nothing behind the page for the
+    bounce to reveal, and dragging the document tears sticky chrome away from
+    the edges it is supposed to be pinned to.
+  */
+  overscroll-behavior: none;
   background-color: var(--ui-bg);
-  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media (max-width: 767px) {
+  html,
+  body {
+    background-color: var(--surface-1);
+  }
 }
 
 /* !IMPORTANT: fixes pixelation from downscaled images with object-cover */
@@ -333,7 +329,7 @@ img {
 
 @layer base {
   h1 {
-    @apply text-2xl font-semibold tracking-tight lg:text-3xl;
+    @apply font-semibold tracking-tight text-3xl;
   }
 
   h2 {
@@ -349,11 +345,7 @@ img {
   }
 
   body {
-    @apply text-foreground bg-background font-sans font-normal antialiased;
-  }
-
-  * {
-    @apply border-border;
+    @apply text-default bg-default font-sans font-normal antialiased;
   }
 
   .ProseMirror:focus {
@@ -373,24 +365,8 @@ img {
    ────────────────────────────────────────────────────────────────────────── */
 
 @layer components {
-  .card {
-    @apply bg-card text-card-foreground rounded-lg border shadow-xs dark:border-transparent;
-  }
-
-  .cardHover {
-    @apply hover:bg-card-hover;
-  }
-
-  .cardBackground {
-    @apply bg-card;
-  }
-
-  .cardPrimaryBackground {
-    @apply from-primary/10 to-primary/0 bg-linear-to-b backdrop-blur-md;
-  }
-
   .iconBackground {
-    @apply from-background bg-linear-to-t to-transparent dark:to-transparent;
+    @apply from-default bg-linear-to-t to-transparent dark:to-transparent;
   }
 
   .hover-bg-override:hover {
@@ -398,24 +374,72 @@ img {
   }
 
   .inputField {
-    @apply file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground bg-input
-    focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive
-    border-border flex h-12! w-full min-w-0 appearance-none rounded-md px-3 py-2 text-base transition-[color] outline-none file:inline-flex file:h-7
+    @apply file:text-default placeholder:text-muted selection:bg-primary selection:text-primary bg-elevated
+    focus-visible:border-primary focus-visible:ring-primary/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-error
+    border-default flex h-12! w-full min-w-0 appearance-none rounded-md px-3 py-2 text-base transition-[color] outline-none file:inline-flex file:h-7
     file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input {
-    @apply bg-input h-12 w-full appearance-none rounded-md px-3 py-2 text-base;
+    @apply bg-elevated h-12 w-full appearance-none rounded-md px-3 py-2 text-base;
   }
 
   .inputMinimal {
-    @apply file:text-foreground placeholder:text-muted-foreground text-foreground selection:bg-primary selection:text-primary-foreground
-    aria-invalid:ring-destructive/20 flex h-10 w-full min-w-0 appearance-none border-b py-2 text-base outline-none focus:ring-0 focus-visible:ring-0
+    @apply file:text-default placeholder:text-muted text-default selection:bg-primary selection:text-primary
+    aria-invalid:ring-error/20 flex h-10 w-full min-w-0 appearance-none border-b py-2 text-base outline-none focus:ring-0 focus-visible:ring-0
     disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 }
 
 /* ── 9. Utilities ────────────────────────────────────────────────────────── */
+
+/* Surface contexts (see §3). Paints the level's fill and rebinds Nuxt UI's
+   bg tokens for the subtree. Levels are absolute, not relative — a card inside
+   a card still wants the next number up. `bg-default` on the same element is
+   harmless (it resolves to the level's own fill); any other `bg-*` is not. */
+/* Back to canvas — for a region nested inside a raised surface, e.g. a sheet
+   header sitting above its content. */
+@utility surface-0 {
+  --ui-bg: var(--surface-0);
+  --ui-bg-muted: var(--surface-0-muted);
+  --ui-bg-elevated: var(--surface-0-elevated);
+  --ui-bg-accented: var(--surface-0-accented);
+  background-color: var(--surface-0);
+}
+
+@utility surface-1 {
+  --ui-bg: var(--surface-1);
+  --ui-bg-muted: var(--surface-1-muted);
+  --ui-bg-elevated: var(--surface-1-elevated);
+  --ui-bg-accented: var(--surface-1-accented);
+  background-color: var(--surface-1);
+}
+
+@utility surface-2 {
+  --ui-bg: var(--surface-2);
+  --ui-bg-muted: var(--surface-2-muted);
+  --ui-bg-elevated: var(--surface-2-elevated);
+  --ui-bg-accented: var(--surface-2-accented);
+  background-color: var(--surface-2);
+}
+
+@utility surface-3 {
+  --ui-bg: var(--surface-3);
+  --ui-bg-muted: var(--surface-3-muted);
+  --ui-bg-elevated: var(--surface-3-elevated);
+  --ui-bg-accented: var(--surface-3-accented);
+  --ui-border-accented: var(--hairline-tertiary);
+  background-color: var(--surface-3);
+}
+
+@utility surface-4 {
+  --ui-bg: var(--surface-4);
+  --ui-bg-muted: var(--surface-4-muted);
+  --ui-bg-elevated: var(--surface-4-elevated);
+  --ui-bg-accented: var(--surface-4-accented);
+  --ui-border-accented: var(--hairline-tertiary);
+  background-color: var(--surface-4);
+}
 
 /* Typography helpers matching the design's mono label / data treatment */
 
@@ -461,8 +485,11 @@ img {
    --hatch-angle / --hatch-fg / --hatch-bg inline for a variant. */
 @utility hatch-surface {
   --hatch-angle: 115deg;
-  --hatch-bg: var(--ui-bg);
-  --hatch-fg: var(--ui-bg-muted);
+  --hatch-bg: var(--ui-bg-muted);
+  /* Mixed toward the text colour rather than using --ui-bg-elevated: in light
+     mode muted and elevated are the same step on the canvas, so the stripes
+     vanished entirely. Strength is per theme (--hatch-strength in §3). */
+  --hatch-fg: color-mix(in oklab, var(--hatch-bg), var(--ui-text-muted) var(--hatch-strength));
 
   --hatch-size: 5px;
 
@@ -475,8 +502,6 @@ img {
   @container (min-width: 720px) {
     --hatch-size: 13px;
   }
-
-
 }
 
 /* The hero photo's scrim — the veil that keeps a vehicle's identity legible
@@ -495,7 +520,6 @@ img {
     var(--ui-bg) 100%
   );
 }
-
 
 @utility hero-text-glow {
   text-shadow:
@@ -540,7 +564,7 @@ img {
       pointer-events: none;
       background-color: var(--fade-bg);
       backdrop-filter: blur(var(--fade-blur));
-      mask-image: linear-gradient(to bottom, #000 var(--fade-from), transparent 100%);
+      mask-image: linear-gradient(to bottom, hsl(0 0% 0%) var(--fade-from), transparent 100%);
     }
 
     & > * {
@@ -556,8 +580,6 @@ img {
   }
 }
 
-
-
 /* Layout */
 
 @utility mainContentPadding {
@@ -570,9 +592,7 @@ img {
 }
 
 @utility listHover {
-  @apply hover:border-border hover:bg-card-hover transition-colors;
-  transition-property: background-color, border-color;
-  transition-duration: 75ms;
+  @apply hover:border-default hover:bg-accented;
 }
 
 @utility sidebar-active-item {
@@ -611,12 +631,26 @@ img {
 
 @utility bottom-safe-area {
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem);
-
-
 }
 
 @utility drawer-max-h {
   max-height: calc(100dvh - env(safe-area-inset-top) - 1rem);
+}
+
+/* The `svh` counterparts for anything that fills the window — see `--app-height` above.
+   tailwind-merge doesn't know these names, so where a class has to override an `h-*` that
+   a Nuxt UI theme already set, write `h-[var(--app-height)]` instead and let it merge. */
+
+@utility h-app {
+  height: var(--app-height);
+}
+
+@utility min-h-app {
+  min-height: var(--app-height);
+}
+
+@utility max-h-app {
+  max-height: var(--app-height);
 }
 
 /* Spacing scales */
@@ -637,7 +671,7 @@ img {
 
   /* Inside-section gaps */
   .gaps-sm {
-    @apply gap-3 md:gap-4;
+    @apply gap-4;
   }
 }
 
@@ -760,10 +794,10 @@ img {
   }
 
   &:hover {
-    scrollbar-color: oklch(0.6 0 0 / 0.5) transparent;
+    scrollbar-color: hsl(0 0% 50.2% / 0.5) transparent;
 
     &::-webkit-scrollbar-thumb {
-      background: oklch(0.6 0 0 / 0.5);
+      background: hsl(0 0% 50.2% / 0.5);
       background-clip: content-box;
     }
   }
@@ -808,21 +842,30 @@ img {
   }
 }
 
-/* <Transition name="fade"> */
+/* <Transition name="fade"> — plain opacity fade, nothing positional.
+   Swapping two elements (v-if/v-else, or a :key change) needs mode="out-in"
+   at the call site, or both sit in flow while they cross over. */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 200ms;
-  inset: 0;
-}
-
-.fade-leave-active {
-  position: absolute;
-  width: 100%;
 }
 
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+@theme {
+  --animate-wiggle: wiggle 0.28s ease-in-out infinite;
+  @keyframes wiggle {
+    0%,
+    100% {
+      rotate: -1.5deg;
+    }
+    50% {
+      rotate: 1.5deg;
+    }
+  }
 }
 
 /* Part list transitions — <TransitionGroup name="list"> */
@@ -877,6 +920,114 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .due-options-enter-active,
   .due-options-leave-active {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Mobile stack navigation ─────────────────────────────────────────────────
+   Native-style push/pop for `meta.isForm` routes, driven by
+   <Transition name="nav-push" | "nav-pop"> in AuthLayout. The arriving page
+   travels a full screen width while the one behind it parallaxes back only a
+   quarter of one and dims. That partial travel is the whole trick: matched
+   speeds read as a carousel, mismatched ones read as a card lifting onto a
+   stack, which is what a back gesture then implies.
+*/
+.nav-pane {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* Two panes are siblings only mid-transition, and the arriving one waits a full
+   width off to the right — clip while that is true so it cannot pan the page.
+   `clip` rather than `hidden`: it does not make a scroll container, so the
+   sticky headers inside the panes keep resolving against the viewport. */
+#authLayout main:has(> .nav-pane + .nav-pane) {
+  overflow-x: clip;
+}
+
+.nav-push-enter-active,
+.nav-push-leave-active,
+.nav-pop-enter-active,
+.nav-pop-leave-active {
+  transition: transform 350ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+
+/* Out of flow, so the arriving pane alone decides the document height. Fixed
+   also keeps the pane still while vue-router resets the scroll underneath it;
+   AuthLayout's `pinLeavingPane` supplies the matching offset. */
+.nav-push-leave-active,
+.nav-pop-leave-active {
+  position: fixed;
+  inset-inline: 0;
+  /* Fixed anchors to the viewport, so the index.html spacer can't offset this one — it
+     has to clear the status bar itself, the same way the sidebar container does. */
+  top: var(--safe-area-top);
+  height: var(--app-height);
+  overflow: hidden;
+}
+
+.nav-push-enter-active,
+.nav-pop-enter-active {
+  position: relative;
+}
+
+/* The pane underneath. */
+.nav-push-leave-active,
+.nav-pop-enter-active {
+  z-index: 1;
+}
+
+/* The travelling pane, and the edge shadow that lifts it off the one below. */
+.nav-push-enter-active,
+.nav-pop-leave-active {
+  z-index: 2;
+  box-shadow: -8px 0 24px -4px hsl(0 0% 0% / 0.18);
+}
+
+/* Scrim over the pane underneath. Above the sticky headers those panes carry
+   (z-20), or the dimming would stop short at the top of the page. */
+.nav-push-leave-active::after,
+.nav-pop-enter-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: hsl(0 0% 0% / 0.08);
+  pointer-events: none;
+  transition: opacity 350ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.nav-push-leave-from::after,
+.nav-pop-enter-to::after {
+  opacity: 0;
+}
+
+.nav-push-enter-from {
+  transform: translateX(100%);
+}
+
+.nav-push-leave-to {
+  transform: translateX(-25%);
+}
+
+.nav-pop-enter-from {
+  transform: translateX(-25%);
+}
+
+.nav-pop-leave-to {
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-push-enter-active,
+  .nav-push-leave-active,
+  .nav-pop-enter-active,
+  .nav-pop-leave-active,
+  .nav-push-leave-active::after,
+  .nav-pop-enter-active::after {
     transition-duration: 0.01ms !important;
   }
 }

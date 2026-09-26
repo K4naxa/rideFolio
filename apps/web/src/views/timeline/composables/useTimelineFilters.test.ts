@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { nextTick, type Ref } from "vue";
-import type { TimelineFacets, Vehicle } from "@repo/validation";
+import type { TimelineItem, Vehicle } from "@repo/validation";
 import { useTimelineFilters } from "./useTimelineFilters.ts";
 
 /**
@@ -9,26 +9,24 @@ import { useTimelineFilters } from "./useTimelineFilters.ts";
  * block runs before Vue is importable, and a plain object would not be reactive
  * enough for the computeds under test.
  */
-vi.mock("@/lib/queries/timeline/timeline-query.ts", async () => {
+vi.mock("@/lib/queries/timeline/timeline-query", async () => {
   const { ref } = await import("vue");
-  const data = ref<TimelineFacets | undefined>(undefined);
-  return { useTimelineFacets: () => ({ data }), _facets: data };
+  const data = ref<TimelineItem[] | undefined>(undefined);
+  return { useTimeline: () => ({ data }), _items: data };
 });
 
-vi.mock("@/lib/queries/vehicles/vehicle-queries.ts", async () => {
+vi.mock("@/lib/queries/vehicles/vehicle-queries", async () => {
   const { ref } = await import("vue");
   const data = ref<Vehicle[]>([]);
   return { useVehicles: () => ({ data }), _vehicles: data };
 });
 
-const { _facets: facets } =
-  (await import("@/lib/queries/timeline/timeline-query.ts")) as unknown as {
-    _facets: Ref<TimelineFacets | undefined>;
-  };
-const { _vehicles: vehicles } =
-  (await import("@/lib/queries/vehicles/vehicle-queries.ts")) as unknown as {
-    _vehicles: Ref<Vehicle[]>;
-  };
+const { _items: items } = (await import("@/lib/queries/timeline/timeline-query")) as unknown as {
+  _items: Ref<TimelineItem[] | undefined>;
+};
+const { _vehicles: vehicles } = (await import("@/lib/queries/vehicles/vehicle-queries")) as unknown as {
+  _vehicles: Ref<Vehicle[]>;
+};
 
 // Only `id` and `name` are ever read, so the rest of the shape is not built.
 const vehicle = (id: string, name: string) => ({ id, name }) as unknown as Vehicle;
@@ -36,16 +34,66 @@ const vehicle = (id: string, name: string) => ({ id, name }) as unknown as Vehic
 const VOLVO = vehicle("volvo", "Volvo V60");
 const BMW = vehicle("bmw", "BMW E30");
 
-const buildFacets = (overrides: Partial<TimelineFacets> = {}): TimelineFacets => ({
-  total: 219,
-  byType: { refill: 128, maintenance: 24, todo: 32 },
-  byVehicle: { volvo: 140, bmw: 79 },
-  ...overrides,
-});
+/**
+ * Timestamps are strings here on purpose: nothing revives dates on the way in
+ * from the API, so that is what the filters really receive. They sit at midday
+ * UTC so a date bound lands on the same calendar day in any runner's zone.
+ *
+ * Only the fields the filters read are built — a timeline item is a projection,
+ * and these are the parts of it this module has an opinion about.
+ */
+const at = (day: string) => `${day}T12:00:00.000Z` as unknown as Date;
+
+const refill = (id: string, vehicleId: string, day: string, notes: string | null = null) =>
+  ({
+    type: "refill",
+    id,
+    vehicleId,
+    timestamp: at(day),
+    notes,
+  }) as TimelineItem;
+
+const service = (id: string, vehicleId: string, day: string, title: string, serviceProvider: string | null = null) =>
+  ({
+    type: "serviceRecord",
+    id,
+    vehicleId,
+    timestamp: at(day),
+    title,
+    serviceProvider,
+    notes: null,
+  }) as TimelineItem;
+
+const todo = (id: string, vehicleId: string, day: string, title: string, description = "") =>
+  ({
+    type: "todo",
+    id,
+    vehicleId,
+    timestamp: at(day),
+    title,
+    description,
+  }) as TimelineItem;
+
+/**
+ * Newest first, the order the API returns. Three types over two vehicles, with
+ * "brake" spread across one of each type so a search cuts every dimension.
+ */
+const TIMELINE: TimelineItem[] = [
+  refill("jul-refill", "volvo", "2026-07-20", "Shell, full tank"),
+  service("jul-service", "volvo", "2026-07-01", "Brake pads", "City Garage"),
+  refill("jun-refill", "volvo", "2026-06-10"),
+  refill("may-refill", "bmw", "2026-05-01", "Brake fluid top up"),
+  service("mar-service", "bmw", "2026-03-15", "Oil change"),
+  todo("feb-todo", "bmw", "2026-02-02", "Wash", "brake dust everywhere"),
+];
+
+/** Local midnight, the way a date picker hands one over. */
+const pick = (year: number, month: number, day: number) => new Date(year, month - 1, day);
 
 const optionIds = (options: { id: string }[]) => options.map((o) => o.id);
-const activeIds = (options: { id: string; isActive: boolean }[]) =>
-  options.filter((o) => o.isActive).map((o) => o.id);
+const activeIds = (options: { id: string; isActive: boolean }[]) => options.filter((o) => o.isActive).map((o) => o.id);
+const counts = (options: { count?: number | undefined }[]) => options.map((o) => o.count);
+const itemIds = (list: TimelineItem[]) => list.map((item) => item.id);
 
 // `filters` and `searchInput` live at module scope so the rail and the drawer
 // share one state — which also means they survive between tests unless they are
@@ -54,7 +102,7 @@ const activeIds = (options: { id: string; isActive: boolean }[]) =>
 beforeEach(() => {
   vi.useFakeTimers();
   useTimelineFilters().reset();
-  facets.value = buildFacets();
+  items.value = TIMELINE;
   vehicles.value = [VOLVO, BMW];
 });
 
@@ -69,20 +117,18 @@ describe("defaults", () => {
     expect(filters.value).toEqual({
       vehicleIds: [],
       eventTypes: [],
-      startDate: null,
-      endDate: null,
+      startDate: undefined,
+      endDate: undefined,
       search: undefined,
     });
     expect(activeFilterCount.value).toBe(0);
     expect(allTypesActive.value).toBe(true);
   });
 
-  test("queryInput carries the filters plus the client time zone", () => {
-    const { queryInput, patch } = useTimelineFilters();
-    patch({ eventTypes: ["refill"] });
+  test("shows the whole timeline until something narrows it", () => {
+    const { filteredItems } = useTimelineFilters();
 
-    expect(queryInput.value.eventTypes).toEqual(["refill"]);
-    expect(queryInput.value.timeZone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect(filteredItems.value).toHaveLength(TIMELINE.length);
   });
 });
 
@@ -90,7 +136,7 @@ describe("event types", () => {
   test("offers All plus every known type", () => {
     const { eventTypes } = useTimelineFilters();
 
-    expect(optionIds(eventTypes.value)).toEqual(["all", "refill", "maintenance", "todo"]);
+    expect(optionIds(eventTypes.value)).toEqual(["all", "refill", "serviceRecord", "todo"]);
   });
 
   test("All is the zero-selection state, not a fourth type", () => {
@@ -105,10 +151,10 @@ describe("event types", () => {
   test("toggling the same type twice puts it back", () => {
     const { filters, toggleEventType, isTypeActive } = useTimelineFilters();
 
-    toggleEventType("maintenance");
-    toggleEventType("maintenance");
+    toggleEventType("serviceRecord");
+    toggleEventType("serviceRecord");
 
-    expect(isTypeActive("maintenance")).toBe(false);
+    expect(isTypeActive("serviceRecord")).toBe(false);
     expect(filters.value.eventTypes).toEqual([]);
   });
 
@@ -116,10 +162,10 @@ describe("event types", () => {
     const { filters, toggleEventType, allTypesActive } = useTimelineFilters();
 
     toggleEventType("refill");
-    toggleEventType("maintenance");
+    toggleEventType("serviceRecord");
     toggleEventType("todo");
 
-    // Not ["refill","maintenance","todo"] — an equivalent-but-unrecognised full
+    // Not ["refill","serviceRecord","todo"] — an equivalent-but-unrecognised full
     // selection would leave "All" unlit while showing everything.
     expect(filters.value.eventTypes).toEqual([]);
     expect(allTypesActive.value).toBe(true);
@@ -134,25 +180,48 @@ describe("event types", () => {
     expect(filters.value.eventTypes).toEqual([]);
   });
 
-  test("counts come from the facets, with All carrying the total", () => {
-    const { eventTypes } = useTimelineFilters();
+  test("narrows the list to the selected types", () => {
+    const { filteredItems, toggleEventType } = useTimelineFilters();
 
-    expect(eventTypes.value.map((o) => o.count)).toEqual([219, 128, 24, 32]);
+    toggleEventType("refill");
+    expect(filteredItems.value.map((i) => i.type)).toEqual(["refill", "refill", "refill"]);
+
+    toggleEventType("todo");
+    expect(filteredItems.value).toHaveLength(4);
   });
 
-  test("counts follow the facets when they arrive", () => {
-    facets.value = undefined;
+  test("counts are read off the list, with All carrying the total", () => {
     const { eventTypes } = useTimelineFilters();
-    expect(eventTypes.value.map((o) => o.count)).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ]);
 
-    facets.value = buildFacets({ total: 7, byType: { refill: 3, maintenance: 2, todo: 2 } });
+    expect(counts(eventTypes.value)).toEqual([6, 3, 2, 1]);
+  });
 
-    expect(eventTypes.value.map((o) => o.count)).toEqual([7, 3, 2, 2]);
+  test("counts stay put while types are ticked — the dimension ignores itself", () => {
+    const { eventTypes, toggleEventType } = useTimelineFilters();
+
+    toggleEventType("refill");
+
+    // Otherwise every unticked pill would read 0 the moment one is ticked, and
+    // the counts would stop answering "what would I get if I picked this?".
+    expect(counts(eventTypes.value)).toEqual([6, 3, 2, 1]);
+  });
+
+  test("counts follow the other dimensions", () => {
+    const { eventTypes, patch } = useTimelineFilters();
+
+    patch({ vehicleIds: ["volvo"] });
+
+    expect(counts(eventTypes.value)).toEqual([3, 2, 1, 0]);
+  });
+
+  test("counts are absent until the timeline lands, rather than zero", () => {
+    items.value = undefined;
+    const { eventTypes } = useTimelineFilters();
+    expect(counts(eventTypes.value)).toEqual([undefined, undefined, undefined, undefined]);
+
+    items.value = TIMELINE;
+
+    expect(counts(eventTypes.value)).toEqual([6, 3, 2, 1]);
   });
 });
 
@@ -192,17 +261,107 @@ describe("vehicles", () => {
     expect(filters.value.vehicleIds).toEqual([]);
   });
 
-  test("counts come from the facets; All Vehicles has none of its own", () => {
-    const { vehicleOptions } = useTimelineFilters();
+  test("narrows the list to the selected vehicles", () => {
+    const { filteredItems, vehicleOptions } = useTimelineFilters();
 
-    expect(vehicleOptions.value.map((o) => o.count)).toEqual([undefined, 140, 79]);
+    vehicleOptions.value.find((o) => o.id === "bmw")!.onSelect();
+
+    expect(filteredItems.value.every((item) => item.vehicleId === "bmw")).toBe(true);
+    expect(filteredItems.value).toHaveLength(3);
   });
 
-  test("a vehicle missing from the facets reads as no count, not zero", () => {
+  test("counts are read off the list; All Vehicles has none of its own", () => {
+    const { vehicleOptions } = useTimelineFilters();
+
+    expect(counts(vehicleOptions.value)).toEqual([undefined, 3, 3]);
+  });
+
+  test("counts stay put while vehicles are ticked, but follow the types", () => {
+    const { vehicleOptions, patch } = useTimelineFilters();
+
+    patch({ vehicleIds: ["volvo"] });
+    expect(counts(vehicleOptions.value)).toEqual([undefined, 3, 3]);
+
+    patch({ eventTypes: ["refill"] });
+    expect(counts(vehicleOptions.value)).toEqual([undefined, 2, 1]);
+  });
+
+  test("a vehicle with nothing in range reads zero, not absent", () => {
     vehicles.value = [VOLVO, BMW, vehicle("yamaha", "Yamaha XSR")];
     const { vehicleOptions } = useTimelineFilters();
 
-    expect(vehicleOptions.value.find((o) => o.id === "yamaha")!.count).toBeUndefined();
+    expect(vehicleOptions.value.find((o) => o.id === "yamaha")!.count).toBe(0);
+  });
+
+  test("counts are absent until the timeline lands", () => {
+    items.value = undefined;
+    const { vehicleOptions } = useTimelineFilters();
+
+    expect(counts(vehicleOptions.value)).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+describe("dates", () => {
+  test("keeps everything from the start date on", () => {
+    const { filteredItems, patch } = useTimelineFilters();
+
+    patch({ startDate: pick(2026, 6, 1) });
+
+    expect(itemIds(filteredItems.value)).toEqual(["jul-refill", "jul-service", "jun-refill"]);
+  });
+
+  test("the end bound keeps the whole day it names", () => {
+    const { filteredItems, patch } = useTimelineFilters();
+
+    // Midnight is what a date picker hands over; the service booked later that
+    // same day is still inside "up to 15 March".
+    patch({ endDate: pick(2026, 3, 15) });
+
+    expect(itemIds(filteredItems.value)).toEqual(["mar-service", "feb-todo"]);
+  });
+});
+
+describe("search", () => {
+  test("matches notes, titles and providers, case-insensitively", () => {
+    const { filteredItems, patch } = useTimelineFilters();
+
+    patch({ search: "BRAKE" });
+
+    expect(itemIds(filteredItems.value)).toEqual(["jul-service", "may-refill", "feb-todo"]);
+  });
+
+  test("narrows both facet dimensions", () => {
+    const { eventTypes, vehicleOptions, patch } = useTimelineFilters();
+
+    patch({ search: "brake" });
+
+    expect(counts(eventTypes.value)).toEqual([3, 1, 1, 1]);
+    expect(counts(vehicleOptions.value)).toEqual([undefined, 1, 2]);
+  });
+
+  test("reaches the filters once typing settles", async () => {
+    const { filters, searchInput } = useTimelineFilters();
+
+    searchInput.value = "brake";
+    await nextTick();
+    expect(filters.value.search).toBeUndefined();
+
+    vi.advanceTimersByTime(300);
+    expect(filters.value.search).toBe("brake");
+  });
+
+  test("a cleared box is not a filter", async () => {
+    const { filters, searchInput } = useTimelineFilters();
+
+    searchInput.value = "brake";
+    await nextTick();
+    vi.advanceTimersByTime(300);
+
+    searchInput.value = "   ";
+    await nextTick();
+    vi.advanceTimersByTime(300);
+
+    expect(filters.value.search).toBeUndefined();
   });
 });
 
@@ -232,7 +391,7 @@ describe("activeFilterCount", () => {
     vehicleOptions.value.find((o) => o.id === "volvo")!.onSelect();
     vehicleOptions.value.find((o) => o.id === "bmw")!.onSelect();
     toggleEventType("refill");
-    toggleEventType("maintenance");
+    toggleEventType("serviceRecord");
     toggleEventType("todo");
 
     expect(activeFilterCount.value).toBe(0);
@@ -258,31 +417,34 @@ describe("activeFilterCount", () => {
 });
 
 describe("matchingCount", () => {
-  test("is the facet total while no type is selected", () => {
+  test("is the whole list while nothing is selected", () => {
     const { matchingCount } = useTimelineFilters();
 
-    expect(matchingCount.value).toBe(219);
+    expect(matchingCount.value).toBe(6);
   });
 
-  test("is that type's count for a single selection", () => {
-    const { matchingCount, toggleEventType } = useTimelineFilters();
+  test("is what the list will show, every dimension applied", () => {
+    const { matchingCount, toggleEventType, patch } = useTimelineFilters();
 
-    toggleEventType("maintenance");
+    toggleEventType("refill");
+    expect(matchingCount.value).toBe(3);
 
-    expect(matchingCount.value).toBe(24);
+    // Unlike a facet, this one narrows across dimensions: bmw has one refill.
+    patch({ vehicleIds: ["bmw"] });
+    expect(matchingCount.value).toBe(1);
   });
 
-  test("sums the selected types, because the total ignores them", () => {
+  test("sums the selected types", () => {
     const { matchingCount, toggleEventType } = useTimelineFilters();
 
-    toggleEventType("maintenance");
+    toggleEventType("serviceRecord");
     toggleEventType("todo");
 
-    expect(matchingCount.value).toBe(56);
+    expect(matchingCount.value).toBe(3);
   });
 
-  test("is undefined until the facets land, so the label can say so", () => {
-    facets.value = undefined;
+  test("is undefined until the timeline lands, so the label can say so", () => {
+    items.value = undefined;
     const { matchingCount } = useTimelineFilters();
 
     expect(matchingCount.value).toBeUndefined();
@@ -305,8 +467,8 @@ describe("reset", () => {
     expect(filters.value).toEqual({
       vehicleIds: [],
       eventTypes: [],
-      startDate: null,
-      endDate: null,
+      startDate: undefined,
+      endDate: undefined,
       search: undefined,
     });
     expect(activeFilterCount.value).toBe(0);
@@ -322,6 +484,15 @@ describe("shared state", () => {
 
     expect(rail.filters.value.eventTypes).toEqual(["refill"]);
     expect(rail.activeFilterCount.value).toBe(1);
+  });
+
+  test("two callers see one filtered list", () => {
+    const view = useTimelineFilters();
+    const drawer = useTimelineFilters();
+
+    drawer.toggleEventType("todo");
+
+    expect(itemIds(view.filteredItems.value)).toEqual(["feb-todo"]);
   });
 
   test("two callers type into one search box", () => {
@@ -347,32 +518,5 @@ describe("shared state", () => {
 
     expect(header.searchInput.value).toBe("");
     expect(header.filters.value.search).toBeUndefined();
-  });
-});
-
-describe("search", () => {
-  test("reaches the filters once typing settles", async () => {
-    const { filters, searchInput } = useTimelineFilters();
-
-    searchInput.value = "brake";
-    await nextTick();
-    expect(filters.value.search).toBeUndefined();
-
-    vi.advanceTimersByTime(300);
-    expect(filters.value.search).toBe("brake");
-  });
-
-  test("a cleared box is not a filter", async () => {
-    const { filters, searchInput } = useTimelineFilters();
-
-    searchInput.value = "brake";
-    await nextTick();
-    vi.advanceTimersByTime(300);
-
-    searchInput.value = "   ";
-    await nextTick();
-    vi.advanceTimersByTime(300);
-
-    expect(filters.value.search).toBeUndefined();
   });
 });

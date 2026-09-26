@@ -14,10 +14,7 @@ import { S3CleanupService } from "./s3/s3-cleanup.service";
 
 @Global()
 @Module({
-  imports: [
-    PrismaModule,
-    BullModule.registerQueue({ name: IMAGE_PROCESSING_QUEUE }),
-  ],
+  imports: [PrismaModule, BullModule.registerQueue({ name: IMAGE_PROCESSING_QUEUE })],
   providers: [
     S3Service,
     FilesService,

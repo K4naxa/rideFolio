@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import NotesList from "@/components/notes/NotesList.vue";
-import { useVehicleNotes } from "@/lib/queries/notes/note-queries.ts";
+import { useNotesByVehicleId } from "@/lib/queries/notes/note-queries.ts";
 import EmptyHeader from "../../../components/ui/empty/EmptyHeader.vue";
 import Button from "../../../components/ui/button/Button.vue";
 import EmptyTitle from "../../../components/ui/empty/EmptyTitle.vue";
@@ -8,30 +8,16 @@ import EmptyDescription from "../../../components/ui/empty/EmptyDescription.vue"
 import Empty from "../../../components/ui/empty/Empty.vue";
 import Input from "../../../components/ui/input/Input.vue";
 import Icon from "@/components/icons/Icon.vue";
-import { useModalStore } from "@/stores/modal.ts";
 import { computed } from "vue";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { EmptyContent, EmptyMedia } from "@/components/ui/empty";
 import { useFilters } from "@/lib/composables/useFilters.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
-const { data: notes, isLoading } = useVehicleNotes(currentVehicleId);
+const { data: notes, isLoading } = useNotesByVehicleId(currentVehicleId);
 
-const modalStore = useModalStore();
-
-const TYPE_FILTERS = [{ type: "pinned", label: "Pinned" }];
-type NoteFilterTypes = (typeof TYPE_FILTERS)[number]["type"];
-
-const {
-  searchQuery,
-  activeTypes,
-  allTypesActive,
-  isTypeActive,
-  toggleType,
-  hasActiveFilters,
-  clearAllFilters,
-  clearTypes,
-} = useFilters<NoteFilterTypes>({});
+const { searchQuery, activeTypes, hasActiveFilters, clearAllFilters } = useFilters({});
 
 const filteredNotes = computed(() => {
   if (!notes.value) return [];
@@ -54,33 +40,20 @@ const filteredNotes = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col">
+  <UContainer class="flex flex-1 flex-col mb-12 py-4 sm:py-6">
     <!-- controls -->
     <div class="mb-6 flex w-full flex-col gap-4">
       <div class="flex w-full items-center justify-between gap-4">
         <Input v-model="searchQuery" type="text" icon="search" placeholder="Search notes..." class="w-full max-w-96" />
-        <div class="flex content-center justify-evenly gap-4">
-          <Button variant="default" class="flex-1 sm:w-auto" @click="modalStore.onOpen('createNote')">
-            <Icon name="plus" />
-            <span class="hidden md:block">Create Note</span>
-          </Button>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <Button size="sm" class="rounded-full" :variant="allTypesActive ? 'default' : 'outline'" @click="clearTypes">
-          All
-        </Button>
-
-        <Button
-          v-for="type in TYPE_FILTERS"
-          :key="type.type"
-          size="sm"
-          class="rounded-full"
-          :variant="isTypeActive(type.type) ? 'default' : 'outline'"
-          @click="toggleType(type.type)"
-        >
-          {{ type.label }}
-        </Button>
+        <UButton
+          size="lg"
+          variant="solid"
+          :icon="AppIcons.plus"
+          label="Create note"
+          color="primary"
+          class="sm:w-auto"
+          :to="{ name: 'NoteNew', params: { vehicleId: currentVehicleId } }"
+        />
       </div>
     </div>
 
@@ -90,7 +63,7 @@ const filteredNotes = computed(() => {
       <!-- ── Empty state ──────────────────────────────────────────── -->
       <Empty v-if="!notes?.length" class="">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-notes text-notes-foreground">
+          <EmptyMedia variant="icon" class="bg-note/10 text-note">
             <Icon name="notes" />
           </EmptyMedia>
           <EmptyTitle>No notes found</EmptyTitle>
@@ -103,5 +76,5 @@ const filteredNotes = computed(() => {
 
       <NotesList v-if="filteredNotes && filteredNotes.length > 0" :notes="filteredNotes" />
     </template>
-  </div>
+  </UContainer>
 </template>

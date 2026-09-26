@@ -4,7 +4,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 </script>
 
 <template>
-  <main class="bg-background flex min-h-svh items-start justify-center">
+  <main class="bg-default flex min-h-app items-start justify-center">
     <UContainer class="w-full max-w-3xl">
       <div class="mb-8">
         <UButton
@@ -15,18 +15,16 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           class="mb-2"
           label="Back to login"
         />
-        <h1 class="text-foreground text-3xl font-bold tracking-tight">Privacy Policy</h1>
-        <p class="text-muted-foreground mt-2 text-sm">Last updated: March 29, 2026</p>
+        <h1 class="text-default text-3xl font-bold tracking-tight">Privacy Policy</h1>
+        <p class="text-muted mt-2 text-sm">Last updated: March 29, 2026</p>
       </div>
 
-      <div
-        class="prose prose-neutral dark:prose-invert text-foreground/90 max-w-none space-y-8 text-sm leading-relaxed"
-      >
+      <div class="prose prose-neutral dark:prose-invert text-default/90 max-w-none space-y-8 text-sm leading-relaxed">
         <!-- Introduction -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">1. Introduction</h2>
+          <h2 class="text-default text-lg font-semibold">1. Introduction</h2>
           <p>
-            RideFolio ("we", "us", "our") is a vehicle management application that helps you track maintenance, fuel
+            RideFolio ("we", "us", "our") is a vehicle management application that helps you track services, fuel
             consumption, and vehicle history. We are committed to protecting your privacy and handling your data with
             care and transparency.
           </p>
@@ -38,9 +36,9 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Data We Collect -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">2. Data We Collect</h2>
+          <h2 class="text-default text-lg font-semibold">2. Data We Collect</h2>
 
-          <h3 class="text-foreground text-base font-medium">2.1 Account Information</h3>
+          <h3 class="text-default text-base font-medium">2.1 Account Information</h3>
           <p>When you create an account, we collect:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li><strong>Email address</strong> — used for authentication, email verification, and account recovery</li>
@@ -49,7 +47,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <li><strong>Profile image</strong> — optional, if you choose to upload one</li>
           </ul>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">2.2 Vehicle Data</h3>
+          <h3 class="text-default mt-4 text-base font-medium">2.2 Vehicle Data</h3>
           <p>For each vehicle you add, we store:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li>Vehicle name, make, model, and year</li>
@@ -60,7 +58,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <li>Vehicle image — optional</li>
           </ul>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">2.3 Activity Logs</h3>
+          <h3 class="text-default mt-4 text-base font-medium">2.3 Activity Logs</h3>
           <p>When you log vehicle activities, we store:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li>
@@ -68,7 +66,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
               optional notes
             </li>
             <li>
-              <strong>Maintenance records</strong> — date, odometer reading, service provider, cost, parts information,
+              <strong>Service records</strong> — date, odometer reading, service provider, cost, parts information,
               description, and optional images
             </li>
             <li>
@@ -77,20 +75,20 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <li><strong>Notes</strong> — title, content, and pinned status</li>
           </ul>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">2.4 Groups & Collaboration</h3>
+          <h3 class="text-default mt-4 text-base font-medium">2.4 Groups & Collaboration</h3>
           <p>
             If you use group features, we store group membership, roles, shared vehicle associations, and group
             invitations (including sender and recipient information).
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">2.5 Files & Images</h3>
+          <h3 class="text-default mt-4 text-base font-medium">2.5 Files & Images</h3>
           <p>
-            When you upload files or images (such as maintenance photos or feedback attachments), we store the file
-            along with metadata including filename, file type, dimensions, and file size. All uploaded files are
-            encrypted before storage (see Section 4).
+            When you upload files or images (such as service photos or feedback attachments), we store the file along
+            with metadata including filename, file type, dimensions, and file size. All uploaded files are encrypted
+            before storage (see Section 4).
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">2.6 Preferences</h3>
+          <h3 class="text-default mt-4 text-base font-medium">2.6 Preferences</h3>
           <p>We store your chosen preferences including:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li>Volume unit (liters or gallons)</li>
@@ -98,20 +96,21 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <li>Currency preference</li>
           </ul>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">2.7 Session & Security Data</h3>
+          <h3 class="text-default mt-4 text-base font-medium">2.7 Session & Security Data</h3>
           <p>
-            When you sign in, we create a session and may collect your <strong>IP address</strong> and
-            <strong>browser user agent</strong> for security purposes, such as detecting unauthorized access. Session
-            data is stored in our database and is automatically removed when you sign out or when it expires.
+            When you sign in, we create a session and may collect your
+            <strong>IP address</strong> and <strong>browser user agent</strong> for security purposes, such as detecting
+            unauthorized access. Session data is stored in our database and is automatically removed when you sign out
+            or when it expires.
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">2.8 Feedback</h3>
+          <h3 class="text-default mt-4 text-base font-medium">2.8 Feedback</h3>
           <p>
             If you submit feedback through the app, we store your message (up to 5,000 characters) and any attached
             files (up to 5 files, max 5 MB each). Feedback is linked to your user account so we can follow up if needed.
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">2.9 Usage Analytics</h3>
+          <h3 class="text-default mt-4 text-base font-medium">2.9 Usage Analytics</h3>
           <p>
             We collect anonymous usage data to understand how the application is used and to improve it. This includes:
           </p>
@@ -123,10 +122,11 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <li>Session duration and frequency of use</li>
           </ul>
           <p class="mt-2">
-            This data is collected through a combination of <strong>self-hosted analytics</strong> on our own
-            infrastructure and <strong>third-party operational tools</strong> (see Section 5 for the full list).
-            Analytics data is used solely to improve the Service — for example, identifying which features are most
-            valuable and where users encounter friction. We do not use advertising networks or sell analytics data.
+            This data is collected through a combination of
+            <strong>self-hosted analytics</strong> on our own infrastructure and
+            <strong>third-party operational tools</strong> (see Section 5 for the full list). Analytics data is used
+            solely to improve the Service — for example, identifying which features are most valuable and where users
+            encounter friction. We do not use advertising networks or sell analytics data.
           </p>
           <p class="mt-2">
             Usage analytics <strong>never</strong> access the content of your notes, files, images, or other private
@@ -136,13 +136,13 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- How We Use Your Data -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">3. How We Use Your Data</h2>
+          <h2 class="text-default text-lg font-semibold">3. How We Use Your Data</h2>
           <p>We use your data exclusively to:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li><strong>Provide the service</strong> — display your vehicles, logs, notes, and history</li>
             <li>
-              <strong>Calculate statistics</strong> — fuel consumption, costs, and maintenance tracking, all computed
-              from data you provide
+              <strong>Calculate statistics</strong> — fuel consumption, costs, and service tracking, all computed from
+              data you provide
             </li>
             <li><strong>Authenticate you</strong> — verify your identity via email and password</li>
             <li>
@@ -161,10 +161,10 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             We do not use your data for advertising or profiling. We do not sell your personal data to third parties.
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">3.1 Private Content vs. Anonymized Statistics</h3>
+          <h3 class="text-default mt-4 text-base font-medium">3.1 Private Content vs. Anonymized Statistics</h3>
           <p>We draw a clear line between two types of data:</p>
-          <div class="border-border bg-muted/30 mt-3 rounded-lg border p-4">
-            <p class="text-foreground font-medium">Always Private — never shared or sold:</p>
+          <div class="border-default bg-muted mt-3 rounded-lg border p-4">
+            <p class="text-default font-medium">Always Private — never shared or sold:</p>
             <ul class="mt-1 list-disc space-y-1 pl-6">
               <li>Notes and their contents</li>
               <li>Uploaded files, images, and attachments</li>
@@ -174,11 +174,11 @@ import { AppIcons } from "@/assets/AppIcons.ts";
               <li>Account information (email, name, password)</li>
             </ul>
           </div>
-          <div class="border-border bg-muted/30 mt-3 rounded-lg border p-4">
-            <p class="text-foreground font-medium">Anonymized statistics — may be used in aggregate:</p>
+          <div class="border-default bg-muted mt-3 rounded-lg border p-4">
+            <p class="text-default font-medium">Anonymized statistics — may be used in aggregate:</p>
             <ul class="mt-1 list-disc space-y-1 pl-6">
               <li>Fuel consumption patterns and averages</li>
-              <li>Maintenance frequency, types, and cost ranges</li>
+              <li>Service frequency, types, and cost ranges</li>
               <li>Vehicle make/model usage statistics</li>
               <li>General odometer and mileage patterns</li>
             </ul>
@@ -188,7 +188,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <strong>stripped of all personally identifiable information</strong> — to improve the Service, generate
             benchmarks, conduct research, or create aggregated datasets. This data can never be traced back to you or
             your account. See our
-            <RouterLink to="/terms" class="text-brand hover:text-brand/80 underline underline-offset-4"
+            <RouterLink to="/terms" class="text-primary hover:text-primary/80 underline underline-offset-4"
               >Terms of Service</RouterLink
             >
             (Section 5.2) for the full license terms.
@@ -197,14 +197,14 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Encryption & Security -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">4. Encryption & Data Security</h2>
+          <h2 class="text-default text-lg font-semibold">4. Encryption & Data Security</h2>
           <p>We take the security of your data seriously. Here is how we protect it:</p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">4.1 File Encryption</h3>
+          <h3 class="text-default mt-4 text-base font-medium">4.1 File Encryption</h3>
           <p>
-            All uploaded files (images, attachments) are encrypted using <strong>AES-256-GCM</strong>, an
-            industry-standard authenticated encryption algorithm. This means your files are both encrypted and
-            tamper-proof.
+            All uploaded files (images, attachments) are encrypted using
+            <strong>AES-256-GCM</strong>, an industry-standard authenticated encryption algorithm. This means your files
+            are both encrypted and tamper-proof.
           </p>
           <ul class="list-disc space-y-1 pl-6">
             <li>
@@ -222,19 +222,19 @@ import { AppIcons } from "@/assets/AppIcons.ts";
             <li>DEKs are securely wiped from memory after use</li>
           </ul>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">4.2 Password Security</h3>
+          <h3 class="text-default mt-4 text-base font-medium">4.2 Password Security</h3>
           <p>
             Your password is securely hashed before storage. We never store passwords in plain text. Password changes
             automatically revoke all existing sessions for your protection.
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">4.3 Transport Security</h3>
+          <h3 class="text-default mt-4 text-base font-medium">4.3 Transport Security</h3>
           <p>
             All communication between your browser and our servers is encrypted using
             <strong>TLS (HTTPS)</strong>. Data in transit cannot be intercepted or read by third parties.
           </p>
 
-          <h3 class="text-foreground mt-4 text-base font-medium">4.4 Access Controls</h3>
+          <h3 class="text-default mt-4 text-base font-medium">4.4 Access Controls</h3>
           <ul class="list-disc space-y-1 pl-6">
             <li>Email verification is required before account activation</li>
             <li>Rate limiting (60 requests per minute) protects against brute-force attacks</li>
@@ -246,7 +246,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Third-Party Services -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">5. Third-Party Services</h2>
+          <h2 class="text-default text-lg font-semibold">5. Third-Party Services</h2>
           <p>We use a limited number of third-party services to operate RideFolio:</p>
 
           <div class="mt-3 space-y-3">
@@ -299,7 +299,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Data Retention -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">6. Data Retention</h2>
+          <h2 class="text-default text-lg font-semibold">6. Data Retention</h2>
           <p>We retain your data for as long as your account is active. Specifically:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li><strong>Account data</strong> — retained until you delete your account</li>
@@ -320,7 +320,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Your Rights -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">7. Your Rights</h2>
+          <h2 class="text-default text-lg font-semibold">7. Your Rights</h2>
           <p>You have the following rights regarding your data:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li><strong>Access</strong> — you can view all your data within the application at any time</li>
@@ -339,7 +339,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Cookies -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">8. Cookies</h2>
+          <h2 class="text-default text-lg font-semibold">8. Cookies</h2>
           <p>RideFolio uses <strong>essential cookies</strong> required for the Service to function. These include:</p>
           <ul class="list-disc space-y-1 pl-6">
             <li><strong>Session cookie</strong> — keeps you signed in</li>
@@ -352,7 +352,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Children -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">9. Children's Privacy</h2>
+          <h2 class="text-default text-lg font-semibold">9. Children's Privacy</h2>
           <p>
             RideFolio is not intended for use by children under the age of 16. We do not knowingly collect personal data
             from children. If you believe a child has provided us with personal data, please contact us and we will
@@ -362,7 +362,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Changes -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">10. Changes to This Policy</h2>
+          <h2 class="text-default text-lg font-semibold">10. Changes to This Policy</h2>
           <p>
             We may update this Privacy Policy from time to time. When we make significant changes, we will update the
             "Last updated" date at the top of this page. We encourage you to review this policy periodically.
@@ -371,23 +371,23 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 
         <!-- Contact -->
         <section>
-          <h2 class="text-foreground text-lg font-semibold">11. Contact</h2>
+          <h2 class="text-default text-lg font-semibold">11. Contact</h2>
           <p>
             If you have questions about this Privacy Policy or want to exercise your data rights, please contact us
             through the in-app feedback feature or by email at
             <a
               href="mailto:privacy@ridefolio.app"
-              class="text-brand hover:text-brand/80 underline underline-offset-4"
+              class="text-primary hover:text-primary/80 underline underline-offset-4"
               >privacy@ridefolio.app</a
             >.
           </p>
         </section>
       </div>
 
-      <div class="border-border mt-12 border-t py-4 text-center">
-        <p class="text-muted-foreground text-xs">
+      <div class="border-default mt-12 border-t py-4 text-center">
+        <p class="text-muted text-xs">
           See also:
-          <RouterLink to="/terms" class="text-brand hover:text-brand/80 underline underline-offset-4"
+          <RouterLink to="/terms" class="text-primary hover:text-primary/80 underline underline-offset-4"
             >Terms of Service</RouterLink
           >
         </p>

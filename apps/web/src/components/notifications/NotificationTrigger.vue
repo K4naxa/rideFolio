@@ -6,7 +6,7 @@ const { isOpen, hasUnreadNotifications } = useNotifications();
 </script>
 
 <template>
-  <UChip :show="hasUnreadNotifications">
+  <UChip :show="hasUnreadNotifications" inset>
     <UButton
       variant="ghost"
       color="neutral"

@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { type VehicleCreateInput } from "@repo/validation";
+import { type VehicleCreateInput, type VehicleUpdateInput } from "@repo/validation";
 import { useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -34,8 +34,10 @@ export function useVehicleUpdate() {
   const toast = useToast();
   return useMutation({
     mutationKey: ["updateVehicle"],
-    mutationFn: async ({ vehicleId, data }: { vehicleId: string; data: VehicleCreateInput }) => {
-      const response = await api.putForm(`/vehicles/${vehicleId}`, data);
+    mutationFn: async ({ vehicleId, data }: { vehicleId: string; data: VehicleUpdateInput }) => {
+      // Only sent when set: the multipart body would otherwise carry a "false" on every save.
+      const { removeImage, ...rest } = data;
+      const response = await api.putForm(`/vehicles/${vehicleId}`, removeImage ? { ...rest, removeImage } : rest);
       return response.data;
     },
     onError: (error) => {

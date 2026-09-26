@@ -2,7 +2,6 @@
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 import { useGroupDelete, useGroupLeave } from "@/lib/queries/groups/group-mutations";
 import AlertDialog from "@/components/AlertDialog.vue";
-import { useModalStore } from "@/stores/modal";
 import type { GroupDetails } from "@repo/validation";
 import { computed, type HTMLAttributes, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -15,7 +14,6 @@ interface GroupManagementDropdownProps {
 }
 
 const router = useRouter();
-const modalStore = useModalStore();
 const props = defineProps<GroupManagementDropdownProps>();
 const isDeleteModalOpen = ref(false);
 const isLeaveModalOpen = ref(false);
@@ -86,7 +84,7 @@ function handleEditGroup() {
   if (!props.details) return;
   const groupId = props.details.id;
 
-  modalStore.onOpen("group", groupId);
+  void router.push({ name: "GroupEdit", params: { id: groupId } });
 }
 </script>
 
@@ -96,20 +94,20 @@ function handleEditGroup() {
     :items="[
       {
         label: 'Edit Group',
-        icon: 'edit',
-        action: handleEditGroup,
+        icon: AppIcons.edit,
+        onSelect: handleEditGroup,
         hidden: !canManageGroup,
       },
       {
         label: 'Delete Group',
-        icon: 'trash',
-        action: () => (isDeleteModalOpen = true),
+        icon: AppIcons.trash,
+        onSelect: () => (isDeleteModalOpen = true),
         hidden: !canDeleteGroup,
       },
       {
         label: 'Leave Group',
-        icon: 'logout',
-        action: () => (isLeaveModalOpen = true),
+        icon: AppIcons.logout,
+        onSelect: () => (isLeaveModalOpen = true),
         hidden: !canLeaveGroup,
       },
     ]"
@@ -117,7 +115,7 @@ function handleEditGroup() {
     <template #header>
       <div>
         <h1>{{ props.details?.name }}</h1>
-        <p class="text-muted-foreground text-sm">{{ props.details?.description }}</p>
+        <p class="text-muted text-sm">{{ props.details?.description }}</p>
       </div>
     </template>
   </ResponsiveDropdown>
@@ -130,7 +128,8 @@ function handleEditGroup() {
     confirmColor="error"
   >
     <p>
-      Are you sure you want to delete the following group: <strong>{{ props.details?.name }}</strong>
+      Are you sure you want to delete the following group:
+      <strong>{{ props.details?.name }}</strong>
     </p>
 
     <p class="">This action cannot be undone.</p>

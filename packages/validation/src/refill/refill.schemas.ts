@@ -1,30 +1,20 @@
 import * as z from "zod";
+import { vehicleIdSchema } from "../vehicle";
 
 export const refillSchema = z.object({
-  vehicleId: z.cuid2("Invalid Vehicle"),
+  vehicleId: vehicleIdSchema,
   date: z.coerce.date("Select a date").refine((date) => date <= new Date(), {
     message: "Date cant be in the future",
   }),
-  odometer: z.coerce
-    .number("Odometer required")
-    .min(0, "Odometer cannot be negative"),
+  odometer: z.coerce.number("Odometer required").min(0, "Odometer cannot be negative"),
 
   // Fixed boolean handling - simplified approach
-  fullRefill: z.preprocess(
-    (val) => (typeof val === "string" ? val !== "false" : val),
-    z.boolean("Invalid value"),
-  ),
+  fullRefill: z.preprocess((val) => (typeof val === "string" ? val !== "false" : val), z.boolean("Invalid value")),
 
-  skippedRefill: z.preprocess(
-    (val) => (typeof val === "string" ? val !== "false" : val),
-    z.boolean("Invalid value"),
-  ),
+  skippedRefill: z.preprocess((val) => (typeof val === "string" ? val !== "false" : val), z.boolean("Invalid value")),
 
   fuelAmount: z.coerce.number("add amount").min(0.01, "invalid value"),
-  pricePerUnit: z.coerce
-    .number("add unit price")
-    .min(0, "invalid value")
-    .optional(),
+  pricePerUnit: z.coerce.number("add unit price").min(0, "invalid value").optional(),
 
   costTotal: z.coerce.number("add cost").min(0, "invalid value").optional(),
 
@@ -48,23 +38,3 @@ export type RefillFormValues = {
   costTotal: number | undefined;
   notes: string | undefined;
 };
-
-export const consumptionChartFilterSchema = z.discriminatedUnion("mode", [
-  z.object({
-    mode: z.literal("count"),
-    count: z.coerce.number().int().positive().max(500),
-  }),
-  z
-    .object({
-      mode: z.literal("range"),
-      startDate: z.date(),
-      endDate: z.date(),
-    })
-    .refine(
-      (d) => new Date(d.startDate) <= new Date(d.endDate),
-      "Start date must be before end date",
-    ),
-]);
-export type ConsumptionChartFilterInput = z.infer<
-  typeof consumptionChartFilterSchema
->;

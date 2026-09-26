@@ -1,86 +1,64 @@
 <script setup lang="ts">
 import AppSidebar from "@/components/app-sidebar/AppSidebar.vue";
 import MobileBottomNav from "./MobileBottomNav/MobileBottomNav.vue";
-import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-
-const bottomNavEl = useTemplateRef("bottomNav");
-const headerEl = useTemplateRef("header");
-
-// Live pixel heights of the fixed header/footer — drive main padding and CSS vars below.
-const headerPx = ref(0);
-const bottomNavPx = ref(0);
-
-const headerHeight = computed(() => `${headerPx.value}px`);
-const bottomNavHeight = computed(() => `${bottomNavPx.value}px`);
-
-let headerRO: ResizeObserver | null = null;
-let bottomRO: ResizeObserver | null = null;
-
-// Prefer borderBoxSize (cheap, accurate); fall back to getBoundingClientRect for older browsers.
-function readBorderBoxHeight(entry: ResizeObserverEntry): number {
-  const box = entry.borderBoxSize?.[0];
-  if (box) return box.blockSize;
-  return (entry.target as HTMLElement).getBoundingClientRect().height;
-}
-
-// Observe the fixed bars so layout reacts to safe-area changes, content swaps, and orientation flips.
-onMounted(() => {
-  headerRO = new ResizeObserver(([e]) => (headerPx.value = readBorderBoxHeight(e)));
-  bottomRO = new ResizeObserver(([e]) => (bottomNavPx.value = readBorderBoxHeight(e)));
-  if (headerEl.value) headerRO.observe(headerEl.value);
-  if (bottomNavEl.value) bottomRO.observe(bottomNavEl.value);
-});
-
-onUnmounted(() => {
-  headerRO?.disconnect();
-  bottomRO?.disconnect();
-});
+import { useRoute } from "vue-router";
+import { computed } from "vue";
+import { useNavigationTransition, useStackRoute } from "@/lib/composables/useResponsiveFormNavigation.ts";
 
 const isMobile = useIsMobile();
+const { transition } = useNavigationTransition();
+const { backgroundRoute } = useStackRoute();
+
+const route = useRoute();
+/*
+  Two-layer mode needs a page to put behind the modal. Without one — a cold load
+  or a deep link straight into the form — the main RouterView would fall back to
+  the injected route and render the form a second time, so the form renders as a
+  page on its own instead.
+*/
+const showRouteModal = computed<boolean>(() => !!route?.meta.isForm && !isMobile.value && !!backgroundRoute.value);
+
+/*
+  A leaving pane is taken out of flow (`position: fixed`, see main.css) so the
+  arriving one owns the document height on its own. Fixed anchors it to the top
+  of the viewport, though, which would show the page the user is leaving from
+  its own top rather than from wherever they had scrolled to — and vue-router
+  resets the scroll on the way in regardless. Pulling the pane up by the offset
+  it is losing leaves it under the eye, exactly where it was when it was tapped.
+*/
+function pinLeavingPane(el: Element) {
+  const offset = window.scrollY;
+  const pane = el as HTMLElement;
+  pane.style.marginTop = `-${offset}px`;
+  pane.style.height = `calc(var(--app-height) + ${offset}px)`;
+}
 </script>
+
 <template>
-  <div class="bg-background flex min-h-svh flex-col md:flex-row" id="authLayout">
+  <div class="flex min-h-app flex-col lg:flex-row lg:max-h-app" id="authLayout">
     <AppSidebar />
     <ResponsiveNotification />
 
-    <!-- Fixed header — `#page-header-mobile` is a teleport target so child views can inject their own header content. -->
-    <div
-      ref="header"
-      v-if="isMobile"
-      class="bg-background/50 fixed top-0 z-30 w-full border-b backdrop-blur-sm"
-    >
-      <div class="">
-        <div id="page-header-mobile" />
-      </div>
-    </div>
+    <!-- Each route renders its own header. -->
+    <main class="relative flex w-full min-w-0 flex-col rounded-xl surface-1 lg:overflow-y-auto scrollbar-thin lg:m-4">
+      <RouterView :route="showRouteModal ? backgroundRoute : undefined" v-slot="{ Component, route: paneRoute }">
+        <Transition :name="isMobile ? transition : 'nav-none'" @before-leave="pinLeavingPane">
+          <div class="nav-pane" :key="paneRoute.meta.isForm ? 'form' : 'page'">
+            <component :is="Component" />
+          </div>
+        </Transition>
+      </RouterView>
 
-    <!--
-      Main content sits between the fixed header and bottom nav.
-      Subtract the safe-area inset because the header already absorbs it via `safe-top`,
-      so the content only needs to clear the visible header surface.
-    -->
-    <main
-      class="relative flex w-full min-w-0 flex-col"
-      :style="{
-        paddingTop: `calc(${headerHeight} - env(safe-area-inset-top, 0px))`,
-        paddingBottom: bottomNavHeight,
-      }"
-    >
-      <RouterView />
+      <RouterView v-if="showRouteModal" v-slot="{ Component }">
+        <transition name="fade" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </RouterView>
     </main>
 
-    <!-- Fixed bottom nav — pads for the home-indicator safe area on iOS. -->
-    <div ref="bottomNav" class="fixed bottom-0 z-30 w-full bottom-safe-area flex" v-if="isMobile">
+    <div v-if="isMobile && !route.meta.isForm" class="bottom-safe-area sticky bottom-0 z-30 mt-auto flex w-full">
       <MobileBottomNav />
     </div>
   </div>
 </template>
-
-<style>
-/* Expose measured heights as CSS vars so descendants can offset sticky/scroll regions without prop drilling. */
-#authLayout {
-  --header-height: v-bind(headerHeight);
-  --bottom-nav-height: v-bind(bottomNavHeight);
-}
-</style>

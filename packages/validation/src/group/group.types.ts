@@ -16,14 +16,14 @@ const memberRoles = defineRegistry({
     label: "Admin",
     nameKey: "group.memberRoles.admin",
     descriptionKey: "group.memberRoles.adminDescription",
-    description: "Can manage members and settings",
+    description: "Manage members and settings",
   },
   MEMBER: {
     code: "MEMBER",
     label: "Member",
     nameKey: "group.memberRoles.member",
     descriptionKey: "group.memberRoles.memberDescription",
-    description: "Can add and edit logs and vehicles",
+    description: "Add and edit logs and vehicles",
   },
 });
 
@@ -55,9 +55,7 @@ const inviteStates = defineRegistry({
 export const GROUP_INVITE_STATES = inviteStates.entries;
 export const groupInviteStateCodes = inviteStates.codes;
 export type GroupInviteStateCode = (typeof groupInviteStateCodes)[number];
-export function getGroupInviteStateLabel(
-  stateCode: GroupInviteStateCode,
-): string {
+export function getGroupInviteStateLabel(stateCode: GroupInviteStateCode): string {
   return inviteStates.get(stateCode)?.label || "group.inviteStates.unknown";
 }
 

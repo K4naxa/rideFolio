@@ -1,44 +1,53 @@
-import type { Refill } from "../refill";
-import type { Maintenance } from "../maintenance";
-import type { Todo } from "../todo";
+import type { Measurement } from "../core";
 
-export const TimelineEventTypes = ["refill", "maintenance", "todo"] as const;
+export const TimelineEventTypes = ["refill", "serviceRecord", "todo"] as const;
 export type TimelineEventType = (typeof TimelineEventTypes)[number];
 
-// Discriminated union types for each event
-export interface TimelineRefillItem {
+/**
+ * One row of the ledger — a projection, not an entity.
+ *
+ * Deliberately NOT `Refill` / `ServiceRecord` / `Todo`. Those are what the detail
+ * dialogs fetch by id, and carrying them here made every row pay for the
+ * logger's four image variants and a full parts tree that the list never
+ * renders — about four fifths of the response. Everything below is read by
+ * TimelineRow, useTimelineGroups or the client-side filters; nothing else
+ * belongs in it.
+ */
+type TimelineEntry = {
+  id: string;
+  vehicleId: string;
+  /** The instant the row sorts and groups by: logged date, or completion. */
+  timestamp: Date;
+  /** Hoisted so a month band can sum without a per-type switch. */
+  cost: number | null;
+};
+
+export interface TimelineRefillItem extends TimelineEntry {
   type: "refill";
-  timestamp: Date;
-  data: Refill;
+  fuelVolume: Measurement;
+  odometer: Measurement;
+  /** Null on a vehicle's first refill — there is no period to divide yet. */
+  consumption: Measurement | null;
+  /** Search only; the row never prints refill notes. */
+  notes: string | null;
 }
 
-export interface TimelineMaintenanceItem {
-  type: "maintenance";
-  timestamp: Date;
-  data: Maintenance;
+export interface TimelineServiceRecord extends TimelineEntry {
+  type: "serviceRecord";
+  title: string;
+  odometer: Measurement;
+  serviceProvider: string | null;
+  /** The strip says "3 parts"; which parts is the dialog's business. */
+  partCount: number;
+  /** Search only. */
+  notes: string | null;
 }
 
-export interface TimelineTodoCompletedItem {
+export interface TimelineTodoItem extends TimelineEntry {
   type: "todo";
-  timestamp: Date;
-  data: Todo;
+  title: string;
+  /** Search only. */
+  description: string | null;
 }
 
-export type TimelineItem =
-  | TimelineRefillItem
-  | TimelineMaintenanceItem
-  | TimelineTodoCompletedItem;
-
-export type TimelineResponse = {
-  items: TimelineItem[];
-  nextCursor: Date | null;
-  hasMore: boolean;
-};
-
-
-
-export type TimelineFacets = {
-  total: number;
-  byType: Record<TimelineEventType, number>;
-  byVehicle: Record<string, number>;
-};
+export type TimelineItem = TimelineRefillItem | TimelineServiceRecord | TimelineTodoItem;

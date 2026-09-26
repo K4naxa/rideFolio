@@ -1,10 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import {
-  GROUP_MEMBER_PREVIEW_LIMIT,
-  GroupDetails,
-  GroupMemberRoleCode,
-  GroupSummary,
-} from "@repo/validation";
+import { GROUP_MEMBER_PREVIEW_LIMIT, GroupDetails, GroupMemberRoleCode, GroupSummary } from "@repo/validation";
 import type { Prisma } from "prisma/generated/client";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { VehicleRepository } from "src/vehicles/vehicleRepository";
@@ -88,10 +83,7 @@ export class GroupsTransformerService {
    * `userRole` is passed in because the summary query is driven off the
    * caller's GroupMember row, which already carries the role.
    */
-  toGroupSummary(
-    group: DB_GroupSummary,
-    userRole: GroupMemberRoleCode,
-  ): GroupSummary {
+  toGroupSummary(group: DB_GroupSummary, userRole: GroupMemberRoleCode): GroupSummary {
     return {
       id: group.id,
       name: group.name,
@@ -108,8 +100,7 @@ export class GroupsTransformerService {
   }
 
   toGroupDetails(group: DB_GroupDetails, currentUserId: string): GroupDetails {
-    const userRole = group.members.find((m) => m.user.id === currentUserId)
-      ?.role as GroupMemberRoleCode;
+    const userRole = group.members.find((m) => m.user.id === currentUserId)?.role as GroupMemberRoleCode;
     const userCanManageGroup = userRole === "OWNER" || userRole === "ADMIN";
 
     const groupInvites = group.invites.map((invite) => ({
@@ -140,13 +131,11 @@ export class GroupsTransformerService {
       // Summary fields, derived here so details stays a superset of summary
       memberCount: groupMembers.length,
       vehicleCount: group.vehicles.length,
-      memberPreview: groupMembers
-        .slice(0, GROUP_MEMBER_PREVIEW_LIMIT)
-        .map(({ user }) => ({
-          id: user.id,
-          name: user.name,
-          image: user.image,
-        })),
+      memberPreview: groupMembers.slice(0, GROUP_MEMBER_PREVIEW_LIMIT).map(({ user }) => ({
+        id: user.id,
+        name: user.name,
+        image: user.image,
+      })),
 
       members: groupMembers,
       rules: {

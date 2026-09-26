@@ -1,5 +1,5 @@
 import { computed } from "vue";
-import { useModalStore } from "@/stores/modal";
+import { useRouter } from "vue-router";
 import type { IconProps } from "@/components/icons/Icon.vue";
 
 export interface ActionOption {
@@ -7,50 +7,45 @@ export interface ActionOption {
   description: string;
   icon: IconProps["name"];
   onClick: () => void;
-  iconBg: string;
-  iconColor: string;
-  cypressDataAttr: string;
+  iconClass: string;
+  testid: string;
 }
 
 export function useActionOptions() {
-  const modalStore = useModalStore();
+  const router = useRouter();
 
   const actionOptions = computed<ActionOption[]>(() => [
     {
       label: "Fuel refill",
-      description: "Log a fuel refill",
+      description: "Track fuel consumption and mileage",
       icon: "droplets",
-      onClick: () => modalStore.onOpen("createRefill"),
-      iconBg: "bg-refill/10",
-      iconColor: "text-refill",
-      cypressDataAttr: "create-refill-button",
+      onClick: () => void router.push({ name: "RefillNew" }),
+      iconClass: "bg-refill/10 text-refill",
+      testid: "create-refill-button",
     },
     {
-      label: "Maintenance",
-      description: "Log a service",
-      icon: "maintenance",
-      onClick: () => modalStore.onOpen("createMaintenance"),
-      iconBg: "bg-maintenance/10",
-      iconColor: "text-maintenance",
-      cypressDataAttr: "create-maintenance-button",
+      label: "Service",
+      description: "Track service history",
+      icon: "service",
+      onClick: () => void router.push({ name: "ServiceNew" }),
+      iconClass: "bg-service/10 text-service",
+      testid: "create-service-button",
     },
     {
       label: "Note",
-      description: "Add a note",
+      description: "Create vehicle spesific note",
       icon: "notes",
-      onClick: () => modalStore.onOpen("createNote"),
-      iconBg: "bg-notes/10",
-      iconColor: "text-notes",
-      cypressDataAttr: "create-note-button",
+      onClick: () => void router.push({ name: "NoteNew" }),
+      iconClass: "bg-note/10 text-note",
+      testid: "create-note-button",
     },
     {
       label: "Todo",
-      description: "Add a task",
+      description: "Add a task to your todo list",
       icon: "todo",
-      onClick: () => modalStore.onOpen("createTodo"),
-      iconBg: "bg-todo/10",
-      iconColor: "text-todo",
-      cypressDataAttr: "create-todo-button",
+      onClick: () => void router.push({ name: "TodoNew" }),
+      iconClass: "bg-todo/10 text-todo",
+      testid: "create-todo-button",
     },
   ]);
 

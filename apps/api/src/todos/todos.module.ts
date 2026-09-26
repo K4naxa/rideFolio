@@ -11,13 +11,7 @@ import { AuthValidationModule } from "../utils/authValidation.module";
 @Module({
   imports: [forwardRef(() => VehiclesModule), AuthValidationModule],
   controllers: [TodosController],
-  providers: [
-    TodosService,
-    UnitConversionService,
-    OdometerService,
-    PrismaService,
-    TodoFormatterService,
-  ],
+  providers: [TodosService, UnitConversionService, OdometerService, PrismaService, TodoFormatterService],
   exports: [TodosService, TodoFormatterService],
 })
 export class TodosModule {}

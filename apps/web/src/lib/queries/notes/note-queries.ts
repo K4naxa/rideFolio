@@ -1,31 +1,33 @@
-import { useQuery } from "@tanstack/vue-query";
+import { queryOptions, useQuery } from "@tanstack/vue-query";
 import { computed, type MaybeRef, unref } from "vue";
-import type { Note } from "@repo/validation";
+import type { NoteView } from "@repo/validation";
 import { fetchApi } from "@/lib/api";
 import { queryKeys } from "@/lib/queries/queryKeys";
-import { handleEmpty } from "@/lib/queries/util";
 
-export const useNotes = () => {
-  return useQuery({
-    queryKey: queryKeys.notes.all,
-    queryFn: async () => {
-      return fetchApi<Note[]>("/notes");
-    },
-  });
-};
+const notesQuery = queryOptions({
+  queryKey: queryKeys.notes.all,
+  queryFn: () => fetchApi<NoteView[]>("/notes"),
+  staleTime: 1000 * 60 * 10,
+});
 
-export const useVehicleNotes = (vehicleId: MaybeRef<string | undefined>) => {
+export const useNotes = () => useQuery(notesQuery);
+
+export const useNotesByVehicleId = (vehicleId: MaybeRef<string | undefined>) => {
   return useQuery({
-    queryKey: computed(() => queryKeys.notes.byVehicle(handleEmpty(vehicleId))),
-    queryFn: async () => fetchApi<Note[]>(`/notes/vehicle/${unref(vehicleId)}`),
-    enabled: computed(() => !!unref(vehicleId)),
+    ...notesQuery,
+    select: computed(() => {
+      const id = unref(vehicleId);
+      return (notes: NoteView[]) => notes.filter((note) => note.vehicleId === id);
+    }),
   });
 };
 
 export const useNote = (noteId: MaybeRef<string | undefined>) => {
   return useQuery({
-    queryKey: computed(() => queryKeys.notes.editable(handleEmpty(noteId))),
-    queryFn: async () => await fetchApi<Note>(`/notes/by-id/${unref(noteId)}`),
-    enabled: computed(() => !!unref(noteId)),
+    ...notesQuery,
+    select: computed(() => {
+      const id = unref(noteId);
+      return (notes: NoteView[]) => notes.find((note) => note.id === id);
+    }),
   });
 };

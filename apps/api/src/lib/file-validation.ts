@@ -6,18 +6,11 @@
  *   - Blocklist (general files): file must NOT be a dangerous executable type
  */
 import { fromBuffer } from "file-type";
-import {
-  ALLOWED_IMAGE_TYPES,
-  BLOCKED_EXTENSIONS,
-  BLOCKED_MIMETYPES,
-} from "@repo/validation";
+import { ALLOWED_IMAGE_TYPES, BLOCKED_EXTENSIONS, BLOCKED_MIMETYPES } from "@repo/validation";
 
-export type FileValidationResult =
-  { valid: true } | { valid: false; file: string; reason: string };
+export type FileValidationResult = { valid: true } | { valid: false; file: string; reason: string };
 
-export async function validateImageAllowedType(
-  file: Express.Multer.File,
-): Promise<FileValidationResult> {
+export async function validateImageAllowedType(file: Express.Multer.File): Promise<FileValidationResult> {
   const detected = await fromBuffer(file.buffer);
 
   if (!detected) {
@@ -39,9 +32,7 @@ export async function validateImageAllowedType(
   return { valid: true };
 }
 
-export async function validateFileNotBlocked(
-  file: Express.Multer.File,
-): Promise<FileValidationResult> {
+export async function validateFileNotBlocked(file: Express.Multer.File): Promise<FileValidationResult> {
   // Validate provided file type
   const blockedOriginalType = checkFileType(file.mimetype);
   if (blockedOriginalType)
@@ -85,7 +76,5 @@ export async function validateFileNotBlocked(
   return { valid: true };
 }
 
-const checkFileType = (fileType: string) =>
-  BLOCKED_MIMETYPES.includes(fileType);
-const checkExtension = (fileName: string) =>
-  BLOCKED_EXTENSIONS.some((ext) => fileName.toLowerCase().endsWith(ext));
+const checkFileType = (fileType: string) => BLOCKED_MIMETYPES.includes(fileType);
+const checkExtension = (fileName: string) => BLOCKED_EXTENSIONS.some((ext) => fileName.toLowerCase().endsWith(ext));
