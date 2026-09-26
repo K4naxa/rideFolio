@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Session } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
 import type { UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
 import { ServiceRecordServices } from "./service-records.service";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import z from "zod";
