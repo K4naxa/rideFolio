@@ -86,7 +86,7 @@ const currentLabel = computed(() =>
              drawing yet would read as a claim about it. -->
         <div v-if="strip" class="flex items-center gap-1.5">
           <span class="mono-label">Against {{ sampleCount }} refills</span>
-          <ResponsiveTooltip title="How this compares" nested>
+          <ResponsiveTooltip title="How this compares">
             <template #trigger>
               <UButton
                 variant="ghost"

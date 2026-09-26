@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { provideDrawerScope } from "@/lib/composables/useDrawerNesting.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { computed } from "vue";
 import type { ModalProps } from "@nuxt/ui";
 
 const isMobile = useIsMobile();
+provideDrawerScope(isMobile);
 
 const open = defineModel<boolean>("open");
 const props = defineProps<{

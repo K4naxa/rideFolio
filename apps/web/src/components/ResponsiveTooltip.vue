@@ -19,26 +19,35 @@
  *  - Decisions. Use AlertDialog, which has the confirm/cancel affordances.
  *
  * NESTING
- * Set `nested` when the trigger already sits inside a drawer — Vaul stacks the
- * two rather than fighting over the drag handle.
+ * Inside a drawer the mobile drawer must be `nested` so Vaul stacks the two
+ * rather than fighting over the drag handle — and outside one, `nested` throws.
+ * The same trigger can land in both (the refill hero is in the details drawer
+ * and on the full-page success view), so this reads the enclosing drawer from
+ * `useInsideDrawer` rather than trusting the caller. `nested` still overrides.
  */
+import { computed } from "vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { useInsideDrawer } from "@/lib/composables/useDrawerNesting.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 const props = withDefaults(
   defineProps<{
     /** Heading for the drawer, and a mono label above the popover's content. */
     title?: string;
-    /** True when the trigger is rendered inside another drawer. */
+    /** Force drawer nesting on or off. Omit to follow the enclosing drawer. */
     nested?: boolean;
     /** Extra classes for the popover's content panel. */
     contentClass?: string;
   }>(),
-  { nested: false },
+  // `undefined`, not `false`: a boolean prop with no default is cast to `false`,
+  // which would make "omitted" indistinguishable from an explicit opt-out.
+  { nested: undefined },
 );
 
 const open = defineModel<boolean>("open", { default: false });
 const isMobile = useIsMobile();
+const insideDrawer = useInsideDrawer();
+const nested = computed(() => props.nested ?? insideDrawer.value);
 </script>
 
 <template>
@@ -62,7 +71,7 @@ const isMobile = useIsMobile();
     </template>
   </UPopover>
 
-  <UDrawer v-else v-model:open="open" :title="props.title" :nested="props.nested" handle-only :ui="{ body: 'pb-6' }">
+  <UDrawer v-else v-model:open="open" :title="props.title" :nested="nested" handle-only :ui="{ body: 'pb-6' }">
     <slot name="trigger">
       <UButton
         variant="ghost"

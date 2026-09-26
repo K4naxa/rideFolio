@@ -147,8 +147,6 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
     :submit-label="isNew ? 'Create' : 'Save'"
     content-class="max-w-xl"
     key="CreateRefillModal"
-    :hide-footer="!!successData"
-    :bleed="!!successData"
     submit-data-cy="submit-refill-btn"
     @submit="formRef?.submit()"
   >
@@ -419,14 +417,27 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
 
     <template #footer>
       <UButton
-        type="button"
+        v-if="!successData"
         color="primary"
         variant="solid"
+        size="lg"
         class="w-full justify-center"
         @click="formRef?.submit()"
         loadingAuto
         data-cy="submit-refill-btn"
         :label="editableRefill ? 'Update refill' : 'Create refill'"
+      />
+
+      <UButton
+        v-else
+        type="button"
+        color="neutral"
+        variant="subtle"
+        class="w-full justify-center"
+        size="xl"
+        @click="goBack()"
+        data-cy="close-refill-success-btn"
+        label="Close"
       />
     </template>
   </ResponsiveFormDialog>

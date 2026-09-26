@@ -3,6 +3,7 @@ import { computed, type HTMLAttributes } from "vue";
 import type { ModalProps } from "@nuxt/ui";
 import type { IconProps } from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { provideDrawerScope } from "@/lib/composables/useDrawerNesting.ts";
 import { cn } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -43,6 +44,7 @@ const props = withDefaults(
 const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown as ModalProps["content"]);
 
 const isMobile = useIsMobile();
+provideDrawerScope(isMobile);
 </script>
 
 <template>
