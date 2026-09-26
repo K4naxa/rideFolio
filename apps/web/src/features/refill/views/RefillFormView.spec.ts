@@ -59,12 +59,8 @@ describe("RefillFormView", () => {
     test("defaults a new refill to a full refill that did not miss the previous one", async () => {
       const { screen } = renderForm();
 
-      await expect
-        .element(screen.getByRole("tab", { name: "Full" }))
-        .toHaveAttribute("aria-selected", "true");
-      await expect
-        .element(screen.getByRole("tab", { name: "No" }))
-        .toHaveAttribute("aria-selected", "true");
+      await expect.element(screen.getByRole("tab", { name: "Full" })).toHaveAttribute("aria-selected", "true");
+      await expect.element(screen.getByRole("tab", { name: "No" })).toHaveAttribute("aria-selected", "true");
     });
 
     test("prefills the fields from the refill being edited", async () => {
@@ -81,15 +77,9 @@ describe("RefillFormView", () => {
       await expect.element(screen.getByRole("textbox", { name: "Odometer" })).toHaveValue("12345");
       await expect.element(screen.getByRole("textbox", { name: "Amount" })).toHaveValue("45.5");
       await expect.element(screen.getByRole("textbox", { name: "Unit price" })).toHaveValue("1.85");
-      await expect
-        .element(screen.getByRole("textbox", { name: "Total cost" }))
-        .toHaveValue("84.18");
-      await expect
-        .element(screen.getByRole("textbox", { name: "Notes" }))
-        .toHaveValue("Shell V-Power");
-      await expect
-        .element(screen.getByRole("tab", { name: "Partial" }))
-        .toHaveAttribute("aria-selected", "true");
+      await expect.element(screen.getByRole("textbox", { name: "Total cost" })).toHaveValue("84.18");
+      await expect.element(screen.getByRole("textbox", { name: "Notes" })).toHaveValue("Shell V-Power");
+      await expect.element(screen.getByRole("tab", { name: "Partial" })).toHaveAttribute("aria-selected", "true");
     });
 
     test("locks the vehicle while editing — a refill cannot be moved to another vehicle", async () => {
@@ -243,7 +233,13 @@ describe("RefillFormView", () => {
       );
       // successData swaps the form for RefillModalSuccess — there's no
       // onSuccess prop to spy on anymore, the view owns that transition itself.
-      await expect.element(screen.getByText("Logged successfully")).toBeVisible();
+      // The view carries no confirmation copy, so its data-cy and the footer's
+      // Done action (which replaces the submit button) mark the swap. The modal
+      // is teleported, so query the document rather than the container.
+      await vi.waitFor(() => expect(document.querySelector('[data-cy="refill-success-view"]')).not.toBeNull());
+      expect(document.querySelector('[data-cy="refill-form"]')).toBeNull();
+      await expect.element(screen.getByRole("button", { name: "Done" })).toBeVisible();
+      await expect.element(submitButton(screen)).not.toBeInTheDocument();
     });
 
     // fullRefill/skippedRefill drive the server's consumption chain, so the payload flags matter.
@@ -258,10 +254,7 @@ describe("RefillFormView", () => {
       await submitButton(screen).click();
 
       await vi.waitFor(() =>
-        expect(post).toHaveBeenCalledWith(
-          "/refills",
-          expect.objectContaining({ fullRefill: false }),
-        ),
+        expect(post).toHaveBeenCalledWith("/refills", expect.objectContaining({ fullRefill: false })),
       );
     });
 
@@ -276,10 +269,7 @@ describe("RefillFormView", () => {
       await submitButton(screen).click();
 
       await vi.waitFor(() =>
-        expect(post).toHaveBeenCalledWith(
-          "/refills",
-          expect.objectContaining({ skippedRefill: true }),
-        ),
+        expect(post).toHaveBeenCalledWith("/refills", expect.objectContaining({ skippedRefill: true })),
       );
     });
 
@@ -295,10 +285,7 @@ describe("RefillFormView", () => {
       await submitButton(screen).click();
 
       await vi.waitFor(() =>
-        expect(post).toHaveBeenCalledWith(
-          "/refills",
-          expect.objectContaining({ odometer: 10_250 }),
-        ),
+        expect(post).toHaveBeenCalledWith("/refills", expect.objectContaining({ odometer: 10_250 })),
       );
     });
 
@@ -319,7 +306,6 @@ describe("RefillFormView", () => {
         ),
       );
       expect(post).not.toHaveBeenCalled();
-      await expect.element(screen.getByText("Updated successfully")).toBeVisible();
     });
 
     test("blocks the submit and reports the missing fields when the form is empty", async () => {
@@ -359,9 +345,7 @@ describe("RefillFormView", () => {
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await submitButton(screen).click();
 
-      await expect
-        .element(screen.getByTestId("form-error"))
-        .toHaveTextContent("This refill overlaps an existing one");
+      await expect.element(screen.getByTestId("form-error")).toHaveTextContent("This refill overlaps an existing one");
     });
 
     test("attaches the error to the field the server names", async () => {
@@ -377,9 +361,7 @@ describe("RefillFormView", () => {
       await screen.getByRole("textbox", { name: "Amount" }).fill("40");
       await submitButton(screen).click();
 
-      await expect
-        .element(screen.getByText("Odometer is lower than the previous refill"))
-        .toBeVisible();
+      await expect.element(screen.getByText("Odometer is lower than the previous refill")).toBeVisible();
       await expect.element(screen.getByTestId("form-error")).not.toBeInTheDocument();
     });
   });

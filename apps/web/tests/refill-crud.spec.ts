@@ -71,7 +71,7 @@ test.describe("Create refill", () => {
     await page.goto("/dashboard");
     await openCreateRefillModal(page);
 
-    await page.locator('[data-cy="submit-refill-btn"]').click();
+    await page.getByRole("dialog", { name: "New refill" }).getByRole("button", { name: "Create refill" }).click();
 
     await vehicleSelect(page).expectError();
     await expect(page.getByText("Odometer required")).toBeVisible();
@@ -107,8 +107,9 @@ test.describe("Create refill", () => {
 
     await page.getByRole("textbox", { name: "Notes" }).fill("Created via e2e");
 
+    const createDialog = page.getByRole("dialog", { name: "New refill" });
     const createResponsePromise = waitForRefillResponse(page, "POST");
-    await page.locator('[data-cy="submit-refill-btn"]').click();
+    await createDialog.getByRole("button", { name: "Create refill" }).click();
     const createResponse = await createResponsePromise;
     expect(createResponse.ok()).toBe(true);
 
@@ -117,7 +118,6 @@ test.describe("Create refill", () => {
     // dialog: a "Consumption" hero over the Volume / Total Cost / Odometer rows.
     const successView = page.locator('[data-cy="refill-success-view"]');
     await expect(successView).toBeVisible();
-    await expect(successView.getByText("Logged successfully")).toBeVisible();
     // The "Consumption" hero is itself the assertion that a figure came back:
     // RefillDetailsHero only renders it when `consumption.value` is set, and
     // otherwise shows "Your new baseline", "Partial fill" or "Previous refill
@@ -133,7 +133,7 @@ test.describe("Create refill", () => {
     await expect(successView.getByText("Consumption", { exact: true })).toBeVisible();
     await expect(successView.getByText("40 L")).toBeVisible();
     await expect(successView.getByText("74.00 €")).toBeVisible();
-    await successView.getByRole("button", { name: "Done" }).click();
+    await createDialog.getByRole("button", { name: "Done" }).click();
 
     // The new refill shows up on the timeline with the calculated consumption
     await page.goto("/timeline");
@@ -190,14 +190,14 @@ test.describe("Edit refill", () => {
     await editDialog.getByRole("textbox", { name: "Notes" }).fill("After edit e2e");
 
     const editResponsePromise = waitForRefillResponse(page, "PUT");
-    await page.locator('[data-cy="submit-refill-btn"]').click();
+    await editDialog.getByRole("button", { name: "Update refill" }).click();
     const editResponse = await editResponsePromise;
     expect(editResponse.ok()).toBe(true);
 
     const successView = page.locator('[data-cy="refill-success-view"]');
-    await expect(successView.getByText("Updated successfully")).toBeVisible();
+    await expect(successView).toBeVisible();
     await expect(successView.getByText("50 L")).toBeVisible();
-    await successView.getByRole("button", { name: "Done" }).click();
+    await editDialog.getByRole("button", { name: "Done" }).click();
 
     // Timeline reflects the edit
     await page.goto("/timeline");

@@ -437,7 +437,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
         size="xl"
         @click="goBack()"
         data-cy="close-refill-success-btn"
-        label="Close"
+        label="Done"
       />
     </template>
   </ResponsiveFormDialog>

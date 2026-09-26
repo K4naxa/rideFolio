@@ -18,6 +18,7 @@ import { useUserPreferences } from "@/lib/composables/useUserPreferences.ts";
 import { useRecordForm } from "@/lib/composables/useRecordForm.ts";
 import { useServiceRecord } from "@/lib/queries/services/service-queries.ts";
 import { applyServerError } from "@/lib/api.ts";
+import { useToast } from "@nuxt/ui/composables";
 
 const router = useRouter();
 const isMobile = useIsMobile();
