@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import ResponsiveDetails from "@/components/ResponsiveDetails.vue";
 import Badge from "@/components/ui/badge/Badge.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
 import { useVehicleDetails } from "@/lib/queries/vehicles/vehicle-queries.ts";
@@ -67,87 +67,91 @@ const lifeTimeConsumption = computed(() => {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="isOpen"
-    @update:open="handleOpenChange"
-    title="Vehicle Details"
-    description="View your vehicle details"
-    content-class="max-w-xl"
-  >
-    <!-- Loading state -->
-    <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
-      <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-      <span class="text-muted text-sm">Loading details...</span>
-    </div>
+  <ResponsiveDetails :open="isOpen" @update:open="handleOpenChange" title="Vehicle Details">
+    <template #header>
+      <span class="truncate text-sm font-semibold">Vehicle Details</span>
+    </template>
 
-    <div class="space-y-6" v-else-if="details">
-      <!-- Vehicle Identity -->
-      <div class="flex items-start gap-4">
-        <VehicleAvatar
-          :image="details.vehicle.image"
-          :type="details.vehicle.type.code"
-          class="h-20 w-28 shrink-0 rounded-lg"
-        />
-        <div class="flex min-w-0 flex-col gap-1.5">
-          <h3 class="truncate text-lg leading-tight font-medium">{{ vehicle?.name }}</h3>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <Badge v-if="vehicle?.make" class="bg-muted text-default rounded-md text-xs font-normal">
-              {{ vehicle.make }}
-            </Badge>
-            <Badge v-if="vehicle?.model" class="bg-muted text-default rounded-md text-xs font-normal">
-              {{ vehicle.model }}
-            </Badge>
-            <Badge v-if="vehicle?.year" class="bg-muted text-default rounded-md text-xs font-normal">
-              {{ vehicle.year }}
-            </Badge>
-          </div>
-          <span class="text-muted text-xs"> Owned by {{ details.vehicle.owner.name }} </span>
-        </div>
+    <template #body>
+      <!-- Loading state -->
+      <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
+        <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
+        <span class="text-muted text-sm">Loading details...</span>
       </div>
 
-      <!-- Vehicle Information -->
-      <section class="flex flex-col gap-2">
-        <SectionHeader>Information</SectionHeader>
-        <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
-          <DetailRow label="Type" :value="details.vehicle.type.code" />
-          <DetailRow label="Fuel type" :value="FUEL_TYPES[details.vehicle.fuelType as FuelTypeCode]?.label ?? ''" />
-          <DetailRow v-if="details.vehicle.licensePlate" label="License plate" :value="details.vehicle.licensePlate" />
-          <DetailRow v-if="details.vehicle.vin" label="VIN" :value="details.vehicle.vin" />
-          <DetailRow label="Odometer type" :value="details.vehicle.odometerData.type ?? ''" />
-          <DetailRow
-            label="Current reading"
-            :value="
-              details.vehicle.odometerData.value != null
-                ? `${details.vehicle.odometerData.value.toLocaleString()} ${odometerUnit}`
-                : 'Not set'
-            "
+      <div class="space-y-6" v-else-if="details">
+        <!-- Vehicle Identity -->
+        <div class="flex items-start gap-4">
+          <VehicleAvatar
+            :image="details.vehicle.image"
+            :type="details.vehicle.type.code"
+            class="h-20 w-28 shrink-0 rounded-lg"
           />
-          <DetailRow label="Added" :value="formattedDate" />
+          <div class="flex min-w-0 flex-col gap-1.5">
+            <h3 class="truncate text-lg leading-tight font-medium">{{ vehicle?.name }}</h3>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge v-if="vehicle?.make" class="bg-muted text-default rounded-md text-xs font-normal">
+                {{ vehicle.make }}
+              </Badge>
+              <Badge v-if="vehicle?.model" class="bg-muted text-default rounded-md text-xs font-normal">
+                {{ vehicle.model }}
+              </Badge>
+              <Badge v-if="vehicle?.year" class="bg-muted text-default rounded-md text-xs font-normal">
+                {{ vehicle.year }}
+              </Badge>
+            </div>
+            <span class="text-muted text-xs"> Owned by {{ details.vehicle.owner.name }} </span>
+          </div>
         </div>
-      </section>
 
-      <!-- Lifetime Stats -->
-      <section class="flex flex-col gap-2">
-        <SectionHeader>Lifetime Stats</SectionHeader>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatCard icon="refill" :value="details.counts.refills" label="Refills" />
-          <StatCard icon="service" :value="details.counts.serviceRecords" label="Services" />
-          <StatCard icon="todo" :value="details.counts.todos" label="To-dos" />
-          <StatCard icon="notes" :value="details.counts.notes" label="Notes" />
-          <StatCard icon="stats" :value="totalEntries" label="Total entries" />
-        </div>
-      </section>
+        <!-- Vehicle Information -->
+        <section class="flex flex-col gap-2">
+          <SectionHeader>Information</SectionHeader>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
+            <DetailRow label="Type" :value="details.vehicle.type.code" />
+            <DetailRow label="Fuel type" :value="FUEL_TYPES[details.vehicle.fuelType as FuelTypeCode]?.label ?? ''" />
+            <DetailRow
+              v-if="details.vehicle.licensePlate"
+              label="License plate"
+              :value="details.vehicle.licensePlate"
+            />
+            <DetailRow v-if="details.vehicle.vin" label="VIN" :value="details.vehicle.vin" />
+            <DetailRow label="Odometer type" :value="details.vehicle.odometerData.type ?? ''" />
+            <DetailRow
+              label="Current reading"
+              :value="
+                details.vehicle.odometerData.value != null
+                  ? `${details.vehicle.odometerData.value.toLocaleString()} ${odometerUnit}`
+                  : 'Not set'
+              "
+            />
+            <DetailRow label="Added" :value="formattedDate" />
+          </div>
+        </section>
 
-      <!-- Fuel & Cost Summary -->
-      <section class="flex flex-col gap-2">
-        <SectionHeader>Consumption & Cost</SectionHeader>
-        <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
-          <DetailRow label="Total consumed fuel" :value="totalConsumedFuel" />
-          <DetailRow label="Total cost" :value="totalCost" />
-          <DetailRow label="Tracked for" :value="totalTrackedOdometer" />
-          <DetailRow label="average consumption" :value="lifeTimeConsumption" />
-        </div>
-      </section>
-    </div>
-  </ResponsiveFormDialog>
+        <!-- Lifetime Stats -->
+        <section class="flex flex-col gap-2">
+          <SectionHeader>Lifetime Stats</SectionHeader>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <StatCard icon="refill" :value="details.counts.refills" label="Refills" />
+            <StatCard icon="service" :value="details.counts.serviceRecords" label="Services" />
+            <StatCard icon="todo" :value="details.counts.todos" label="To-dos" />
+            <StatCard icon="notes" :value="details.counts.notes" label="Notes" />
+            <StatCard icon="stats" :value="totalEntries" label="Total entries" />
+          </div>
+        </section>
+
+        <!-- Fuel & Cost Summary -->
+        <section class="flex flex-col gap-2">
+          <SectionHeader>Consumption & Cost</SectionHeader>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
+            <DetailRow label="Total consumed fuel" :value="totalConsumedFuel" />
+            <DetailRow label="Total cost" :value="totalCost" />
+            <DetailRow label="Tracked for" :value="totalTrackedOdometer" />
+            <DetailRow label="average consumption" :value="lifeTimeConsumption" />
+          </div>
+        </section>
+      </div>
+    </template>
+  </ResponsiveDetails>
 </template>
