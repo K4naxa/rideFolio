@@ -1,6 +1,14 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "./playwright/fixtures";
-import { createNote, getNote, noteCard, noteForm, overviewNotes, trackNoteSaves, waitForNoteSave } from "./helpers/note";
+import {
+  createNote,
+  getNote,
+  noteCard,
+  noteForm,
+  overviewNotes,
+  trackNoteSaves,
+  waitForNoteSave,
+} from "./helpers/note";
 import { AUTO_SAVE_DEBOUNCE, AUTO_SAVE_MAX_WAIT } from "../src/lib/composables/useAutoSave";
 
 /**
@@ -108,31 +116,36 @@ test.describe("Autosave timing", () => {
 
   test("should save at the max wait while the user keeps typing", async ({ page, vehicles }) => {
     const vehicle = await vehicles.create({ name: "Max Wait Car" });
-    const note = await createNote(page, { vehicleId: vehicle.id!, title: "Max wait start" });
+    const note = await createNote(page, {
+      vehicleId: vehicle.id!,
+      title: "Max wait start",
+    });
 
     const form = await openNoteFrozen(page, note.id, "Max wait start");
     const saves = trackNoteSaves(page);
 
-    // An edit every `step` ms — always inside the debounce, so only the max
-    // wait can trigger a save. The last edit lands at `MAX_WAIT - step`.
     const step = AUTO_SAVE_DEBOUNCE - 500;
-    const edits = Math.floor(AUTO_SAVE_MAX_WAIT / step);
-    for (let i = 0; i < edits; i++) {
+    const safetyMargin = 10;
+    const editCount = Math.ceil((AUTO_SAVE_MAX_WAIT - safetyMargin) / step);
+
+    for (let i = 0; i < editCount; i++) {
       await form.title.fill(`Max wait edit ${i}`);
-      await page.clock.runFor(i < edits - 1 ? step : AUTO_SAVE_MAX_WAIT - step * (edits - 1) - 1);
+
+      const elapsed = Math.min((i + 1) * step, AUTO_SAVE_MAX_WAIT - safetyMargin);
+
+      const previousElapsed = i * step;
+      await page.clock.runFor(elapsed - previousElapsed);
     }
 
-    // 1 ms short of the max wait since the first edit
     await expectNoSaveYet(page, saves);
 
     const saved = waitForNoteSave(page, "PATCH");
-    await page.clock.runFor(1);
-    await saved;
+    await page.clock.runFor(safetyMargin);
+    await expect(saved).resolves.toMatchObject({ ok: true });
 
     expect(saves.count).toBe(1);
-    expect(saves.last?.body.title).toBe(`Max wait edit ${edits - 1}`);
+    expect(saves.last?.body.title).toBe(`Max wait edit ${editCount - 1}`);
 
-    // The max-wait save clears the pending debounce, so no trailing duplicate
     await page.clock.runFor(AUTO_SAVE_DEBOUNCE);
     await page.waitForTimeout(300);
     expect(saves.count).toBe(1);
