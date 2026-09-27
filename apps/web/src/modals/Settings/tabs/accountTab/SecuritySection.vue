@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import ResponsiveDialog from "@/components/ResponsiveDialog.vue";
 import Label from "../../../../components/ui/label/Label.vue";
 import { authClient } from "@/lib/authClient.ts";
 import { useUser } from "@/lib/queries/user/user-queries";
@@ -130,14 +130,11 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
     </div>
 
     <!-- Email dialog -->
-    <ResponsiveFormDialog
-      :open="showEmailChangeDialog"
-      @update:open="
-        (val) => (val ? (showEmailChangeDialog = val) : (showEmailChangeDialog = false))
-      "
-      title="Change Email"
-      description="We'll send a confirmation email to the email address you provide to confirm that it's really you"
-    >
+    <ResponsiveDialog v-model:open="showEmailChangeDialog" title="Change Email">
+      <p class="text-muted mb-4 text-sm">
+        We'll send a confirmation email to the email address you provide to confirm that it's
+        really you.
+      </p>
       <UForm
         :schema="userEmailSchema"
         ref="emailForm"
@@ -158,17 +155,10 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
       <template #footer>
         <UButton label="Update Email" loading-auto @click="emailFormRef?.submit()" />
       </template>
-    </ResponsiveFormDialog>
+    </ResponsiveDialog>
 
     <!-- Password dialog -->
-    <ResponsiveFormDialog
-      :open="showPasswordChangeDialog"
-      @update:open="
-        (val) => (val ? (showPasswordChangeDialog = val) : (showPasswordChangeDialog = false))
-      "
-      title="Change Password"
-      description="Update your account password. Make sure it's strong and secure."
-    >
+    <ResponsiveDialog v-model:open="showPasswordChangeDialog" title="Change Password">
       <UForm
         :schema="userPasswordUpdateSchema"
         :state="passwordState"
@@ -210,6 +200,6 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
       <template #footer>
         <UButton label="Update Password" loading-auto @click="passwordFormRef?.submit()" />
       </template>
-    </ResponsiveFormDialog>
+    </ResponsiveDialog>
   </div>
 </template>

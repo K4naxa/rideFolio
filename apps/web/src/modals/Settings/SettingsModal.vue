@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
+import { provideDrawerScope } from "@/lib/composables/useDrawerNesting.ts";
 import { useUser } from "@/lib/queries/user/user-queries";
 import { useModalStore } from "@/stores/modal";
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
@@ -49,6 +50,8 @@ const settingTabs: SettingTab[] = [
 ] as const;
 
 const isMobile = useIsMobile();
+// The tabs' edit dialogs open from inside this drawer on mobile and must nest in it.
+provideDrawerScope(isMobile);
 const { data: user } = useUser();
 const modalStore = useModalStore();
 

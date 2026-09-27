@@ -123,6 +123,16 @@ export default defineConfig({
           slots: {
             base: "surface-3",
           },
+          compoundVariants: [
+            {
+              position: ["top-left", "top-center", "top-right"],
+              class: { viewport: "top-[calc(var(--safe-area-top)+(--spacing(4)))]" },
+            },
+            {
+              position: ["bottom-left", "bottom-center", "bottom-right"],
+              class: { viewport: "bottom-[calc(var(--safe-area-bottom)+(--spacing(4)))]" },
+            },
+          ],
         },
 
         user: {

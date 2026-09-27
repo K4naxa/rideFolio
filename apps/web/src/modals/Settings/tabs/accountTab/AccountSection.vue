@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import ResponsiveDialog from "@/components/ResponsiveDialog.vue";
 import Label from "../../../../components/ui/label/Label.vue";
 import { authClient } from "@/lib/authClient.ts";
 import { useUser } from "@/lib/queries/user/user-queries";
@@ -72,14 +72,7 @@ async function onUsernameSubmit(event: FormSubmitEvent<UserNameInput>) {
     </div>
 
     <!-- Username dialog -->
-    <ResponsiveFormDialog
-      :open="showUsernameChangeDialog"
-      @update:open="
-        (val) => (val ? (showUsernameChangeDialog = val) : (showUsernameChangeDialog = false))
-      "
-      title="Change Username"
-      description="Update your account username."
-    >
+    <ResponsiveDialog v-model:open="showUsernameChangeDialog" title="Change Username">
       <UForm
         ref="usernameForm"
         :schema="userNameSchema"
@@ -100,6 +93,6 @@ async function onUsernameSubmit(event: FormSubmitEvent<UserNameInput>) {
       <template #footer>
         <UButton label="Update Username" loading-auto @click="usernameFormRef?.submit()" />
       </template>
-    </ResponsiveFormDialog>
+    </ResponsiveDialog>
   </div>
 </template>

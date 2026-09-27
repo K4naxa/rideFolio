@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import ResponsiveDialog from "@/components/ResponsiveDialog.vue";
 import Icon from "@/components/icons/Icon.vue";
 import Button from "@/components/ui/button/Button.vue";
 import EmptyDescription from "@/components/ui/empty/EmptyDescription.vue";
@@ -60,11 +60,13 @@ function handleClose(value: boolean | undefined) {
 </script>
 
 <template>
-  <ResponsiveFormDialog
+  <ResponsiveDialog
     :open="props.open"
     @update:open="(value) => handleClose(value)"
     title="Add Vehicles"
-    description="Add vehicles to your group"
+    eyebrow="Group"
+    eyebrow-class="text-primary bg-primary/10"
+    icon="users"
   >
     <template #default>
       <FormInput
@@ -123,5 +125,5 @@ function handleClose(value: boolean | undefined) {
         <span v-else>Add Vehicles</span>
       </Button>
     </template>
-  </ResponsiveFormDialog>
+  </ResponsiveDialog>
 </template>

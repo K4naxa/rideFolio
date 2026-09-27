@@ -3,7 +3,7 @@ import { computed, type HTMLAttributes } from "vue";
 import type { ModalProps } from "@nuxt/ui";
 import type { IconProps } from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import { provideDrawerScope } from "@/lib/composables/useDrawerNesting.ts";
+import { provideDrawerScope, useInsideDrawer } from "@/lib/composables/useDrawerNesting.ts";
 import { cn } from "@/lib/utils.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -44,6 +44,9 @@ const props = withDefaults(
 const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown as ModalProps["content"]);
 
 const isMobile = useIsMobile();
+// Read before providing: inject resolves from the parent, so this is whether
+// *this* dialog sits inside a drawer, not whether its own content does.
+const insideDrawer = useInsideDrawer();
 provideDrawerScope(isMobile);
 </script>
 
@@ -57,6 +60,7 @@ provideDrawerScope(isMobile);
     v-if="isMobile"
     v-model:open="open"
     handle-only
+    :nested="insideDrawer"
     :dismissible="props.dismissible"
     :content="contentAttrs"
     :ui="{
