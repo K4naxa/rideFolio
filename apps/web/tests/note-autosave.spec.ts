@@ -141,7 +141,7 @@ test.describe("Autosave timing", () => {
 
     const saved = waitForNoteSave(page, "PATCH");
     await page.clock.runFor(safetyMargin);
-    await expect(saved).resolves.toMatchObject({ ok: true });
+    expect((await saved).ok()).toBe(true);
 
     expect(saves.count).toBe(1);
     expect(saves.last?.body.title).toBe(`Max wait edit ${editCount - 1}`);
