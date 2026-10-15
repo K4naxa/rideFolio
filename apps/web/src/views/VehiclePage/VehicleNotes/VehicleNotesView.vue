@@ -52,7 +52,7 @@ const filteredNotes = computed(() => {
           label="Create note"
           color="primary"
           class="sm:w-auto"
-          :to="{ name: 'NoteNew', params: { vehicleId: currentVehicleId } }"
+          :to="{ name: 'NoteNew' }"
         />
       </div>
     </div>
