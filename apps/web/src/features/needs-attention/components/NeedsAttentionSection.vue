@@ -5,7 +5,7 @@ import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries.ts";
 import { useNeedsAttention } from "../composables/useNeedsAttention.ts";
 import NeedsAttentionRow from "./NeedsAttentionRow.vue";
 
-const { attention, comingUp, attentionTotal, isEmpty, isLoading, isError, isFetching, refetch } = useNeedsAttention();
+const { attention, comingUp, isEmpty, isLoading, isError, isFetching, refetch } = useNeedsAttention();
 
 // With a single vehicle every row would repeat the same name.
 const { data: vehicles } = useVehicles();
@@ -19,13 +19,10 @@ const { style } = useScrollShadow(listEl);
   <section class="flex flex-col">
     <header class="flex w-full items-center gap-2 pb-2">
       <LogTypeIcon class="size-8 text-warning bg-warning/10" icon="alert" />
-      <h3 class="flex items-baseline gap-2">
-        Needs attention
-        <UBadge color="neutral" size="md" class="ml-2" :label="attentionTotal" v-if="attentionTotal" />
-      </h3>
+      <h3 class="flex items-baseline gap-1">Needs attention</h3>
     </header>
 
-    <AppCard class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl p-4">
+    <AppCard class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl p-2">
       <div v-if="isLoading" class="grid min-h-0 flex-1 place-items-center">
         <Spinner class="text-muted size-8" />
       </div>
