@@ -529,6 +529,23 @@ img {
     0 3px 40px color-mix(in srgb, var(--ui-bg) 16%, transparent);
 }
 
+/* A chip that sits directly on a vehicle photo. The blur flattens whatever is
+   behind the label; the 60% page-colour fill is only the floor under it, so
+   `text-highlighted` reads in either theme.
+
+   Colours are `!important` because this lands on UBadge / UButton, whose
+   variant classes (`bg-primary`, `text-inverted`, ghost `hover:bg-elevated`)
+   tailwind-merge can't strip against a custom utility. Links and buttons get
+   a slightly denser fill on hover.
+ */
+@utility glass-chip {
+  @apply bg-ash-50/60! dark:bg-ash-950/60! text-highlighted! border-default border backdrop-blur-md;
+
+  &:where(a, button):hover {
+    @apply bg-ash-50/75! dark:bg-ash-950/75!;
+  }
+}
+
 /* The veil under a sticky bar — a tinted blur that runs past the element's
    bottom edge and feathers out there, so content scrolling underneath dissolves
    instead of being cut by a hard line.

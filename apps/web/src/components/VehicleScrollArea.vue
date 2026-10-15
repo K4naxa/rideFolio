@@ -28,11 +28,8 @@ const { style } = useScrollShadow(wrapperEL, {
 });
 
 function specLine(data: { year?: number | null; make?: string | null; model?: string | null }) {
-  return [data.year, data.make, data.model].filter(Boolean).join(" · ");
+  return [data.year, data.make, data.model].filter(Boolean).join("  ");
 }
-
-const GLASS_CHIP =
-  "bg-ash-50/60 dark:bg-ash-950/60 text-highlighted border-default border backdrop-blur-md";
 
 const { canCreateVehicle } = useEntitlements();
 </script>
@@ -41,7 +38,7 @@ const { canCreateVehicle } = useEntitlements();
   <nav
     ref="wrapper"
     v-if="vehicles?.length"
-    class="scrollbar-macos -mx-4 flex gap-4 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:gap-6"
+    class="scrollbar-macos items-start -mx-4 flex gap-4 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:gap-6"
     :style="style"
   >
     <!--
@@ -56,7 +53,8 @@ const { canCreateVehicle } = useEntitlements();
       :key="vehicle.id"
       :class="
         cn(
-          'group border-default focus-visible:ring-primary/50 relative flex  shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border transition-shadow duration-200 outline-none hover:shadow-md focus-visible:ring-[3px] aspect-video',
+          'group border-default -mx-2 p-2  focus-visible:ring-primary/50 shrink-0 relative isolate flex cursor-pointer flex-col rounded-2xl outline-none focus-visible:ring-[3px]',
+          'before:bg-muted before:absolute before:inset-0 before:-z-10 before:scale-90 before:rounded-2xl before:opacity-0 before:transition before:duration-200 before:ease-out hover:before:scale-100 hover:before:opacity-100 motion-reduce:before:scale-100',
           props.size === 'sm' && 'w-40',
           props.size === 'md' && 'w-56',
           props.size === 'lg' && 'w-64 sm:w-75',
@@ -64,39 +62,35 @@ const { canCreateVehicle } = useEntitlements();
         )
       "
     >
-      <VehicleAvatar
-        :image="vehicle.image"
-        :type="vehicle.type.code"
-        hover-effect
-        class="absolute inset-0 rounded-none"
-      />
-      <div aria-hidden="true" class="hero-scrim absolute inset-0" />
-
-      <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-        <UBadge v-if="vehicle.licensePlate" :class="GLASS_CHIP">
-          {{ vehicle.licensePlate }}
-        </UBadge>
-        <UBadge
-          v-if="isOwnedByCurrentUser(vehicle)"
-          :icon="AppIcons.user"
-          :class="cn('ml-auto', GLASS_CHIP)"
-          aria-label="Private vehicle"
+      <div class="relative flex shrink-0 aspect-video rounded-2xl overflow-hidden">
+        <VehicleAvatar
+          :image="vehicle.image"
+          :type="vehicle.type.code"
+          hover-effect
+          class="absolute inset-0 rounded-none"
         />
-        <UBadge v-else :icon="AppIcons.users" :class="cn('ml-auto truncate', GLASS_CHIP)">
-          {{ vehicle.sharedVia?.name }}
-        </UBadge>
+
+        <div class="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+          <UBadge v-if="vehicle.licensePlate" class="glass-chip">
+            {{ vehicle.licensePlate }}
+          </UBadge>
+          <UBadge
+            v-if="isOwnedByCurrentUser(vehicle)"
+            :icon="AppIcons.user"
+            class="glass-chip ml-auto"
+            aria-label="Private vehicle"
+          />
+          <UBadge v-else :icon="AppIcons.users" class="glass-chip ml-auto truncate">
+            {{ vehicle.sharedVia?.name }}
+          </UBadge>
+        </div>
       </div>
 
-      <div class="relative flex flex-col gap-1 p-3">
-        <span
-          class="hero-text-glow text-highlighted truncate text-base leading-tight font-semibold"
-        >
+      <div class="relative flex flex-col gap-1 p-1.5">
+        <span class="truncate leading-tight font-semibold">
           {{ vehicle.name }}
         </span>
-        <span
-          v-if="specLine(vehicle)"
-          class="hero-text-glow text-toned truncate font-mono text-xs leading-none"
-        >
+        <span v-if="specLine(vehicle)" class="text-toned truncate font-mono text-xs leading-none">
           {{ specLine(vehicle) }}
         </span>
       </div>
@@ -108,20 +102,20 @@ const { canCreateVehicle } = useEntitlements();
       :disabled="!canCreateVehicle"
       :class="
         cn(
-          'border-default text-dimmed disabled:cursor-not-allowed hover:border-accented hover:text-default focus-visible:ring-primary/50 flex aspect-3/2 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed transition-colors outline-none focus-visible:ring-[3px]',
-          props.size === 'sm' && 'w-24',
-          props.size === 'md' && 'w-32',
-          props.size === 'lg' && 'w-36',
+          'border-default text-dimmed  disabled:cursor-not-allowed shadow-none hover:border-accented hover:bg-muted hover:text-default mt-2 focus-visible:ring-primary/50 flex aspect-video shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed transition-colors outline-none focus-visible:ring-[3px]',
+          props.size === 'sm' && 'w-40',
+          props.size === 'md' && 'w-56',
+          props.size === 'lg' && 'w-60 sm:w-72',
         )
       "
       @click="openCreateVehicleModal"
     >
-      <section v-if="canCreateVehicle">
-        <UIcon name="i-lucide-plus" class="size-5" /> <AppMonoLabel>Add</AppMonoLabel>
-      </section>
+      <template v-if="canCreateVehicle">
+        <UIcon name="i-lucide-plus" class="size-7" /> <span class="text-inherit text-sm">Add vehicle</span>
+      </template>
       <section v-else>
         <UIcon name="i-lucide-lock" class="size-5 mx-auto mb-2" />
-        <span class="muted text-sm leading-0.5">Upgrade to create more vehicles</span>
+        <span class="text-muted text-sm leading-0.5">Upgrade to create more vehicles</span>
       </section>
     </button>
   </nav>

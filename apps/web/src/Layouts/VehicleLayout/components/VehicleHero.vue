@@ -29,27 +29,14 @@ const isMobile = useIsMobile();
 </script>
 
 <template>
-  <section
-    data-testid="vehicle-hero"
-    class="relative flex min-h-75 flex-col justify-end overflow-hidden lg:min-h-82.5"
-  >
-    <VehicleAvatar
-      :image="vehicle?.image"
-      :type="vehicle?.type.code"
-      class="absolute inset-0 rounded-none"
-    />
+  <section data-testid="vehicle-hero" class="relative flex min-h-75 flex-col justify-end overflow-hidden lg:min-h-82.5">
+    <VehicleAvatar :image="vehicle?.image" :type="vehicle?.type.code" class="absolute inset-0 rounded-none" />
     <div aria-hidden="true" class="hero-scrim absolute inset-0" />
 
     <!-- Top overlay — this hero owns the route's back affordance and controls menu. -->
     <div class="absolute inset-x-0 top-0">
       <UContainer class="flex items-center gap-4 py-4! justify-between">
-        <UButton
-          color="neutral"
-          variant="ghost"
-          to="/dashboard"
-          square
-          class="bg-ash-50/60 hover:bg-ash-50/75 dark:bg-ash-950/60 dark:hover:bg-ash-950/75 text-highlighted border-default border backdrop-blur-md"
-        >
+        <UButton color="neutral" variant="ghost" to="/dashboard" square class="glass-chip">
           <Icon name="chevronLeft" class="h-4 w-4" />
           <span class="sr-only">Back to dashboard</span>
         </UButton>
@@ -62,10 +49,7 @@ const isMobile = useIsMobile();
           read. The 60% fill is only the floor under it, and it is the page
           colour in both modes, so `text-highlighted` reads on either.
         -->
-        <VehicleControls
-          v-if="isOwner"
-          trigger-class="bg-ash-50/60 hover:bg-ash-50/75 dark:bg-ash-950/60 dark:hover:bg-ash-950/75 text-highlighted border-default ml-auto border backdrop-blur-md"
-        />
+        <VehicleControls v-if="isOwner" trigger-class="glass-chip ml-auto" />
       </UContainer>
     </div>
 
@@ -80,7 +64,7 @@ const isMobile = useIsMobile();
         <div class="flex min-w-0 flex-col items-start gap-2.5">
           <CopyableBadge
             v-if="vehicle?.licensePlate"
-            tone="solid"
+            tone="glass"
             label="License plate"
             :value="vehicle.licensePlate"
           />
