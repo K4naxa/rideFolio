@@ -8,13 +8,11 @@ import GarageSpendCard from "./components/GarageSpendCard.vue";
 import NeedsAttentionSection from "@/features/needs-attention/components/NeedsAttentionSection.vue";
 
 import { useAuth } from "@/lib/authClient";
-import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import { formatDate } from "@/lib/utils/date.ts";
 
 import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
 
 const { session } = useAuth();
-const { data: vehicles } = useVehicles();
 
 // and individual components together.
 const today = formatDate(new Date(), {
