@@ -39,6 +39,7 @@ export class GroupsService {
       });
 
     const { vehicleIds, ...groupData } = newGroupDto;
+    if (vehicleIds?.length) await this.authValidationService.ownsVehicles(userSession.user.id, vehicleIds);
     let createdGroup: Prisma.GroupModel | undefined;
 
     try {
@@ -153,6 +154,7 @@ export class GroupsService {
   async addVehiclesToGroup(userSession: UserSession, groupId: string, vehicleIds: string[]): Promise<GroupDetails> {
     // Find the group and validate that the user has permission to add vehicles
     await this.authValidationService.canAddVehiclesToGroup(userSession.user.id, groupId);
+    await this.authValidationService.ownsVehicles(userSession.user.id, vehicleIds);
 
     const updatedGroup = await this.prisma.$transaction(async (tx) => {
       await tx.groupVehicle.createMany({
