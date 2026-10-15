@@ -32,7 +32,7 @@ function onVisibilityChange() {
 
 onMounted(async () => {
   if (!email.value) {
-    await router.replace({ name: "Register" });
+    await router.replace({ name: "register" });
     return;
   }
 
