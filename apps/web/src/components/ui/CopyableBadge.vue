@@ -35,7 +35,7 @@ const CHIP = "text-2xs px-2 py-1.5 leading-none";
 const TONE: Record<Tone, string> = {
   default: "",
   solid: `${CHIP} bg-ash-900 hover:bg-ash-800 text-ash-50 dark:bg-bone-300 dark:hover:bg-bone-200 dark:text-ash-950`,
-  glass: `${CHIP} text-default bg-ash-950/12 hover:bg-ash-950/20 dark:bg-white/10 dark:hover:bg-white/20`,
+  glass: `${CHIP} glass-chip`,
 };
 
 // `copied` is scoped to this instance and flips back to false on its own

@@ -8,13 +8,11 @@ import GarageSpendCard from "./components/GarageSpendCard.vue";
 import NeedsAttentionSection from "@/features/needs-attention/components/NeedsAttentionSection.vue";
 
 import { useAuth } from "@/lib/authClient";
-import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
 import { formatDate } from "@/lib/utils/date.ts";
 
 import MobileProfileMenuDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileProfileMenuDrawer.vue";
 
 const { session } = useAuth();
-const { data: vehicles } = useVehicles();
 
 // and individual components together.
 const today = formatDate(new Date(), {
@@ -44,12 +42,9 @@ const greeting = computed(() => {
       <MobileProfileMenuDrawer class="block lg:hidden" />
     </header>
 
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col">
       <!-- Count is mono because it is data about the section, not part of its name. -->
-      <h3 class="flex items-baseline gap-2">
-        Your vehicles
-        <AppMonoLabel v-if="vehicles?.length">{{ vehicles.length }}</AppMonoLabel>
-      </h3>
+      <h3>Vehicles</h3>
 
       <VehicleScrollArea size="lg" />
     </div>

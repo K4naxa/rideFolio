@@ -26,7 +26,7 @@ async function handleDeleteQuicklink(id: string) {
 </script>
 
 <template>
-  <AppCard>
+  <section>
     <header class="mb-1 flex items-center justify-between gap-2">
       <h3 class="mb-1 flex items-center gap-2">
         <LogTypeIcon type="note" icon="link" />
@@ -43,36 +43,37 @@ async function handleDeleteQuicklink(id: string) {
         @click="isEditing = !isEditing"
       />
     </header>
+    <div class="mt-2">
+      <!-- Content -->
+      <!-- Loader -->
+      <template v-if="isLoading">
+        <Spinner />
+      </template>
 
-    <!-- Content -->
-    <!-- Loader -->
-    <template v-if="isLoading">
-      <Spinner />
-    </template>
+      <!-- Error -->
+      <FetchError v-else-if="isError" title="Failed to load quick links" :refetch :isFetching class="border-0" />
 
-    <!-- Error -->
-    <FetchError v-else-if="isError" title="Failed to load quick links" :refetch :isFetching class="border-0" />
+      <div v-else class="grid grid-cols-4 lg:flex flex-wrap gap-2 lg:justify-start">
+        <TransitionGroup name="list">
+          <!-- Quicklinks -->
+          <div v-for="link in links" :key="link.id">
+            <QuickLinkTile :link="link" :editing="isEditing" @delete="handleDeleteQuicklink(link.id)" />
+          </div>
 
-    <div v-else class="grid grid-cols-4 lg:flex flex-wrap gap-2 lg:justify-start">
-      <TransitionGroup name="list">
-        <!-- Quicklinks -->
-        <div v-for="link in links" :key="link.id">
-          <QuickLinkTile :link="link" :editing="isEditing" @delete="handleDeleteQuicklink(link.id)" />
-        </div>
-
-        <!--
+          <!--
           Stays mounted while editing: dropping a tile from a 4-column grid can drop a whole
           row, which shrinks the card and slides the page up under the user.
         -->
-        <button
-          key="add"
-          type="button"
-          class="border-default text-dimmed disabled:cursor-not-allowed hover:border-accented hover:text-default focus-visible:ring-primary/50 flex aspect-3/2 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed transition-colors outline-none focus-visible:ring-[3px] w-24"
-          @click="handleNewQuickLink"
-        >
-          <UIcon name="i-lucide-plus" class="size-5" /> <span class="mono-label text-inherit">Add</span>
-        </button>
-      </TransitionGroup>
+          <button
+            key="add"
+            type="button"
+            class="border-default text-dimmed disabled:cursor-not-allowed gap hover:border-accented hover:text-default focus-visible:ring-primary/50 flex aspect-square shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed outline-none focus-visible:ring-[3px] lg:w-28"
+            @click="handleNewQuickLink"
+          >
+            <UIcon name="i-lucide-plus" class="size-6" /> <span class="text-sm text-inherit">Add</span>
+          </button>
+        </TransitionGroup>
+      </div>
     </div>
-  </AppCard>
+  </section>
 </template>

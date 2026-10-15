@@ -28,8 +28,6 @@ const router = useRouter();
     <header class="flex shrink-0 items-center gap-2 pb-2">
       <LogTypeIcon type="note" class="size-8" icon="notes" />
       <h3>Notes</h3>
-      <span class="mono-data text-xs text-muted">{{ notes?.length || 0 }}</span>
-
       <div class="ml-auto flex items-center gap-2">
         <ULink
           :to="currentVehicleId ? `/vehicles/${currentVehicleId}/notes` : '/notes'"
@@ -52,8 +50,14 @@ const router = useRouter();
         description="Jot down something about your vehicles."
       />
 
-      <ul class="gaps-md grid w-full md:grid-cols-2 lg:grid-cols-3">
-        <NoteItem v-for="note in notes?.slice(0, 3)" :key="note.id" :note="note" @note-click="handleNoteClick" />
+      <ul class="gaps-md grid w-full md:grid-cols-2 xl:grid-cols-4">
+        <NoteItem
+          v-for="note in notes?.slice(0, 4)"
+          :key="note.id"
+          class="max-h-52"
+          :note="note"
+          @note-click="handleNoteClick"
+        />
       </ul>
     </div>
   </section>

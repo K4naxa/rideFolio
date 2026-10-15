@@ -40,22 +40,22 @@ function open() {
 </script>
 
 <template>
-  <li class="row-divider-inset">
+  <li>
     <button
       type="button"
       :aria-label="label"
-      class="hover:bg-muted focus-visible:ring-primary flex w-full cursor-pointer items-center gap-3 rounded px-2 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      class="hover:bg-muted focus-visible:ring-primary flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
       @click="open"
     >
       <LogTypeIcon v-bind="typeIcon[item.source]" class="shrink-0" />
 
       <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="truncate leading-snug" :class="item.severity === 'upcoming' ? 'text-muted' : 'text-highlighted'">
+        <span class="truncate leading-tight" :class="item.severity === 'upcoming' ? 'text-muted' : 'text-highlighted'">
           {{ item.title }}
         </span>
-        <span v-if="showVehicleName && item.vehicleName" class="text-sm text-dimmed truncate">{{
-          item.vehicleName
-        }}</span>
+        <span v-if="showVehicleName && item.vehicleName" class="text-sm text-dimmed truncate">
+          {{ item.vehicleName }}
+        </span>
       </div>
 
       <span
