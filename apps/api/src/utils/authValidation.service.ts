@@ -65,4 +65,15 @@ export class AuthValidationService {
 
     return vehicle;
   }
+
+  /*
+    Stricter than hasAccessToVehicle: group access doesn't count, only ownership. Use it wherever a
+    vehicle is shared, e.g. into a group, since group membership is what VehicleAccessPrisma grants
+    access through — without it anyone who knows a vehicleId could share it into their own group.
+  */
+  async ownsVehicles(userId: string, vehicleIds: string[]): Promise<void> {
+    const uniqueIds = [...new Set(vehicleIds)];
+    const ownedCount = await this.prisma.vehicle.count({ where: { id: { in: uniqueIds }, ownerId: userId } });
+    if (ownedCount !== uniqueIds.length) throw new AppNotFoundException();
+  }
 }
