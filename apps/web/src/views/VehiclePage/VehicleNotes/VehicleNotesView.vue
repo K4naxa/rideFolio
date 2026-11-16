@@ -13,6 +13,7 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { EmptyContent, EmptyMedia } from "@/components/ui/empty";
 import { useFilters } from "@/lib/composables/useFilters.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
 const { currentVehicleId } = useCurrentVehicle();
 const { data: notes, isLoading } = useNotesByVehicleId(currentVehicleId);
@@ -37,6 +38,8 @@ const filteredNotes = computed(() => {
     return true;
   });
 });
+
+const isMobile = useIsMobile();
 </script>
 
 <template>
@@ -44,16 +47,23 @@ const filteredNotes = computed(() => {
     <!-- controls -->
     <div class="mb-6 flex w-full flex-col gap-4">
       <div class="flex w-full items-center justify-between gap-4">
-        <Input v-model="searchQuery" type="text" icon="search" placeholder="Search notes..." class="w-full max-w-96" />
+        <Input
+          v-model="searchQuery"
+          type="text"
+          icon="search"
+          placeholder="Search notes..."
+          class="flex-1 min-w-42 lg:max-w-96"
+        />
         <UButton
           size="lg"
           variant="solid"
           :icon="AppIcons.plus"
-          label="Create note"
           color="primary"
           class="sm:w-auto"
           :to="{ name: 'NoteNew' }"
-        />
+        >
+          {{ !isMobile ? "Create note" : "" }}</UButton
+        >
       </div>
     </div>
 
