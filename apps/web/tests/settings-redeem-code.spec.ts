@@ -23,7 +23,7 @@ test.describe("Redeem promo code", () => {
     await dialog.getByRole("button", { name: "Redeem code" }).click();
     expect((await response).status()).toBe(201);
 
-    await expect(page.getByText("Code redeemed successfully!")).toBeVisible();
+    await expect(page.getByText("Code redeemed successfully!", { exact: true })).toBeVisible();
     await expect(dialog.getByRole("heading", { name: "Beta user benefits" })).toBeVisible();
     await expect(dialog.getByText("2 Extra Vehicles")).toBeVisible();
     await expect(dialog.getByText("Valid forever")).toBeVisible();
