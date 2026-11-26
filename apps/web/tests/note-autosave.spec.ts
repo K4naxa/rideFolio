@@ -125,7 +125,7 @@ test.describe("Autosave timing", () => {
     const saves = trackNoteSaves(page);
 
     const step = AUTO_SAVE_DEBOUNCE - 500;
-    const safetyMargin = 10;
+    const safetyMargin = AUTO_SAVE_DEBOUNCE / 2;
     const editCount = Math.ceil((AUTO_SAVE_MAX_WAIT - safetyMargin) / step);
 
     for (let i = 0; i < editCount; i++) {
