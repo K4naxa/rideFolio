@@ -18,6 +18,11 @@ export const createAuth = (emailService: EmailService) => {
     database: prismaAdapter(prisma, {
       provider: "postgresql",
     }),
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ["cf-connecting-ip"],
+      },
+    },
     secondaryStorage: redisStorage({ client: redis }),
     emailAndPassword: {
       enabled: true,
