@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { AppController } from "./app.controller";
 import { ConfigModule, ConfigService } from "@nestjs/config";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { BullModule } from "@nestjs/bullmq";
 import { UsersModule } from "./user/user.module";
 import { VehiclesModule } from "src/vehicles/vehicles.module";
@@ -34,6 +34,7 @@ import { EntitlementModule } from "./entitlement/entitlement.module";
 import { GrantsModule } from "./grants/grants.module";
 import { RefillsModule } from "./refill/refills.module";
 import { ServicesModule } from "./services/service-records.module";
+import { UserOrIpThrottlerGuard } from "./lib/user-or-ip-throttler.guard";
 
 @Module({
   imports: [
@@ -56,6 +57,16 @@ import { ServicesModule } from "./services/service-records.module";
       }),
       inject: [ConfigService],
     }),
+
+    // Better-Auth
+    AuthModule.forRootAsync({
+      useFactory: (emailService: EmailService) => ({
+        auth: createAuth(emailService), // Create the auth instance with injected EmailService
+      }),
+      imports: [EmailModule],
+      inject: [EmailService],
+    }),
+
     // Throttling requests
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
@@ -91,14 +102,7 @@ import { ServicesModule } from "./services/service-records.module";
       }),
       inject: [ConfigService],
     }),
-    // Better-Auth
-    AuthModule.forRootAsync({
-      useFactory: (emailService: EmailService) => ({
-        auth: createAuth(emailService), // Create the auth instance with injected EmailService
-      }),
-      imports: [EmailModule],
-      inject: [EmailService],
-    }),
+
     // Background job scheduling (s3 cleanup)
     ScheduleModule.forRoot(),
     UsersModule,
@@ -127,7 +131,7 @@ import { ServicesModule } from "./services/service-records.module";
     },
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: UserOrIpThrottlerGuard,
     },
   ],
 })
