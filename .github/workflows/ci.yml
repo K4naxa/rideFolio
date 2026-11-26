@@ -81,10 +81,17 @@ jobs:
        run: pnpm test
 
   e2e:
-    name: Playwright tests
+    name: Playwright tests (${{ matrix.project }})
     needs: quality
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
+    # One runner per browser so each gets its own timeout budget. The `setup`
+    # project runs automatically on each runner as a declared dependency.
+    # fail-fast off so one browser failing doesn't cancel the others' results.
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
     env:
       # CI serves the web bundle via `vite preview` on :4173 (not :5173).
       # Both FRONTEND_URL (API CORS allowlist) and VITE_FRONTEND_URL (baked
@@ -168,13 +175,13 @@ jobs:
 
       - name: Run Playwright tests
         working-directory: apps/web
-        run: pnpm exec playwright test
+        run: pnpm exec playwright test --project=${{ matrix.project }}
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-${{ github.run_attempt }}
+          name: playwright-report-${{ matrix.project }}-${{ github.run_attempt }}
           path: apps/web/tests/.output/playwright-report/
           retention-days: 14
 
@@ -182,7 +189,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-traces-${{ github.run_attempt }}
+          name: playwright-traces-${{ matrix.project }}-${{ github.run_attempt }}
           path: apps/web/tests/.output/test-results/
           retention-days: 14
 
