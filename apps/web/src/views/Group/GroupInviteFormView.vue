@@ -13,7 +13,7 @@ import { useGroupDetails } from "@/lib/queries/groups/group-queries";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { applyServerError } from "@/lib/api";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import FormError from "@/components/forms/FormError.vue";
 
 /** The group to invite into, from `/groups/:groupId/invite`. */
@@ -81,16 +81,13 @@ async function onSubmit(event: FormSubmitEvent<GroupInviteInput>) {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="close()"
+  <OverlayPage
+    dismiss="close"
     :title="group ? `Invite to ${group.name}` : 'Invite member'"
     eyebrow="Group"
     eyebrow-class="text-primary bg-primary/10"
     icon="users"
-    submit-label="Send"
-    submit-data-cy="submit-btn"
-    @submit="formRef?.submit()"
+    content-class="max-w-xl"
   >
     <UForm
       ref="form"
@@ -151,5 +148,5 @@ async function onSubmit(event: FormSubmitEvent<GroupInviteInput>) {
         class="ml-auto w-full justify-center sm:w-auto"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 </template>

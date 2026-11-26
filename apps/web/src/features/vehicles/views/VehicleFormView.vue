@@ -17,7 +17,7 @@ import { useVehicle, useVehicles, useVehicleTypes } from "@/lib/queries/vehicles
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
 import { applyServerError } from "@/lib/api.ts";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import FormError from "@/components/forms/FormError.vue";
 import AppNumberInput from "@/components/forms/AppNumberInput.vue";
 import PillTabs from "@/components/ui/PillTabs.vue";
@@ -131,17 +131,13 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="close()"
+  <OverlayPage
+    dismiss="close"
     :title="isNew ? 'New vehicle' : 'Edit vehicle'"
     eyebrow="Vehicle"
     eyebrow-class="text-primary bg-primary/10"
     :icon="vehicleTypeIcon(formState.type)"
     content-class="max-w-2xl"
-    :submit-label="isNew ? 'Create' : 'Save'"
-    submit-data-cy="submit"
-    @submit="formRef?.submit()"
   >
     <UForm ref="form" :schema="clientSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
       <FormError :message="formError" />
@@ -295,5 +291,5 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
         class="w-full justify-center sm:w-auto"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 </template>

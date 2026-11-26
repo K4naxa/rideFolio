@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import Icon from "@/components/icons/Icon.vue";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -226,15 +226,13 @@ const statusChip = computed(() => {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="close()"
+  <OverlayPage
+    dismiss="close"
     :title="isNew ? 'New note' : lastServerState?.title || 'Edit note'"
     eyebrow="Note"
     eyebrow-class="text-note bg-note/10"
     icon="notes"
     content-class="max-w-4xl pb-4 lg:max-h-50vh!"
-    hide-footer
   >
     <template #actions>
       <div role="status" aria-live="polite" class="inline-flex relative items-center border-r pr-2" v-if="statusChip">
@@ -351,7 +349,7 @@ const statusChip = computed(() => {
         </UEditor>
       </UFormField>
     </UForm>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 
   <NoteDeleteDialog
     v-if="editableNote && !isNew"

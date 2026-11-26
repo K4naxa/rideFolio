@@ -42,8 +42,8 @@ export function renderWithApp(component: Component, options: RenderOptions = {})
 
   // UApp (mounted once, for real, at the app root) is what normally provides this
   // context — it's what makes UTooltip work at all. Tests render a view in isolation,
-  // never inside UApp, so anything using UTooltip (e.g. ResponsiveFormDialog's close
-  // button) would otherwise crash with "must be used within TooltipProvider".
+  // never inside UApp, so anything using UTooltip (e.g. the tooltip-wrapped actions
+  // in a form's header) would otherwise crash with "must be used within TooltipProvider".
   const withTooltipProvider = defineComponent({
     name: "RenderWithAppTooltipProvider",
     inheritAttrs: false,

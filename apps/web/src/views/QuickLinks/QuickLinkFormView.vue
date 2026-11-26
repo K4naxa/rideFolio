@@ -13,7 +13,7 @@ import { useToast } from "@nuxt/ui/composables";
 import { useQuicklinkCreate } from "@/lib/queries/quicklinks/quicklink-mutation";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 
 const { close } = useOverlay();
 
@@ -45,17 +45,13 @@ async function onSubmit(values: FormSubmitEvent<QuicklinkInput>) {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="close()"
+  <OverlayPage
+    dismiss="close"
     title="Add Quick Link"
     eyebrow="Quick link"
     description="Save a URL for quick access from your dashboard."
     icon="link"
     content-class="max-w-lg"
-    submit-label="Save"
-    submit-data-cy="submit-btn"
-    @submit="formRef?.submit()"
   >
     <UForm
       ref="form"
@@ -102,5 +98,5 @@ async function onSubmit(values: FormSubmitEvent<QuicklinkInput>) {
         label="Create link"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 </template>

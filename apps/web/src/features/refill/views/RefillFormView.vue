@@ -3,7 +3,7 @@ import Icon from "@/components/icons/Icon.vue";
 import { refillSchema, type Refill, type RefillInput, type RefillOutput } from "@repo/validation";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 import RefillModalSuccess from "@/features/refill/dialogs/components/RefillModalSuccess.vue";
 import { useRefill } from "@/features/refill/queries/refill-queries";
@@ -135,18 +135,13 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="close()"
+  <OverlayPage
+    dismiss="close"
     :title="isNew ? 'New refill' : 'Edit refill'"
     eyebrow="Refill"
     eyebrow-class="text-refill bg-refill/10"
     icon="refill"
-    :submit-label="isNew ? 'Create' : 'Save'"
     content-class="max-w-xl"
-    key="CreateRefillModal"
-    submit-data-cy="submit-refill-btn"
-    @submit="formRef?.submit()"
   >
     <template #actions>
       <UButton
@@ -438,7 +433,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
         label="Done"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
   <RefillDeleteDialog
     v-if="editableRefill && !isNew"
     v-model:open="isDeleteModalOpen"

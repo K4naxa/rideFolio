@@ -9,7 +9,7 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
 import AppFieldChip from "@/components/app/AppFieldChip.vue";
@@ -107,16 +107,13 @@ async function updateTodoData(data: TodoInput) {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="close()"
+  <OverlayPage
+    dismiss="close"
     :title="isNew ? 'New to-do' : 'Edit to-do'"
     eyebrow="To-do"
     eyebrow-class="text-todo bg-todo/10"
     icon="todo"
-    :submit-label="isNew ? 'Create' : 'Save'"
-    submit-data-cy="submit-btn"
-    @submit="formRef?.submit()"
+    content-class="max-w-xl"
   >
     <UForm ref="form" :schema="todoSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
       <UFormField label="Vehicle" required name="vehicleId">
@@ -217,5 +214,5 @@ async function updateTodoData(data: TodoInput) {
         class="ml-auto w-full justify-center sm:w-auto"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 </template>

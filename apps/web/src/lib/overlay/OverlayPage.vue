@@ -4,56 +4,85 @@
  *
  * One component, two adapters picked by viewport:
  * - Mobile: a full-screen page in normal document flow, so iOS scrolls a
- *   focused input into view itself. A sticky header carries a back button,
+ *   focused input into view itself. A sticky header carries the way out,
  *   since home-screen apps on iOS have no swipe-back.
  * - Desktop: a modal over the page the overlay was opened from.
  *
  * Callers supply content only. Back, close, the page behind and the motion
  * all come from `overlayRoutes.ts`.
  */
-import { nextTick, onMounted, useTemplateRef } from "vue";
+import { computed, nextTick, onMounted, useTemplateRef } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import type { ModalProps } from "@nuxt/ui";
+import type { HTMLAttributes } from "vue";
+import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useExtensionSafeDismiss } from "@/lib/composables/useExtensionSafeDismiss.ts";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
+import { cn } from "@/lib/utils.ts";
 
-const props = defineProps<{
-  title: string;
-  description?: string;
-  /**
-   * The page this one sits on inside the overlay, e.g. a settings section for
-   * one of its forms. With it, mobile Back and desktop Close return there
-   * (via history when possible) instead of leaving the whole overlay.
-   */
-  backTo?: RouteLocationRaw;
-  /**
-   * Desktop modal slot classes for a bespoke layout, like the settings dialog.
-   * Replaces `FORM_DIALOG_UI` rather than merging with it, so a custom layout
-   * starts from Nuxt UI's defaults instead of fighting the form spacing.
-   */
-  ui?: ModalProps["ui"];
-}>();
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    /** Shown under the title on desktop. */
+    description?: string;
+    /**
+     * A category badge before the title, e.g. "Refill" for "New refill",
+     * tinted with `eyebrowClass` and led by `icon`.
+     */
+    eyebrow?: string;
+    eyebrowClass?: HTMLAttributes["class"];
+    icon?: IconProps["name"];
+    /**
+     * How the mobile header lets the user out, following the native split:
+     * `"back"` (default) is an arrow on the left, for a page pushed inside the
+     * overlay; `"close"` is an X on the right, for a task like a form, which
+     * the user dismisses rather than steps back from.
+     */
+    dismiss?: "back" | "close";
+    /**
+     * The page this one sits on inside the overlay, e.g. a settings section for
+     * one of its forms. With it, leaving returns there (via history when
+     * possible) instead of leaving the whole overlay.
+     */
+    backTo?: RouteLocationRaw;
+    /** Extra classes for the desktop dialog, typically its width (`max-w-2xl`). */
+    contentClass?: HTMLAttributes["class"];
+    /**
+     * Desktop modal slot classes for a bespoke layout, like the settings dialog.
+     * Replaces `FORM_DIALOG_UI` (and `contentClass`) rather than merging with
+     * it, so a custom layout starts from Nuxt UI's defaults.
+     */
+    ui?: ModalProps["ui"];
+  }>(),
+  { dismiss: "back" },
+);
 
 /*
-  The desktop look of a form overlay (change email, redeem a code, …). Edit
-  here to restyle all of them: no dividers, the title and fields share one
-  column, and the actions close the dialog at the bottom right. Field spacing
-  inside the form is the form's own `gap`.
+  The desktop look of a form overlay (new refill, change email, …). Edit here
+  to restyle all of them: no dividers, the title and fields share one column,
+  the actions sit at the bottom right with an optional hint opposite. Field
+  spacing inside a form is the form's own `gap`.
 */
-const FORM_DIALOG_UI: ModalProps["ui"] = {
+const FORM_DIALOG_UI = {
   content: "divide-y-0",
-  header: "min-h-0 px-6 pt-5 pb-0 sm:px-6",
+  header: "min-h-0 items-start gap-4 px-6 pt-5 pb-0 sm:px-6",
+  wrapper: "flex min-w-0 flex-1 flex-col gap-1.5",
+  title: "flex min-w-0 items-center gap-2",
   body: "flex flex-col gap-4 px-6 py-5 sm:px-6 sm:py-5",
-  footer: "justify-end gap-2 px-6 pt-0 pb-5 sm:px-6",
-};
+  footer: "gap-4 px-6 pt-0 pb-5 sm:px-6",
+} satisfies ModalProps["ui"];
+
+const modalUi = computed(
+  () => props.ui ?? { ...FORM_DIALOG_UI, content: cn(FORM_DIALOG_UI.content, props.contentClass) },
+);
 
 const isMobile = useIsMobile();
 const { back, close } = useOverlay();
 const dismissGuard = useExtensionSafeDismiss();
 
-function dismiss() {
+function leave() {
   return props.backTo ? back(props.backTo) : close();
 }
 
@@ -70,31 +99,72 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
 
 <template>
   <div v-if="isMobile" class="surface-1 bottom-safe-area flex min-h-app flex-1 flex-col">
-    <header class="surface-0 sticky top-(--sticky-top) z-20 flex items-center gap-2 border-b border-default px-3 py-2">
+    <header
+      :class="
+        cn(
+          'surface-0 sticky top-(--sticky-top) z-20 flex items-center gap-2.5 border-b border-default py-2',
+          dismiss === 'back' ? 'px-3' : 'px-5',
+        )
+      "
+    >
       <UButton
+        v-if="dismiss === 'back'"
         variant="ghost"
         color="neutral"
         :icon="AppIcons.arrowLeft"
         aria-label="Back"
-        @click="back(props.backTo)"
+        @click="back(backTo)"
       />
-      <!--
-        Focused only so screen readers start here; tabindex="-1" keeps it out of
-        the Tab order, so it is never a keyboard stop and needs no focus ring.
-        Without this, mobile browsers draw one on open and again when the phone
-        is unlocked, as they restore focus to it.
-      -->
-      <h1 ref="heading" tabindex="-1" class="min-w-0 flex-1 truncate text-xl font-semibold focus:outline-none">
-        {{ title }}
-      </h1>
-      <slot name="actions" />
+
+      <div class="flex min-w-0 flex-1 items-center gap-2.5">
+        <template v-if="eyebrow">
+          <UBadge size="lg" :class="cn('shrink-0', eyebrowClass)" :label="eyebrow">
+            <template v-if="icon" #leading>
+              <Icon :name="icon" class="size-4" />
+            </template>
+          </UBadge>
+          <UIcon :name="AppIcons.chevronRight" class="text-muted size-4 shrink-0" />
+        </template>
+
+        <!--
+          Focused only so screen readers start here; tabindex="-1" keeps it out
+          of the Tab order, so it is never a keyboard stop and needs no focus
+          ring. Without this, mobile browsers draw one on open and again when
+          the phone is unlocked, as they restore focus to it.
+        -->
+        <h1
+          ref="heading"
+          tabindex="-1"
+          :class="cn('min-w-0 truncate font-semibold focus:outline-none', eyebrow ? 'text-sm' : 'text-xl')"
+        >
+          {{ title }}
+        </h1>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1">
+        <slot name="actions" />
+        <UButton
+          v-if="dismiss === 'close'"
+          variant="ghost"
+          color="neutral"
+          :icon="AppIcons.close"
+          aria-label="Close"
+          @click="leave()"
+        />
+      </div>
+
+      <!-- Rounds the top of the page under the header, so it reads as a sheet. -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 top-full h-(--radius-xl) rounded-t-xl border border-b-0 border-default shadow-[0_0_0_100vmax_var(--ui-bg)] [clip-path:inset(0)]"
+      />
     </header>
 
     <div class="flex flex-1 flex-col gap-4 px-5 py-4">
       <slot />
     </div>
 
-    <footer v-if="$slots.footer" class="mt-auto grid gap-3 px-5 py-3">
+    <footer v-if="$slots.footer" class="mt-auto grid gap-3 px-5 py-3 [&_button]:justify-center">
       <slot name="footer" />
     </footer>
   </div>
@@ -106,20 +176,23 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
     :description="description"
     :close="false"
     :content="dismissGuard"
-    :ui="ui ?? FORM_DIALOG_UI"
-    @update:open="(open: boolean) => !open && dismiss()"
+    :ui="modalUi"
+    @update:open="(open: boolean) => !open && leave()"
   >
+    <template v-if="eyebrow" #title>
+      <UBadge size="lg" :class="eyebrowClass" :label="eyebrow">
+        <template v-if="icon" #leading>
+          <Icon :name="icon" class="size-4" />
+        </template>
+      </UBadge>
+      <UIcon :name="AppIcons.chevronRight" class="text-muted size-4" />
+      <span class="truncate text-sm">{{ title }}</span>
+    </template>
+
     <template #actions>
       <div class="ml-auto flex shrink-0 items-center gap-1">
         <slot name="actions" />
-        <UButton
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          :icon="AppIcons.close"
-          aria-label="Close"
-          @click="dismiss()"
-        />
+        <UButton color="neutral" variant="ghost" size="sm" :icon="AppIcons.close" aria-label="Close" @click="leave()" />
       </div>
     </template>
 
@@ -128,7 +201,13 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
     </template>
 
     <template v-if="$slots.footer" #footer>
-      <slot name="footer" />
+      <!-- The design parks a status line opposite the actions. -->
+      <span v-if="$slots.hint" class="mono-label min-w-0 flex-1 leading-relaxed">
+        <slot name="hint" />
+      </span>
+      <div class="ml-auto flex gap-2">
+        <slot name="footer" />
+      </div>
     </template>
   </UModal>
 </template>

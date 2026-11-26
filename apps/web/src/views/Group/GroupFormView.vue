@@ -11,7 +11,7 @@ import { useRecordForm } from "@/lib/composables/useRecordForm";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { applyServerError } from "@/lib/api";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import FormError from "@/components/forms/FormError.vue";
 import VehicleMultiSelect from "@/components/vehicle-select/VehicleMultiSelect.vue";
 
@@ -89,16 +89,13 @@ async function onSubmit(event: FormSubmitEvent<GroupInput>) {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="close()"
+  <OverlayPage
+    dismiss="close"
     :title="isNew ? 'New group' : 'Edit group'"
     eyebrow="Group"
     eyebrow-class="text-primary bg-primary/10"
     icon="users"
-    :submit-label="isNew ? 'Create' : 'Save'"
-    submit-data-cy="submit-group-btn"
-    @submit="formRef?.submit()"
+    content-class="max-w-xl"
   >
     <UForm ref="form" :schema="groupSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
       <FormError :message="formError" />
@@ -168,5 +165,5 @@ async function onSubmit(event: FormSubmitEvent<GroupInput>) {
         class="ml-auto w-full justify-center sm:w-auto"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 </template>

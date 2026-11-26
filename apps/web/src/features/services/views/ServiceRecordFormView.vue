@@ -7,7 +7,7 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
 import { useServiceRecordCreate, useServiceRecordUpdate } from "@/lib/queries/services/service-mutations";
 import ServicePartsFormSection from "../components/ServicePartsFormSection.vue";
@@ -108,16 +108,13 @@ provide("partsList", partsList);
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="close()"
+  <OverlayPage
+    dismiss="close"
     :title="isNew ? 'New service' : 'Edit service'"
     eyebrow="Service Record"
     eyebrow-class="bg-service/10 text-service"
     icon="service"
     content-class="max-w-7xl"
-    @submit="formRef?.submit()"
-    :submit-label="isNew ? 'Create' : 'Save Changes'"
   >
     <UForm
       :schema="serviceBodySchema"
@@ -229,5 +226,5 @@ provide("partsList", partsList);
         size="lg"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 </template>
