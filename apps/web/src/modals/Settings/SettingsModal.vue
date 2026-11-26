@@ -12,7 +12,8 @@ import { cn } from "@/lib/utils.ts";
 
 import AccountTab from "@/modals/Settings/tabs/accountTab/AccountTab.vue";
 import SessionsTab from "@/modals/Settings/tabs/SessionsTab.vue";
-import PreferencesTab from "@/modals/Settings/tabs/PreferencesTab.vue";
+import UnitsTab from "@/modals/Settings/tabs/UnitsTab.vue";
+import AppearanceTab from "@/modals/Settings/tabs/AppearanceTab.vue";
 import ConnectionsTab from "@/modals/Settings/tabs/ConnectionsTab.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
@@ -24,10 +25,16 @@ interface SettingTab {
 }
 const settingTabs: SettingTab[] = [
   {
-    id: "preferences",
-    label: "Preferences",
-    description: "Units, currency & display",
+    id: "units",
+    label: "Units & region",
+    description: "Units, currency & formats",
     icon: "preferences",
+  },
+  {
+    id: "appearance",
+    label: "Appearance",
+    description: "Theme for this device",
+    icon: "lightMode",
   },
   {
     id: "account",
@@ -122,7 +129,8 @@ watch(
           </div>
 
           <div v-else :key="activeTab.id" class="px-4 pt-4 pb-6">
-            <PreferencesTab v-if="activeTab.id === 'preferences'" />
+            <UnitsTab v-if="activeTab.id === 'units'" />
+            <AppearanceTab v-else-if="activeTab.id === 'appearance'" />
             <AccountTab v-else-if="activeTab.id === 'account'" />
             <SessionsTab v-else-if="activeTab.id === 'sessions'" />
             <ConnectionsTab v-else-if="activeTab.id === 'connections'" />
@@ -198,7 +206,8 @@ watch(
             <header class="mb-8">
               <h2 class="text-default text-xl font-semibold">{{ activeTab.label }}</h2>
             </header>
-            <PreferencesTab v-if="activeTab.id === 'preferences'" />
+            <UnitsTab v-if="activeTab.id === 'units'" />
+            <AppearanceTab v-else-if="activeTab.id === 'appearance'" />
             <AccountTab v-else-if="activeTab.id === 'account'" />
             <SessionsTab v-else-if="activeTab.id === 'sessions'" />
             <ConnectionsTab v-else-if="activeTab.id === 'connections'" />
