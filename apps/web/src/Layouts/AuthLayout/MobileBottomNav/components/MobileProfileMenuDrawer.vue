@@ -2,12 +2,12 @@
 import { computed, ref } from "vue";
 import { type RouteLocationRaw, useRouter } from "vue-router";
 import { type ModalType, useModalStore } from "@/stores/modal.ts";
-import { useUser, useUserStats } from "@/lib/queries/user/user-queries.ts";
+import { useUser } from "@/lib/queries/user/user-queries.ts";
 import { useAuth } from "@/lib/authClient.ts";
-import ThemeSelectionGroup from "@/Layouts/AuthLayout/MobileBottomNav/components/ThemeSelectionGroup.vue";
 import { capitalize } from "@/lib/utils.ts";
 import { useNotifications } from "@/lib/composables/useNotifications.ts";
 import MobileGroupsDrawer from "@/Layouts/AuthLayout/MobileBottomNav/components/MobileGroupsDrawer.vue";
+import { DialogTitle, DialogDescription } from "reka-ui";
 
 const isOpen = ref(false);
 
@@ -18,8 +18,9 @@ const { hasUnreadNotifications, unreadNotificationCount, isOpen: notificationsIs
 
 const auth = useAuth();
 
-const { data: stats } = useUserStats(isOpen);
-const memberSinceYear = computed(() => (user.value ? new Date(user.value.createdAt).getFullYear() : undefined));
+const triggerLabel = computed(() =>
+  hasUnreadNotifications.value ? "Open profile menu, unread notifications" : "Open profile menu",
+);
 
 function handleModalOpen(modal: ModalType) {
   modalStore.onOpen(modal);
@@ -50,14 +51,12 @@ function handleClose() {
 <template>
   <UDrawer
     v-model:open="isOpen"
-    handleOnly
-    :ui="{
-      body: 'flex flex-col gap-4 min-w-0',
-      header: 'min-w-0',
-      footer: 'border-t -mx-4 px-4 pt-4',
-    }"
+    handle-only
+    :title="user?.name ?? 'Profile'"
+    :description="user?.email ?? 'Account and preferences'"
+    :ui="{ body: 'flex flex-col gap-4 min-w-0' }"
   >
-    <UButton size="xl" variant="link" color="neutral" class="" aria-label="Open profile menu">
+    <UButton size="xl" variant="link" color="neutral" :aria-label="triggerLabel">
       <UChip :show="hasUnreadNotifications" inset :ui="{ base: 'bg-success size-2.5' }">
         <UAvatar
           class="size-11 rounded-full border-brand text-primary bg-primary/15"
@@ -65,54 +64,44 @@ function handleClose() {
           :src="user?.image?.thumbnail.url"
           :ui="{
             fallback: 'text-primary uppercase',
-            root: ' rounded-full overflow-hidden bg-primary/5',
+            root: 'rounded-full overflow-hidden bg-primary/5',
           }"
         />
       </UChip>
     </UButton>
 
+    <!--
+      The title/description props are never rendered — this slot replaces that
+      markup. They are passed so UDrawer skips its empty visually-hidden
+      fallback title, which would otherwise share an id with the DrawerTitle
+      below and leave the dialog without an accessible name.
+    -->
     <template #header>
+      <!-- Decorative: the name sits right next to it. -->
       <UAvatar
+        aria-hidden="true"
         class="size-13 rounded-full border-brand text-primary"
         :alt="user?.name"
         :src="user?.image?.thumbnail.url"
         :ui="{
           fallback: 'text-primary uppercase',
-          root: ' rounded-full overflow-hidden bg-primary/10',
+          root: 'rounded-full overflow-hidden bg-primary/10',
         }"
       />
       <!--
         min-w-0 because a flex item will not shrink below its longest
-        unbreakable word, and an email address is exactly that. The theme's own
-        `wrapper` slot carries this; writing the block by hand opts out of it.
+        unbreakable word, and an email address is exactly that.
       -->
-      <div class="ml-3 flex min-w-0 flex-col">
-        <span class="truncate font-medium text-xl">{{ user?.name }}</span>
-        <AppMonoLabel class="truncate text-2xs">{{ user?.email }}</AppMonoLabel>
+      <div class="ml-3 min-w-0 flex-1 flex flex-col gap-0">
+        <DialogTitle as="p" class="truncate font-medium leading-tight text-xl">{{ user?.name }}</DialogTitle>
+        <DialogDescription as="p" class="truncate text-muted text-sm">{{ user?.email }}</DialogDescription>
       </div>
-      <UBadge v-if="user" variant="soft" color="primary" class="ml-auto text-primary" size="md">
-        {{ capitalize(user?.subscriptionPlan.name.toLowerCase()) }}
+      <UBadge v-if="user" variant="soft" color="primary" class="text-primary" size="md">
+        {{ capitalize(user.subscriptionPlan.name.toLowerCase()) }}
       </UBadge>
     </template>
 
     <template #body>
-      <AppCard class="px-2 py-1">
-        <dl class="divide-muted grid grid-cols-3 divide-x">
-          <div class="flex flex-col items-center px-2 py-1">
-            <AppMonoLabel as="dt">Vehicles</AppMonoLabel>
-            <dd class="mono-data">{{ stats?.vehicleCount ?? "—" }}</dd>
-          </div>
-          <div class="flex flex-col items-center px-2 py-1">
-            <AppMonoLabel as="dt">entries</AppMonoLabel>
-            <dd class="mono-data">{{ stats?.entries.total ?? "—" }}</dd>
-          </div>
-          <div class="flex flex-col items-center px-2 py-1">
-            <AppMonoLabel as="dt">since</AppMonoLabel>
-            <dd class="mono-data">{{ memberSinceYear ?? "—" }}</dd>
-          </div>
-        </dl>
-      </AppCard>
-
       <AppMenuList>
         <MobileGroupsDrawer @navigation="handleClose" />
 
@@ -123,13 +112,6 @@ function handleClose() {
             </UBadge>
           </template>
         </AppMenuRow>
-
-        <AppMenuRow
-          label="My plan"
-          description="Manage your subscription plan"
-          icon="users"
-          @click="handleModalOpen('my-plan')"
-        />
 
         <AppMenuRow
           label="Settings"
@@ -146,16 +128,9 @@ function handleClose() {
         />
       </AppMenuList>
 
-      <div class="flex flex-col gap-1.5">
-        <AppMonoLabel>appearance</AppMonoLabel>
-        <ThemeSelectionGroup variant="big" />
-      </div>
-    </template>
-
-    <template #footer>
-      <UButton label="Log Out" @click="handleLogout" size="xl" variant="subtle" class="justify-center" />
+      <AppMenuList>
+        <AppMenuRow label="Log out" icon="logout" variant="action" @click="handleLogout" />
+      </AppMenuList>
     </template>
   </UDrawer>
 </template>
-
-<style scoped></style>

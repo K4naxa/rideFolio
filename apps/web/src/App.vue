@@ -4,7 +4,6 @@ import SettingsModal from "@/modals/Settings/SettingsModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
 import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
-import MyPlanModal from "@/modals/my-plan/MyPlanModal.vue";
 import { watch } from "vue";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -59,6 +58,5 @@ const isMobile = useIsMobile();
     <RefillDetailsDialog />
     <ServiceRecordDetailsDialog />
     <TodoDetailsDialog />
-    <MyPlanModal />
   </UApp>
 </template>

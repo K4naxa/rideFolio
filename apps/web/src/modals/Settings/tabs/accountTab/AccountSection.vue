@@ -9,7 +9,6 @@ import { useQueryClient } from "@tanstack/vue-query";
 import { reactive, ref, useTemplateRef } from "vue";
 import { useToast } from "@nuxt/ui/composables";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import SectionHeader from "@/components/ui/SectionHeader.vue";
 import AccountTabChangeAvatar from "@/modals/Settings/tabs/accountTab/components/accountTabChangeAvatar.vue";
 import type { FormSubmitEvent } from "@nuxt/ui";
 
@@ -54,8 +53,6 @@ async function onUsernameSubmit(event: FormSubmitEvent<UserNameInput>) {
 
 <template>
   <div class="flex flex-col gap-6">
-    <section-header>Account</section-header>
-
     <AccountTabChangeAvatar />
 
     <div class="flex items-center justify-between gap-4">
@@ -63,12 +60,7 @@ async function onUsernameSubmit(event: FormSubmitEvent<UserNameInput>) {
         <Label>Username</Label>
         <span class="text-muted text-sm">{{ user?.name }}</span>
       </div>
-      <UButton
-        color="neutral"
-        variant="outline"
-        @click="showUsernameChangeDialog = true"
-        label="Change"
-      />
+      <UButton color="neutral" variant="outline" @click="showUsernameChangeDialog = true" label="Change" />
     </div>
 
     <!-- Username dialog -->
@@ -81,12 +73,7 @@ async function onUsernameSubmit(event: FormSubmitEvent<UserNameInput>) {
         class="flex flex-col gap-4"
       >
         <UFormField name="name" label="Username" required>
-          <UInput
-            v-model="usernameState.name"
-            type="text"
-            :placeholder="user?.name"
-            class="w-full"
-          />
+          <UInput v-model="usernameState.name" type="text" :placeholder="user?.name" class="w-full" />
         </UFormField>
       </UForm>
 

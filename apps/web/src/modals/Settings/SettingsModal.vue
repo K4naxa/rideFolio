@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { type Component, computed, shallowRef, watch } from "vue";
 
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { provideDrawerScope } from "@/lib/composables/useDrawerNesting.ts";
@@ -10,11 +10,12 @@ import UserAvatar from "@/components/ui/UserAvatar.vue";
 import AnimatedSize from "@/components/ui/AnimatedSize.vue";
 import { cn } from "@/lib/utils.ts";
 
-import AccountTab from "@/modals/Settings/tabs/accountTab/AccountTab.vue";
-import SessionsTab from "@/modals/Settings/tabs/SessionsTab.vue";
+import ProfileTab from "@/modals/Settings/tabs/accountTab/ProfileTab.vue";
+import SignInSecurityTab from "@/modals/Settings/tabs/accountTab/SignInSecurityTab.vue";
+import PlanTab from "@/modals/Settings/tabs/accountTab/PlanTab.vue";
+import UsageTab from "@/modals/Settings/tabs/accountTab/UsageTab.vue";
 import UnitsTab from "@/modals/Settings/tabs/UnitsTab.vue";
 import AppearanceTab from "@/modals/Settings/tabs/AppearanceTab.vue";
-import ConnectionsTab from "@/modals/Settings/tabs/ConnectionsTab.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 interface SettingTab {
@@ -22,39 +23,71 @@ interface SettingTab {
   label: string;
   description: string;
   icon: IconProps["name"];
+  component: Component;
 }
-const settingTabs: SettingTab[] = [
-  {
-    id: "units",
-    label: "Units & region",
-    description: "Units, currency & formats",
-    icon: "preferences",
-  },
-  {
-    id: "appearance",
-    label: "Appearance",
-    description: "Theme for this device",
-    icon: "lightMode",
-  },
+interface SettingGroup {
+  id: string;
+  label: string;
+  tabs: SettingTab[];
+}
+
+/*
+  Account is who you are and what you pay for; Preferences is how the app
+  behaves for you. Billing joins the Plan tab; Notifications and a Data &
+  privacy group (export, delete account) slot in here when they exist —
+  unbuilt tabs stay hidden.
+*/
+const settingGroups: SettingGroup[] = [
   {
     id: "account",
     label: "Account",
-    description: "Profile, email & password",
-    icon: "user",
+    tabs: [
+      { id: "profile", label: "Profile", description: "Avatar & name", icon: "user", component: ProfileTab },
+      {
+        id: "security",
+        label: "Sign-in & security",
+        description: "Email, password, linked accounts & sessions",
+        icon: "shieldCheck",
+        component: SignInSecurityTab,
+      },
+      {
+        id: "plan",
+        label: "Plan",
+        description: "Your plan & promo codes",
+        icon: "billing",
+        component: PlanTab,
+      },
+      {
+        id: "usage",
+        label: "Usage",
+        description: "Vehicles & file storage",
+        icon: "database",
+        component: UsageTab,
+      },
+    ],
   },
   {
-    id: "sessions",
-    label: "Sessions",
-    description: "Devices & active logins",
-    icon: "key",
+    id: "preferences",
+    label: "Preferences",
+    tabs: [
+      {
+        id: "units",
+        label: "Units & region",
+        description: "Units, currency & formats",
+        icon: "preferences",
+        component: UnitsTab,
+      },
+      {
+        id: "appearance",
+        label: "Appearance",
+        description: "Theme for this device",
+        icon: "lightMode",
+        component: AppearanceTab,
+      },
+    ],
   },
-  {
-    id: "connections",
-    label: "Linked accounts",
-    description: "Manage your linked accounts",
-    icon: "link",
-  },
-] as const;
+];
+const settingTabs = settingGroups.flatMap((group) => group.tabs);
 
 const isMobile = useIsMobile();
 // The tabs' edit dialogs open from inside this drawer on mobile and must nest in it.
@@ -69,7 +102,8 @@ const isOpen = computed({
   },
 });
 
-const activeTab = ref<SettingTab | undefined>(undefined);
+// shallowRef: a deep ref would wrap each tab's component in a reactive proxy.
+const activeTab = shallowRef<SettingTab | undefined>(undefined);
 
 watch(
   () => isOpen.value,
@@ -87,7 +121,7 @@ watch(
     v-if="isMobile"
     v-model:open="isOpen"
     :title="activeTab?.label ?? 'Settings'"
-    :description="activeTab?.description ?? 'Manage account, preferences and sessions.'"
+    :description="activeTab?.description ?? 'Manage your account and preferences.'"
     handle-only
     :ui="{
       content: 'bottom-safe-area',
@@ -115,10 +149,10 @@ watch(
     <template #body>
       <AnimatedSize>
         <Transition name="fade" mode="out-in">
-          <div v-if="activeTab === undefined" class="px-4 py-3">
-            <AppMenuList>
+          <div v-if="activeTab === undefined" class="flex flex-col gap-5 px-4 py-3">
+            <AppMenuList v-for="group in settingGroups" :key="group.id" :label="group.label">
               <AppMenuRow
-                v-for="tab in settingTabs"
+                v-for="tab in group.tabs"
                 :key="tab.id"
                 :label="tab.label"
                 :description="tab.description"
@@ -129,11 +163,7 @@ watch(
           </div>
 
           <div v-else :key="activeTab.id" class="px-4 pt-4 pb-6">
-            <UnitsTab v-if="activeTab.id === 'units'" />
-            <AppearanceTab v-else-if="activeTab.id === 'appearance'" />
-            <AccountTab v-else-if="activeTab.id === 'account'" />
-            <SessionsTab v-else-if="activeTab.id === 'sessions'" />
-            <ConnectionsTab v-else-if="activeTab.id === 'connections'" />
+            <component :is="activeTab.component" />
           </div>
         </Transition>
       </AnimatedSize>
@@ -144,7 +174,7 @@ watch(
     v-else
     v-model:open="isOpen"
     title="Settings"
-    description="Manage account, preferences and sessions."
+    description="Manage your account and preferences."
     :close="false"
     :ui="{
       content: 'w-full max-w-5xl gap-0 overflow-hidden md:h-[min(48rem,85vh)]',
@@ -171,24 +201,36 @@ watch(
             </div>
           </div>
 
-          <nav class="flex flex-col gap-0.5 px-2 py-3 lg:px-3">
-            <button
-              v-for="tab in settingTabs"
-              :key="tab.id"
-              type="button"
-              :class="
-                cn(
-                  'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
-                  activeTab?.id === tab.id
-                    ? 'sidebar-active-item font-medium'
-                    : 'text-muted hover:bg-elevated-hover hover:text-default',
-                )
-              "
-              @click="activeTab = tab"
+          <nav aria-label="Settings sections" class="flex flex-col gap-5 px-2 py-4 lg:px-3">
+            <div
+              v-for="group in settingGroups"
+              :key="group.id"
+              role="group"
+              :aria-labelledby="`settings-group-${group.id}`"
+              class="flex flex-col gap-0.5"
             >
-              <Icon :name="tab.icon" class="size-4 shrink-0" />
-              {{ tab.label }}
-            </button>
+              <AppMonoLabel :id="`settings-group-${group.id}`" class="px-2.5 pb-1.5">
+                {{ group.label }}
+              </AppMonoLabel>
+              <button
+                v-for="tab in group.tabs"
+                :key="tab.id"
+                type="button"
+                :aria-current="activeTab?.id === tab.id ? 'page' : undefined"
+                :class="
+                  cn(
+                    'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
+                    activeTab?.id === tab.id
+                      ? 'sidebar-active-item font-medium'
+                      : 'text-muted hover:bg-elevated-hover hover:text-default',
+                  )
+                "
+                @click="activeTab = tab"
+              >
+                <Icon :name="tab.icon" class="size-4 shrink-0" />
+                {{ tab.label }}
+              </button>
+            </div>
           </nav>
         </div>
 
@@ -206,11 +248,7 @@ watch(
             <header class="mb-8">
               <h2 class="text-default text-xl font-semibold">{{ activeTab.label }}</h2>
             </header>
-            <UnitsTab v-if="activeTab.id === 'units'" />
-            <AppearanceTab v-else-if="activeTab.id === 'appearance'" />
-            <AccountTab v-else-if="activeTab.id === 'account'" />
-            <SessionsTab v-else-if="activeTab.id === 'sessions'" />
-            <ConnectionsTab v-else-if="activeTab.id === 'connections'" />
+            <component :is="activeTab.component" />
           </section>
         </div>
       </div>
