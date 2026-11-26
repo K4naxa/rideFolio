@@ -285,7 +285,7 @@ export default defineConfig({
             description: "text-muted text-sm",
             header: "shrink-0",
 
-            body: "min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain",
+            body: "min-h-0 -mx-2 px-2 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain",
 
             footer: "border-t -mx-4 px-4 pt-4 shrink-0",
           },

@@ -93,7 +93,6 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
             type="text"
             v-model="formState.code"
             placeholder="Enter your code"
-            autofocus
             class="w-full"
           />
         </UFormField>

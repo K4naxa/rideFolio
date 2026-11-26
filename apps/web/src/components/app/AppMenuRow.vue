@@ -81,7 +81,7 @@ const isButton = computed(() => !props.to && props.as === "button");
     :class="
       cn(
         'group/menu-row flex min-h-14 w-full items-center gap-3.5 rounded-xl px-2 py-2 text-left',
-        'hover:bg-elevated active:bg-accented',
+        'hover:bg-elevated active:bg-accented/50',
         'focus-visible:ring-primary/50 focus-visible:ring-2 focus-visible:outline-none',
         props.disabled && 'pointer-events-none opacity-50',
         props.size === 'sm' && 'min-h-12 py-1.5',

@@ -99,7 +99,7 @@ async function onEmailSubmit(event: FormSubmitEvent<EmailUpdateValues>) {
 
 <template>
   <div class="flex flex-col gap-6">
-    <SectionHeader>Security</SectionHeader>
+    <SectionHeader>Email & password</SectionHeader>
 
     <div class="flex items-center justify-between gap-4">
       <div>

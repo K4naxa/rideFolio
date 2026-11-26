@@ -1,8 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 
-export type ModalType =
-  "alert" | "settings" | "vehicleDetails" | "refillDetails" | "serviceDetails" | "todoDetails" | "my-plan";
+export type ModalType = "alert" | "settings" | "vehicleDetails" | "refillDetails" | "serviceDetails" | "todoDetails";
 
 export const useModalStore = defineStore("modal", {
   state: () => ({

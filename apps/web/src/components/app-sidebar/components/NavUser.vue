@@ -69,11 +69,6 @@ const items = computed<DropdownMenuItem[][]>(() => [
       ],
     },
     {
-      label: "My Plan",
-      icon: AppIcons.billing,
-      onClick: () => modalStore.onOpen("my-plan"),
-    },
-    {
       label: "Settings",
       icon: AppIcons.settings,
       onClick: () => modalStore.onOpen("settings"),
