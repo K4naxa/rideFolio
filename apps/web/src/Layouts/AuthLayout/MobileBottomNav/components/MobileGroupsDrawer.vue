@@ -2,14 +2,7 @@
 import Icon from "@/components/icons/Icon.vue";
 import Button from "@/components/ui/button/Button.vue";
 import Skeleton from "@/components/ui/skeleton/Skeleton.vue";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import Badge from "@/components/ui/badge/Badge.vue";
 import { useGroupSummaries } from "@/lib/queries/groups/group-queries";
 import { useRouter } from "vue-router";
@@ -103,12 +96,12 @@ const groupsDescription = computed(() =>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <p class="truncate font-medium">{{ group.name }}</p>
-              <Badge variant="secondary" class="shrink-0 text-2xs ml-auto">
+              <Badge variant="accent" class="shrink-0 text-xs ml-auto">
                 {{ getGroupMemberRoleLabel(group.userRole) }}
               </Badge>
             </div>
 
-            <p v-if="group.description" class="text-muted mt-0.5 text-xs">
+            <p v-if="group.description" class="text-muted mt-0.5 text-sm">
               {{ group.description }}
             </p>
 
@@ -129,18 +122,6 @@ const groupsDescription = computed(() =>
                   :alt="`+ ${group.memberCount - group.memberPreview.length}`"
                 />
               </UAvatarGroup>
-
-              <div class="flex ml-2">
-                <AppMonoLabel class="text-muted flex items-center gap-1 text-xs">
-                  {{ group.memberCount }}
-                  Members
-                </AppMonoLabel>
-
-                <AppMonoLabel class="text-muted flex items-center gap-1 text-xs beforeDot">
-                  {{ group.vehicleCount }}
-                  Vehicles
-                </AppMonoLabel>
-              </div>
             </div>
           </div>
 
