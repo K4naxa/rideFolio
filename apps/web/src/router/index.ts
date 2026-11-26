@@ -1,3 +1,4 @@
+import { watch } from "vue";
 import { authClient } from "@/lib/authClient";
 import { createRouter, createWebHistory } from "vue-router";
 import { installOverlayRoutes } from "@/lib/overlay/overlayRoutes.ts";
@@ -305,17 +306,37 @@ const router = createRouter({
   ],
 });
 
+/*
+  The guard reads Better Auth's shared session store rather than calling
+  `getSession()`, which asks the server every time and held up each page
+  change by a round trip. Only a navigation that lands while the store is
+  loading or refreshing waits for it.
+*/
+const sessionStore = authClient.useSession();
+const isSessionSettled = () => !sessionStore.value.isPending && !sessionStore.value.isRefetching;
+
+function settledSession() {
+  if (isSessionSettled()) return Promise.resolve(sessionStore.value.data);
+  return new Promise<typeof sessionStore.value.data>((resolve) => {
+    const stop = watch(isSessionSettled, (settled) => {
+      if (!settled) return;
+      stop();
+      resolve(sessionStore.value.data);
+    });
+  });
+}
+
 router.beforeEach(async (to) => {
   // OAuth popup callback must render without any redirect interference —
   // it posts a message to the opener and closes itself.
   if (to.meta.skipAuthGuard) return true;
 
   try {
-    const sessionResult = await authClient.getSession();
-    const isAuthenticated = sessionResult.data?.user !== undefined;
-    const isAdmin = sessionResult.data?.user?.role === "admin";
+    const session = await settledSession();
+    const isAuthenticated = session?.user !== undefined;
+    const isAdmin = session?.user?.role === "admin";
 
-    if (isAuthenticated && !sessionResult.data?.user.onboardingCompleted) {
+    if (isAuthenticated && !session?.user.onboardingCompleted) {
       if (to.name !== "Onboarding" && !to.path.startsWith("/onboarding")) {
         return { name: "Onboarding" };
       }
