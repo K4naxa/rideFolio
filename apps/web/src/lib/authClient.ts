@@ -26,7 +26,7 @@ export const authClient = createAuthClient({
     */
     onResponse(context) {
       const path = new URL(context.request.url, window.location.origin).pathname;
-      if (context.request.method !== "GET" && !path.endsWith("/get-session")) {
+      if (context.response.ok && context.request.method !== "GET" && !path.endsWith("/get-session")) {
         void authClient.$store.atoms.session.get().refetch();
       }
     },
