@@ -48,7 +48,7 @@ export const userPasswordUpdateSchema = z
   })
   .refine((data) => data.newPassword === data.newPasswordConfirmation, {
     message: "New password and confirmation do not match",
-    path: ["newPasswordConfirmation", "newPassword"],
+    path: ["newPasswordConfirmation"],
   })
   .extend({
     revokeOtherSessions: z.preprocess(
