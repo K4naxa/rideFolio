@@ -142,9 +142,12 @@ function close(router: Router) {
   return router.replace(target?.route.fullPath ?? FALLBACK_BACKGROUND);
 }
 
-function back(router: Router) {
+function back(router: Router, fallback?: RouteLocationRaw) {
   if (window.history.state?.back) return router.back();
-  return close(router);
+  if (!fallback) return close(router);
+
+  pendingDirection = "backward";
+  return router.replace(fallback);
 }
 
 export function useOverlay() {
@@ -157,8 +160,11 @@ export function useOverlay() {
     backgroundRoute: computed(() => background.value?.route),
     /** Leaves the overlay, back to the page it was opened over. */
     close: () => close(router),
-    /** One step back: the previous overlay page, or out of the overlay. */
-    back: () => back(router),
+    /**
+     * One step back in history. With no in-app history (a cold load or deep
+     * link) it goes to `fallback` if given, otherwise out of the overlay.
+     */
+    back: (fallback?: RouteLocationRaw) => back(router, fallback),
   };
 }
 

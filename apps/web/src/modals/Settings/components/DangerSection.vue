@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import { authClient } from "@/lib/authClient";
 import router from "@/router";
-import { useModalStore } from "@/stores/modal";
 import SectionHeader from "@/components/ui/SectionHeader.vue";
 import AlertDialog from "@/components/AlertDialog.vue";
 
-const modalStore = useModalStore();
 async function deleteAccount() {
   authClient.deleteUser(
     {},
     {
       onSuccess: () => {
-        modalStore.onClose();
         router.push("/login");
       },
     },

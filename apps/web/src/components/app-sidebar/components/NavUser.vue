@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useAuth } from "@/lib/authClient.ts";
 import { useUser } from "@/lib/queries/user/user-queries";
-import { useModalStore } from "@/stores/modal.ts";
 import { computed, ref } from "vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -9,7 +8,6 @@ import type { DropdownMenuItem } from "@nuxt/ui";
 import { useThemeStore } from "@/stores/theme.ts";
 
 const { data: user } = useUser();
-const modalStore = useModalStore();
 
 // Mirrors the dropdown's open state onto the trigger item, which otherwise loses its hover style once the menu takes focus.
 const isOpen = ref(false);
@@ -71,7 +69,7 @@ const items = computed<DropdownMenuItem[][]>(() => [
     {
       label: "Settings",
       icon: AppIcons.settings,
-      onClick: () => modalStore.onOpen("settings"),
+      to: { name: "Settings" },
     },
   ],
 

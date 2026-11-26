@@ -10,6 +10,7 @@ import GroupInviteFormView from "@/views/Group/GroupInviteFormView.vue";
 import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormView.vue";
 import RefillFormView from "@/features/refill/views/RefillFormView.vue";
 import NoteFormView from "@/features/notes/views/NoteFormView.vue";
+import { settingsChildRoutes } from "@/features/settings/settingsSections.ts";
 
 // Every `meta` key is typed and documented in ./routeMeta.ts.
 
@@ -219,6 +220,18 @@ const router = createRouter({
           name: "QuickLinkNew",
           component: QuickLinkFormView,
           meta: { presentation: "overlay" },
+        },
+
+        // SETTINGS
+        // One overlay with a child route per section and per form; children
+        // inherit the parent's `presentation`. They come from settingsSections.ts,
+        // which also feeds the sidebar and the mobile index.
+        {
+          path: "/settings",
+          name: "Settings",
+          component: () => import("@/features/settings/views/SettingsView.vue"),
+          meta: { presentation: "overlay" },
+          children: settingsChildRoutes,
         },
 
         // FEEDBACK FORM
