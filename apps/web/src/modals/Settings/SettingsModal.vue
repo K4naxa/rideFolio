@@ -186,7 +186,7 @@ watch(
     <template #body>
       <div class="flex h-full flex-1">
         <!-- Sidebar -->
-        <div class="bg-elevated flex w-56 shrink-0 flex-col border-r lg:w-60">
+        <div class="surface-1 flex w-56 shrink-0 flex-col border-r lg:w-60">
           <div class="border-b px-4 py-5 lg:px-5">
             <div class="flex items-center gap-3">
               <UserAvatar :name="user?.name" :image="user?.image" />
