@@ -14,7 +14,7 @@ import type { FormSubmitEvent } from "@nuxt/ui";
 import { useToast } from "@nuxt/ui/composables";
 import { useVehicleCreate, useVehicleUpdate } from "@/lib/queries/vehicles/vehicle-mutations";
 import { useVehicle, useVehicles, useVehicleTypes } from "@/lib/queries/vehicles/vehicle-queries";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
 import { applyServerError } from "@/lib/api.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
@@ -30,7 +30,7 @@ const props = defineProps<{ id?: string }>();
 
 const router = useRouter();
 const toast = useToast();
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { data: editableVehicle } = useVehicle(computed(() => props.id));
 
@@ -122,7 +122,7 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
         description: "Your vehicle has been successfully updated.",
         color: "success",
       });
-      goBack();
+      close();
     }
   } catch (error) {
     applyServerError(error, formRef, formError);
@@ -133,7 +133,7 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
 <template>
   <ResponsiveFormDialog
     :open="true"
-    @close="goBack()"
+    @close="close()"
     :title="isNew ? 'New vehicle' : 'Edit vehicle'"
     eyebrow="Vehicle"
     eyebrow-class="text-primary bg-primary/10"

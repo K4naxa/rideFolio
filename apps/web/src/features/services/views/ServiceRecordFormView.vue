@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, provide, ref, toRef, useTemplateRef } from "vue";
-import { useRouter } from "vue-router";
 import { serviceBodySchema, type ServiceBodyCreate, type ServiceRecordView } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
@@ -20,7 +19,6 @@ import { useServiceRecord } from "@/lib/queries/services/service-queries.ts";
 import { applyServerError } from "@/lib/api.ts";
 import { useToast } from "@nuxt/ui/composables";
 
-const router = useRouter();
 const isMobile = useIsMobile();
 const toast = useToast();
 
@@ -29,7 +27,7 @@ const { data: editableServiceRecord } = useServiceRecord(computed(() => props.id
 const { currentVehicleId } = useCurrentVehicle();
 const { currencySymbol } = useUserPreferences();
 
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { mutateAsync: serviceRecordCreate } = useServiceRecordCreate();
 const { mutateAsync: serviceRecordUpdate } = useServiceRecordUpdate();
@@ -101,7 +99,7 @@ async function onSubmit(event: FormSubmitEvent<ServiceBodyCreate>) {
     applyServerError(error, formRef, formError);
     return;
   }
-  goBack();
+  close();
 }
 
 // These values are needed deep in the parts form field, so we provide them here for injection.
@@ -112,7 +110,7 @@ provide("partsList", partsList);
 <template>
   <ResponsiveFormDialog
     :open="true"
-    @close="goBack()"
+    @close="close()"
     :title="isNew ? 'New service' : 'Edit service'"
     eyebrow="Service Record"
     eyebrow-class="bg-service/10 text-service"

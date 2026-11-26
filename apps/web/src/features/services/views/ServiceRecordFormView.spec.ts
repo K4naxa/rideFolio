@@ -188,7 +188,7 @@ describe("ServiceRecordFormView", () => {
       await submitButton(screen).click();
 
       // ServiceRecordFormView has no in-place success view (unlike refills) — it
-      // leaves the form via the shared responsive-navigation `goBack` helper,
+      // leaves the form via the overlay module's `close()`,
       // which either pops browser history or replaces to the dashboard.
       await vi.waitFor(() => expect(replace.mock.calls.length + back.mock.calls.length).toBeGreaterThan(0));
     });

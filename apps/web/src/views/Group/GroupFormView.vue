@@ -8,7 +8,7 @@ import { useGroupCreate, useGroupUpdate } from "@/lib/queries/groups/group-mutat
 import { useGroupDetails } from "@/lib/queries/groups/group-queries";
 import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { applyServerError } from "@/lib/api";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
@@ -20,7 +20,7 @@ const props = defineProps<{ id?: string }>();
 
 const router = useRouter();
 const toast = useToast();
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { data: group } = useGroupDetails(computed(() => props.id));
 const { ownedVehicles } = useVehicleAccess();
@@ -80,7 +80,7 @@ async function onSubmit(event: FormSubmitEvent<GroupInput>) {
     } else if (group.value) {
       // useGroupUpdate toasts on success itself.
       await updateGroup({ groupId: group.value.id, values: event.data });
-      goBack();
+      close();
     }
   } catch (error) {
     applyServerError(error, formRef, formError);
@@ -91,7 +91,7 @@ async function onSubmit(event: FormSubmitEvent<GroupInput>) {
 <template>
   <ResponsiveFormDialog
     :open="true"
-    @close="goBack()"
+    @close="close()"
     :title="isNew ? 'New group' : 'Edit group'"
     eyebrow="Group"
     eyebrow-class="text-primary bg-primary/10"

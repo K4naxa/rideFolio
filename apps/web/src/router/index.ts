@@ -1,6 +1,6 @@
 import { authClient } from "@/lib/authClient";
 import { createRouter, createWebHistory } from "vue-router";
-import { installNavigationTransition } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { installOverlayRoutes } from "@/lib/overlay/overlayRoutes.ts";
 import TodoFormView from "@/views/Todos/TodoFormView.vue";
 import QuickLinkFormView from "@/views/QuickLinks/QuickLinkFormView.vue";
 import FeedbackFormView from "@/views/Feedback/FeedbackFormView.vue";
@@ -11,12 +11,7 @@ import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormVi
 import RefillFormView from "@/features/refill/views/RefillFormView.vue";
 import NoteFormView from "@/features/notes/views/NoteFormView.vue";
 
-/**
- * META KEYS:
- * guestOnly: navigation possible for guests only, if authenticated user tries to access: redirect to dashboard
- * requiresAuth: navigation requires authentication
- * isForm: route is rendered as modal on desktop and as a fullscreen page navigation for mobile, mostly used for forms
- */
+// Every `meta` key is typed and documented in ./routeMeta.ts.
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -115,14 +110,14 @@ const router = createRouter({
           path: "/vehicles/new",
           name: "VehicleNew",
           component: VehicleFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/vehicles/:id/edit",
           name: "VehicleEdit",
           component: VehicleFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/vehicles/:vehicleId",
@@ -159,14 +154,14 @@ const router = createRouter({
               component: RefillFormView,
               // An absent optional param arrives as "", which is not a vehicle.
               props: {},
-              meta: { isForm: true },
+              meta: { presentation: "overlay" },
             },
             {
               path: ":id/edit",
               name: "RefillEdit",
               component: RefillFormView,
               props: true,
-              meta: { isForm: true },
+              meta: { presentation: "overlay" },
             },
           ],
         },
@@ -178,14 +173,14 @@ const router = createRouter({
           path: "/notes/new",
           name: "NoteNew",
           component: NoteFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/notes/:id/edit",
           name: "NoteEdit",
           component: NoteFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         // TO-DO FORMS
@@ -193,14 +188,14 @@ const router = createRouter({
           path: "/todos/new",
           name: "TodoNew",
           component: TodoFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/todos/:id/edit",
           name: "TodoEdit",
           component: TodoFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         {
@@ -208,13 +203,13 @@ const router = createRouter({
           name: "ServiceEdit",
           component: ServiceRecordFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/service/new",
           name: "ServiceNew",
           component: ServiceRecordFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         // QUICK LINK FORMS
@@ -223,7 +218,7 @@ const router = createRouter({
           path: "/quick-links/new",
           name: "QuickLinkNew",
           component: QuickLinkFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         // FEEDBACK FORM
@@ -233,7 +228,7 @@ const router = createRouter({
           path: "/feedback/new",
           name: "FeedbackNew",
           component: FeedbackFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         // GROUP FORMS
@@ -245,14 +240,14 @@ const router = createRouter({
           path: "/groups/new",
           name: "GroupNew",
           component: GroupFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/groups/:id/edit",
           name: "GroupEdit",
           component: GroupFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           // `groupId`, not `id`: the group page reads that param, and it keeps
@@ -261,7 +256,7 @@ const router = createRouter({
           name: "GroupInvite",
           component: GroupInviteFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/groups",
@@ -332,6 +327,6 @@ router.beforeEach(async (to) => {
   }
 });
 
-installNavigationTransition(router);
+installOverlayRoutes(router);
 
 export default router;

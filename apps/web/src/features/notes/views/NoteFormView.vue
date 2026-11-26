@@ -3,7 +3,7 @@ import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import Icon from "@/components/icons/Icon.vue";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useNote } from "@/lib/queries/notes/note-queries";
 import { noteSchema, type NoteInput, type NoteView } from "@repo/validation";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
@@ -18,7 +18,7 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 const props = defineProps<{ id?: string }>();
 
 const router = useRouter();
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { currentVehicleId } = useCurrentVehicle();
 
@@ -228,7 +228,7 @@ const statusChip = computed(() => {
 <template>
   <ResponsiveFormDialog
     :open="true"
-    @close="goBack()"
+    @close="close()"
     :title="isNew ? 'New note' : lastServerState?.title || 'Edit note'"
     eyebrow="Note"
     eyebrow-class="text-note bg-note/10"
@@ -357,6 +357,6 @@ const statusChip = computed(() => {
     v-if="editableNote && !isNew"
     v-model:open="isDeleteModalOpen"
     :note="editableNote"
-    @deleted="goBack"
+    @deleted="close"
   />
 </template>

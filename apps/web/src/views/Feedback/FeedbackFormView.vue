@@ -12,12 +12,11 @@
 -->
 <script setup lang="ts">
 import { ref } from "vue";
-import { useRouter } from "vue-router";
 import { useForm } from "vee-validate";
 import { useToast } from "@nuxt/ui/composables";
 import { createFeedbackSchema, MAX_FEEDBACK_FILE_SIZE } from "@repo/validation";
 import { useFeedbackCreate } from "@/lib/queries/feedback/feedback-mutations";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import FormFilesInput from "@/components/forms/FormFilesInput.vue";
@@ -26,8 +25,7 @@ import Textarea from "@/components/ui/textarea/Textarea.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import Icon from "@/components/icons/Icon.vue";
 
-const router = useRouter();
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { mutateAsync: createFeedback } = useFeedbackCreate();
 const toast = useToast();
@@ -67,7 +65,7 @@ const onSubmit = handleSubmit(async (formValues) => {
 <template>
   <ResponsiveFormDialog
     :open="true"
-    @close="goBack()"
+    @close="close()"
     title="Send feedback"
     eyebrow="Feedback"
     description="Help us improve rideFolio"
@@ -135,7 +133,7 @@ const onSubmit = handleSubmit(async (formValues) => {
           <Button type="submit" class="w-full" @click="onSubmit">Send feedback</Button>
         </div>
         <div v-else-if="activeTab === 'success'">
-          <Button type="button" class="w-full" variant="outline" @click="goBack">Close</Button>
+          <Button type="button" class="w-full" variant="outline" @click="close">Close</Button>
         </div>
       </Transition>
     </template>

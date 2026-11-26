@@ -1,6 +1,6 @@
 import { computed } from "vue";
 import { useGroupSummaries } from "@/lib/queries/groups/group-queries";
-import { useRouteParam } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useRouteParam } from "@/lib/overlay/overlayRoutes.ts";
 
 export function useCurrentGroup() {
   // Get active group ID from URL params, or from the page a form was opened over

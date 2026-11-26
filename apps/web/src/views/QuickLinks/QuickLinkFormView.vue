@@ -7,17 +7,15 @@
 -->
 <script setup lang="ts">
 import { reactive, useTemplateRef } from "vue";
-import { useRouter } from "vue-router";
 import { quicklinkSchema, type QuicklinkInput } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useToast } from "@nuxt/ui/composables";
 import { useQuicklinkCreate } from "@/lib/queries/quicklinks/quicklink-mutation";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 
-const router = useRouter();
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { mutateAsync: createQuicklink } = useQuicklinkCreate();
 const toast = useToast();
@@ -32,7 +30,7 @@ const formState = reactive<QuicklinkInput>({
 async function onSubmit(values: FormSubmitEvent<QuicklinkInput>) {
   await createQuicklink(values.data, {
     onSuccess: () => {
-      goBack();
+      close();
     },
     onError: (error) => {
       toast.add({
@@ -49,7 +47,7 @@ async function onSubmit(values: FormSubmitEvent<QuicklinkInput>) {
 <template>
   <ResponsiveFormDialog
     :open="true"
-    @close="goBack()"
+    @close="close()"
     title="Add Quick Link"
     eyebrow="Quick link"
     description="Save a URL for quick access from your dashboard."

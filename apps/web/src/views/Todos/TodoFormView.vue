@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from "vue";
-import { useRouter } from "vue-router";
 import { todoSchema, type Todo, type TodoInput } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useToast } from "@nuxt/ui/composables";
@@ -8,7 +7,7 @@ import { useTodoCreate, useTodoUpdate } from "@/features/todos/queries/todo-muta
 import { useTodoById } from "@/features/todos/queries/todo-queries.ts";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle.ts";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
 import VehicleSelect from "@/components/vehicle-select/VehicleSelect.vue";
@@ -21,8 +20,7 @@ import { formatNumber } from "@/lib/utils";
 /** The to-do to edit, from `/todos/:id/edit`. Absent on `/todos/new`. */
 const props = defineProps<{ id?: string }>();
 
-const router = useRouter();
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { data: editableTodo } = useTodoById(computed(() => props.id));
 
@@ -68,7 +66,7 @@ async function createNewTodo(data: TodoInput) {
         title: "Todo created successfully",
         color: "success",
       });
-      goBack();
+      close();
     },
     onError: (error) => {
       toast.add({
@@ -92,7 +90,7 @@ async function updateTodoData(data: TodoInput) {
           title: "Todo updated successfully",
           color: "success",
         });
-        goBack();
+        close();
       },
       onError: (error) => {
         toast.add({
@@ -111,7 +109,7 @@ async function updateTodoData(data: TodoInput) {
 <template>
   <ResponsiveFormDialog
     :open="true"
-    @close="goBack()"
+    @close="close()"
     :title="isNew ? 'New to-do' : 'Edit to-do'"
     eyebrow="To-do"
     eyebrow-class="text-todo bg-todo/10"
