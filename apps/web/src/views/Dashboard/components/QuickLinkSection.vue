@@ -26,24 +26,23 @@ async function handleDeleteQuicklink(id: string) {
 </script>
 
 <template>
-  <section>
-    <header class="mb-1 flex items-center justify-between gap-2">
-      <h3 class="mb-1 flex items-center gap-2">
-        <LogTypeIcon type="note" icon="link" />
-        Quick links
-      </h3>
-      <!-- One button in both modes: toggling `v-if` siblings here reflows the header. -->
-      <UButton
-        square
-        :icon="isEditing ? undefined : AppIcons.edit"
-        :label="isEditing ? 'Done' : undefined"
-        :variant="isEditing ? 'subtle' : 'ghost'"
-        :color="isEditing ? 'neutral' : 'info'"
-        size="sm"
-        @click="isEditing = !isEditing"
-      />
-    </header>
-    <div class="mt-2">
+  <section class="flex flex-col gap-3">
+    <AppSectionHeader title="Quick links">
+      <template #actions>
+        <!-- One button in both modes: toggling `v-if` siblings here reflows the header. -->
+        <UButton
+          square
+          :icon="isEditing ? undefined : AppIcons.edit"
+          :label="isEditing ? 'Done' : undefined"
+          :variant="isEditing ? 'subtle' : 'ghost'"
+          :color="isEditing ? 'neutral' : 'info'"
+          size="sm"
+          :aria-label="isEditing ? undefined : 'Edit quick links'"
+          @click="isEditing = !isEditing"
+        />
+      </template>
+    </AppSectionHeader>
+    <div>
       <!-- Content -->
       <!-- Loader -->
       <template v-if="isLoading">

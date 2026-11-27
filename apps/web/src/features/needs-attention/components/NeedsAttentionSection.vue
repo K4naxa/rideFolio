@@ -16,11 +16,8 @@ const { style } = useScrollShadow(listEl);
 </script>
 
 <template>
-  <section class="flex flex-col">
-    <header class="flex w-full items-center gap-2 pb-2">
-      <LogTypeIcon class="size-8 text-warning bg-warning/10" icon="alert" />
-      <h3 class="flex items-baseline gap-1">Needs attention</h3>
-    </header>
+  <section class="flex flex-col gap-3">
+    <AppSectionHeader title="Needs attention" />
 
     <AppCard class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl p-2">
       <div v-if="isLoading" class="grid min-h-0 flex-1 place-items-center">
