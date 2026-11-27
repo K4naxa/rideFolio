@@ -80,7 +80,7 @@ async function onSubmit(values: FormSubmitEvent<QuicklinkInput>) {
         </UInput>
       </UFormField>
 
-      <UFormField name="description" label="Description">
+      <UFormField name="description" label="Description" hint="Optional">
         <UInput
           v-model="formState.description"
           placeholder="Short description (optional)"

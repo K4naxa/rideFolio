@@ -69,11 +69,20 @@
   --color-bone-600: #8c8351; /* light primary fill — design */
   --color-bone-700: #6e6535; /* light primary text — design */
 
-  --color-refill: var(--color-teal-600);
-  --color-service: var(--color-blue-600);
-  --color-expense: var(--color-pink-600);
-  --color-note: var(--color-stone-500);
-  --color-todo: var(--color-violet-600);
+  /*
+    Activity colours: one fixed hue per log type, used on items in mixed lists (row icons,
+    breadcrumb chips, detail badges, chart series), never on single-type section headers.
+    The hues are Tailwind's teal/blue/pink/stone/violet, desaturated toward the sand palette
+    so no type reads louder than the amber accent. Lightness is set so that the colour as
+    text on its own 10% tint (`text-x bg-x/10`) over a card clears 4.5:1 — the stock
+    Tailwind shades did not (refill 3.3:1, expense 4.0:1). Re-check that pairing if you
+    change one. Dark values are in `:root.dark` below.
+  */
+  --color-refill: #357870;
+  --color-service: #4a6fa1;
+  --color-expense: #b04c65;
+  --color-note: #746c62;
+  --color-todo: #7f5ea3;
 }
 
 html {
@@ -198,11 +207,12 @@ html {
   --ui-primary: hsl(33.3 84.7% 61.6%);
   --ui-secondary: var(--color-bone-400);
 
-  --color-refill: var(--color-teal-500);
-  --color-service: var(--color-blue-500);
-  --color-expense: var(--color-pink-400);
-  --color-note: var(--color-stone-400);
-  --color-todo: var(--color-violet-400);
+  /* Same hues as the light set, lifted for the dark card: each clears 5.7:1 on its tint. */
+  --color-refill: #6fb3a9;
+  --color-service: #86a3cc;
+  --color-expense: #d48a9c;
+  --color-note: #b0a79b;
+  --color-todo: #ad96c9;
 
   /* Dark fills */
   --surface-0: hsl(30 8% 4%); /* canvas */

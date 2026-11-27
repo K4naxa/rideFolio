@@ -45,12 +45,25 @@ export default defineConfig({
           base: " max-w-full w-full mx-auto px-4 sm:px-6 lg:px-6",
         },
 
+        /*
+          Field labels are sentence case at reading size, not mono caps: caps made every
+          label look like a section header, so a form had no hierarchy. Most fields are
+          required, so the asterisk is switched off and the few optional fields say so
+          with `hint="Optional"` instead — marking the minority is quieter than a red
+          star on nearly every label.
+        */
         formField: {
           slots: {
-            label: "mono-label text-dimmed text-2xs",
+            label: "text-default text-sm font-medium",
+            hint: "text-dimmed text-xs",
             description: "text-muted text-xs",
             help: "text-dimmed text-xs ",
             error: "text-error text-xs",
+          },
+          variants: {
+            required: {
+              true: { label: "after:content-none" },
+            },
           },
         },
 

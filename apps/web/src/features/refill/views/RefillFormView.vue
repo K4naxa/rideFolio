@@ -318,7 +318,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
         <!-- Cost breakdown -->
         <div class="">
           <div class="mb-1.5 flex items-center justify-between">
-            <span class="text-muted text-xs font-medium mono-label text-2xs">Cost & Amount</span>
+            <span class="text-default text-sm font-medium">Cost & amount</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5 md:grid-cols-3">
             <UFormField name="fuelAmount" required class="col-span-2 md:col-span-1">
@@ -337,7 +337,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
                 }"
               >
                 <template #leading>
-                  <span class="text-muted font-medium"> Amount <span class="text-error!">*</span></span>
+                  <span class="text-muted font-medium">Amount</span>
                 </template>
                 <template #trailing>
                   {{ preferredVolumeUnit }}
@@ -393,7 +393,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
           </div>
         </div>
 
-        <UFormField name="notes" label="Notes">
+        <UFormField name="notes" label="Notes" hint="Optional">
           <UTextarea
             :tabindex="-1"
             v-model="formState.notes"

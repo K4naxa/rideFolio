@@ -173,13 +173,13 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
       <div
         class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4.75rem] gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5.5rem]"
       >
-        <UFormField name="make" label="Make">
+        <UFormField name="make" label="Make" hint="Optional">
           <UInput v-model="formState.make" placeholder="Toyota" autocomplete="off" class="w-full" data-cy="make" />
         </UFormField>
-        <UFormField name="model" label="Model">
+        <UFormField name="model" label="Model" hint="Optional">
           <UInput v-model="formState.model" placeholder="Corolla" autocomplete="off" class="w-full" data-cy="model" />
         </UFormField>
-        <UFormField name="year" label="Year">
+        <UFormField name="year" label="Year" hint="Optional">
           <AppNumberInput
             v-model="formState.year"
             placeholder="YYYY"
@@ -212,6 +212,7 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
         <UFormField
           name="odometer"
           :label="isNew ? 'Current odometer' : 'Odometer'"
+          hint="Optional"
           :help="isNew ? undefined : 'Your logs keep this up to date.'"
         >
           <AppNumberInput
@@ -235,7 +236,7 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
       <div class="row-divider my-1" aria-hidden="true" />
 
       <div class="grid items-start gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <UFormField name="licensePlate" label="License plate">
+        <UFormField name="licensePlate" label="License plate" hint="Optional">
           <UInput
             :model-value="formState.licensePlate"
             @update:model-value="(value: string | number) => (formState.licensePlate = String(value).toUpperCase())"
@@ -259,10 +260,12 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
             hint: 'absolute inset-e-0 top-1/2 -translate-y-1/2 leading-none',
           }"
         >
-          <template v-if="vinLength" #hint>
-            <span :class="vinLength === 17 ? 'text-success' : 'text-dimmed'" class="text-xs tabular-nums">
+          <!-- "Optional" like the other optional fields until typing starts, then the counter. -->
+          <template #hint>
+            <span v-if="vinLength" :class="vinLength === 17 ? 'text-success' : 'text-dimmed'" class="text-xs tabular-nums">
               {{ vinLength }} / 17
             </span>
+            <span v-else class="text-dimmed text-xs">Optional</span>
           </template>
           <UInput
             :model-value="formState.vin"
