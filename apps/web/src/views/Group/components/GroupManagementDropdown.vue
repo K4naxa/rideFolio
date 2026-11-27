@@ -112,6 +112,18 @@ function handleEditGroup() {
       },
     ]"
   >
+    <!-- Own trigger: ResponsiveDropdown's default desktop one is white for use over photos,
+         which made this menu invisible on the light page background. -->
+    <UButton
+      :icon="AppIcons.dotsHorizontal"
+      variant="subtle"
+      color="neutral"
+      size="lg"
+      square
+      :class="props.class"
+      aria-label="Group options"
+    />
+
     <template #header>
       <div>
         <h1>{{ props.details?.name }}</h1>
