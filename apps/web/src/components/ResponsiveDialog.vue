@@ -11,7 +11,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
  * ResponsiveDialog — a dialog for content without inputs: confirmations,
  * invitations, short multi-step prompts. Drawer on mobile, modal on desktop.
  *
- * Forms go in ResponsiveFormDialog instead: a drawer fights the on-screen
+ * Forms are overlay routes rendered in OverlayPage instead: a drawer fights the on-screen
  * keyboard, so forms get a full-screen page on mobile. The header here mirrors
  * that shell (eyebrow badge › title) so the two read as one family.
  *

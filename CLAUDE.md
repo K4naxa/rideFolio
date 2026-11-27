@@ -124,7 +124,7 @@ TanStack Query owns all server state; Pinia stores only hold UI state (`modal`, 
 
 Two distinct overlay mechanisms:
 
-- **Forms are routes.** A route with `meta.isForm` renders as a modal over its background page on desktop and as a full-screen pushed page on mobile. `installNavigationTransition` (`src/lib/composables/useResponsiveFormNavigation.ts`) tracks `window.history.state.position` to pick push/pop transitions and remembers the `backgroundRoute` so the page behind keeps its component instance. `AuthLayout.vue` renders the two panes.
+- **Forms (and settings) are overlay routes.** A route with `meta: { presentation: "overlay" }` (keys typed in `src/router/routeMeta.ts`; meta is inherited by child routes) wraps its content in `OverlayPage` (`src/lib/overlay/OverlayPage.vue`): a modal over the page it was opened from on desktop, a full-screen pushed page on mobile. `installOverlayRoutes` (`src/lib/overlay/overlayRoutes.ts`) remembers the background route (the dashboard stands in on a cold load), tracks `window.history.state.position` for push/pop View Transitions on mobile, and backs `useOverlay()` (`close()` leaves the overlay, `back(fallback?)` steps one page). Inside an overlay, read background params with `useRouteParam()`, not `route.params`. `AuthLayout.vue` renders the two panes. Settings sections and their forms are nested overlay routes generated from `src/features/settings/settingsSections.ts`.
 - **Detail views are store-driven.** `useModalStore.onOpen(type, itemId)` toggles one of the singleton dialogs mounted in `App.vue`. Route meta also carries `guestOnly` / `requiresAuth`.
 
 `ResponsiveModal` / `ResponsiveDetails` pick modal-vs-drawer from `useIsMobile()`.

@@ -1,7 +1,7 @@
 import { computed } from "vue";
 import { useVehicleDisplay } from "@/lib/composables/useVehicleDisplay";
 import { useVehicleOwnership } from "@/lib/composables/useVehicleOwnership";
-import { useRouteParam } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useRouteParam } from "@/lib/overlay/overlayRoutes.ts";
 
 /**
  * The vehicle addressed by the current route, if any — or, while a form route

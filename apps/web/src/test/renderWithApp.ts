@@ -31,7 +31,7 @@ export function renderWithApp(component: Component, options: RenderOptions = {})
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      // Named so `useResponsiveFormNavigation`'s `goBack` fallback (`router.replace({ name: "Dashboard" })`)
+      // Named so the overlay module's `close()` fallback (`router.replace({ name: "Dashboard" })`)
       // resolves instead of rejecting when a test's memory history has nowhere to go back to.
       { path: "/", name: "Dashboard", component: { template: "<div />" } },
       { path: "/:pathMatch(.*)*", component: { template: "<div />" } },
@@ -42,8 +42,8 @@ export function renderWithApp(component: Component, options: RenderOptions = {})
 
   // UApp (mounted once, for real, at the app root) is what normally provides this
   // context — it's what makes UTooltip work at all. Tests render a view in isolation,
-  // never inside UApp, so anything using UTooltip (e.g. ResponsiveFormDialog's close
-  // button) would otherwise crash with "must be used within TooltipProvider".
+  // never inside UApp, so anything using UTooltip (e.g. the tooltip-wrapped actions
+  // in a form's header) would otherwise crash with "must be used within TooltipProvider".
   const withTooltipProvider = defineComponent({
     name: "RenderWithAppTooltipProvider",
     inheritAttrs: false,

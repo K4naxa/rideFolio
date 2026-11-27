@@ -941,110 +941,69 @@ img {
   }
 }
 
-/* ── Mobile stack navigation ─────────────────────────────────────────────────
-   Native-style push/pop for `meta.isForm` routes, driven by
-   <Transition name="nav-push" | "nav-pop"> in AuthLayout. The arriving page
-   travels a full screen width while the one behind it parallaxes back only a
-   quarter of one and dims. That partial travel is the whole trick: matched
-   speeds read as a carousel, mismatched ones read as a card lifting onto a
-   stack, which is what a back gesture then implies.
+/* ── Overlay route transitions ───────────────────────────────────────────────
+   Mobile push/pop for `presentation: "overlay"` routes, started by
+   lib/overlay/overlayRoutes.ts through the View Transitions API. The browser
+   animates snapshots of the old and new page, so only one page is live while
+   it runs. The arriving page travels a full width while the one it covers
+   recedes only a quarter of one: matched speeds read as a carousel,
+   mismatched ones as a card lifting onto a stack, which is what a back
+   gesture then implies. Only `translate` moves, so it stays on the
+   compositor. With reduced motion the transition is never started.
 */
-.nav-pane {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  flex-direction: column;
+@keyframes overlay-enter {
+  from {
+    translate: 100% 0;
+  }
 }
 
-/* Two panes are siblings only mid-transition, and the arriving one waits a full
-   width off to the right — clip while that is true so it cannot pan the page.
-   `clip` rather than `hidden`: it does not make a scroll container, so the
-   sticky headers inside the panes keep resolving against the viewport. */
-#authLayout main:has(> .nav-pane + .nav-pane) {
-  overflow-x: clip;
+@keyframes overlay-recede {
+  to {
+    translate: -25% 0;
+  }
 }
 
-.nav-push-enter-active,
-.nav-push-leave-active,
-.nav-pop-enter-active,
-.nav-pop-leave-active {
-  transition: transform 350ms cubic-bezier(0.32, 0.72, 0, 1);
-  will-change: transform;
+@keyframes overlay-exit {
+  to {
+    translate: 100% 0;
+  }
 }
 
-/* Out of flow, so the arriving pane alone decides the document height. Fixed
-   also keeps the pane still while vue-router resets the scroll underneath it;
-   AuthLayout's `pinLeavingPane` supplies the matching offset. */
-.nav-push-leave-active,
-.nav-pop-leave-active {
-  position: fixed;
-  inset-inline: 0;
-  /* Fixed anchors to the viewport, so the index.html spacer can't offset this one — it
-     has to clear the status bar itself, the same way the sidebar container does. */
-  top: var(--safe-area-top);
-  height: var(--app-height);
-  overflow: hidden;
+@keyframes overlay-return {
+  from {
+    translate: -25% 0;
+  }
 }
 
-.nav-push-enter-active,
-.nav-pop-enter-active {
-  position: relative;
-}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: 350ms;
+  }
 
-/* The pane underneath. */
-.nav-push-leave-active,
-.nav-pop-enter-active {
-  z-index: 1;
-}
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    /* Replaces the default cross-fade, which blends the two snapshots. */
+    mix-blend-mode: normal;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
 
-/* The travelling pane, and the edge shadow that lifts it off the one below. */
-.nav-push-enter-active,
-.nav-pop-leave-active {
-  z-index: 2;
-  box-shadow: -8px 0 24px -4px hsl(0 0% 0% / 0.18);
-}
+  html:active-view-transition-type(forward)::view-transition-old(root) {
+    animation-name: overlay-recede;
+  }
 
-/* Scrim over the pane underneath. Above the sticky headers those panes carry
-   (z-20), or the dimming would stop short at the top of the page. */
-.nav-push-leave-active::after,
-.nav-pop-enter-active::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  background: hsl(0 0% 0% / 0.08);
-  pointer-events: none;
-  transition: opacity 350ms cubic-bezier(0.32, 0.72, 0, 1);
-}
+  html:active-view-transition-type(forward)::view-transition-new(root) {
+    animation-name: overlay-enter;
+    box-shadow: -8px 0 24px -4px hsl(0 0% 0% / 0.18);
+  }
 
-.nav-push-leave-from::after,
-.nav-pop-enter-to::after {
-  opacity: 0;
-}
+  /* On a pop the leaving page is the one that travels, so it stays on top. */
+  html:active-view-transition-type(backward)::view-transition-old(root) {
+    z-index: 1;
+    animation-name: overlay-exit;
+    box-shadow: -8px 0 24px -4px hsl(0 0% 0% / 0.18);
+  }
 
-.nav-push-enter-from {
-  transform: translateX(100%);
-}
-
-.nav-push-leave-to {
-  transform: translateX(-25%);
-}
-
-.nav-pop-enter-from {
-  transform: translateX(-25%);
-}
-
-.nav-pop-leave-to {
-  transform: translateX(100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-push-enter-active,
-  .nav-push-leave-active,
-  .nav-pop-enter-active,
-  .nav-pop-leave-active,
-  .nav-push-leave-active::after,
-  .nav-pop-enter-active::after {
-    transition-duration: 0.01ms !important;
+  html:active-view-transition-type(backward)::view-transition-new(root) {
+    animation-name: overlay-return;
   }
 }

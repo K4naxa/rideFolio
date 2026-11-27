@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import Icon from "@/components/icons/Icon.vue";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useNote } from "@/lib/queries/notes/note-queries";
 import { noteSchema, type NoteInput, type NoteView } from "@repo/validation";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
@@ -18,7 +18,7 @@ import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 const props = defineProps<{ id?: string }>();
 
 const router = useRouter();
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { currentVehicleId } = useCurrentVehicle();
 
@@ -226,15 +226,13 @@ const statusChip = computed(() => {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="goBack()"
+  <OverlayPage
+    dismiss="close"
     :title="isNew ? 'New note' : lastServerState?.title || 'Edit note'"
     eyebrow="Note"
     eyebrow-class="text-note bg-note/10"
     icon="notes"
     content-class="max-w-4xl pb-4 lg:max-h-50vh!"
-    hide-footer
   >
     <template #actions>
       <div role="status" aria-live="polite" class="inline-flex relative items-center border-r pr-2" v-if="statusChip">
@@ -351,12 +349,12 @@ const statusChip = computed(() => {
         </UEditor>
       </UFormField>
     </UForm>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 
   <NoteDeleteDialog
     v-if="editableNote && !isNew"
     v-model:open="isDeleteModalOpen"
     :note="editableNote"
-    @deleted="goBack"
+    @deleted="close"
   />
 </template>

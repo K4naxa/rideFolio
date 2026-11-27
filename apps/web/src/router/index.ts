@@ -1,6 +1,7 @@
+import { watch } from "vue";
 import { authClient } from "@/lib/authClient";
 import { createRouter, createWebHistory } from "vue-router";
-import { installNavigationTransition } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { installOverlayRoutes } from "@/lib/overlay/overlayRoutes.ts";
 import TodoFormView from "@/views/Todos/TodoFormView.vue";
 import QuickLinkFormView from "@/views/QuickLinks/QuickLinkFormView.vue";
 import FeedbackFormView from "@/views/Feedback/FeedbackFormView.vue";
@@ -10,13 +11,9 @@ import GroupInviteFormView from "@/views/Group/GroupInviteFormView.vue";
 import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormView.vue";
 import RefillFormView from "@/features/refill/views/RefillFormView.vue";
 import NoteFormView from "@/features/notes/views/NoteFormView.vue";
+import { settingsChildRoutes } from "@/features/settings/settingsSections.ts";
 
-/**
- * META KEYS:
- * guestOnly: navigation possible for guests only, if authenticated user tries to access: redirect to dashboard
- * requiresAuth: navigation requires authentication
- * isForm: route is rendered as modal on desktop and as a fullscreen page navigation for mobile, mostly used for forms
- */
+// Every `meta` key is typed and documented in ./routeMeta.ts.
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -115,14 +112,14 @@ const router = createRouter({
           path: "/vehicles/new",
           name: "VehicleNew",
           component: VehicleFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/vehicles/:id/edit",
           name: "VehicleEdit",
           component: VehicleFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/vehicles/:vehicleId",
@@ -159,14 +156,14 @@ const router = createRouter({
               component: RefillFormView,
               // An absent optional param arrives as "", which is not a vehicle.
               props: {},
-              meta: { isForm: true },
+              meta: { presentation: "overlay" },
             },
             {
               path: ":id/edit",
               name: "RefillEdit",
               component: RefillFormView,
               props: true,
-              meta: { isForm: true },
+              meta: { presentation: "overlay" },
             },
           ],
         },
@@ -178,14 +175,14 @@ const router = createRouter({
           path: "/notes/new",
           name: "NoteNew",
           component: NoteFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/notes/:id/edit",
           name: "NoteEdit",
           component: NoteFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         // TO-DO FORMS
@@ -193,14 +190,14 @@ const router = createRouter({
           path: "/todos/new",
           name: "TodoNew",
           component: TodoFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/todos/:id/edit",
           name: "TodoEdit",
           component: TodoFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         {
@@ -208,13 +205,13 @@ const router = createRouter({
           name: "ServiceEdit",
           component: ServiceRecordFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/service/new",
           name: "ServiceNew",
           component: ServiceRecordFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         // QUICK LINK FORMS
@@ -223,7 +220,19 @@ const router = createRouter({
           path: "/quick-links/new",
           name: "QuickLinkNew",
           component: QuickLinkFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
+        },
+
+        // SETTINGS
+        // One overlay with a child route per section and per form; children
+        // inherit the parent's `presentation`. They come from settingsSections.ts,
+        // which also feeds the sidebar and the mobile index.
+        {
+          path: "/settings",
+          name: "Settings",
+          component: () => import("@/features/settings/views/SettingsView.vue"),
+          meta: { presentation: "overlay" },
+          children: settingsChildRoutes,
         },
 
         // FEEDBACK FORM
@@ -233,7 +242,7 @@ const router = createRouter({
           path: "/feedback/new",
           name: "FeedbackNew",
           component: FeedbackFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
 
         // GROUP FORMS
@@ -245,14 +254,14 @@ const router = createRouter({
           path: "/groups/new",
           name: "GroupNew",
           component: GroupFormView,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/groups/:id/edit",
           name: "GroupEdit",
           component: GroupFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           // `groupId`, not `id`: the group page reads that param, and it keeps
@@ -261,7 +270,7 @@ const router = createRouter({
           name: "GroupInvite",
           component: GroupInviteFormView,
           props: true,
-          meta: { isForm: true },
+          meta: { presentation: "overlay" },
         },
         {
           path: "/groups",
@@ -297,17 +306,37 @@ const router = createRouter({
   ],
 });
 
+/*
+  The guard reads Better Auth's shared session store rather than calling
+  `getSession()`, which asks the server every time and held up each page
+  change by a round trip. Only a navigation that lands while the store is
+  loading or refreshing waits for it.
+*/
+const sessionStore = authClient.useSession();
+const isSessionSettled = () => !sessionStore.value.isPending && !sessionStore.value.isRefetching;
+
+function settledSession() {
+  if (isSessionSettled()) return Promise.resolve(sessionStore.value.data);
+  return new Promise<typeof sessionStore.value.data>((resolve) => {
+    const stop = watch(isSessionSettled, (settled) => {
+      if (!settled) return;
+      stop();
+      resolve(sessionStore.value.data);
+    });
+  });
+}
+
 router.beforeEach(async (to) => {
   // OAuth popup callback must render without any redirect interference —
   // it posts a message to the opener and closes itself.
   if (to.meta.skipAuthGuard) return true;
 
   try {
-    const sessionResult = await authClient.getSession();
-    const isAuthenticated = sessionResult.data?.user !== undefined;
-    const isAdmin = sessionResult.data?.user?.role === "admin";
+    const session = await settledSession();
+    const isAuthenticated = session?.user !== undefined;
+    const isAdmin = session?.user?.role === "admin";
 
-    if (isAuthenticated && !sessionResult.data?.user.onboardingCompleted) {
+    if (isAuthenticated && !session?.user.onboardingCompleted) {
       if (to.name !== "Onboarding" && !to.path.startsWith("/onboarding")) {
         return { name: "Onboarding" };
       }
@@ -332,6 +361,6 @@ router.beforeEach(async (to) => {
   }
 });
 
-installNavigationTransition(router);
+installOverlayRoutes(router);
 
 export default router;

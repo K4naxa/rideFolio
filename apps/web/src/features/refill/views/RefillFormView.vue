@@ -2,9 +2,8 @@
 import Icon from "@/components/icons/Icon.vue";
 import { refillSchema, type Refill, type RefillInput, type RefillOutput } from "@repo/validation";
 import { computed, ref, useTemplateRef, watch } from "vue";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation";
-import { useRouter } from "vue-router";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import RefillDeleteDialog from "@/features/refill/dialogs/components/RefillDeleteDialog.vue";
 import RefillModalSuccess from "@/features/refill/dialogs/components/RefillModalSuccess.vue";
 import { useRefill } from "@/features/refill/queries/refill-queries";
@@ -26,7 +25,6 @@ import { useRefillCostCalculations } from "../composables/useRefillCostCalculati
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons";
 
-const router = useRouter();
 
 // The ID of the refill to edit passed via url props.
 const props = defineProps<{ id?: string }>();
@@ -39,7 +37,7 @@ const { mutateAsync: createRefill } = useRefillCreate();
 const { mutateAsync: updateRefill } = useRefillEdit();
 
 // navigation utility to help with handling route based forms
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 // Form
 const formError = ref<string | null>(null);
@@ -137,18 +135,13 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="goBack()"
+  <OverlayPage
+    dismiss="close"
     :title="isNew ? 'New refill' : 'Edit refill'"
     eyebrow="Refill"
     eyebrow-class="text-refill bg-refill/10"
     icon="refill"
-    :submit-label="isNew ? 'Create' : 'Save'"
     content-class="max-w-xl"
-    key="CreateRefillModal"
-    submit-data-cy="submit-refill-btn"
-    @submit="formRef?.submit()"
   >
     <template #actions>
       <UButton
@@ -165,7 +158,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
 
     <Transition name="fade" mode="out-in">
       <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
-      <RefillModalSuccess :isNew="isNew" :refill="successData" v-if="successData" @close="goBack" />
+      <RefillModalSuccess :isNew="isNew" :refill="successData" v-if="successData" @close="close" />
 
       <!-- ============== FORM VIEW ============== -->
       <UForm
@@ -435,16 +428,16 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
         variant="subtle"
         class="w-full justify-center"
         size="xl"
-        @click="goBack()"
+        @click="close()"
         data-cy="close-refill-success-btn"
         label="Done"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
   <RefillDeleteDialog
     v-if="editableRefill && !isNew"
     v-model:open="isDeleteModalOpen"
     :refill="editableRefill"
-    @deleted="goBack"
+    @deleted="close"
   />
 </template>

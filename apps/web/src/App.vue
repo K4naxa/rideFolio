@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
-import SettingsModal from "@/modals/Settings/SettingsModal.vue";
 import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
 import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
 import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
@@ -53,7 +52,6 @@ const isMobile = useIsMobile();
     <RouterView />
 
     <!-- Modals -->
-    <SettingsModal />
     <VehicleDetailsDialog />
     <RefillDetailsDialog />
     <ServiceRecordDetailsDialog />

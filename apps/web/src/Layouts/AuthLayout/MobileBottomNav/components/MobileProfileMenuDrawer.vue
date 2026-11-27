@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { type RouteLocationRaw, useRouter } from "vue-router";
-import { type ModalType, useModalStore } from "@/stores/modal.ts";
 import { useUser } from "@/lib/queries/user/user-queries.ts";
 import { useAuth } from "@/lib/authClient.ts";
 import { capitalize } from "@/lib/utils.ts";
@@ -11,7 +10,6 @@ import { DialogTitle, DialogDescription } from "reka-ui";
 
 const isOpen = ref(false);
 
-const modalStore = useModalStore();
 const router = useRouter();
 const { data: user } = useUser();
 const { hasUnreadNotifications, unreadNotificationCount, isOpen: notificationsIsOpen } = useNotifications();
@@ -22,12 +20,7 @@ const triggerLabel = computed(() =>
   hasUnreadNotifications.value ? "Open profile menu, unread notifications" : "Open profile menu",
 );
 
-function handleModalOpen(modal: ModalType) {
-  modalStore.onOpen(modal);
-  isOpen.value = false;
-}
-
-/** Same job as handleModalOpen, for the entries that are routes now. */
+/** Navigates and closes the drawer behind it. */
 function handleRouteOpen(to: RouteLocationRaw) {
   void router.push(to);
   isOpen.value = false;
@@ -117,7 +110,7 @@ function handleClose() {
           label="Settings"
           description="Manage account and preferences"
           icon="settings"
-          @click="handleModalOpen('settings')"
+          @click="handleRouteOpen({ name: 'Settings' })"
         />
 
         <AppMenuRow

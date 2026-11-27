@@ -36,10 +36,15 @@ import { AUTO_SAVE_DEBOUNCE, AUTO_SAVE_MAX_WAIT } from "../src/lib/composables/u
  * reliably.
  */
 
-/** Freezes page time where it is. Pending timers stay pending. */
+/**
+ * Freezes page time. Jumping a full debounce fires any debounce left pending by
+ * a change before this point (form hydration on load), which also clears
+ * VueUse's maxWait timer — otherwise maxWait keeps counting from the load,
+ * not from the test's first edit.
+ */
 async function freezeClock(page: Page) {
   const now = await page.evaluate(() => Date.now());
-  await page.clock.pauseAt(now + 1000);
+  await page.clock.pauseAt(now + AUTO_SAVE_DEBOUNCE);
 }
 
 /**
@@ -125,7 +130,7 @@ test.describe("Autosave timing", () => {
     const saves = trackNoteSaves(page);
 
     const step = AUTO_SAVE_DEBOUNCE - 500;
-    const safetyMargin = 10;
+    const safetyMargin = AUTO_SAVE_DEBOUNCE / 2;
     const editCount = Math.ceil((AUTO_SAVE_MAX_WAIT - safetyMargin) / step);
 
     for (let i = 0; i < editCount; i++) {

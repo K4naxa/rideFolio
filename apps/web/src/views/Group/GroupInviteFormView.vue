@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, reactive, ref, useTemplateRef, watch } from "vue";
-import { useRouter } from "vue-router";
 import { isAxiosError } from "axios";
 import {
   GROUP_MEMBER_ROLES,
@@ -11,10 +10,10 @@ import {
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { useGroupInviteUser } from "@/lib/queries/groups/group-mutations";
 import { useGroupDetails } from "@/lib/queries/groups/group-queries";
-import { useResponsiveFormNavigation } from "@/lib/composables/useResponsiveFormNavigation.ts";
+import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { applyServerError } from "@/lib/api";
 import { AppIcons } from "@/assets/AppIcons.ts";
-import ResponsiveFormDialog from "@/components/forms/ResponsiveFormDialog.vue";
+import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import FormError from "@/components/forms/FormError.vue";
 
 /** The group to invite into, from `/groups/:groupId/invite`. */
@@ -29,8 +28,7 @@ const ROLE_ITEMS = Object.values(GROUP_MEMBER_ROLES)
     value: role.code as GroupMemberRoleCode,
   }));
 
-const router = useRouter();
-const { goBack } = useResponsiveFormNavigation(router);
+const { close } = useOverlay();
 
 const { data: group } = useGroupDetails(computed(() => props.groupId));
 const { mutateAsync: sendGroupInvite } = useGroupInviteUser();
@@ -65,7 +63,7 @@ async function onSubmit(event: FormSubmitEvent<GroupInviteInput>) {
   formError.value = null;
   try {
     await sendGroupInvite(event.data);
-    goBack();
+    close();
   } catch (error) {
     // Invites only go to existing accounts; the API answers 404 when the email has none.
     if (isAxiosError(error) && error.response?.status === 404) {
@@ -83,16 +81,13 @@ async function onSubmit(event: FormSubmitEvent<GroupInviteInput>) {
 </script>
 
 <template>
-  <ResponsiveFormDialog
-    :open="true"
-    @close="goBack()"
+  <OverlayPage
+    dismiss="close"
     :title="group ? `Invite to ${group.name}` : 'Invite member'"
     eyebrow="Group"
     eyebrow-class="text-primary bg-primary/10"
     icon="users"
-    submit-label="Send"
-    submit-data-cy="submit-btn"
-    @submit="formRef?.submit()"
+    content-class="max-w-xl"
   >
     <UForm
       ref="form"
@@ -153,5 +148,5 @@ async function onSubmit(event: FormSubmitEvent<GroupInviteInput>) {
         class="ml-auto w-full justify-center sm:w-auto"
       />
     </template>
-  </ResponsiveFormDialog>
+  </OverlayPage>
 </template>

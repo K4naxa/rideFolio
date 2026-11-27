@@ -16,6 +16,21 @@ export const authClient = createAuthClient({
       },
     }),
   ],
+  fetchOptions: {
+    /*
+      Better Auth refreshes the `useSession()` store after sign-in, sign-out
+      or `updateUser`, but only once the caller's own `onSuccess` has run, so
+      a navigation there would meet the old session. Starting the refresh
+      here, as the response arrives, marks the store as refreshing first, and
+      the router guard waits for it to settle.
+    */
+    onResponse(context) {
+      const path = new URL(context.request.url, window.location.origin).pathname;
+      if (context.response.ok && context.request.method !== "GET" && !path.endsWith("/get-session")) {
+        void authClient.$store.atoms.session.get().refetch();
+      }
+    },
+  },
 });
 
 export function useAuth() {
