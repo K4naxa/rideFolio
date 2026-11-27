@@ -81,7 +81,7 @@ describe("VehicleTodosView", () => {
     await expect.element(screen.getByText("Oil change")).toBeVisible();
     await expect.element(screen.getByText("Rotate tires")).toBeVisible();
 
-    await screen.getByRole("textbox", { name: /search/ }).fill("oil");
+    await screen.getByRole("textbox", { name: /search/i }).fill("oil");
 
     await expect.element(screen.getByText("Oil change")).toBeVisible();
     await expect.element(screen.getByText("Rotate tires")).not.toBeInTheDocument();
@@ -92,7 +92,7 @@ describe("VehicleTodosView", () => {
     const screen = renderView();
     const push = vi.spyOn(screen.router, "push").mockResolvedValue(undefined);
 
-    await screen.getByRole("button", { name: /create todo/i }).click();
+    await screen.getByRole("button", { name: /new to-do/i }).click();
 
     // Nothing rides along: the form recovers this vehicle from the page it was
     // opened over, via `backgroundRoute`. See `useRouteParam`.

@@ -112,12 +112,13 @@ const filteredToNothing = computed(
         @clear-filters="filters?.clear()"
       />
 
-      <template v-else>
-        <AppMonoLabel class="text-primary">
-          Open · {{ visibleActiveTodos?.length ?? "-" }}
-        </AppMonoLabel>
-        <TodoTable :todos="visibleActiveTodos" variant="open" :show-vehicle="showVehicle" />
-      </template>
+      <!-- Each list is an inset grouped card, the shape a phone's settings and reminders use. -->
+      <div v-else class="flex flex-col gap-3">
+        <AppSectionHeader title="Open" :count="visibleActiveTodos?.length ?? '-'" />
+        <AppCard padding="none" class="overflow-hidden">
+          <TodoTable :todos="visibleActiveTodos" variant="open" :show-vehicle="showVehicle" />
+        </AppCard>
+      </div>
     </section>
 
     <!-- ── Completed todos ───────────────────────────────────────── -->
@@ -129,7 +130,7 @@ const filteredToNothing = computed(
           completedTotal > 0 ||
           completedIsError)
       "
-      class="mt-6"
+      class="mt-8"
     >
       <FetchError
         v-if="completedIsError"
@@ -137,37 +138,33 @@ const filteredToNothing = computed(
         title="Unable to load completed."
       />
 
-      <template v-else>
-        <header class="flex items-baseline justify-between gap-3">
-          <AppMonoLabel>
-            Completed · {{ showAllCompleted ? "all" : "last 3 months" }}
-          </AppMonoLabel>
-          <UButton
-            variant="ghost"
-            color="neutral"
-            size="xs"
-            :loading="isFetchingCompleted"
-            class="mono-label uppercase text-2xs"
-            @click="showAllCompleted = !showAllCompleted"
-          >
-            {{ showAllCompleted ? "Show less" : `Show all ${completedTotal}` }}
-          </UButton>
-        </header>
+      <div v-else class="flex flex-col gap-3">
+        <AppSectionHeader title="Completed" :count="showAllCompleted ? 'All' : 'Last 3 months'">
+          <template #actions>
+            <UButton
+              variant="ghost"
+              color="neutral"
+              size="sm"
+              :loading="isFetchingCompleted"
+              class="text-muted"
+              @click="showAllCompleted = !showAllCompleted"
+            >
+              {{ showAllCompleted ? "Show less" : `Show all ${completedTotal}` }}
+            </UButton>
+          </template>
+        </AppSectionHeader>
 
         <p
           v-if="!searchQuery && filteredCompletedTodos.length === 0"
-          class="mt-6 text-dimmed text-center"
+          class="text-dimmed rounded-lg border border-dashed border-default px-4 py-3 text-sm"
         >
-          No completed todos from the last 90 days
+          Nothing completed in the last 3 months.
         </p>
 
-        <TodoTable
-          v-else
-          :todos="visibleCompletedTodos"
-          variant="completed"
-          :show-vehicle="showVehicle"
-        />
-      </template>
+        <AppCard v-else padding="none" class="overflow-hidden">
+          <TodoTable :todos="visibleCompletedTodos" variant="completed" :show-vehicle="showVehicle" />
+        </AppCard>
+      </div>
     </section>
   </div>
 </template>

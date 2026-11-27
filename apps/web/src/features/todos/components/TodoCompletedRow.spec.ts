@@ -48,7 +48,7 @@ describe("TodoCompletedRow", () => {
         completedData: { date: null, odometer: { value: 12_345, unit: "km" }, user: null },
       });
 
-      await expect.element(screen.getByText(/^done /)).not.toBeInTheDocument();
+      await expect.element(screen.getByText(/^Done /)).not.toBeInTheDocument();
     });
 
     test("shows the vehicle name when the list spans several vehicles", async () => {
