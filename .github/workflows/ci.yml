@@ -193,6 +193,20 @@ jobs:
           path: apps/web/tests/.output/test-results/
           retention-days: 14
 
+  # Matrix jobs report as "Playwright tests (<project>)", never as plain
+  # "Playwright tests", which is the name the branch protection requires.
+  # This job reports that single status so the matrix can change freely.
+  # `always()` so a failed/cancelled browser still reports (as a failure)
+  # instead of skipping, which would leave the required check satisfied.
+  e2e-result:
+    name: Playwright tests
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check matrix result
+        run: test "${{ needs.e2e.result }}" = "success"
+
 
 
 
