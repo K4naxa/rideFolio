@@ -1,4 +1,5 @@
 import { computed } from "vue";
+import { isSameYear, isToday } from "date-fns";
 import type { SegmentedItem } from "@/components/app/AppSegmented.vue";
 import { formatDate } from "@/lib/utils/date.ts";
 import { useTimelineFilters } from "./useTimelineFilters.ts";
@@ -7,12 +8,12 @@ import { useTimelineFilters } from "./useTimelineFilters.ts";
  * The date-range half of the timeline filters, shared by the desktop bar's date
  * popover and the mobile drawer.
  *
- * It lived inside TimelineFilterDrawer while the drawer was the only place a
- * date range could be set — the desktop rail never carried one, which was the
- * filtering story's real gap rather than a cosmetic one.
+ * There is no "custom" mode to switch into: a range is custom simply because no
+ * preset describes it, which is what lets the panel keep presets and calendar
+ * on screen together instead of swapping one for the other.
  */
 
-type RangeId = "30d" | "year" | "all" | "custom";
+type PresetId = "30d" | "year" | "all";
 
 function startOfDaysAgo(days: number) {
   const date = new Date();
@@ -23,15 +24,10 @@ function startOfDaysAgo(days: number) {
 
 /**
  * `label` is what the segmented control shows, where the surrounding control
- * supplies the context; `summary` is what the bar's button shows, where it has
- * to stand on its own.
+ * supplies the context; `summary` is what the bar's button and the popover's
+ * preset list show, where it has to stand on its own.
  */
-const PRESETS: {
-  id: Exclude<RangeId, "custom">;
-  label: string;
-  summary: string;
-  start: () => Date | null;
-}[] = [
+const PRESETS: { id: PresetId; label: string; summary: string; start: () => Date | null }[] = [
   { id: "30d", label: "30 days", summary: "Last 30 days", start: () => startOfDaysAgo(30) },
   {
     id: "year",
@@ -42,13 +38,19 @@ const PRESETS: {
   { id: "all", label: "All time", summary: "All time", start: () => null },
 ];
 
-const RANGE_ITEMS: SegmentedItem<RangeId>[] = [
-  ...PRESETS.map(({ id, label }) => ({ value: id, label })),
-  { value: "custom", label: "Custom" },
-];
+const PRESET_ITEMS: SegmentedItem<PresetId>[] = PRESETS.map(({ id, label }) => ({ value: id, label }));
+
+/** "29 Oct", or "29 Oct 2025" once it leaves the current year. */
+const shortDay = (d: Date | string) =>
+  formatDate(d, {
+    dateStyle: undefined,
+    day: "numeric",
+    month: "short",
+    year: isSameYear(new Date(d), new Date()) ? undefined : "numeric",
+  });
 
 export function useTimelineDateRange() {
-  const { filters, patch, customRangeSticky } = useTimelineFilters();
+  const { filters, patch } = useTimelineFilters();
 
   const matchedPreset = computed(() => {
     const { startDate, endDate } = filters.value;
@@ -59,20 +61,22 @@ export function useTimelineDateRange() {
     return PRESETS.find((p) => p.start()?.getTime() === start);
   });
 
-  /** Custom is whatever the presets cannot describe — including any end date. */
-  const activeRange = computed<RangeId>({
-    get() {
-      if (customRangeSticky.value) return "custom";
-      return matchedPreset.value?.id ?? "custom";
-    },
+  /** `undefined` while the range is one no preset describes. */
+  const activePreset = computed<PresetId | undefined>({
+    get: () => matchedPreset.value?.id,
     set(id) {
-      customRangeSticky.value = id === "custom";
-      if (id === "custom") return;
-
       const preset = PRESETS.find((p) => p.id === id);
       patch({ startDate: preset?.start() ?? undefined, endDate: undefined });
     },
   });
+
+  /**
+   * Sets a hand-picked range. An end of today is dropped rather than stored —
+   * "until now" is what an open end already means, and it lets a calendar pick
+   * that happens to equal a preset light that preset up.
+   */
+  const setRange = (start: Date | undefined, end: Date | undefined) =>
+    patch({ startDate: start, endDate: end && !isToday(end) ? end : undefined });
 
   /** A range is "set" only when it narrows anything — "All time" does not. */
   const isNarrowed = computed(() => !!filters.value.startDate || !!filters.value.endDate);
@@ -86,15 +90,17 @@ export function useTimelineDateRange() {
     if (matchedPreset.value) return matchedPreset.value.summary;
 
     const { startDate, endDate } = filters.value;
-    return [startDate, endDate].map((d) => (d ? formatDate(d, { dateStyle: "short" }) : "…")).join(" – ");
+    if (!startDate) return `Until ${shortDay(endDate!)}`;
+    if (!endDate) return `Since ${shortDay(startDate)}`;
+    return `${shortDay(startDate)} – ${shortDay(endDate)}`;
   });
 
   /** The same range spelled out, for the panel that edits it. */
   const detail = computed(() => {
     const { startDate, endDate } = filters.value;
     if (!startDate && !endDate) return "All time";
-    return [startDate, endDate].map((d) => (d ? formatDate(d) : "…")).join(" — ");
+    return [startDate ? formatDate(startDate) : "…", endDate ? formatDate(endDate) : "Today"].join(" — ");
   });
 
-  return { activeRange, summary, detail, isNarrowed, RANGE_ITEMS };
+  return { activePreset, setRange, summary, detail, isNarrowed, PRESETS, PRESET_ITEMS };
 }

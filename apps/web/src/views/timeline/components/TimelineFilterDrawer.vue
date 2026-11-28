@@ -1,46 +1,32 @@
 <script setup lang="ts">
 /**
- * The mobile face of the filter bar — the same three controls, in the same
- * order, rendered as a sheet because a thumb cannot use a popover.
+ * The mobile face of the filter bar — the same controls, in the same order,
+ * rendered as a sheet because a thumb cannot use a popover.
  *
- * Every control here is the component the bar uses, so the two cannot drift:
- * type pills, the vehicle list, the date panel. What is left is the sheet
- * itself and the footer, which is a "done" rather than a "submit" — filters
- * apply live off one module-scoped state, so it only tells you what you are
- * about to see before you close.
+ * Every control here is the component the bar uses, so the two cannot drift.
+ * What is left is the sheet itself and the footer, built like the todo filter
+ * sheet's: Reset is disabled rather than removed when there is nothing to
+ * reset, so the footer never reflows, and the confirming action is a "done"
+ * rather than a "submit" — filters apply live, so it only tells you what you
+ * are about to see before you close.
  */
 import { computed, ref } from "vue";
-import Icon from "@/components/icons/Icon.vue";
-import { cn } from "@/lib/utils.ts";
+import { AppIcons } from "@/assets/AppIcons.ts";
 import { useTimelineFilters } from "../composables/useTimelineFilters.ts";
+import { useTimelineDateRange } from "../composables/useTimelineDateRange.ts";
 import TimelineDateFilter from "./TimelineDateFilter.vue";
-import TimelineTypeFilter from "./TimelineTypeFilter.vue";
 import TimelineVehicleFilter from "./TimelineVehicleFilter.vue";
 
 const isOpen = ref(false);
 
 const { filters, activeFilterCount, matchingCount, reset } = useTimelineFilters();
+const { isNarrowed: dateIsNarrowed } = useTimelineDateRange();
 
 /**
- * The trigger counts only what the bar cannot already show — vehicles and
- * dates. Activity types live in the strip beside it, so counting those here
- * would badge the button with a number the user is already looking at.
+ * The badge counts only what the row cannot already show — the search box sits
+ * beside the button. A date range is one filter however many ends it has.
  */
-const hiddenFilterCount = computed(() => {
-  const { vehicleIds, startDate, endDate } = filters.value;
-  return (vehicleIds?.length ?? 0) + (startDate ? 1 : 0) + (endDate ? 1 : 0);
-});
-
-/** The same box as the bar's desktop popover triggers, at a thumb's height. */
-const triggerClass = computed(() =>
-  cn(
-    "inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border px-2.5",
-    "focus-visible:ring-primary transition-colors outline-none focus-visible:ring-2 lg:hidden",
-    hiddenFilterCount.value > 0
-      ? "bg-primary border-primary text-inverted"
-      : "border-default text-toned hover:bg-accented hover:text-highlighted",
-  ),
-);
+const hiddenFilterCount = computed(() => (filters.value.vehicleIds?.length ?? 0) + (dateIsNarrowed.value ? 1 : 0));
 
 const showLabel = computed(() => {
   const count = matchingCount.value;
@@ -50,45 +36,22 @@ const showLabel = computed(() => {
 </script>
 
 <template>
-  <UDrawer
-    v-model:open="isOpen"
-    handleOnly
-    title="Filters"
-    :ui="{ body: 'flex flex-col gap-6 overflow-y-auto' }"
-  >
-    <button
-      type="button"
-      :class="triggerClass"
-      :aria-label="
-        hiddenFilterCount > 0
-          ? `Vehicle and date filters, ${hiddenFilterCount} active`
-          : 'Vehicle and date filters'
-      "
-    >
-      <Icon name="filter" size="sm" />
-      <span v-if="hiddenFilterCount > 0" class="mono-data text-[13px] leading-none">
-        {{ hiddenFilterCount }}
-      </span>
-    </button>
-
-    <template #actions>
+  <UDrawer v-model:open="isOpen" handle-only title="Filters" :ui="{ body: 'flex flex-col gap-6 overflow-y-auto' }">
+    <UChip :show="hiddenFilterCount > 0" :text="hiddenFilterCount" size="3xl" class="shrink-0 lg:hidden">
       <UButton
-        v-if="activeFilterCount > 0"
-        variant="link"
         color="neutral"
-        size="sm"
-        label="Reset"
-        aria-label="Reset active filters"
-        @click="reset"
+        active-color="primary"
+        :active="hiddenFilterCount > 0"
+        variant="outline"
+        square
+        :icon="AppIcons.filter"
+        :aria-label="
+          hiddenFilterCount > 0 ? `Vehicle and date filters, ${hiddenFilterCount} active` : 'Vehicle and date filters'
+        "
       />
-    </template>
+    </UChip>
 
     <template #body>
-      <section class="flex flex-col gap-2.5">
-        <AppMonoLabel>Activity type</AppMonoLabel>
-        <TimelineTypeFilter class="flex-wrap" />
-      </section>
-
       <section class="flex flex-col gap-2.5">
         <AppMonoLabel>Vehicle</AppMonoLabel>
         <div class="[--row-px:0.25rem]">
@@ -98,12 +61,30 @@ const showLabel = computed(() => {
 
       <section class="flex flex-col gap-2.5">
         <AppMonoLabel>Date range</AppMonoLabel>
-        <TimelineDateFilter />
+        <TimelineDateFilter stacked />
       </section>
     </template>
 
     <template #footer>
-      <UButton size="xl" block :label="showLabel" class="justify-center" @click="isOpen = false" />
+      <div class="grid grid-cols-2 gap-2">
+        <UButton
+          label="Reset"
+          variant="subtle"
+          color="neutral"
+          size="xl"
+          class="justify-center"
+          :disabled="activeFilterCount === 0"
+          @click="reset"
+        />
+        <UButton
+          color="primary"
+          variant="solid"
+          size="xl"
+          :label="showLabel"
+          class="justify-center"
+          @click="isOpen = false"
+        />
+      </div>
     </template>
   </UDrawer>
 </template>
