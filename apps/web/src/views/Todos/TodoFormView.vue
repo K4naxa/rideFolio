@@ -129,7 +129,7 @@ async function updateTodoData(data: TodoInput) {
         <UInput v-model="formState.title" placeholder="What needs to be done?" class="w-full" />
       </UFormField>
 
-      <UFormField label="Description" name="description">
+      <UFormField label="Description" name="description" hint="Optional">
         <UTextarea v-model="formState.description" placeholder="Add more details" autoresize class="w-full" />
       </UFormField>
 

@@ -3,7 +3,6 @@ import { authClient } from "@/lib/authClient";
 import { createRouter, createWebHistory } from "vue-router";
 import { installOverlayRoutes } from "@/lib/overlay/overlayRoutes.ts";
 import TodoFormView from "@/views/Todos/TodoFormView.vue";
-import QuickLinkFormView from "@/views/QuickLinks/QuickLinkFormView.vue";
 import FeedbackFormView from "@/views/Feedback/FeedbackFormView.vue";
 import VehicleFormView from "@/features/vehicles/views/VehicleFormView.vue";
 import GroupFormView from "@/views/Group/GroupFormView.vue";
@@ -211,15 +210,6 @@ const router = createRouter({
           path: "/service/new",
           name: "ServiceNew",
           component: ServiceRecordFormView,
-          meta: { presentation: "overlay" },
-        },
-
-        // QUICK LINK FORMS
-        // Create only — the dashboard section edits nothing, it adds and deletes.
-        {
-          path: "/quick-links/new",
-          name: "QuickLinkNew",
-          component: QuickLinkFormView,
           meta: { presentation: "overlay" },
         },
 

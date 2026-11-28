@@ -48,7 +48,7 @@ describe("TodoSections", () => {
 
       await expect.element(screen.getByText("Change oil")).toBeVisible();
       await expect.element(screen.getByText("Check brakes")).toBeVisible();
-      await expect.element(screen.getByText("Open · 2")).toBeVisible();
+      await expect.element(screen.getByRole("heading", { name: "Open 2" })).toBeVisible();
     });
   });
 
@@ -95,7 +95,7 @@ describe("TodoSections", () => {
       });
       const screen = renderSections();
 
-      await expect.element(screen.getByText("Completed · last 3 months")).toBeVisible();
+      await expect.element(screen.getByRole("heading", { name: "Completed Last 3 months" })).toBeVisible();
       await expect.element(screen.getByText("Replaced wipers")).toBeVisible();
     });
 
@@ -111,7 +111,7 @@ describe("TodoSections", () => {
       // The button advertises the full history count, not the preview length.
       await screen.getByRole("button", { name: "Show all 2" }).click();
 
-      await expect.element(screen.getByText("Completed · all")).toBeVisible();
+      await expect.element(screen.getByRole("heading", { name: "Completed All" })).toBeVisible();
       await expect.element(screen.getByText("Old brake job")).toBeVisible();
       await expect.element(screen.getByText("Replaced wipers")).toBeVisible();
     });
@@ -143,7 +143,7 @@ describe("TodoSections", () => {
       const screen = renderSections();
 
       await expect
-        .element(screen.getByText("No completed todos from the last 90 days"))
+        .element(screen.getByText("Nothing completed in the last 3 months."))
         .toBeVisible();
       await expect.element(screen.getByRole("button", { name: "Show all 1" })).toBeVisible();
     });

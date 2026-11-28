@@ -16,7 +16,6 @@ import { isLabelledMonth, showsYears } from "@/features/vehicle-overview/lib/mon
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { Empty, EmptyContent, EmptyTitle } from "@/components/ui/empty";
-import LogTypeIcon from "@/components/icons/LogTypeIcon.vue";
 
 const { currencySymbol } = useUserPreferences();
 const timeline = useTimeline();
@@ -294,12 +293,8 @@ const isEmpty = computed(() => rangeSummary.value.total === 0);
 </script>
 
 <template>
-  <section>
-    <header class="mb-2 flex gap-2 items-center">
-      <LogTypeIcon class="size-8 text-primary bg-primary/10" icon="stats" />
-
-      <h3>Garage spend</h3>
-    </header>
+  <section class="flex flex-col gap-3">
+    <AppSectionHeader title="Garage spend" />
     <AppCard as="article" class="flex min-w-0 flex-col gap-3 min-h-80">
       <div class="flex items-start justify-between gap-4">
         <header aria-live="polite" class="flex min-w-0 flex-col gap-1">

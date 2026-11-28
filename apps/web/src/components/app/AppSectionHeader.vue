@@ -1,56 +1,89 @@
 <script setup lang="ts">
 /**
- * AppSectionHeader — a mono caption above a block of content, with room for an
- * action on the right.
+ * AppSectionHeader — the one way a region of a screen gets a title.
  *
- * WHAT IT IS
- * AppMonoLabel plus an optional trailing slot, spaced and baseline-aligned.
- * This is how the design introduces every region of a screen: "RECENT
- * ACTIVITY" on the left, a small text button or filter on the right.
+ * THE RULE
+ *  - `section` (default) titles a block of a page: 16px semibold, an optional
+ *    dimmed count, and an optional trailing action — pass `to` for the standard
+ *    "View all ›" link, or put a button/filter in `#actions`. No icon tiles: the
+ *    content below already says what it is, and a 32px tile next to 16px text
+ *    pulls the eye off the title. It sits outside the card it titles; the parent
+ *    spaces it from the content with `gap-3`.
+ *  - `caption` is the uppercase mono eyebrow. Only for sidebar group labels and
+ *    sub-groups inside a panel (the todo rail) — never for page sections or form
+ *    field labels, or it stops meaning anything.
  *
- * USE IT FOR
- *  - Titling a region within a page or card — activity groups, stat clusters,
- *    settings sections
- *  - Any heading that needs a paired action ("View all", "Add", a segmented
- *    filter)
- *
- * DO NOT USE IT FOR
- *  - Page titles. Those are real `h1`/`h2` elements styled by the base layer
- *    in main.css, in Space Grotesk rather than mono.
- *  - Modal or drawer titles — UModal and UDrawer already style their `title`
- *    slot for you.
+ * `section` reserves the height of a small button, so a header with an action
+ * and one without put their content at the same offset.
  *
  * ACCESSIBILITY
- * Defaults to `h3`, not a span, because a section caption is a real heading.
- * Set `as` to match the surrounding outline — if the page `h1` is the vehicle
- * name and this titles a block inside a card under an `h2`, `h3` is right.
- * Only drop to `span` when the label is decorative and repeats nearby text.
+ * Renders a real heading: `h2` for sections (they sit under the page `h1`), `h3`
+ * for captions. Override `as` to match the surrounding outline. The count is
+ * inside the heading so it is read with the title ("Open 3").
  */
-import { type HTMLAttributes } from "vue";
+import { computed, type HTMLAttributes } from "vue";
+import type { RouteLocationRaw } from "vue-router";
+import { cn } from "@/lib/utils.ts";
 
 const props = withDefaults(
   defineProps<{
-    /** Caption text. Omit and use the default slot for richer content. */
+    /** Title text. Omit and use the default slot for richer content. */
     title?: string;
-    /** Heading level. Match the surrounding document outline. */
+    variant?: "section" | "caption";
+    /** Dimmed number after the title — data about the section, not its name. */
+    count?: number | string | null;
+    /** Renders the standard trailing "View all ›" link. */
+    to?: RouteLocationRaw;
+    linkLabel?: string;
+    /** Heading level. Defaults to `h2` for sections, `h3` for captions. */
     as?: string;
-    /** `sm` (12px) gives a standalone section more presence than `xs`. */
+    /** Caption only: `sm` (12px) gives a standalone caption more presence. */
     size?: "xs" | "sm";
     class?: HTMLAttributes["class"];
   }>(),
-  { as: "h3", size: "xs" },
+  { variant: "section", linkLabel: "View all", size: "xs" },
 );
+
+const tag = computed(() => props.as ?? (props.variant === "section" ? "h2" : "h3"));
+const hasCount = computed(() => props.count !== undefined && props.count !== null);
 </script>
 
 <template>
-  <div :class="['flex items-baseline justify-between gap-3', props.class]">
-    <AppMonoLabel :as="props.as" :size="props.size">
+  <div
+    :class="
+      cn(
+        'flex justify-between gap-3',
+        props.variant === 'section' ? 'min-h-8 items-center' : 'items-baseline',
+        props.class,
+      )
+    "
+  >
+    <component
+      :is="tag"
+      v-if="props.variant === 'section'"
+      class="text-highlighted flex min-w-0 items-baseline gap-2 text-base leading-tight font-semibold tracking-normal"
+    >
+      <span class="truncate"><slot>{{ props.title }}</slot></span>
+      <!-- Explicit space: without it the heading is announced as "Open3". -->
+      <template v-if="hasCount">
+        {{ " " }}<span class="text-dimmed text-sm font-medium tabular-nums">{{ props.count }}</span>
+      </template>
+    </component>
+
+    <AppMonoLabel v-else :as="tag" :size="props.size">
       <slot>{{ props.title }}</slot>
     </AppMonoLabel>
 
-    <!-- "View all" link, filter control, or a small UButton -->
-    <div v-if="$slots.actions" class="flex shrink-0 items-center gap-1">
+    <div v-if="$slots.actions || props.to" class="flex shrink-0 items-center gap-1">
       <slot name="actions" />
+      <ULink
+        v-if="props.to"
+        :to="props.to"
+        class="text-muted hover:text-highlighted inline-flex items-center gap-0.5 text-sm font-medium transition-colors"
+      >
+        {{ props.linkLabel }}
+        <Icon name="chevronRight" class="size-4" />
+      </ULink>
     </div>
   </div>
 </template>

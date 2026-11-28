@@ -80,7 +80,18 @@ async function handleConfirmDelete() {
       item: 'items-center',
     }"
   >
-    <UButton :icon="AppIcons.dotsHorizontal" variant="ghost" color="info" />
+    <!--
+      Revealed on row hover or focus where there is a mouse, so a long list isn't a column
+      of dots. Touch screens have no hover, so `pointer-fine` keeps it visible there.
+    -->
+    <UButton
+      :icon="AppIcons.dotsHorizontal"
+      variant="ghost"
+      color="neutral"
+      size="sm"
+      aria-label="To-do actions"
+      class="text-dimmed pointer-fine:opacity-0 pointer-fine:group-hover/todo:opacity-100 pointer-fine:group-focus-within/todo:opacity-100 data-[state=open]:opacity-100 transition-opacity"
+    />
   </UDropdownMenu>
 
   <UDrawer
@@ -94,7 +105,13 @@ async function handleConfirmDelete() {
       title: 'border-b pb-4 -mx-4 px-4',
     }"
   >
-    <UButton :icon="AppIcons.dotsHorizontal" variant="ghost" color="info" />
+    <UButton
+      :icon="AppIcons.dotsHorizontal"
+      variant="ghost"
+      color="neutral"
+      aria-label="To-do actions"
+      class="text-dimmed"
+    />
 
     <template #title>
       <div class="flex gap-4">

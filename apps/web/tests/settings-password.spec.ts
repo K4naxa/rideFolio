@@ -18,7 +18,7 @@ test.describe("Change password", () => {
     expect((await response).status()).toBe(200);
     setPassword(newPassword);
 
-    await expect(page.getByText("Password updated successfully.")).toBeVisible();
+    await expect(page.getByText("Password updated successfully.", { exact: true })).toBeVisible();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/settings\/security$/);
 

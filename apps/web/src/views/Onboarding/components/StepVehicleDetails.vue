@@ -42,7 +42,7 @@ const formState = defineModel<Partial<VehicleCreateInput>>("formState", {
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <UFormField label="Odometer" name="odometer">
+        <UFormField label="Odometer" name="odometer" hint="Optional">
           <UInput
             class="w-full"
             v-model="formState.odometer"
@@ -56,7 +56,7 @@ const formState = defineModel<Partial<VehicleCreateInput>>("formState", {
             <template v-if="props.odometerType" #trailing> {{ getOdometerUnit(props.odometerType) }} </template>
           </UInput>
         </UFormField>
-        <UFormField label="Year" name="year">
+        <UFormField label="Year" name="year" hint="Optional">
           <UInput
             class="w-full"
             v-model="formState.year"
@@ -71,7 +71,7 @@ const formState = defineModel<Partial<VehicleCreateInput>>("formState", {
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <UFormField label="VIN" name="vin">
+        <UFormField label="VIN" name="vin" hint="Optional">
           <UInput
             class="w-full"
             v-model="formState.vin"
@@ -83,7 +83,7 @@ const formState = defineModel<Partial<VehicleCreateInput>>("formState", {
             @update:model-value="(v) => (formState.vin = typeof v === 'string' ? v.toUpperCase() : v)"
           />
         </UFormField>
-        <UFormField name="licensePlate" label="License plate">
+        <UFormField name="licensePlate" label="License plate" hint="Optional">
           <UInput
             class="w-full"
             v-model="formState.licensePlate"

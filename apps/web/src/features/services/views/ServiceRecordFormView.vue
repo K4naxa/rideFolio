@@ -166,7 +166,7 @@ provide("partsList", partsList);
         </div>
 
         <div class="gaps-md grid sm:grid-cols-2">
-          <UFormField name="serviceProvider" label="Service provider">
+          <UFormField name="serviceProvider" label="Service provider" hint="Optional">
             <UInput
               v-model="formState.serviceProvider"
               :leadingIcon="AppIcons.location"
@@ -177,7 +177,7 @@ provide("partsList", partsList);
             />
           </UFormField>
 
-          <UFormField name="costTotal" label="Total cost">
+          <UFormField name="costTotal" label="Total cost" hint="Optional">
             <AppNumberInput
               v-model="formState.costTotal"
               placeholder="0.00"
@@ -198,7 +198,7 @@ provide("partsList", partsList);
           <ServicePartsFormSection v-model:formParts="formState.parts" class="flex h-full min-h-0 flex-1" />
         </section>
 
-        <UFormField name="notes" label="Notes">
+        <UFormField name="notes" label="Notes" hint="Optional">
           <UTextarea
             v-model="formState.notes"
             class="w-full"

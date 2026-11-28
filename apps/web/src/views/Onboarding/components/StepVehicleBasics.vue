@@ -88,7 +88,7 @@ const vehicleTypeOptions = computed(() =>
         </UFormField>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <UFormField name="make" label="Make">
+          <UFormField name="make" label="Make" hint="Optional">
             <UInput
               v-model="formState.make"
               placeholder="Toyota..."
@@ -99,7 +99,7 @@ const vehicleTypeOptions = computed(() =>
               class="w-full"
             />
           </UFormField>
-          <UFormField name="model" label="Model">
+          <UFormField name="model" label="Model" hint="Optional">
             <UInput
               v-model="formState.model"
               placeholder="Corolla..."

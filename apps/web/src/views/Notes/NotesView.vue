@@ -2,14 +2,18 @@
 import NotesList from "@/components/notes/NotesList.vue";
 import { useNotes } from "@/lib/queries/notes/note-queries.ts";
 import { useRouter } from "vue-router";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
-import ResponsivePopover from "@/components/forms/ResponsivePopover.vue";
-import VehicleSelect from "../../components/vehicle-select/VehicleSelect.vue";
+import AppPageHeader from "@/components/app/AppPageHeader.vue";
+import AppToolbar from "@/components/app/toolbar/AppToolbar.vue";
+import AppToolbarFilter from "@/components/app/toolbar/AppToolbarFilter.vue";
+import AppFilterChip from "@/components/app/toolbar/AppFilterChip.vue";
+import AppFilterChipRow from "@/components/app/toolbar/AppFilterChipRow.vue";
+import VehicleFilterList from "@/components/vehicles/VehicleFilterList.vue";
 import { useVehicleAccess } from "@/lib/composables/useVehicleAccess";
 import { useFilters } from "@/lib/composables/useFilters.ts";
+import { useVehicleFilter } from "@/lib/composables/useVehicleFilter.ts";
 import { Spinner } from "@/components/ui/spinner";
-import { AppIcons } from "@/assets/AppIcons.ts";
 
 const { data: notes, isLoading } = useNotes();
 
@@ -20,20 +24,33 @@ const router = useRouter();
 const typeFilters = [
   { type: "pinned", label: "Pinned" },
   { type: "own", label: "Own vehicles" },
-];
+] as const;
 type NoteFilterTypes = (typeof typeFilters)[number]["type"];
 
-const {
-  vehicleIdFilter,
-  searchQuery,
-  activeTypes,
-  allTypesActive,
-  isTypeActive,
-  toggleType,
-  hasActiveFilters,
-  clearAllFilters,
-  clearTypes,
-} = useFilters<NoteFilterTypes>({});
+const { searchQuery, activeTypes, isTypeActive, toggleType, clearAllFilters } = useFilters<NoteFilterTypes>({});
+
+const vehicleIdFilter = ref<string | undefined>(undefined);
+const vehicleFilter = useVehicleFilter(vehicleIdFilter);
+
+const isOwnVehicle = (vehicleId: string) => ownedVehicles.value.some((v) => v.id === vehicleId);
+
+/** How many notes each chip would leave — the denominator, so it ignores the chips themselves. */
+const typeCounts = computed<Record<NoteFilterTypes, number>>(() => {
+  const all = notes.value ?? [];
+  return {
+    pinned: all.filter((note) => note.pinned).length,
+    own: all.filter((note) => isOwnVehicle(note.vehicleId)).length,
+  };
+});
+
+const activeCount = computed(() => activeTypes.value.length + (vehicleFilter.isNarrowed.value ? 1 : 0));
+const hasActiveFilters = computed(() => activeCount.value > 0 || !!searchQuery.value);
+
+/** Search included — `clearAllFilters` empties it, matching the toolbar's Reset. */
+function resetFilters() {
+  clearAllFilters();
+  vehicleIdFilter.value = undefined;
+}
 
 const filteredNotes = computed(() => {
   if (!notes.value) return [];
@@ -50,7 +67,7 @@ const filteredNotes = computed(() => {
     if (activeTypes.value.length > 0) {
       const types = activeTypes.value;
       if (types.includes("pinned") && !note.pinned) return false;
-      if (types.includes("own") && !ownedVehicles.value.some((v) => v.id === note.vehicleId)) return false;
+      if (types.includes("own") && !isOwnVehicle(note.vehicleId)) return false;
     }
 
     return true;
@@ -59,96 +76,46 @@ const filteredNotes = computed(() => {
 </script>
 
 <template>
-  <UContainer class="flex flex-1 flex-col">
-    <header class="mb-4 flex items-center justify-between gap-4">
-      <h1>Your Notes</h1>
+  <UContainer class="flex flex-1 flex-col gap-6 py-4 sm:py-6">
+    <AppPageHeader title="Notes" description="Everything you've written down about your vehicles" />
 
-      <UButton :icon="AppIcons.plus" aria-label="Create note" @click="router.push({ name: 'NoteNew' })">
-        <span class="hidden md:inline">Create Note</span>
-      </UButton>
-    </header>
-
-    <!-- controls -->
-    <div class="mb-4 flex w-full flex-col justify-between gap-4 md:flex-row">
-      <!--      Type filters-->
-      <div class="flex items-center gap-2">
-        <UButton
-          class="shrink-0 rounded-full"
-          variant="outline"
-          color="neutral"
-          activeVariant="solid"
-          activeColor="primary"
-          :active="allTypesActive"
-          @click="clearTypes()"
-          label="All"
-        />
-
-        <UButton
-          v-for="tf in typeFilters"
-          :key="tf.type"
-          class="shrink-0 rounded-full"
-          variant="outline"
-          color="neutral"
-          activeColor="primary"
-          activeVariant="solid"
-          :active="isTypeActive(tf.type)"
-          @click="toggleType(tf.type)"
+    <AppToolbar
+      v-model:search="searchQuery"
+      search-label="Search notes"
+      search-placeholder="Search notes"
+      :active-count="activeCount"
+      :result-count="notes ? filteredNotes.length : undefined"
+      :result-noun="{ one: 'note', other: 'notes' }"
+      :action="{ label: 'New note', to: { name: 'NoteNew' } }"
+      @reset="resetFilters"
+    >
+      <template #filters>
+        <AppToolbarFilter
+          label="Vehicle"
+          :summary="vehicleFilter.summary.value"
+          :active="vehicleFilter.isNarrowed.value"
+          width="w-52"
         >
-          {{ tf.label }}
-        </UButton>
-      </div>
-      <div class="order-first flex items-center gap-2 md:order-last">
-        <UInput
-          :leading-icon="AppIcons.search"
-          size="lg"
-          v-model="searchQuery"
-          type="text"
-          class="w-full max-w-96"
-          placeholder="Search..."
-        />
-        <ResponsivePopover title="Filters">
-          <template #trigger>
-            <UChip :show="!!vehicleIdFilter" text="1" size="3xl">
-              <UButton
-                variant="outline"
-                color="neutral"
-                active-color="primary"
-                :active="!!vehicleIdFilter"
-                size="lg"
-                class="relative"
-                :leading-icon="AppIcons.filter"
-                label="Filters"
-              />
-            </UChip>
+          <template #default="{ close }">
+            <VehicleFilterList :options="vehicleFilter.options.value" @select="close()" />
           </template>
+        </AppToolbarFilter>
+      </template>
 
-          <template #content>
-            <div class="gaps-sm flex flex-col md:w-sm">
-              <div>
-                <VehicleSelect
-                  placeholder="Select a vehicle"
-                  :value="vehicleIdFilter"
-                  @value-change="(value: string) => (vehicleIdFilter = value)"
-                />
-              </div>
-            </div>
-          </template>
-
-          <template #footer="{ close }">
-            <UButton
-              variant="outline"
-              color="neutral"
-              size="lg"
-              label="Clear filters"
-              @click="
-                clearAllFilters();
-                close();
-              "
-            />
-          </template>
-        </ResponsivePopover>
-      </div>
-    </div>
+      <template #chips>
+        <AppFilterChipRow label="Filter notes">
+          <AppFilterChip
+            v-for="tf in typeFilters"
+            :key="tf.type"
+            :label="tf.label"
+            :count="typeCounts[tf.type]"
+            :muted="!typeCounts[tf.type]"
+            :pressed="isTypeActive(tf.type)"
+            @toggle="toggleType(tf.type)"
+          />
+        </AppFilterChipRow>
+      </template>
+    </AppToolbar>
 
     <div class="w-full">
       <!-- ── Loading skeletons ────────────────────────────────────── -->
@@ -168,7 +135,7 @@ const filteredNotes = computed(() => {
           hasActiveFilters
             ? {
                 label: 'Clear filters',
-                onClick: clearAllFilters,
+                onClick: resetFilters,
                 color: 'neutral',
                 variant: 'subtle',
               }

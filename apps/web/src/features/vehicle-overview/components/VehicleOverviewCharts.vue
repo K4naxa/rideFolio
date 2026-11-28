@@ -31,13 +31,12 @@ const rangeLabel = computed(() => (range.value === "all" ? "All" : `${range.valu
 </script>
 
 <template>
-  <section class="flex flex-col gap-2">
-    <header class="flex shrink-0 items-center gap-2">
-      <h3>Costs & consumption</h3>
-      <div class="ml-auto flex items-center gap-2">
+  <section class="flex flex-col gap-3">
+    <AppSectionHeader title="Costs & consumption">
+      <template #actions>
         <UTabs v-model="range" color="primary" size="xs" :content="false" :items="rangeOptions" />
-      </div>
-    </header>
+      </template>
+    </AppSectionHeader>
     <div class="grid gap-4 lg:grid-cols-2">
       <RunningCostsCard :from="from" :tz="tz" :range-label="rangeLabel" />
       <ConsumptionCard :from="from" :tz="tz" :range-label="rangeLabel" />

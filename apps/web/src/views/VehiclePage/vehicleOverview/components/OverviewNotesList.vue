@@ -24,19 +24,11 @@ const router = useRouter();
 </script>
 
 <template>
-  <section class="w-full">
-    <header class="flex shrink-0 items-center gap-2 pb-2">
-      <LogTypeIcon type="note" class="size-8" icon="notes" />
-      <h3>Notes</h3>
-      <div class="ml-auto flex items-center gap-2">
-        <ULink
-          :to="currentVehicleId ? `/vehicles/${currentVehicleId}/notes` : '/notes'"
-          class="text-sm flex items-center gap-1"
-        >
-          All notes <Icon name="chevronRight" class="h-fit" />
-        </ULink>
-      </div>
-    </header>
+  <section class="flex w-full flex-col gap-3">
+    <AppSectionHeader
+      title="Notes"
+      :to="currentVehicleId ? `/vehicles/${currentVehicleId}/notes` : '/notes'"
+    />
 
     <div class="scrollbar-macos w-full min-w-0 overflow-x-auto">
       <div v-if="isNotesLoading" class="grid flex-1 place-items-center">

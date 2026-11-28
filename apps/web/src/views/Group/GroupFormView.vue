@@ -107,7 +107,7 @@ async function onSubmit(event: FormSubmitEvent<GroupInput>) {
         <UInput v-model="formState.name" placeholder="Family garage" maxlength="50" class="w-full" />
       </UFormField>
 
-      <UFormField label="Description" name="description">
+      <UFormField label="Description" name="description" hint="Optional">
         <UTextarea
           v-model="formState.description"
           placeholder="Who's in it and what it's for"

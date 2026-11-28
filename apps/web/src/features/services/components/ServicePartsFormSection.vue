@@ -57,7 +57,8 @@ inject("partsList", []);
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <AppSectionHeader title="Serviced parts" />
+    <!-- Matches the UFormField label recipe in vite.config.ts: this heads a field, not a page section. -->
+    <h3 class="text-default text-sm font-medium">Serviced parts</h3>
     <!-- part Creation -->
 
     <div class="mt-1">

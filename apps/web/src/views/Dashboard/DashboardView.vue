@@ -3,8 +3,8 @@ import { computed } from "vue";
 
 import VehicleScrollArea from "@/components/VehicleScrollArea.vue";
 
-import QuickLinkSection from "./components/QuickLinkSection.vue";
 import GarageSpendCard from "./components/GarageSpendCard.vue";
+import TimelineSnippet from "@/features/timeline/components/TimelineSnippet.vue";
 import NeedsAttentionSection from "@/features/needs-attention/components/NeedsAttentionSection.vue";
 
 import { useAuth } from "@/lib/authClient";
@@ -42,9 +42,10 @@ const greeting = computed(() => {
       <MobileProfileMenuDrawer class="block lg:hidden" />
     </header>
 
+    <!-- No gap: the cards carry a 12px hover inset (p-2 + the strip's py-1) that already
+         spaces them from the header the same as the other sections' `gap-3`. -->
     <div class="flex flex-col">
-      <!-- Count is mono because it is data about the section, not part of its name. -->
-      <h3>Vehicles</h3>
+      <AppSectionHeader title="Vehicles" />
 
       <VehicleScrollArea size="lg" />
     </div>
@@ -61,6 +62,6 @@ const greeting = computed(() => {
       <GarageSpendCard class="flex flex-col [&>article]:flex-1" />
     </div>
 
-    <QuickLinkSection />
+    <TimelineSnippet />
   </UContainer>
 </template>

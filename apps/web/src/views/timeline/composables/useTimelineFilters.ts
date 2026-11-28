@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useSearch } from "@/lib/composables/useSearch";
 import { useTimeline } from "@/lib/queries/timeline/timeline-query";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
+import type { FilterOption } from "@/components/app/toolbar/toolbarSurface";
 import { buildTimelineFacets, filterTimelineItems } from "./timelineFiltering";
 
 // Used to filter timeline items from the timeline query.
@@ -24,17 +25,7 @@ const empty = (): TimelineFilters => ({
   search: undefined,
 });
 
-/**
- * A filter option as the rail renders it. `isActive` and `count` are getters so
- * the template reads them as plain values and Vue still tracks them per render.
- */
-export type FilterOption = {
-  id: string;
-  label: string;
-  readonly isActive: boolean;
-  readonly count?: number | undefined;
-  onSelect: () => void;
-};
+export type { FilterOption };
 
 /**
  * An empty list is the canonical "everything", so selecting every option folds
@@ -53,16 +44,6 @@ const filters = ref<TimelineFilters>(empty());
  * would drop the filter and leave the stale text sitting in the header.
  */
 const { searchInput } = useSearch(filters);
-
-/**
- * "Custom" is whatever the date presets cannot describe. It is sticky once
- * chosen, so the date inputs do not vanish under you the moment a hand-picked
- * start happens to land on midnight of a preset boundary.
- *
- * Module scoped for the same reason `searchInput` is: the bar and the drawer
- * are two faces of one filter, and Reset lives in both of them.
- */
-const customRangeSticky = ref(false);
 
 export function useTimelineFilters() {
   const { data: timelineItems } = useTimeline();
@@ -110,7 +91,6 @@ export function useTimelineFilters() {
   const reset = () => {
     filters.value = empty();
     searchInput.value = "";
-    customRangeSticky.value = false;
   };
 
   // Every selection is one filter, whichever dimension it came from — three
@@ -172,7 +152,7 @@ export function useTimelineFilters() {
   const vehicleOptions = computed<FilterOption[]>(() => [
     {
       id: "all",
-      label: "All Vehicles",
+      label: "All vehicles",
       get isActive() {
         return allVehiclesActive.value;
       },
@@ -194,7 +174,6 @@ export function useTimelineFilters() {
   return {
     filters,
     searchInput,
-    customRangeSticky,
     allTypesActive,
     activeFilterCount,
     eventTypes,

@@ -2,23 +2,10 @@
 import { useCurrentGroup } from "@/lib/composables/useCurrentGroup";
 import { useGroupDetails } from "@/lib/queries/groups/group-queries";
 import { computed, ref } from "vue";
-import GroupManagementDropdown from "./components/GroupManagementDropdown.vue";
-import Icon from "@/components/icons/Icon.vue";
-import {
-  getGroupInviteStateLabel,
-  getGroupMemberRoleLabel,
-  GROUP_MEMBER_ROLES,
-  type GroupMember,
-  type GroupMemberRoleCode,
-} from "@repo/validation";
-import Button from "@/components/ui/button/Button.vue";
-
-import { capitalize } from "@/lib/utils";
-import Badge from "@/components/ui/badge/Badge.vue";
+import { type GroupMember, type GroupMemberRoleCode } from "@repo/validation";
 
 import GroupErrorState from "./components/GroupErrorState.vue";
 import VehicleItem from "@/components/vehicles/VehicleItem.vue";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
 import {
   useGroupInviteCancel,
@@ -27,24 +14,25 @@ import {
   useGroupUpdateUserRole,
 } from "@/lib/queries/groups/group-mutations";
 
-import { PlusIcon } from "@lucide/vue";
-
 import GroupAddVehicleForm from "./components/GroupAddVehicleForm.vue";
-import Label from "@/components/ui/label/Label.vue";
-import { useTimeAgoIntl } from "@vueuse/core";
-import ScrollableNav from "@/components/ui/ScrollableNav.vue";
-import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
-import { useIsMobile } from "@/lib/composables/useMediaQuery";
+import GroupWorkspace from "./components/GroupWorkspace.vue";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 
 import AlertDialog from "@/components/AlertDialog.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useToast } from "@nuxt/ui/composables";
 import { useRouter } from "vue-router";
+import { authClient } from "@/lib/authClient.ts";
 
+/*
+  GroupView owns every side effect: the query, the mutations, the confirm dialogs and the
+  add-vehicle sheet. GroupWorkspace only lays the page out and emits intents (invite,
+  remove member, …), so the layout can change without touching any of the behaviour.
+*/
 const router = useRouter();
-const isMobile = useIsMobile();
 const toast = useToast();
+const session = authClient.useSession();
+const currentUserId = computed(() => session.value?.data?.user?.id);
 
 const { currentGroupId } = useCurrentGroup();
 const { mutateAsync: cancelGroupInvite } = useGroupInviteCancel();
@@ -57,6 +45,7 @@ const canManageGroup = computed(() => {
   if (!data.value) return false;
   return ["OWNER", "ADMIN"].includes(data.value.userRole);
 });
+const canAddVehicles = computed(() => canManageGroup.value || Boolean(data.value?.rules.membersCanAddVehicles));
 
 const showRoleUpdateAlert = ref(false);
 const pendingRoleUpdate = ref<{ userId: string; role: GroupMemberRoleCode } | null>(null);
@@ -69,7 +58,6 @@ const showRemoveMemberAlert = ref(false);
 const pendingMemberRemoval = ref<{ member: GroupMember; groupId: string } | null>(null);
 
 function handleUpdateRoleClick(userId: string, role: GroupMemberRoleCode) {
-  console.log("handleUpdateRoleClick", userId, role);
   if (role === "OWNER") {
     pendingRoleUpdate.value = { userId, role };
     showRoleUpdateAlert.value = true;
@@ -163,390 +151,41 @@ async function handleRemoveMember() {
   }
   pendingMemberRemoval.value = null;
 }
+
+function askRemoveVehicle(vehicleId: string) {
+  if (!data.value) return;
+  pendingVehicleRemoval.value = { groupId: data.value.id, vehicleId };
+  showRemoveVehicleAlert.value = true;
+}
+
+function askRemoveMember(member: GroupMember) {
+  if (!data.value) return;
+  pendingMemberRemoval.value = { member, groupId: data.value.id };
+  showRemoveMemberAlert.value = true;
+}
 </script>
 
 <template>
-  <UContainer>
-    <!-- Loading State -->
+  <UContainer class="max-w-wide py-4 sm:py-6">
     <div v-if="isLoading" class="flex flex-col items-center py-20">
       <Spinner class="text-muted size-8" />
     </div>
 
-    <!-- Error State -->
     <GroupErrorState v-else-if="isError" />
 
-    <!-- Main Content -->
-    <div v-else-if="data" class="gaps-md flex w-full flex-col">
-      <header class="mb-4 flex justify-between gap-4">
-        <div class="min-w-0">
-          <h1 class="truncate">{{ data.name }}</h1>
-          <span class="text-muted" v-if="data.description">{{ data.description }}</span>
-        </div>
-        <div class="flex shrink-0 items-center gap-4">
-          <UBadge variant="solid" color="neutral" class="hidden md:inline-flex">
-            {{ getGroupMemberRoleLabel(data.userRole) }}
-          </UBadge>
-          <GroupManagementDropdown :details="data" />
-        </div>
-      </header>
-
-      <div class="gaps-lg flex flex-col">
-        <!-- ── Members ──────────────────────────────────────────── -->
-        <section>
-          <div class="mb-3 flex items-center justify-between gap-4">
-            <h2 class="flex items-center gap-2"><Icon name="users" /> Members</h2>
-            <Button v-if="canManageGroup" variant="outline" size="sm" @click="router.push({ name: 'GroupInvite', params: { groupId: data.id } })">
-              <Icon name="userPlus" class="mr-1.5" />
-              Invite
-            </Button>
-          </div>
-
-          <!-- ── Mobile: stacked member cards ── -->
-          <ul v-if="isMobile" class="gaps-sm flex flex-col">
-            <!-- Active members -->
-            <li v-for="member in data?.members" :key="member.user.id" class="card gaps-sm flex flex-col px-4 py-3">
-              <div class="flex items-center gap-3">
-                <UserAvatar :name="member.user.name" :image="member.user.image" />
-
-                <div class="min-w-0 flex-1">
-                  <p class="truncate font-medium">{{ member.user.name }}</p>
-                  <p v-if="member.user.email" class="text-muted truncate text-xs">
-                    {{ member.user.email }}
-                  </p>
-                </div>
-
-                <!-- Mobile member actions -->
-                <div v-if="canManageGroup && member.role !== 'OWNER'">
-                  <UDrawer>
-                    <Button variant="ghost">
-                      <Icon name="dotsVertical" />
-                    </Button>
-                    <template #header>
-                      <div class="card flex flex-col gap-4 p-3">
-                        <div class="flex items-center gap-3">
-                          <UserAvatar :name="member.user.name" :image="member.user.image" />
-
-                          <div class="min-w-0 flex-1">
-                            <p class="truncate font-medium">{{ member.user.name }}</p>
-                            <p v-if="member.user.email" class="text-muted truncate text-xs">
-                              {{ member.user.email }}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div class="flex items-center gap-2 text-sm">
-                          <span class="text-muted text-sm font-medium">Joined:</span>
-                          {{
-                            new Date(member.createdAt).toLocaleDateString(undefined, {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })
-                          }}
-                        </div>
-                      </div>
-                    </template>
-                    <template #body>
-                      <div>
-                        <UDrawer title="Update role" description="Update a members role" nested>
-                          <Button variant="menu" class="justify-between">
-                            <span class="flex items-center gap-2.5"><Icon name="user" /> Update role</span>
-                            <span class="text-sm">{{ capitalize(member.role) }}</span>
-                          </Button>
-
-                          <template #body>
-                            <Button
-                              v-for="role in Object.values(GROUP_MEMBER_ROLES).filter(
-                                (r) => r.code !== 'OWNER' || data?.userRole === 'OWNER',
-                              )"
-                              :key="role.code"
-                              variant="menu"
-                              class="justify-between"
-                              @click="handleUpdateRoleClick(member.user.id, role.code as GroupMemberRoleCode)"
-                            >
-                              {{ role.label }}
-                              <Icon name="check" v-if="member.role === role.code" />
-                            </Button>
-                          </template>
-                        </UDrawer>
-                        <Button
-                          variant="menu"
-                          @click="
-                            showRemoveMemberAlert = true;
-                            pendingMemberRemoval = { member, groupId: data.id };
-                          "
-                        >
-                          <Icon name="logout" /> Remove member
-                        </Button>
-                      </div>
-                    </template>
-                  </UDrawer>
-                </div>
-              </div>
-            </li>
-
-            <!-- Pending invites (mobile) -->
-            <li v-for="invite in data?.invites" :key="invite.id" class="card gaps-sm flex flex-col px-4 py-3">
-              <div class="flex items-center gap-3">
-                <UserAvatar :name="invite.email" />
-
-                <div class="min-w-0 flex-1">
-                  <p class="text-muted truncate text-sm">{{ invite.email }}</p>
-                </div>
-                <div v-if="canManageGroup">
-                  <ResponsiveDropdown
-                    title="Invite actions"
-                    description="Manage invite"
-                    :items="[
-                      {
-                        label: 'Cancel Invite',
-                        icon: AppIcons.close,
-                        onSelect: () => cancelGroupInvite(invite.id),
-                      },
-                    ]"
-                  >
-                    <template #trigger>
-                      <Button variant="ghost" size="icon" class="h-8 w-8 shrink-0"><Icon name="dotsVertical" /></Button>
-                    </template>
-                  </ResponsiveDropdown>
-                </div>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <Badge variant="secondary" class="text-xs">{{ getGroupMemberRoleLabel(invite.roleToGrant) }}</Badge>
-                <Badge variant="muted" class="text-xs">{{ getGroupInviteStateLabel(invite.state) }}…</Badge>
-              </div>
-            </li>
-
-            <UEmpty
-              v-if="!data?.members?.length && !data.invites?.length"
-              title="No members yet"
-              description="Invite people to collaborate in this group."
-              :icon="AppIcons.users"
-            />
-          </ul>
-
-          <!-- ── Desktop: table layout ── -->
-          <ScrollableNav v-else>
-            <ul class="flex w-full min-w-fit flex-col divide-y overflow-hidden rounded border">
-              <li
-                :class="[
-                  canManageGroup
-                    ? 'grid-cols-[2rem_minmax(15rem,1fr)_7rem_9rem_3rem]'
-                    : 'grid-cols-[2rem_minmax(12rem,1fr)_9rem]',
-                ]"
-                class="bg-elevated text-muted gaps-md grid min-w-fit px-3 py-1.5"
-              >
-                <div />
-                <Label class="py-1 text-sm">User</Label>
-                <Label v-if="canManageGroup" class="py-1 text-sm">Joined</Label>
-                <Label class="py-1 text-sm">Role</Label>
-                <div v-if="canManageGroup" class="w-6" />
-              </li>
-
-              <!-- Members rows -->
-              <li
-                v-for="member in data?.members"
-                :key="member.user.id"
-                class="listHover gaps-md grid min-w-fit items-center px-3 py-2.5"
-                :class="[
-                  canManageGroup
-                    ? 'grid-cols-[2rem_minmax(15rem,1fr)_7rem_9rem_3rem]'
-                    : 'grid-cols-[2rem_minmax(12rem,1fr)_9rem]',
-                ]"
-              >
-                <UserAvatar class="size-10" :name="member.user.name" :image="member.user.image" />
-
-                <div>
-                  <p>{{ member.user.name }}</p>
-                  <p v-if="member.user.email" class="text-muted text-sm">{{ member.user.email }}</p>
-                </div>
-
-                <span v-if="canManageGroup" class="text-muted text-sm">
-                  {{ useTimeAgoIntl(member.createdAt) }}
-                </span>
-
-                <div class="w-36">
-                  <UDropdownMenu
-                    v-if="canManageGroup"
-                    title="Member role"
-                    description="User role in the group, determines permissions"
-                    trigger-class="text-sm"
-                    :disabled="member.role === 'OWNER'"
-                    value-key="value"
-                    size="lg"
-                    :items="
-                      Object.values(GROUP_MEMBER_ROLES)
-                        .filter((role) => role.code !== 'OWNER' || data?.userRole === 'OWNER')
-                        .map((role) => ({
-                          label: role.label,
-                          description: role.description,
-                          value: role.code,
-                          disabled: member.role === 'OWNER',
-                          variant: role.code === member.role ? 'subtle' : 'outline',
-                          color: role.code === member.role ? 'primary' : undefined,
-                          class: 'w-full',
-                          onSelect: () => handleUpdateRoleClick(member.user.id, role.code as GroupMemberRoleCode),
-                        }))
-                    "
-                    :modelValue="member.role"
-                    placeholder="Role"
-                  >
-                    <UButton
-                      variant="subtle"
-                      color="neutral"
-                      :label="capitalize(member.role)"
-                      class="w-full justify-between"
-                      :trailingIcon="AppIcons.chevronDown"
-                    />
-                  </UDropdownMenu>
-                  <span v-else class="text-muted text-sm">
-                    {{ getGroupMemberRoleLabel(member.role) }}
-                  </span>
-                </div>
-
-                <div v-if="canManageGroup && member.role !== 'OWNER'">
-                  <ResponsiveDropdown
-                    title="Member actions"
-                    description="Manage member"
-                    :items="[
-                      {
-                        label: 'Remove Member',
-                        icon: 'logout',
-                        action: () => {
-                          if (!data) return;
-                          showRemoveMemberAlert = true;
-                          pendingMemberRemoval = { member, groupId: data.id };
-                        },
-                      },
-                    ]"
-                  >
-                    <template #trigger>
-                      <Button variant="ghost" size="sm"><Icon name="dotsVertical" /></Button>
-                    </template>
-                    <template #header>
-                      <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                        <UserAvatar class="size-10" :name="member.user.name" :image="member.user.image" />
-
-                        <div class="grid flex-1 text-left text-sm leading-tight">
-                          <span class="truncate font-medium">{{ member?.user?.name }}</span>
-                          <span class="text-muted truncate text-xs">{{ member?.user?.email }}</span>
-                        </div>
-                      </div>
-                    </template>
-                  </ResponsiveDropdown>
-                </div>
-              </li>
-
-              <!-- Pending invite rows -->
-              <li
-                v-for="invite in data?.invites"
-                :key="invite.id"
-                class="listHover gaps-md grid min-w-fit grid-cols-[2rem_minmax(15rem,1fr)_7rem_9rem_3rem] items-center px-3 py-2.5"
-              >
-                <UserAvatar :name="invite.email" />
-
-                <p class="text-muted text-sm">{{ invite.email }}</p>
-
-                <Badge class="w-fit px-2 text-xs" variant="muted">{{ getGroupInviteStateLabel(invite.state) }}…</Badge>
-
-                <div class="w-36">
-                  <Select v-if="canManageGroup" disabled>
-                    <SelectTrigger class="w-full">
-                      <SelectValue class="text-sm" :placeholder="getGroupMemberRoleLabel(invite.roleToGrant)" />
-                    </SelectTrigger>
-                  </Select>
-                  <Badge v-else variant="outline" class="text-sm">
-                    {{ getGroupMemberRoleLabel(invite.roleToGrant) }}
-                  </Badge>
-                </div>
-
-                <div v-if="canManageGroup">
-                  <ResponsiveDropdown
-                    title="Invite actions"
-                    description="Manage invite"
-                    :items="[
-                      {
-                        label: 'Cancel Invite',
-                        icon: 'close',
-                        action: () => cancelGroupInvite(invite.id),
-                      },
-                    ]"
-                  >
-                    <template #trigger>
-                      <Button variant="ghost" size="sm"><Icon name="dotsVertical" /></Button>
-                    </template>
-                  </ResponsiveDropdown>
-                </div>
-              </li>
-
-              <!-- Desktop empty state row -->
-              <li v-if="!data?.members?.length && !data?.invites?.length">
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <Icon name="users" />
-                    </EmptyMedia>
-                    <EmptyTitle>No members yet</EmptyTitle>
-                    <EmptyDescription>Invite people to collaborate in this group.</EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              </li>
-            </ul>
-          </ScrollableNav>
-        </section>
-
-        <!-- ── Vehicles ──────────────────────────────────────────── -->
-        <section>
-          <div class="mb-3 flex items-center justify-between gap-4">
-            <h2 class="flex items-center gap-2"><Icon name="carFront" /> Vehicles</h2>
-            <Button
-              v-if="canManageGroup || data?.rules.membersCanAddVehicles"
-              variant="outline"
-              size="sm"
-              type="button"
-              @click="showAddVehicleModal = true"
-            >
-              <PlusIcon class="mr-1.5" />
-              Add Vehicle
-            </Button>
-          </div>
-
-          <!-- Vehicle list -->
-          <ul v-if="data?.vehicles?.length" class="card flex flex-col divide-y overflow-hidden">
-            <li
-              v-for="{ vehicle } in data?.vehicles"
-              :key="vehicle.id"
-              class="group listHover flex items-center justify-between gap-4 px-3 py-2.5"
-            >
-              <VehicleItem :vehicle="vehicle" variant="small" />
-              <Button
-                class="shrink-0 opacity-100 transition-opacity duration-150 md:opacity-0 md:group-hover:opacity-100"
-                v-if="canManageGroup || data?.rules.membersCanAddVehicles"
-                variant="ghost"
-                size="icon"
-                @click="
-                  showRemoveVehicleAlert = true;
-                  pendingVehicleRemoval = { groupId: data.id, vehicleId: vehicle.id };
-                "
-              >
-                <Icon name="trash" class="text-muted size-4" />
-              </Button>
-            </li>
-          </ul>
-
-          <!-- Vehicles empty state -->
-          <Empty v-else>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Icon name="carFront" />
-              </EmptyMedia>
-              <EmptyTitle>No vehicles in this group</EmptyTitle>
-              <EmptyDescription>Add a vehicle to start tracking it as a group.</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        </section>
-      </div>
-    </div>
+    <GroupWorkspace
+      v-else-if="data"
+      :group="data"
+      :can-manage="canManageGroup"
+      :can-add-vehicles="canAddVehicles"
+      :current-user-id="currentUserId"
+      @invite="router.push({ name: 'GroupInvite', params: { groupId: data.id } })"
+      @add-vehicle="showAddVehicleModal = true"
+      @remove-vehicle="askRemoveVehicle"
+      @remove-member="askRemoveMember"
+      @change-role="handleUpdateRoleClick"
+      @cancel-invite="(inviteId: string) => cancelGroupInvite(inviteId)"
+    />
   </UContainer>
 
   <AlertDialog

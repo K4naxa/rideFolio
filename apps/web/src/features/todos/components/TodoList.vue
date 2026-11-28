@@ -83,6 +83,7 @@ useIntersectionObserver(
                 :aria-label="`Mark ${todo.title} as ${todo.isCompleted ? 'incomplete' : 'complete'}`"
                 :model-value="todo.isCompleted"
                 size="xl"
+                :ui="{ base: 'rounded-full' }"
                 class="shrink-0"
                 @update:modelValue="toggleTodo({ todoId: todo.id, complete: Boolean($event) })"
               />

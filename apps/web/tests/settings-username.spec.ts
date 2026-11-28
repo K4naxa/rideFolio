@@ -14,7 +14,7 @@ test.describe("Change username", () => {
     await dialog.getByRole("button", { name: "Update username" }).click();
     expect((await response).status()).toBe(200);
 
-    await expect(page.getByText("Username updated successfully.")).toBeVisible();
+    await expect(page.getByText("Username updated successfully.", { exact: true })).toBeVisible();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/settings\/profile$/);
 

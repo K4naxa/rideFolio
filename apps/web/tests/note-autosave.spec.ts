@@ -161,7 +161,7 @@ test.describe("Autosave timing", () => {
 
     await page.clock.install();
     await page.goto(`/vehicles/${vehicle.id}/notes`);
-    await page.getByRole("link", { name: "Create note" }).click();
+    await page.getByRole("link", { name: "New note" }).click();
     const form = noteForm(page);
     await expect(form.dialog).toBeVisible();
     await page.waitForLoadState("networkidle");
@@ -255,7 +255,7 @@ test.describe("Autosave backup saves", () => {
 
     await page.clock.install();
     await page.goto(`/vehicles/${vehicle.id}/notes`);
-    await page.getByRole("link", { name: "Create note" }).click();
+    await page.getByRole("link", { name: "New note" }).click();
     const form = noteForm(page);
     await expect(form.dialog).toBeVisible();
     await page.waitForLoadState("networkidle");

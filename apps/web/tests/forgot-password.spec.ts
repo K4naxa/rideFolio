@@ -28,8 +28,8 @@ test.describe("Forgot Password", () => {
     const resetLink = await waitForPasswordResetLink(user.email);
     await page.goto(resetLink);
 
-    await page.getByRole("textbox", { name: "New Password*", exact: true }).fill(newPassword);
-    await page.getByRole("textbox", { name: "Confirm New Password*" }).fill(newPassword);
+    await page.getByRole("textbox", { name: "New Password", exact: true }).fill(newPassword);
+    await page.getByRole("textbox", { name: "Confirm New Password" }).fill(newPassword);
     await page.getByRole("button", { name: "Change Password" }).click();
 
     // We should be redirected to the login page

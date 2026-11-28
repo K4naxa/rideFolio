@@ -36,12 +36,12 @@ async function openCreateRefillModal(page: import("@playwright/test").Page) {
 }
 
 /**
- * A timeline row renders as a button whose accessible name is
- * "<tag>, <headline>, <vehicle>, <date>" — the ledger layout prints no notes,
- * so rows are narrowed down with the header search instead.
+ * A timeline row renders as a button named "<type>: <headline>" (vehicle,
+ * details and cost are its description). Rows print no notes, so they are
+ * narrowed down with the header search instead.
  */
 function refillRows(page: import("@playwright/test").Page) {
-  return page.getByRole("button", { name: /^Refill,/ });
+  return page.getByRole("button", { name: /^Refill:/ });
 }
 
 /** Types into the timeline's search box; it filters server-side after a debounce. */

@@ -118,7 +118,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
 
       <!-- ── VEHICLES ─────────────────────────────────────────────────── -->
       <nav aria-label="Vehicles" class="flex flex-col gap-0.5">
-        <AppSectionHeader as="h2" title="Vehicles" class="px-2 pb-1">
+        <AppSectionHeader variant="caption" as="h2" title="Vehicles" class="px-2 pb-1">
           <template #actions>
             <UButton
               :icon="AppIcons.plus"
@@ -147,7 +147,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
 
       <!-- ── GROUPS ───────────────────────────────────────────────────── -->
       <nav aria-label="Groups" class="flex flex-col gap-0.5">
-        <AppSectionHeader as="h2" title="Groups" class="px-2 pb-1">
+        <AppSectionHeader variant="caption" as="h2" title="Groups" class="px-2 pb-1">
           <template #actions>
             <UButton
               :icon="AppIcons.plus"
