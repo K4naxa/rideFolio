@@ -190,13 +190,29 @@ function handleEdit() {
             <USkeleton class="h-4 w-48" />
           </div>
         </div>
-        <USkeleton class="h-40 w-full rounded-xl" />
-        <div class="flex flex-col gap-4">
-          <div v-for="n in 4" :key="n" class="flex justify-between">
-            <USkeleton class="h-4 w-20" />
-            <USkeleton class="h-4 w-28" />
+        <section v-for="rows in [4, 5]" :key="rows" class="flex flex-col gap-1.5">
+          <USkeleton class="h-3 w-24" />
+          <div class="bg-elevated/50 flex flex-col rounded border">
+            <div
+              v-for="n in rows"
+              :key="n"
+              :class="['flex min-h-11 items-center justify-between gap-4 px-2', n > 1 && 'row-divider']"
+            >
+              <USkeleton class="h-4 w-24" />
+              <USkeleton class="h-4 w-20" />
+            </div>
           </div>
-        </div>
+        </section>
+        <section class="flex flex-col gap-3">
+          <USkeleton class="h-3 w-16" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div v-for="n in 4" :key="n" class="border-default flex items-center gap-3 rounded-xl border p-3">
+              <USkeleton class="size-9 shrink-0 rounded-lg" />
+              <USkeleton class="h-4 flex-1" />
+              <USkeleton class="h-4 w-5" />
+            </div>
+          </div>
+        </section>
       </div>
 
       <FetchError
@@ -225,13 +241,13 @@ function handleEdit() {
         </div>
 
         <!-- Lifetime stats -->
-        <section class="flex flex-col gap-1">
-          <h3 class="mono-label">Lifetime stats</h3>
-          <dl class="flex flex-col">
+        <section class="flex flex-col gap-1.5">
+          <SectionHeader>Lifetime stats</SectionHeader>
+          <dl class="flex flex-col bg-elevated/50 rounded border">
             <div
               v-for="(stat, i) in lifetimeStats"
               :key="stat.label"
-              :class="['flex min-h-11 items-center justify-between gap-4', i > 0 && 'row-divider']"
+              :class="['flex min-h-11 items-center justify-between gap-4 px-2', i > 0 && 'row-divider']"
             >
               <dt class="shrink-0 text-sm">{{ stat.label }}</dt>
               <dd class="flex min-w-0 items-baseline gap-1">
@@ -247,12 +263,12 @@ function handleEdit() {
 
         <!-- Vehicle facts -->
         <section class="flex flex-col gap-1">
-          <h3 class="mono-label">Vehicle</h3>
-          <dl class="flex flex-col">
+          <SectionHeader>Details</SectionHeader>
+          <dl class="flex flex-col border rounded bg-elevated/50">
             <div
               v-for="(f, i) in vehicleFacts"
               :key="f.label"
-              :class="['flex min-h-11 items-center justify-between gap-4', i > 0 && 'row-divider']"
+              :class="['flex min-h-11 items-center justify-between gap-4 px-2', i > 0 && 'row-divider']"
             >
               <dt class="shrink-0 text-sm">{{ f.label }}</dt>
               <dd class="min-w-0 text-sm">
@@ -283,7 +299,7 @@ function handleEdit() {
 
         <!-- Activity -->
         <section class="flex flex-col gap-3">
-          <h3 class="mono-label">Activity</h3>
+          <SectionHeader>Activity</SectionHeader>
           <div class="grid grid-cols-2 gap-2.5">
             <button
               v-for="e in entries"
