@@ -1,6 +1,8 @@
 <script setup lang="ts">
 /**
- * The date-range panel, shared by the bar's date popover and the mobile drawer.
+ * The date-range panel: `v-model` is the page's `{ startDate, endDate }`. Put
+ * it in an AppToolbarFilter (with `panel-class=""`, it sizes itself) and it
+ * lays itself out for the surface it lands on.
  *
  * Presets and a range calendar are both always on screen, the way Stripe and
  * Google Analytics lay out a range picker: a preset is one tap, a custom range
@@ -9,23 +11,23 @@
  * the old "Custom" tab grew two date fields and resized the popover under the
  * pointer. `fixed-weeks` holds the grid at six rows for the same reason.
  *
- * `stacked` is the sheet layout: presets as a segmented row above the calendar
+ * In the phone sheet the presets become a segmented row above the calendar
  * rather than a list beside it, which a phone is too narrow for.
  */
 import { computed, shallowRef, watch } from "vue";
 import { fromDate, getLocalTimeZone, today, toCalendarDate, type DateValue } from "@internationalized/date";
 import type { DateRange } from "reka-ui";
 import { toDate } from "reka-ui/date";
-import Icon from "@/components/icons/Icon.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
+import AppMonoLabel from "@/components/app/AppMonoLabel.vue";
 import AppSegmented from "@/components/app/AppSegmented.vue";
 import { FORMAT_LOCALE } from "@/lib/utils/date.ts";
-import { useTimelineFilters } from "../composables/useTimelineFilters.ts";
-import { useTimelineDateRange } from "../composables/useTimelineDateRange.ts";
+import { useToolbarSurface } from "./toolbarSurface.ts";
+import { DATE_PRESETS, DATE_PRESET_ITEMS, useDateRangeFilter, type DateRangeValue } from "./useDateRangeFilter.ts";
 
-defineProps<{ stacked?: boolean }>();
-
-const { filters } = useTimelineFilters();
-const { activePreset, setRange, detail, PRESETS, PRESET_ITEMS } = useTimelineDateRange();
+const model = defineModel<DateRangeValue>({ required: true });
+const { activePreset, setRange, detail } = useDateRangeFilter(model, (next) => (model.value = next));
+const stacked = useToolbarSurface() === "sheet";
 
 const tz = getLocalTimeZone();
 const maxValue = today(tz);
@@ -42,7 +44,7 @@ const draft = shallowRef<DateRange | null>(null);
 const range = computed<DateRange | undefined>({
   get() {
     if (draft.value) return draft.value;
-    const { startDate, endDate } = filters.value;
+    const { startDate, endDate } = model.value;
     if (!startDate && !endDate) return undefined;
     return {
       start: startDate ? toDay(startDate) : undefined,
@@ -66,10 +68,10 @@ const range = computed<DateRange | undefined>({
  */
 const viewMonth = shallowRef<DateValue>(maxValue);
 watch(
-  () => [filters.value.startDate, filters.value.endDate],
+  () => [model.value.startDate, model.value.endDate],
   () => {
     draft.value = null;
-    const end = filters.value.endDate;
+    const end = model.value.endDate;
     viewMonth.value = end ? toDay(end) : maxValue;
   },
   { flush: "post" },
@@ -78,10 +80,10 @@ watch(
 
 <template>
   <div :class="stacked ? 'flex flex-col gap-4' : 'flex'">
-    <AppSegmented v-if="stacked" v-model="activePreset" :items="PRESET_ITEMS" grow />
+    <AppSegmented v-if="stacked" v-model="activePreset" :items="DATE_PRESET_ITEMS" grow />
 
     <ul v-else class="border-default flex w-40 shrink-0 flex-col gap-0.5 border-r p-1.5">
-      <li v-for="preset in PRESETS" :key="preset.id">
+      <li v-for="preset in DATE_PRESETS" :key="preset.id">
         <button
           type="button"
           :aria-pressed="activePreset === preset.id"
@@ -90,7 +92,7 @@ watch(
           @click="activePreset = preset.id"
         >
           <span class="text-primary flex w-4 shrink-0 justify-center" aria-hidden="true">
-            <Icon v-if="activePreset === preset.id" name="check" size="sm" />
+            <component :is="AppIcons.check" v-if="activePreset === preset.id" class="size-4" />
           </span>
           {{ preset.summary }}
         </button>

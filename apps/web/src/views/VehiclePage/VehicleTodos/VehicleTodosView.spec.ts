@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
+import type { App } from "vue";
 import { renderWithApp } from "@/test/renderWithApp";
 import { buildTodo } from "@/test/todo-factories.ts";
 import { mockTodoApi } from "@/test/todo-api-mock.ts";
@@ -29,8 +30,19 @@ vi.mock("@/lib/composables/useCurrentVehicle", async () => {
 
 afterEach(() => vi.restoreAllMocks());
 
+// The toolbar's "New to-do" is a link to a named route, which has to resolve at render.
+const newTodoRoute = {
+  install(app: App) {
+    app.config.globalProperties.$router.addRoute({
+      path: "/todos/new",
+      name: "TodoNew",
+      component: { render: () => null },
+    });
+  },
+};
+
 function renderView() {
-  return renderWithApp(VehicleTodosView);
+  return renderWithApp(VehicleTodosView, { global: { plugins: [newTodoRoute] } });
 }
 
 describe("VehicleTodosView", () => {
@@ -87,15 +99,12 @@ describe("VehicleTodosView", () => {
     await expect.element(screen.getByText("Rotate tires")).not.toBeInTheDocument();
   });
 
-  test("its toolbar action opens the new-todo route", async () => {
+  test("its toolbar action links to the new-todo route", async () => {
     mockTodoApi({ active: [buildTodo({ title: "Change oil", vehicleId: VEHICLE_ID })] });
     const screen = renderView();
-    const push = vi.spyOn(screen.router, "push").mockResolvedValue(undefined);
-
-    await screen.getByRole("button", { name: /new to-do/i }).click();
 
     // Nothing rides along: the form recovers this vehicle from the page it was
     // opened over, via `backgroundRoute`. See `useRouteParam`.
-    expect(push).toHaveBeenCalledWith({ name: "TodoNew" });
+    await expect.element(screen.getByRole("link", { name: /new to-do/i })).toHaveAttribute("href", "/todos/new");
   });
 });

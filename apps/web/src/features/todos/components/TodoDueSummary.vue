@@ -2,6 +2,8 @@
 import { computed } from "vue";
 import type { Todo } from "@repo/validation";
 import { cn } from "@/lib/utils.ts";
+import AppFilterChip from "@/components/app/toolbar/AppFilterChip.vue";
+import AppFilterChipRow from "@/components/app/toolbar/AppFilterChipRow.vue";
 import { useActiveTodos } from "@/features/todos/queries/todo-queries.ts";
 import {
   DUE_SOON_DAYS,
@@ -54,34 +56,23 @@ const buckets = computed(() =>
 </script>
 
 <template>
-  <div
-    role="group"
-    aria-label="Filter by due status"
-    class="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
-  >
-    <button
+  <AppFilterChipRow label="Filter by due status">
+    <AppFilterChip
       v-for="bucket in buckets"
       :key="bucket.value"
-      type="button"
-      :aria-pressed="bucket.active"
-      :aria-label="`${bucket.label}: ${bucket.count}`"
+      :label="bucket.label"
+      :count="bucket.count"
+      :pressed="bucket.active"
+      :muted="!bucket.count"
       :title="HINT[bucket.value]"
-      :class="
-        cn(
-          'group/tile flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors outline-none',
-          'focus-visible:ring-primary/50 focus-visible:ring-2',
-          bucket.active
-            ? 'border-primary/60 bg-primary/10 text-highlighted'
-            : 'border-default bg-default text-default hover:bg-elevated/60',
-        )
-      "
-      @click="filters.toggleDue(bucket.value)"
+      @toggle="filters.toggleDue(bucket.value)"
     >
-      <span class="flex items-center gap-2">
-        <span aria-hidden="true" :class="cn('size-2 shrink-0 rounded-full', DOT[bucket.value], !bucket.count && 'opacity-40')" />
-        <span :class="cn('whitespace-nowrap', !bucket.count && !bucket.active && 'text-muted')">{{ bucket.label }}</span>
-      </span>
-      <span :class="cn('mono-data text-sm', !bucket.count && 'text-dimmed')">{{ bucket.count }}</span>
-    </button>
-  </div>
+      <template #leading>
+        <span
+          aria-hidden="true"
+          :class="cn('size-2 shrink-0 rounded-full', DOT[bucket.value], !bucket.count && 'opacity-40')"
+        />
+      </template>
+    </AppFilterChip>
+  </AppFilterChipRow>
 </template>

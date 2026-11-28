@@ -30,7 +30,7 @@ test.describe("Create note", () => {
 
     await page.goto(`/vehicles/${vehicle.id}/notes`);
     await expect(page.getByText("No notes found")).toBeVisible();
-    await page.getByRole("link", { name: "Create note" }).click();
+    await page.getByRole("link", { name: "New note" }).click();
 
     const form = noteForm(page);
     await expect(form.dialog).toBeVisible();

@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useSearch } from "@/lib/composables/useSearch";
 import { useTimeline } from "@/lib/queries/timeline/timeline-query";
 import { useVehicles } from "@/lib/queries/vehicles/vehicle-queries";
+import type { FilterOption } from "@/components/app/toolbar/toolbarSurface";
 import { buildTimelineFacets, filterTimelineItems } from "./timelineFiltering";
 
 // Used to filter timeline items from the timeline query.
@@ -24,17 +25,7 @@ const empty = (): TimelineFilters => ({
   search: undefined,
 });
 
-/**
- * A filter option as the rail renders it. `isActive` and `count` are getters so
- * the template reads them as plain values and Vue still tracks them per render.
- */
-export type FilterOption = {
-  id: string;
-  label: string;
-  readonly isActive: boolean;
-  readonly count?: number | undefined;
-  onSelect: () => void;
-};
+export type { FilterOption };
 
 /**
  * An empty list is the canonical "everything", so selecting every option folds
@@ -161,7 +152,7 @@ export function useTimelineFilters() {
   const vehicleOptions = computed<FilterOption[]>(() => [
     {
       id: "all",
-      label: "All Vehicles",
+      label: "All vehicles",
       get isActive() {
         return allVehiclesActive.value;
       },

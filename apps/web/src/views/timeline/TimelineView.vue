@@ -5,24 +5,50 @@ import type { TimelineItem } from "@repo/validation";
 
 import { Spinner } from "@/components/ui/spinner";
 import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
-import { AppIcons } from "@/assets/AppIcons";
+import { vehicleFilterSummary } from "@/lib/composables/useVehicleFilter";
+import AppPageHeader from "@/components/app/AppPageHeader.vue";
+import AppToolbar from "@/components/app/toolbar/AppToolbar.vue";
+import AppToolbarFilter from "@/components/app/toolbar/AppToolbarFilter.vue";
+import AppDateRangeFilter from "@/components/app/toolbar/AppDateRangeFilter.vue";
+import { useDateRangeFilter, type DateRangeValue } from "@/components/app/toolbar/useDateRangeFilter";
+import VehicleFilterList from "@/components/vehicles/VehicleFilterList.vue";
 import TimelineMonthList from "@/features/timeline/components/TimelineMonthList.vue";
-import TimelineFilterBar from "@/views/timeline/components/TimelineFilterBar.vue";
 import { useTimelineFilters } from "@/views/timeline/composables/useTimelineFilters";
-import { onBeforeUnmount, useTemplateRef, watchEffect } from "vue";
+import { computed, onBeforeUnmount, useTemplateRef, watchEffect } from "vue";
 import { useElementSize } from "@vueuse/core";
 
 // ─── Query ───────────────────────────────────────────────────────────────────
 
 const { getVehicleName } = useVehicleLookup();
-const { activeFilterCount, reset, searchInput, filteredItems } = useTimelineFilters();
+const { filters, patch, vehicleOptions, activeFilterCount, reset, searchInput, filteredItems, matchingCount } =
+  useTimelineFilters();
 
 // The list itself comes back through `useTimelineFilters` — one query, filtered
 // on device — so this is only here for the first-paint spinner. vue-query hands
 // both callers the same cache entry.
 const { isLoading } = useTimeline();
 
-// The filter bar's height, so month headers pin underneath it. Published on the
+// ─── Filters ─────────────────────────────────────────────────────────────────
+
+const dateRange = computed<DateRangeValue>({
+  get: () => ({ startDate: filters.value.startDate, endDate: filters.value.endDate }),
+  set: (next) => patch(next),
+});
+const { summary: dateSummary, isNarrowed: dateIsNarrowed } = useDateRangeFilter(dateRange, (next) => patch(next));
+
+const vehicleIds = computed(() => filters.value.vehicleIds ?? []);
+const vehicleSummary = computed(() =>
+  vehicleFilterSummary(vehicleIds.value, (id) => vehicleOptions.value.find((o) => o.id === id)?.label),
+);
+
+/** The toolbar's count leaves search out — it has its own box. A date range is one filter. */
+const toolbarActiveCount = computed(
+  () => vehicleIds.value.length + (filters.value.eventTypes?.length ?? 0) + (dateIsNarrowed.value ? 1 : 0),
+);
+
+// ─── Sticky toolbar ──────────────────────────────────────────────────────────
+
+// The toolbar's height, so month headers pin underneath it. Published on the
 // root rather than this container: the month list's scroll-padding rule sits on
 // the scroller (an ancestor) and has to read it too.
 const bar = useTemplateRef<HTMLElement>("bar");
@@ -35,39 +61,31 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
 </script>
 
 <template>
-  <header>
-    <UContainer class="pt-4">
-      <h1 class="leading-tight">Timeline</h1>
-      <span class="text-muted"> View your garages' full activity history </span>
-    </UContainer>
-  </header>
+  <UContainer class="pt-4 pb-3 sm:pt-6">
+    <AppPageHeader title="Timeline" description="View your garages' full activity history" />
+  </UContainer>
 
   <UContainer class="pb-6">
-    <div ref="bar" class="sticky surface-1 top-(--sticky-top) z-20 -mx-4 px-2 py-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
-      <div class="flex gap-2 lg:items-center lg:gap-4">
-        <UInput
-          v-model="searchInput"
-          class="w-full lg:w-96"
-          :leading-icon="AppIcons.search"
-          placeholder="Search titles, notes, providers…"
-          aria-label="Search the timeline"
-          size="md"
-        >
-          <template #trailing>
-            <UButton
-              v-if="searchInput"
-              variant="link"
-              color="neutral"
-              size="xs"
-              :icon="AppIcons.close"
-              aria-label="Clear search"
-              @click="searchInput = ''"
-            />
-          </template>
-        </UInput>
+    <div ref="bar" class="sticky surface-1 top-(--sticky-top) z-20 -mx-4 px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+      <AppToolbar
+        v-model:search="searchInput"
+        search-label="Search the timeline"
+        search-placeholder="Search titles, notes, providers…"
+        :active-count="toolbarActiveCount"
+        :result-count="matchingCount"
+        :result-noun="{ one: 'entry', other: 'entries' }"
+        @reset="reset"
+      >
+        <template #filters>
+          <AppToolbarFilter label="Vehicle" :summary="vehicleSummary" :active="vehicleIds.length > 0" width="w-52">
+            <VehicleFilterList :options="vehicleOptions" />
+          </AppToolbarFilter>
 
-        <TimelineFilterBar />
-      </div>
+          <AppToolbarFilter label="Date" icon="calendar" :summary="dateSummary" :active="dateIsNarrowed" panel-class="">
+            <AppDateRangeFilter v-model="dateRange" />
+          </AppToolbarFilter>
+        </template>
+      </AppToolbar>
     </div>
 
     <div class="pt-2">
