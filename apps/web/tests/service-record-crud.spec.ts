@@ -32,13 +32,12 @@ async function openCreateServiceModal(page: import("@playwright/test").Page) {
 }
 
 /**
- * A timeline row renders as a button whose accessible name is
- * "<tag>, <headline>, <vehicle>, <date>", and a service record's headline
- * *is* its title — unlike a refill, no unique-notes trick is needed to spot
- * one row among others.
+ * A timeline row renders as a button named "<type>: <headline>", and a
+ * service record's headline *is* its title — unlike a refill, no unique-notes
+ * trick is needed to spot one row among others.
  */
 function serviceRows(page: import("@playwright/test").Page) {
-  return page.getByRole("button", { name: /^Service,/ });
+  return page.getByRole("button", { name: /^Service:/ });
 }
 
 /** Types into the timeline's search box; it filters the already-loaded items client-side. */
