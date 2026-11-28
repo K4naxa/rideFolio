@@ -12,7 +12,7 @@
  *
  * State is carried the way the ledger carries it, in tick and tone rather than
  * in a control, which leaves `hover:bg-accented` free to mean only "you are
- * pointing at this", exactly as it does on a TimelineRow.
+ * pointing at this", exactly as it does on a TimelineEntryRow.
  */
 import Icon from "@/components/icons/Icon.vue";
 import type { FilterOption } from "../composables/useTimelineFilters.ts";
@@ -42,7 +42,7 @@ defineProps<{ option: FilterOption }>();
         {{ option.label }}
       </span>
 
-      <!-- Mirrors TimelineRow's numeric columns — tabular, right-aligned, 13px. -->
+      <!-- Tabular, right-aligned numbers, like TimelineEntryRow's. -->
       <span
         class="mono-data w-10 shrink-0 text-right text-[13px]"
         :class="option.isActive ? 'text-primary' : 'text-dimmed'"

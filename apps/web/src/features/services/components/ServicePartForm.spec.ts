@@ -22,7 +22,7 @@ function buildPart(values?: Partial<ServiceBodyCreate["parts"][number]>): Servic
  * ServicePartForm reads `availablePositions`/`partsList` via inject (real usage
  * provides them from ServiceRecordFormView) and formats cost through
  * useUserPreferences, so both are seeded here the way ServiceRecordFormView.spec.ts
- * and TimelineRow.spec.ts do.
+ * and TimelineEntryRow.spec.ts do.
  */
 function renderPart(
   part: ServiceBodyCreate["parts"][number] = buildPart(),

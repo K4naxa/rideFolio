@@ -3,7 +3,7 @@ import { computed } from "vue";
 
 import { useTimeline } from "@/lib/queries/timeline/timeline-query";
 import { useVehicleLookup } from "@/lib/composables/useVehicleDisplay";
-import TimelineRow from "@/views/timeline/components/TimelineRow.vue";
+import TimelineEntryRow from "./TimelineEntryRow.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -47,8 +47,9 @@ const items = computed(() =>
         title="Nothing logged yet"
         description="Refills, services and finished to-dos show up here as you log them."
       />
-      <ul v-else>
-        <TimelineRow
+      <!-- Preflight strips list-style, which makes Safari drop list semantics; the role restores them. -->
+      <ul v-else role="list">
+        <TimelineEntryRow
           v-for="item in items"
           :key="item.id"
           :item="item"
