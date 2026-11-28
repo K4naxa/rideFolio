@@ -98,8 +98,8 @@ export default defineConfig({
         SMTP_PORT: "1026",
       },
       timeout: 120_000,
-      stdout: "pipe",
-      stderr: "pipe",
+      // stdout: "pipe",
+      // stderr: "pipe",
     },
     {
       command: isCI ? "pnpm --filter web preview" : "pnpm --filter web dev --port 5174",
@@ -113,8 +113,8 @@ export default defineConfig({
       },
       reuseExistingServer: false,
       timeout: 120_000,
-      stdout: "pipe",
-      stderr: "pipe",
+      // stdout: "pipe",
+      // stderr: "pipe",
     },
   ],
 });
