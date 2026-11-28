@@ -9,7 +9,6 @@ export * from "./service/index.js";
 export * from "./todo/index.js";
 export * from "./note/index.js";
 export * from "./notification/index.js";
-export * from "./quicklink/index.js";
 export * from "./timeline/index.js";
 export * from "./feedback/index.js";
 export * from "./file/index.js";

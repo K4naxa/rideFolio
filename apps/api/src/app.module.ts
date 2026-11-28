@@ -15,8 +15,6 @@ import { createAuth } from "./auth/auth"; // Better Auth instance
 import { APP_GUARD } from "@nestjs/core";
 import { EmailService } from "src/email/email.service";
 import { EmailModule } from "src/email/email.module";
-import { QuicklinksController } from "./quicklinks/quicklinks.controller";
-import { QuicklinksModule } from "./quicklinks/quicklinks.module";
 import { FeedbackController } from "./feedback/feedback.controller";
 import { FeedbackModule } from "./feedback/feedback.module";
 import { MediaModule } from "./media/media.module";
@@ -112,7 +110,6 @@ import { UserOrIpThrottlerGuard } from "./lib/user-or-ip-throttler.guard";
     TodosModule,
     NoteModule,
     EmailModule,
-    QuicklinksModule,
     FeedbackModule,
     MediaModule,
     LimitsModule,
@@ -122,7 +119,7 @@ import { UserOrIpThrottlerGuard } from "./lib/user-or-ip-throttler.guard";
     GrantsModule,
     RefillsModule,
   ],
-  controllers: [AppController, GroupsController, QuicklinksController, FeedbackController],
+  controllers: [AppController, GroupsController, FeedbackController],
   providers: [
     AppService,
     {

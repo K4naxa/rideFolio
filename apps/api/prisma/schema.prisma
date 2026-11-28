@@ -98,7 +98,6 @@ model User {
   createdTodos   Todo[]      @relation("CreatedBy")
   completedTodos Todo[]      @relation("CompletedBy")
   notes          Note[]      @relation("CreatedBy")
-  quickLinks     QuickLink[]
   feedbacks      Feedback[]
 
   // OAuth and Session relations
@@ -118,21 +117,6 @@ model FileStorageUsage {
   user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, category])
-}
-
-model QuickLink {
-  id     String @id @default(cuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  name        String
-  url         String
-  description String? @default("")
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([userId])
 }
 
 //  VEHICLE PARTS AND LOCATIONS

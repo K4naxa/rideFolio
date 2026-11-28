@@ -3,8 +3,8 @@ import { computed } from "vue";
 
 import VehicleScrollArea from "@/components/VehicleScrollArea.vue";
 
-import QuickLinkSection from "./components/QuickLinkSection.vue";
 import GarageSpendCard from "./components/GarageSpendCard.vue";
+import TimelineSnippet from "@/features/timeline/components/TimelineSnippet.vue";
 import NeedsAttentionSection from "@/features/needs-attention/components/NeedsAttentionSection.vue";
 
 import { useAuth } from "@/lib/authClient";
@@ -62,6 +62,6 @@ const greeting = computed(() => {
       <GarageSpendCard class="flex flex-col [&>article]:flex-1" />
     </div>
 
-    <QuickLinkSection />
+    <TimelineSnippet />
   </UContainer>
 </template>
