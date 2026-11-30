@@ -1,4 +1,4 @@
-import type { CompletedTodoQuery } from "@repo/validation";
+import type { AdminUserListQuery, CompletedTodoQuery } from "@repo/validation";
 
 export const queryKeys = {
   vehicles: {
@@ -58,5 +58,12 @@ export const queryKeys = {
     entitlements: ["user", "entitlements"] as const,
     grants: ["user", "grants"] as const,
     upcomingActivity: ["user", "upcoming-activity"] as const,
+  },
+
+  admin: {
+    users: {
+      all: ["admin", "users"] as const,
+      list: (query: AdminUserListQuery) => ["admin", "users", "list", query] as const,
+    },
   },
 };

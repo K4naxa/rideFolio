@@ -34,6 +34,7 @@ import { RefillsModule } from "./refill/refills.module";
 import { ServicesModule } from "./services/service-records.module";
 import { UserOrIpThrottlerGuard } from "./lib/user-or-ip-throttler.guard";
 import { LastActiveInterceptor } from "./auth/last-active.interceptor";
+import { AdminModule } from "./admin/admin.module";
 
 @Module({
   imports: [
@@ -119,6 +120,7 @@ import { LastActiveInterceptor } from "./auth/last-active.interceptor";
     EntitlementModule,
     GrantsModule,
     RefillsModule,
+    AdminModule,
   ],
   controllers: [AppController, GroupsController, FeedbackController],
   providers: [
