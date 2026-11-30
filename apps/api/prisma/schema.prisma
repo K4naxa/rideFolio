@@ -77,6 +77,9 @@ model User {
 
   onboardingCompleted Boolean @default(false)
 
+  // Written at most once an hour by LastActiveInterceptor.
+  lastActiveAt DateTime?
+
   // A user can be a member of many groups.
   groupMemberships GroupMember[]
 
@@ -105,6 +108,7 @@ model User {
   sessions      Session[]
   benefitGrants UserBenefitGrant[]
 
+  @@index([lastActiveAt])
   @@map("User")
 }
 
