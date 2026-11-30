@@ -11,6 +11,7 @@ import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormVi
 import RefillFormView from "@/features/refill/views/RefillFormView.vue";
 import NoteFormView from "@/features/notes/views/NoteFormView.vue";
 import { settingsChildRoutes } from "@/features/settings/settingsSections.ts";
+import { adminChildRoutes } from "@/features/admin/adminSections.ts";
 
 // Every `meta` key is typed and documented in ./routeMeta.ts.
 
@@ -273,17 +274,16 @@ const router = createRouter({
             },
           ],
         },
+        // ADMIN
+        // The bare `/admin` is the phone panel; desktop skips it for the first
+        // section (AdminPanelView.vue). Sections come from adminSections.ts.
         {
           path: "/admin",
-          name: "adminLayout",
           component: () => import("@/Layouts/AdminLayout.vue"),
           meta: { adminOnly: true },
           children: [
-            {
-              path: "feedback",
-              name: "admin-feedback",
-              component: () => import("@/views/admin/feedback/FeedbackView.vue"),
-            },
+            { path: "", name: "Admin", component: () => import("@/features/admin/views/AdminPanelView.vue") },
+            ...adminChildRoutes,
           ],
         },
       ],

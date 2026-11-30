@@ -119,6 +119,14 @@ function handleClose() {
           icon="feedback"
           @click="handleRouteOpen({ name: 'FeedbackNew' })"
         />
+
+        <AppMenuRow
+          v-if="auth.isAdmin.value"
+          label="Admin panel"
+          description="Users and feedback"
+          icon="shield"
+          @click="handleRouteOpen({ name: 'Admin' })"
+        />
       </AppMenuList>
 
       <AppMenuList>
