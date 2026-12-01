@@ -7,7 +7,7 @@ import type { createAuth } from "src/auth/auth";
 type Auth = ReturnType<typeof createAuth>;
 type AuthSession = UserSession<Auth>;
 
-const ACTIVE_INTERVAL_MS = 60 * 60 * 1000;
+const ACTIVE_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes, same as the session TTL in Better Auth
 
 /*
   Keeps User.lastActiveAt within an hour of the user's latest request. It runs
