@@ -16,6 +16,14 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const STORAGE_STATE = "tests/.output/.auth/user.json";
 export const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5174";
+
+/*
+  The admin the admin specs sign in as. The API's webServer command creates it
+  with the dev seeder (prisma/seeds/dev), which signs up through Better Auth and
+  sets the role, since nothing in the app can make an admin.
+*/
+export const E2E_ADMIN = { email: "e2e-admin@ridefolio.test", password: "e2e-admin-password", name: "E2E-Admin" };
+const SEED_ADMIN = `pnpm --filter api seed:dev-admin --yes --reset --vehicles 1 --months 1 --seed 1 --name ${E2E_ADMIN.name} --email ${E2E_ADMIN.email} --password ${E2E_ADMIN.password}`;
 // Are we running tests in CI environment
 const isCI = !!process.env.CI;
 
@@ -72,11 +80,11 @@ export default defineConfig({
   webServer: [
     {
       command: isCI
-        ? "pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && pnpm --filter api start:prod"
+        ? `pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && ${SEED_ADMIN} && pnpm --filter api start:prod`
         : // `down -v` wipes ALL volumes (postgres, redis, garage) so each run starts
           // pristine — this kills the orphaned-session bug where Redis kept sessions
           // for users a recreated Postgres no longer had.
-          "docker compose -f docker-compose.test.yml down -v && docker compose -f docker-compose.test.yml up -d --wait && pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && pnpm --filter api dev",
+          `docker compose -f docker-compose.test.yml down -v && docker compose -f docker-compose.test.yml up -d --wait && pnpm --filter api exec prisma migrate deploy && pnpm --filter api exec prisma db seed && ${SEED_ADMIN} && pnpm --filter api dev`,
       cwd: "../..",
       url: "http://localhost:3101/api/auth/ok",
       reuseExistingServer: false,

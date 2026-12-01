@@ -13,7 +13,13 @@
  */
 import { computed } from "vue";
 import { format, formatDistanceToNowStrict } from "date-fns";
-import { formatBytes, getOdometerUnit, type AdminUserDetail, type AdminUserVehicle } from "@repo/validation";
+import {
+  formatBytes,
+  getOdometerUnit,
+  type AdminUserBenefit,
+  type AdminUserDetail,
+  type AdminUserVehicle,
+} from "@repo/validation";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import UserAvatar from "@/components/ui/UserAvatar.vue";
 import VehicleAvatar from "@/components/vehicles/VehicleAvatar.vue";
@@ -22,7 +28,7 @@ import AdminUserActivityBars from "./AdminUserActivityBars.vue";
 const props = defineProps<{ user: AdminUserDetail }>();
 
 const logs12w = computed(() => props.user.weeklyLogs.reduce((a, b) => a + b, 0));
-const logs7d = computed(() => props.user.weeklyLogs.at(-1) ?? 0);
+const logs7d = computed(() => props.user.weeklyLogs[props.user.weeklyLogs.length - 1] ?? 0);
 
 const totals = computed(() => [
   { label: "Refills", value: props.user.totals.refills, icon: AppIcons.refill, tone: "text-refill" },
@@ -63,6 +69,19 @@ function vehicleSubtitle(v: AdminUserVehicle) {
   const odometer =
     v.odometer == null ? null : `${Math.round(v.odometer).toLocaleString()} ${getOdometerUnit(v.odometerType)}`;
   return [v.year, v.name.includes(makeModel) ? null : makeModel, odometer].filter(Boolean).join(" · ") || "—";
+}
+
+// "+1 vehicle · +1 GB storage"
+function benefitSummary(b: AdminUserBenefit) {
+  const { extraVehicles, extraFileStorageBytes } = b.grantedValues;
+  return (
+    [
+      extraVehicles && `+${extraVehicles} ${extraVehicles === 1 ? "vehicle" : "vehicles"}`,
+      extraFileStorageBytes && `+${formatBytes(extraFileStorageBytes)} storage`,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "—"
+  );
 }
 
 const ago = (date: Date | null) => (date ? formatDistanceToNowStrict(date, { addSuffix: true }) : "Never");
@@ -260,6 +279,31 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
           </dd>
         </div>
       </dl>
+    </section>
+
+    <section aria-labelledby="admin-user-benefits" class="flex flex-col gap-2">
+      <h3 id="admin-user-benefits" class="mono-label px-4">Active benefits · {{ user.benefits.length }}</h3>
+      <ul v-if="user.benefits.length" class="surface-2 overflow-hidden rounded-xl border border-default">
+        <li
+          v-for="benefit in user.benefits"
+          :key="benefit.id"
+          class="row-divider-inset flex min-h-15 items-center gap-3 px-4 py-2.5"
+        >
+          <span :class="tile"><component :is="AppIcons.gift" class="size-4" aria-hidden="true" /></span>
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="truncate text-sm font-medium text-highlighted">{{ benefit.name }}</span>
+            <span class="truncate text-xs text-muted">{{ benefitSummary(benefit) }}</span>
+          </div>
+          <div v-if="benefit.expiresAt" class="flex shrink-0 flex-col items-end gap-0.5 text-xs">
+            <span class="text-highlighted">Ends {{ format(benefit.expiresAt, "d MMM yyyy") }}</span>
+            <span class="text-muted">{{ formatDistanceToNowStrict(benefit.expiresAt, { addSuffix: true }) }}</span>
+          </div>
+          <span v-else class="shrink-0 text-xs text-muted">Permanent</span>
+        </li>
+      </ul>
+      <p v-else class="rounded-xl border border-dashed border-default px-4 py-5 text-center text-sm text-muted">
+        No active benefits.
+      </p>
       <p class="px-4 text-xs text-dimmed">Counts and dates only. Costs, note text and files stay private.</p>
     </section>
   </div>

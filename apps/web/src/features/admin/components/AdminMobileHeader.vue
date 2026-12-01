@@ -38,6 +38,8 @@ watch(
     <h1 ref="heading" tabindex="-1" class="min-w-0 flex-1 truncate text-xl font-semibold focus:outline-none">
       {{ title }}
     </h1>
+    <!-- A page's own actions, teleported in (the ⋯ menu on a user's details). -->
+    <div id="admin-header-actions" class="flex shrink-0 items-center empty:hidden" />
 
     <!-- Rounds the top of the page under the header, so it reads as a sheet. -->
     <div

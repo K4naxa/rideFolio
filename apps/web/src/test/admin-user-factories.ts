@@ -1,4 +1,4 @@
-import type { AdminUserDetail, AdminUserListItem, AdminUserVehicle } from "@repo/validation";
+import type { AdminBenefitCampaign, AdminUserDetail, AdminUserListItem, AdminUserVehicle } from "@repo/validation";
 
 /** A boring list row: verified, not banned, not an admin, on Free, never active. */
 export function buildAdminUserListItem(values?: Partial<AdminUserListItem>): AdminUserListItem {
@@ -63,6 +63,20 @@ export function buildAdminUserDetail(values?: Partial<AdminUserDetail>): AdminUs
     totals: { refills: 0, services: 0, notes: 0, todos: 0 },
     weeklyLogs: Array.from({ length: 12 }, () => 0),
     vehicles: [],
+    benefits: [],
+    ...values,
+  };
+}
+
+/** An active campaign the user doesn't have yet: one extra vehicle, permanent. */
+export function buildAdminBenefitCampaign(values?: Partial<AdminBenefitCampaign>): AdminBenefitCampaign {
+  return {
+    id: crypto.randomUUID(),
+    name: "Support goodwill",
+    displayName: "A thank-you from rideFolio",
+    grants: { extraVehicles: 1, extraFileStorageBytes: 0 },
+    grantDurationDays: null,
+    held: false,
     ...values,
   };
 }

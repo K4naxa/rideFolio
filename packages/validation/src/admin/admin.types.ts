@@ -1,5 +1,6 @@
 import type { ImageAsset } from "../file";
 import type { UserEntitlements } from "../user/user.types";
+import type { GrantValues } from "../grant/grant.types";
 
 export type AdminUserListItem = {
   id: string;
@@ -52,4 +53,32 @@ export type AdminUserDetail = Omit<AdminUserListItem, "vehicleCount" | "logs30d"
   /** Refills + services per 7-day window, oldest first; the last entry is the past 7 days. */
   weeklyLogs: number[];
   vehicles: AdminUserVehicle[];
+  /** Benefit grants that currently count towards the limits: not revoked, not expired. Soonest to end first. */
+  benefits: AdminUserBenefit[];
+};
+
+export type AdminUserBenefit = {
+  id: string;
+  /** Admin-facing campaign name. */
+  name: string;
+  /** What the user sees. */
+  displayName: string;
+  grantedValues: GrantValues;
+  grantedAt: Date;
+  /** null = permanent. */
+  expiresAt: Date | null;
+};
+
+/** An active benefit campaign an admin can gift, and whether this user already got it. */
+export type AdminBenefitCampaign = {
+  id: string;
+  /** Admin-facing name. */
+  name: string;
+  /** What the user sees. */
+  displayName: string;
+  grants: GrantValues;
+  /** Days the benefit lasts from gifting; null = permanent. */
+  grantDurationDays: number | null;
+  /** The user has (or had) it: a campaign is given once per user. */
+  held: boolean;
 };

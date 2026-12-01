@@ -286,6 +286,23 @@ const router = createRouter({
             ...adminChildRoutes,
           ],
         },
+        // ADMIN USER FORMS
+        // Overlays over a user's details. Declared flat like the other forms, so
+        // they carry `adminOnly` themselves.
+        {
+          path: "/admin/users/:userId/gift",
+          name: "admin-user-gift",
+          component: () => import("@/features/admin-users/views/AdminUserGiftView.vue"),
+          props: true,
+          meta: { presentation: "overlay", adminOnly: true },
+        },
+        {
+          path: "/admin/users/:userId/ban",
+          name: "admin-user-ban",
+          component: () => import("@/features/admin-users/views/AdminUserBanView.vue"),
+          props: true,
+          meta: { presentation: "overlay", adminOnly: true },
+        },
       ],
     },
     {

@@ -4,7 +4,7 @@
  * beside the list (AdminUsersView), filling the rail and scrolling on its own;
  * phones render it as a page under the admin header, which carries the back button.
  */
-import { computed, nextTick, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { onKeyStroke } from "@vueuse/core";
 import { AppIcons } from "@/assets/AppIcons.ts";
@@ -13,6 +13,7 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import FetchError from "@/components/ui/FetchError.vue";
 import AdminUserDetail from "../components/AdminUserDetail.vue";
 import AdminUserDetailSkeleton from "../components/AdminUserDetailSkeleton.vue";
+import AdminUserManageMenu from "../components/AdminUserManageMenu.vue";
 import { useAdminUser } from "../queries/admin-users-queries.ts";
 
 const route = useRoute();
@@ -27,9 +28,17 @@ function close() {
 }
 
 // Desktop: Esc closes the rail, and opening a user moves focus into it so keyboard users land on what they opened.
+// An Esc pressed inside the ⋯ menu or a dialog (Reka dismissable layers) only closes that.
 onKeyStroke("Escape", (e) => {
-  if (!isMobile.value && !e.defaultPrevented) close();
+  if (isMobile.value || e.defaultPrevented) return;
+  if (e.target instanceof Element && e.target.closest("[data-dismissable-layer]")) return;
+  close();
 });
+// Phones: the ⋯ menu goes in the admin header (AdminMobileHeader). Looked up once
+// mounted, so outside AdminLayout (component tests) there is simply no menu.
+const headerActions = ref<HTMLElement | null>(null);
+onMounted(() => (headerActions.value = document.getElementById("admin-header-actions")));
+
 const rail = useTemplateRef("rail");
 watch(
   userId,
@@ -51,8 +60,20 @@ watch(
     <!-- Desktop: a fixed bar, so closing stays in reach however far the details scroll. -->
     <div v-if="!isMobile" class="flex h-12 shrink-0 items-center justify-between border-b border-default pr-2 pl-5">
       <span class="mono-label">User details</span>
-      <UButton variant="ghost" color="neutral" :icon="AppIcons.close" aria-label="Close user details" @click="close" />
+      <div class="flex items-center gap-1">
+        <AdminUserManageMenu v-if="user" :user="user" />
+        <UButton
+          variant="ghost"
+          color="neutral"
+          :icon="AppIcons.close"
+          aria-label="Close user details"
+          @click="close"
+        />
+      </div>
     </div>
+    <Teleport v-else-if="headerActions" :to="headerActions">
+      <AdminUserManageMenu v-if="user" :user="user" />
+    </Teleport>
 
     <div
       ref="rail"
