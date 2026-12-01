@@ -43,7 +43,8 @@ const tabs = computed<NavigationMenuItem[]>(() =>
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-1 flex-col">
+  <!-- Phones: a full-bleed section fills the screen, so its own bottom bars sit at the bottom. -->
+  <div class="flex min-w-0 flex-1 flex-col" :class="isMobile && route.meta.fullBleed && 'min-h-app'">
     <AdminMobileHeader
       v-if="isMobile"
       :title="mobileHeader.title"
@@ -76,7 +77,15 @@ const tabs = computed<NavigationMenuItem[]>(() =>
       </UContainer>
     </div>
 
-    <UContainer class="flex flex-1 flex-col py-4 lg:py-6">
+    <!--
+      Full bleed. Desktop sizes it from the space left under the admin bar (a 0px basis that
+      grows, min-h-0), not from its content, so it ends at the bottom of the canvas and its panes
+      scroll on their own.
+    -->
+    <div v-if="route.meta.fullBleed" class="flex flex-col" :class="isMobile ? 'flex-1' : 'min-h-0 grow basis-0'">
+      <RouterView />
+    </div>
+    <UContainer v-else class="flex flex-1 flex-col py-4 lg:py-6">
       <RouterView />
     </UContainer>
   </div>

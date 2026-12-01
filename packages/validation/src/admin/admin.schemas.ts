@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FEEDBACK_STATUSES } from "../feedback/feedback.types";
 
 export const adminUserSorts = ["name", "createdAt", "lastActiveAt", "vehicles"] as const;
 
@@ -40,3 +41,10 @@ export const adminGrantBenefitSchema = z.object({
 
 export type AdminBanUserInput = z.infer<typeof adminBanUserSchema>;
 export type AdminGrantBenefitInput = z.infer<typeof adminGrantBenefitSchema>;
+
+/** An admin moving a feedback report through triage. */
+export const adminFeedbackStatusSchema = z.object({
+  status: z.enum(FEEDBACK_STATUSES),
+});
+
+export type AdminFeedbackStatusInput = z.infer<typeof adminFeedbackStatusSchema>;

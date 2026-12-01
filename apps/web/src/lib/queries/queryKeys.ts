@@ -67,5 +67,8 @@ export const queryKeys = {
       detail: (userId: string) => ["admin", "users", "detail", userId] as const,
       campaigns: (userId: string) => ["admin", "users", "campaigns", userId] as const,
     },
+    feedback: {
+      all: ["admin", "feedback"] as const,
+    },
   },
 };

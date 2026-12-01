@@ -29,5 +29,7 @@ declare module "vue-router" {
     skipAuthGuard?: boolean;
     /** Title for the phone header the admin layout draws over a section's child page. */
     title?: string;
+    /** The admin layout drops its page container, so the section fills the canvas edge to edge (a split view). */
+    fullBleed?: boolean;
   }
 }

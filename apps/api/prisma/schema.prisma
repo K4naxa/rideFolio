@@ -440,6 +440,9 @@ model Feedback {
   message String
   status  FeedbackStatus @default(PENDING)
 
+  // The report's files. Deleting the report (or its user) cascades to them.
+  attachments MediaAsset[]
+
   createdAt DateTime @default(now())
 
   @@index([userId])
@@ -499,7 +502,12 @@ model MediaAsset {
   serviceItems ServiceItem[] @relation("serviceItemAttachments")
   serviceRecords ServiceRecord[] @relation("serviceRecordAttachments")
 
+  // Set on a feedback report's files. parentType/parentId stay the access anchor.
+  feedbackId String?
+  feedback   Feedback? @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
   @@index([parentType, parentId])
+  @@index([feedbackId])
 }
 
 // Physical file — one per S3 object (each independently encrypted)

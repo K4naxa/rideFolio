@@ -24,6 +24,7 @@
     "seed": "prisma db seed",
     "seed:dev-user": "tsx prisma/seeds/dev/seed-dev-user.ts --role=user",
     "seed:dev-admin": "tsx prisma/seeds/dev/seed-dev-user.ts --role=admin",
+    "seed:dev-feedback": "tsx prisma/seeds/dev/seed-dev-feedback.ts",
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",

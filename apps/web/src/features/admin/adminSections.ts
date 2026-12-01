@@ -14,6 +14,7 @@ export interface AdminSection {
   component: RouteRecordSingleView["component"];
   /** Pages under the section, rendered by its `<RouterView>`; phones show them full screen. */
   children?: RouteRecordRaw[];
+  meta?: RouteRecordRaw["meta"];
 }
 
 /*
@@ -43,13 +44,23 @@ export const adminSections: AdminSection[] = [
     label: "Feedback",
     description: "Bug reports & ideas from users",
     icon: AppIcons.feedback,
-    component: () => import("@/views/admin/feedback/FeedbackView.vue"),
+    component: () => import("@/features/admin-feedback/views/AdminFeedbackView.vue"),
+    meta: { fullBleed: true },
+    children: [
+      {
+        path: ":feedbackId",
+        name: "admin-feedback-item",
+        meta: { title: "Feedback" },
+        component: () => import("@/features/admin-feedback/views/AdminFeedbackDetailView.vue"),
+      },
+    ],
   },
 ];
 
-export const adminChildRoutes: RouteRecordRaw[] = adminSections.map(({ name, path, component, children }) => ({
+export const adminChildRoutes: RouteRecordRaw[] = adminSections.map(({ name, path, component, children, meta }) => ({
   name,
   path,
   component,
   children,
+  meta,
 }));
