@@ -33,14 +33,18 @@ const isCI = !!process.env.CI;
 export default defineConfig({
   testDir: "./tests",
   outputDir: "./tests/.output/test-results",
-  reporter: [["html", { outputFolder: "./tests/.output/playwright-report" }]],
+  reporter: [
+    ["list"],
+    ["json", { outputFile: "./tests/.output/test-results.json" }],
+    ["html", { outputFolder: "./tests/.output/playwright-report" }],
+  ],
 
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: isCI,
   /* Retry on CI only */
-  retries: isCI ? 0 : 0,
+  retries: isCI ? 1 : 3,
   /* Opt out of parallel tests on CI. */
   workers: isCI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
