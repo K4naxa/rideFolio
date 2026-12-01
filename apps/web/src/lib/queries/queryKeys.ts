@@ -64,6 +64,7 @@ export const queryKeys = {
     users: {
       all: ["admin", "users"] as const,
       list: (query: AdminUserListQuery) => ["admin", "users", "list", query] as const,
+      detail: (userId: string) => ["admin", "users", "detail", userId] as const,
     },
   },
 };

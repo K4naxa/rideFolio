@@ -12,6 +12,8 @@ export interface AdminSection {
   description: string;
   icon: Component;
   component: RouteRecordSingleView["component"];
+  /** Pages under the section, rendered by its `<RouterView>`; phones show them full screen. */
+  children?: RouteRecordRaw[];
 }
 
 /*
@@ -26,6 +28,14 @@ export const adminSections: AdminSection[] = [
     description: "Accounts, plans & activity",
     icon: AppIcons.users,
     component: () => import("@/features/admin-users/views/AdminUsersView.vue"),
+    children: [
+      {
+        path: ":userId",
+        name: "admin-user",
+        meta: { title: "User details" },
+        component: () => import("@/features/admin-users/views/AdminUserDetailView.vue"),
+      },
+    ],
   },
   {
     name: "admin-feedback",
@@ -37,8 +47,9 @@ export const adminSections: AdminSection[] = [
   },
 ];
 
-export const adminChildRoutes: RouteRecordRaw[] = adminSections.map(({ name, path, component }) => ({
+export const adminChildRoutes: RouteRecordRaw[] = adminSections.map(({ name, path, component, children }) => ({
   name,
   path,
   component,
+  children,
 }));

@@ -3,14 +3,15 @@
  * The desktop table. A plain <table> rather than UTable, which puts no `aria-sort`
  * on its headers; the classes follow the UTable theme in vite.config.ts.
  */
+import { computed } from "vue";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import type { AdminUserListItem, AdminUserSort } from "@repo/validation";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { cn } from "@/lib/utils.ts";
 import AdminUserIdentity from "./AdminUserIdentity.vue";
-import { UserRoundSearch } from "@lucide/vue";
 
-defineProps<{ items: AdminUserListItem[]; stale?: boolean }>();
+/** `compact`: the details rail is open beside the table, so only the columns that identify a user stay. */
+const props = defineProps<{ items: AdminUserListItem[]; stale?: boolean; selectedId?: string; compact?: boolean }>();
 const sort = defineModel<AdminUserSort>("sort", { required: true });
 const dir = defineModel<"asc" | "desc">("dir", { required: true });
 
@@ -25,14 +26,15 @@ function toggleSort(key: AdminUserSort) {
 }
 
 // Minimum widths fit each column's longest value, so columns don't shift between pages.
-const COLUMNS: { label: string; sort?: AdminUserSort; class?: string; end?: boolean }[] = [
+const COLUMNS: { label: string; sort?: AdminUserSort; class?: string; end?: boolean; wide?: boolean }[] = [
   { label: "User", sort: "name", class: "w-full" },
   { label: "Plan", class: "min-w-28" },
-  { label: "Vehicles", sort: "vehicles", class: "min-w-28", end: true },
-  { label: "30-day logs", class: "min-w-32", end: true },
+  { label: "Vehicles", sort: "vehicles", class: "min-w-28", end: true, wide: true },
+  { label: "30-day logs", class: "min-w-32", end: true, wide: true },
   { label: "Last active", sort: "lastActiveAt", class: "min-w-36" },
-  { label: "Joined", sort: "createdAt", class: "min-w-36" },
+  { label: "Joined", sort: "createdAt", class: "min-w-36", wide: true },
 ];
+const columns = computed(() => (props.compact ? COLUMNS.filter((col) => !col.wide) : COLUMNS));
 </script>
 
 <template>
@@ -41,7 +43,7 @@ const COLUMNS: { label: string; sort?: AdminUserSort; class?: string; end?: bool
       <thead>
         <tr class="border-b border-default">
           <th
-            v-for="col in COLUMNS"
+            v-for="col in columns"
             :key="col.label"
             scope="col"
             :aria-sort="col.sort && sort === col.sort ? (dir === 'asc' ? 'ascending' : 'descending') : undefined"
@@ -79,9 +81,25 @@ const COLUMNS: { label: string; sort?: AdminUserSort; class?: string; end?: bool
       </thead>
 
       <tbody :class="cn('transition-opacity duration-150', stale && 'opacity-60')">
-        <tr v-for="user in items" :key="user.id" class="border-b border-muted last:border-b-0">
+        <tr
+          v-for="user in items"
+          :key="user.id"
+          :class="
+            cn(
+              'relative border-b border-muted transition-colors last:border-b-0 hover:bg-elevated/60',
+              user.id === selectedId && 'bg-elevated hover:bg-elevated',
+            )
+          "
+        >
           <!-- max-w-0 + w-full: the user column takes the leftover width and truncates inside it. -->
           <td class="w-full max-w-0 min-w-64 px-4 py-3">
+            <!-- Covers the whole row, so any cell opens the user; one tab stop per row. -->
+            <RouterLink
+              :to="{ name: 'admin-user', params: { userId: user.id } }"
+              :aria-label="`Open ${user.name}`"
+              :aria-current="user.id === selectedId ? 'page' : undefined"
+              class="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset"
+            />
             <AdminUserIdentity :user="user" />
           </td>
           <td
@@ -98,16 +116,18 @@ const COLUMNS: { label: string; sort?: AdminUserSort; class?: string; end?: bool
           >
             {{ user.plan.name }}
           </td>
-          <td class="px-4 py-3 text-right whitespace-nowrap">
+          <td v-if="!compact" class="px-4 py-3 text-right whitespace-nowrap">
             <span class="mono-data" :class="!user.vehicleCount && 'text-dimmed'">{{ user.vehicleCount }}</span>
           </td>
-          <td class="px-4 py-3 text-right whitespace-nowrap">
+          <td v-if="!compact" class="px-4 py-3 text-right whitespace-nowrap">
             <span class="mono-data" :class="!user.logs30d && 'text-dimmed'">{{ user.logs30d }}</span>
           </td>
           <td class="px-4 py-3 whitespace-nowrap" :class="user.lastActiveAt ? 'text-default' : 'text-dimmed'">
             {{ user.lastActiveAt ? formatDistanceToNowStrict(user.lastActiveAt, { addSuffix: true }) : "Never" }}
           </td>
-          <td class="px-4 py-3 whitespace-nowrap text-muted">{{ format(user.createdAt, "d MMM yyyy") }}</td>
+          <td v-if="!compact" class="px-4 py-3 whitespace-nowrap text-muted">
+            {{ format(user.createdAt, "d MMM yyyy") }}
+          </td>
         </tr>
       </tbody>
     </table>

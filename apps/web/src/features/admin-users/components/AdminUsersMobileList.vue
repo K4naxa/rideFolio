@@ -18,7 +18,17 @@ defineProps<{ items: AdminUserListItem[]; stale?: boolean }>();
       )
     "
   >
-    <li v-for="user in items" :key="user.id" class="row-divider-inset flex min-h-16 items-center gap-3 px-4 py-3">
+    <li
+      v-for="user in items"
+      :key="user.id"
+      class="row-divider-inset relative flex min-h-16 items-center gap-3 px-4 py-3 active:bg-elevated"
+    >
+      <!-- Covers the whole row, so a tap anywhere opens the user. -->
+      <RouterLink
+        :to="{ name: 'admin-user', params: { userId: user.id } }"
+        :aria-label="`Open ${user.name}`"
+        class="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset"
+      />
       <div class="min-w-0 flex-1"><AdminUserIdentity :user="user" large /></div>
       <div class="flex shrink-0 flex-col items-end gap-1 text-xs">
         <span class="text-default">

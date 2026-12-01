@@ -4,7 +4,8 @@
  *
  * Desktop: one sticky bar with the area's name and a tab per section.
  * Phones: a back header, like settings — the panel (`/admin`) goes back home,
- * a section goes back to the panel. Each section page renders its own title on
+ * a section goes back to the panel, and a page inside a section (a user's
+ * details) goes back to the section. Each section page renders its own title on
  * desktop only, since the phone header already carries it.
  */
 import { computed } from "vue";
@@ -18,7 +19,23 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 const route = useRoute();
 const isMobile = useIsMobile();
 
-const activeSection = computed(() => adminSections.find((section) => section.name === route.name));
+// Matched through the parents too, so a section's child page still finds its section.
+const activeSection = computed(() =>
+  adminSections.find((section) => route.matched.some((record) => record.name === section.name)),
+);
+
+const mobileHeader = computed(() => {
+  const section = activeSection.value;
+  if (!section) return { title: "Admin panel", backTo: { name: "Dashboard" }, backLabel: "Back to home" };
+  if (route.name !== section.name) {
+    return {
+      title: route.meta.title ?? section.label,
+      backTo: { name: section.name },
+      backLabel: `Back to ${section.label.toLowerCase()}`,
+    };
+  }
+  return { title: section.label, backTo: { name: "Admin" }, backLabel: "Back to admin panel" };
+});
 
 const tabs = computed<NavigationMenuItem[]>(() =>
   adminSections.map((section) => ({ label: section.label, to: { name: section.name } })),
@@ -29,9 +46,9 @@ const tabs = computed<NavigationMenuItem[]>(() =>
   <div class="flex min-w-0 flex-1 flex-col">
     <AdminMobileHeader
       v-if="isMobile"
-      :title="activeSection?.label ?? 'Admin panel'"
-      :back-to="activeSection ? { name: 'Admin' } : { name: 'Dashboard' }"
-      :back-label="activeSection ? 'Back to admin panel' : 'Back to home'"
+      :title="mobileHeader.title"
+      :back-to="mobileHeader.backTo"
+      :back-label="mobileHeader.backLabel"
     />
 
     <div v-else class="surface-1 sticky top-0 z-20 border-b border-default">

@@ -280,7 +280,7 @@ const router = createRouter({
         {
           path: "/admin",
           component: () => import("@/Layouts/AdminLayout.vue"),
-          meta: { adminOnly: true },
+          meta: { adminOnly: true, hideMobileBottomNav: true },
           children: [
             { path: "", name: "Admin", component: () => import("@/features/admin/views/AdminPanelView.vue") },
             ...adminChildRoutes,

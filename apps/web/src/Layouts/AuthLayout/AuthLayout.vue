@@ -4,9 +4,11 @@ import MobileBottomNav from "./MobileBottomNav/MobileBottomNav.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { computed } from "vue";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
+import { useRoute } from "vue-router";
 
 const isMobile = useIsMobile();
 const { isOverlay, backgroundRoute } = useOverlay();
+const route = useRoute();
 
 /*
   Desktop shows an overlay route as a modal over the page it was opened from:
@@ -15,6 +17,8 @@ const { isOverlay, backgroundRoute } = useOverlay();
   overlay. Mobile renders the overlay as the page itself.
 */
 const showAsModal = computed(() => isOverlay.value && !isMobile.value && !!backgroundRoute.value);
+
+const showMobileBottomNav = computed(() => isMobile.value && !isOverlay.value && !route.meta.hideMobileBottomNav);
 </script>
 
 <template>
@@ -37,7 +41,7 @@ const showAsModal = computed(() => isOverlay.value && !isMobile.value && !!backg
       </RouterView>
     </main>
 
-    <div v-if="isMobile && !isOverlay" class="bottom-safe-area sticky bottom-0 z-30 mt-auto flex w-full">
+    <div v-if="showMobileBottomNav" class="bottom-safe-area sticky bottom-0 z-30 mt-auto flex w-full">
       <MobileBottomNav />
     </div>
   </div>

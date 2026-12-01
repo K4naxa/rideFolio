@@ -1,5 +1,11 @@
-import { Controller, Get, Header, Query } from "@nestjs/common";
-import { adminUserListQuerySchema, type AdminUserList, type AdminUserListQuery } from "@repo/validation";
+import { Controller, Get, Header, Param, Query } from "@nestjs/common";
+import { z } from "zod";
+import {
+  adminUserListQuerySchema,
+  type AdminUserDetail,
+  type AdminUserList,
+  type AdminUserListQuery,
+} from "@repo/validation";
 import { Roles } from "@thallesp/nestjs-better-auth";
 import { ZodValidationPipe } from "src/pipes/zod-validation.pipe";
 import { AdminUsersService } from "./admin-users.service";
@@ -20,5 +26,12 @@ export class AdminUsersController {
   @Header("Cache-Control", "no-store")
   list(@Query(new ZodValidationPipe(adminUserListQuerySchema)) query: AdminUserListQuery): Promise<AdminUserList> {
     return this.adminUsers.list(query);
+  }
+
+  // Better Auth ids are not cuids, so only the length is checked.
+  @Get(":userId")
+  @Header("Cache-Control", "no-store")
+  detail(@Param("userId", new ZodValidationPipe(z.string().min(1).max(64))) userId: string): Promise<AdminUserDetail> {
+    return this.adminUsers.detail(userId);
   }
 }

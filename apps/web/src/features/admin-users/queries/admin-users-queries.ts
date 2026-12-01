@@ -1,6 +1,6 @@
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
 import { keepPreviousData, useQuery } from "@tanstack/vue-query";
-import type { AdminUserList, AdminUserListQuery } from "@repo/validation";
+import type { AdminUserDetail, AdminUserList, AdminUserListQuery } from "@repo/validation";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import { fetchApi } from "@/lib/api.ts";
 
@@ -11,6 +11,14 @@ export function useAdminUsers(params: MaybeRefOrGetter<AdminUserListQuery>) {
     queryFn: () => fetchApi<AdminUserList>("/admin/users", { params: toValue(params) }),
     // Keeps the current page on screen while the next one loads.
     placeholderData: keepPreviousData,
+    staleTime: 1000 * 30,
+  });
+}
+
+export function useAdminUser(userId: MaybeRefOrGetter<string>) {
+  return useQuery({
+    queryKey: computed(() => queryKeys.admin.users.detail(toValue(userId))),
+    queryFn: () => fetchApi<AdminUserDetail>(`/admin/users/${encodeURIComponent(toValue(userId))}`),
     staleTime: 1000 * 30,
   });
 }
