@@ -38,7 +38,7 @@ Job to be done: "Keep my vehicles well-maintained and know exactly what's been d
 
 - 3 words: Premium, warm, reliable. Voice: confident but not cold, helpful without being patronizing — "a knowledgeable friend who knows cars."
 - Visual tone: warm and approachable (references: Notion, Todoist). Explicitly avoids cold corporate SaaS aesthetics and cluttered automotive-app clichés (dark backgrounds, neon gauges).
-- Warm gold/sand palette, both light and dark themes supported. Typography: Roboto for content, IBM Plex Mono for the design's small uppercase "mono-label" captions and tabular data.
+- Warm gold/sand palette, both light and dark themes supported. Typography: Inter Variable throughout. The small uppercase "mono-label" captions and tabular "mono-data" values use the same face, because `font-mono` is aliased to sans.
 - Design principles: warm confidence, clarity over density, quick in/quick out, inclusive versatility (never gatekeeps through car-culture aesthetics), delightful details.
 
 ## Evidence on Hand
