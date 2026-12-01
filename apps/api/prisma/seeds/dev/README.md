@@ -25,6 +25,18 @@ service records with items, notes and todos.
 Requires the reference seed to have run first — Better Auth's user-create hook
 assigns the `FREE` subscription plan.
 
+## Feedback reports
+
+```bash
+pnpm --filter api seed:dev-feedback
+```
+
+Fills the admin feedback triage view: 14 reports in every status, from reporter
+accounts on `@feedback.ridefolio.test`, with real attachments (PNG screenshots, PDFs, a
+text log) uploaded through `FilesService` and their image variants processed. Each run
+replaces the previous reporters, their reports and files. Needs Postgres and the S3
+bucket (Garage) up; images are processed inline, so Redis and the API need not run.
+
 ## Flags
 
 Any prompt can be skipped by passing its value up front. `--yes` disables
@@ -76,6 +88,7 @@ exactly when chasing a bug.
 | File               | Role                                         |
 | ------------------ | -------------------------------------------- |
 | `seed-dev-user.ts` | Entry point: prompts, auth signup, DB writes |
+| `seed-dev-feedback.ts` | Feedback reports with attachments for admin triage |
 | `activity.ts`      | Pure generation of the per-vehicle timeline  |
 | `content.ts`       | Vehicle presets and text pools               |
 | `cli.ts`           | Argument parsing and prompting               |

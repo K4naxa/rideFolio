@@ -1,3 +1,4 @@
+import type { Feedback } from "../feedback/feedback.types";
 import type { ImageAsset } from "../file";
 import type { UserEntitlements } from "../user/user.types";
 import type { GrantValues } from "../grant/grant.types";
@@ -81,4 +82,9 @@ export type AdminBenefitCampaign = {
   grantDurationDays: number | null;
   /** The user has (or had) it: a campaign is given once per user. */
   held: boolean;
+};
+
+/** A feedback report as the admin triage view shows it: the report plus who sent it. */
+export type AdminFeedback = Feedback & {
+  user: { id: string; name: string; email: string; image: ImageAsset | null };
 };

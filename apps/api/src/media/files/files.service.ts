@@ -17,6 +17,8 @@ export type AssetRef = {
   parentType: MediaParentType;
   parentId: string;
   accessScope: MediaAccessScope;
+  /** Links the assets to a feedback report, so they cascade with it. */
+  feedbackId?: string;
 };
 
 export type ImageProcessingJobData = {

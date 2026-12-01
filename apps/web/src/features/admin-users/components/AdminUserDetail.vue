@@ -124,7 +124,7 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     />
 
     <section aria-labelledby="admin-user-account" class="flex flex-col gap-2">
-      <h3 id="admin-user-account" class="mono-label px-4">Account</h3>
+      <AppSectionHeader variant="caption" id="admin-user-account" class="mono-label px-4">Account</AppSectionHeader>
       <dl class="surface-2 overflow-hidden rounded-xl border border-default">
         <div :class="row">
           <dt :class="label">

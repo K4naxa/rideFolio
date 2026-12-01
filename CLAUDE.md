@@ -133,7 +133,33 @@ Code is mid-migration from `src/modals/` + `src/components/` toward vertical sli
 
 ### Web: styling
 
-Nuxt UI 4 with a large per-component theme override block in `apps/web/vite.config.ts` — button/input/card/drawer/modal defaults and slot classes are configured **there**, not per component. Prefer adjusting that theme over adding one-off classes. Semantic colors are aliased to custom palettes (`primary: amber`, `success: sage`, `warning: olive`, `error: clay`, `info: ash`); the raw scales are `@theme static` tokens in `src/assets/main.css`. Use semantic classes (`text-muted`, `bg-elevated`, `border-default`) rather than raw palette steps. Icons are `i-lucide-*`, collected in `src/assets/AppIcons.ts`.
+Two files own the look. Change them before reaching for one-off classes:
+
+- **`apps/web/vite.config.ts`** holds the per-component Nuxt UI theme (defaults, slots, variants). Buttons default to `neutral` / `outline` / `md`, badges to `neutral` / `soft`, and `UCard` is already the `surface-2` card. Color aliases are `primary: amber`, `neutral: ash`, `info: ash`. Success, warning and error use Nuxt UI's stock scales.
+- **`apps/web/src/assets/main.css`** holds tokens and utilities, in numbered sections, each with a comment explaining why.
+
+Tokens and rules:
+
+- **Surface ladder (§3).** There are five solid levels, `--surface-0` (canvas) through `--surface-4` (ceiling). Never build a neutral fill or border from opacity (`bg-muted/50`). The `surface-N` utilities paint a level and rebind `--ui-bg-muted/elevated/accented`, so Nuxt components inside resolve one step up. Levels are absolute: a card nested in a card takes the next number. The layout stacks them like this: canvas → `main` (`surface-1`) → cards (`surface-2`) → menus, popovers and toasts (`surface-3`). Use semantic classes (`bg-default/muted/elevated/accented`, `text-highlighted/default/muted/dimmed`, `border-default/muted/accented`), never raw `ash-*` steps.
+- **Activity colors.** `refill`, `service`, `expense`, `note` and `todo` each get one hue, written as `text-x bg-x/10`. Contrast is tuned for exactly that pairing on a card. Use them on items in mixed lists, on eyebrows and badges (`OverlayPage`'s `eyebrow-class`, detail-dialog header badges) and on chart series. Don't put them on single-type section headers.
+- **Type.** Inter Variable with retuned weights (medium 510, semibold 590, bold 680). `font-mono` is aliased to the sans face on purpose. Use `mono-label` (uppercase micro caption, `text-2xs`) for metadata captions and `mono-data` (tabular numbers) for values. Headings h1–h4 are styled in `@layer base`.
+- **Radii.** `sm` 5px for chips, `md` 8px for controls, `lg` 10px for cards and rows, `xl` 12px for panels, `2xl` 18px for sheets.
+- **Motion is opt-in.** `--default-transition-duration` is `0s`, so a bare `transition-*` does nothing until you add `duration-*`. Respect `prefers-reduced-motion`.
+- **Layout.** Containers are `max-w-wide` (the default, 1480px), `max-w-page` (1280px) and `max-w-prose`. Fill the window with `h-app` / `min-h-app`, never `h-svh`. Sticky headers pin at `top-(--sticky-top)`, never `top-0`.
+- **Other utilities.** `row-divider` / `row-divider-inset` separate rows inside one surface. The rest are `hatch-surface` (placeholder texture), `glass-chip` (chip on a photo), `fade-backdrop` (sticky-bar veil) and `hero-scrim`.
+- **Legacy.** The shadcn-era `src/components/ui/*` and the `.inputField` / `.input` classes (main.css §8) are deprecated. Don't add new usages.
+
+Shared components live in `src/components/app/`. Each one opens with a doc comment saying what it is for and what not to use it for. Those comments are the spec, so read them before using the component.
+
+- **List page:** `UContainer` → `AppPageHeader` (h1 plus a one-line description, no actions) → `AppToolbar` → content. The toolbar runs search · filters · sort · Reset ··· primary "New X" action. Each filter is declared once as an `AppToolbarFilter` (a popover on desktop, a bottom-sheet section on phones). Quick toggles go in `#chips` as `AppFilterChip`.
+- **Sections:** `AppSectionHeader`. The `section` variant is an h2 sitting outside the card it titles. The `caption` variant is only for sidebar groups and sub-groups inside a panel.
+- **Surfaces:** `AppCard` or `UCard`. Never nest cards, and never give each list entry its own card. Use one `padding="none"` card with `row-divider` rows.
+- **Rows:** `AppDetailRow` is a label/value fact. `AppMenuRow` inside `AppMenuList` is a choice (a verb). Data lists (nouns) are rows inside a card.
+- **Controls:** `AppSegmented` for segmented toggles. `AppFieldChip` plus `ResponsivePopover` for optional form fields. `AppSpinner` for inline loading only; use `USkeleton` when the content's shape is known.
+- **Overlays:** forms are overlay routes in `OverlayPage`, with `eyebrow` plus an activity-tinted `eyebrow-class` and `dismiss="close"`. Detail views use `ResponsiveDetails`: a type badge in `#header`, ghost edit/delete icon buttons in `#actions`, and skeletons while loading. Confirmations and other input-free dialogs use `ResponsiveDialog`, with the secondary action first and the primary last.
+- **Forms:** `UForm` + `UFormField`. Labels are sentence case, not mono caps. The required asterisk is themed off, so mark the few optional fields with `hint="Optional"`.
+
+Icons go through `src/assets/AppIcons.ts` (lucide) and the `Icon` component.
 
 ## Conventions
 
@@ -168,10 +194,13 @@ Nuxt UI 4 with a large per-component theme override block in `apps/web/vite.conf
 - **References**: Notion, Todoist — warm neutrals, clear hierarchy, content-first but with personality
 - **Anti-references**: Avoid cold corporate SaaS aesthetics, cluttered automotive app clichés (dark backgrounds with
   neon gauges), or overly playful/childish design
-- **Theme**: Warm gold/sand palette anchors the identity — feels premium without being flashy. Both light and dark modes
+- **Theme**: An amber accent over warm sand neutrals (`ash`, with `bone` as secondary) anchors the identity and feels premium
+  without being flashy. Light mode is a warm canvas with white cards. Dark mode climbs a warm near-black ladder. Both are
   supported.
-- **Typography**: Roboto — clean, readable, neutral enough to not compete with content
-- **Motion**: Purposeful animations that feel smooth and natural, never gratuitous
+- **Typography**: Inter Variable, with weights and features tuned in `main.css`. Uppercase `mono-label` captions mark
+  metadata, and `mono-data` tabular numbers carry values.
+- **Motion**: Opt-in and purposeful, never gratuitous: hovers land instantly, overlays push and pop on mobile, and
+  everything respects reduced motion
 
 ### Design Principles
 
