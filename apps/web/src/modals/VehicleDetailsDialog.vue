@@ -250,10 +250,10 @@ function handleEdit() {
               :class="['flex min-h-11 items-center justify-between gap-4 px-2', i > 0 && 'row-divider']"
             >
               <dt class="shrink-0 text-sm">{{ stat.label }}</dt>
-              <dd class="flex min-w-0 items-baseline gap-1">
+              <dd class="flex min-w-0 items-baseline gap-1 text-sm">
                 <template v-if="stat.value">
-                  <span class="mono-data block truncate font-semibold">{{ stat.value }}</span>
-                  <span class="text-muted shrink-0 text-sm">{{ stat.unit }}</span>
+                  <span class="truncate font-semibold">{{ stat.value }}</span>
+                  <span class="text-muted shrink-0">{{ stat.unit }}</span>
                 </template>
                 <span v-else class="text-dimmed leading-none">—</span>
               </dd>
