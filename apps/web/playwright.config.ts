@@ -33,11 +33,13 @@ const isCI = !!process.env.CI;
 export default defineConfig({
   testDir: "./tests",
   outputDir: "./tests/.output/test-results",
-  reporter: [
-    ["list"],
-    ["json", { outputFile: "./tests/.output/test-results.json" }],
-    ["html", { outputFolder: "./tests/.output/playwright-report" }],
-  ],
+  reporter: isCI
+    ? "dot"
+    : [
+        ["list"],
+        ["json", { outputFile: "./tests/.output/test-results.json" }],
+        ["html", { outputFolder: "./tests/.output/playwright-report" }],
+      ],
 
   /* Run tests in files in parallel */
   fullyParallel: true,
