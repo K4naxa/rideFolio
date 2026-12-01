@@ -27,5 +27,7 @@ declare module "vue-router" {
     adminOnly?: boolean;
     /** Bypasses the auth guard entirely, onboarding redirect included. */
     skipAuthGuard?: boolean;
+    /** Title for the phone header the admin layout draws over a section's child page. */
+    title?: string;
   }
 }

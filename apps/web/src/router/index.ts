@@ -11,6 +11,7 @@ import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormVi
 import RefillFormView from "@/features/refill/views/RefillFormView.vue";
 import NoteFormView from "@/features/notes/views/NoteFormView.vue";
 import { settingsChildRoutes } from "@/features/settings/settingsSections.ts";
+import { adminChildRoutes } from "@/features/admin/adminSections.ts";
 
 // Every `meta` key is typed and documented in ./routeMeta.ts.
 
@@ -273,18 +274,34 @@ const router = createRouter({
             },
           ],
         },
+        // ADMIN
+        // The bare `/admin` is the phone panel; desktop skips it for the first
+        // section (AdminPanelView.vue). Sections come from adminSections.ts.
         {
           path: "/admin",
-          name: "adminLayout",
           component: () => import("@/Layouts/AdminLayout.vue"),
-          meta: { adminOnly: true },
+          meta: { adminOnly: true, hideMobileBottomNav: true },
           children: [
-            {
-              path: "feedback",
-              name: "admin-feedback",
-              component: () => import("@/views/admin/feedback/FeedbackView.vue"),
-            },
+            { path: "", name: "Admin", component: () => import("@/features/admin/views/AdminPanelView.vue") },
+            ...adminChildRoutes,
           ],
+        },
+        // ADMIN USER FORMS
+        // Overlays over a user's details. Declared flat like the other forms, so
+        // they carry `adminOnly` themselves.
+        {
+          path: "/admin/users/:userId/gift",
+          name: "admin-user-gift",
+          component: () => import("@/features/admin-users/views/AdminUserGiftView.vue"),
+          props: true,
+          meta: { presentation: "overlay", adminOnly: true },
+        },
+        {
+          path: "/admin/users/:userId/ban",
+          name: "admin-user-ban",
+          component: () => import("@/features/admin-users/views/AdminUserBanView.vue"),
+          props: true,
+          meta: { presentation: "overlay", adminOnly: true },
         },
       ],
     },

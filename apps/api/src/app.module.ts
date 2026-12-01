@@ -12,7 +12,7 @@ import { TodosModule } from "./todos/todos.module";
 import { NoteModule } from "./note/note.module";
 import { AuthGuard, AuthModule } from "@thallesp/nestjs-better-auth";
 import { createAuth } from "./auth/auth"; // Better Auth instance
-import { APP_GUARD } from "@nestjs/core";
+import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { EmailService } from "src/email/email.service";
 import { EmailModule } from "src/email/email.module";
 import { FeedbackController } from "./feedback/feedback.controller";
@@ -33,6 +33,8 @@ import { GrantsModule } from "./grants/grants.module";
 import { RefillsModule } from "./refill/refills.module";
 import { ServicesModule } from "./services/service-records.module";
 import { UserOrIpThrottlerGuard } from "./lib/user-or-ip-throttler.guard";
+import { LastActiveInterceptor } from "./auth/last-active.interceptor";
+import { AdminModule } from "./admin/admin.module";
 
 @Module({
   imports: [
@@ -118,6 +120,7 @@ import { UserOrIpThrottlerGuard } from "./lib/user-or-ip-throttler.guard";
     EntitlementModule,
     GrantsModule,
     RefillsModule,
+    AdminModule,
   ],
   controllers: [AppController, GroupsController, FeedbackController],
   providers: [
@@ -129,6 +132,10 @@ import { UserOrIpThrottlerGuard } from "./lib/user-or-ip-throttler.guard";
     {
       provide: APP_GUARD,
       useClass: UserOrIpThrottlerGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LastActiveInterceptor,
     },
   ],
 })

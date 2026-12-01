@@ -60,6 +60,11 @@ export const createAuth = (emailService: EmailService) => {
           type: "boolean",
           required: false,
         },
+        lastActiveAt: {
+          type: "date",
+          input: false,
+          required: false,
+        },
       },
 
       changeEmail: {

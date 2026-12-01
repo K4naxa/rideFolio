@@ -1,53 +1,83 @@
 <script setup lang="ts">
-import { RouterView } from "vue-router";
+/**
+ * AdminLayout — the chrome around every admin page.
+ *
+ * Desktop: one sticky bar with the area's name and a tab per section.
+ * Phones: a back header, like settings — the panel (`/admin`) goes back home,
+ * a section goes back to the panel, and a page inside a section (a user's
+ * details) goes back to the section. Each section page renders its own title on
+ * desktop only, since the phone header already carries it.
+ */
 import { computed } from "vue";
-import type { IconProps } from "@/components/icons/Icon.vue";
-import Icon from "@/components/icons/Icon.vue";
-import MainContentWrapper from "@/Layouts/MainContentWrapper.vue";
+import { useRoute } from "vue-router";
+import type { NavigationMenuItem } from "@nuxt/ui";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
+import { adminSections } from "@/features/admin/adminSections.ts";
+import AdminMobileHeader from "@/features/admin/components/AdminMobileHeader.vue";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
-import SectionHeader from "@/components/ui/SectionHeader.vue";
+const route = useRoute();
+const isMobile = useIsMobile();
 
-interface AdminTab {
-  to: string;
-  label: string;
-  id: string;
-  icon?: IconProps["name"];
-}
-const ADMIN_TABS = computed<AdminTab[]>(() => [
-  { to: `/admin/feedback`, icon: "overview", label: "Feedback", id: "feedback" },
-]);
+// Matched through the parents too, so a section's child page still finds its section.
+const activeSection = computed(() =>
+  adminSections.find((section) => route.matched.some((record) => record.name === section.name)),
+);
+
+const mobileHeader = computed(() => {
+  const section = activeSection.value;
+  if (!section) return { title: "Admin panel", backTo: { name: "Dashboard" }, backLabel: "Back to home" };
+  if (route.name !== section.name) {
+    return {
+      title: route.meta.title ?? section.label,
+      backTo: { name: section.name },
+      backLabel: `Back to ${section.label.toLowerCase()}`,
+    };
+  }
+  return { title: section.label, backTo: { name: "Admin" }, backLabel: "Back to admin panel" };
+});
+
+const tabs = computed<NavigationMenuItem[]>(() =>
+  adminSections.map((section) => ({ label: section.label, to: { name: section.name } })),
+);
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col">
-    <div
-      class="bg-default sticky top-0 z-10 mb-0 flex h-(--vehicle-navbar-height) items-center gap-4 border-b px-4 shadow-sm md:top-0 md:px-8"
-    >
-      <SectionHeader>Admin layout</SectionHeader>
-      <RouterLink
-        v-for="tab in ADMIN_TABS"
-        :key="tab.id"
-        :to="tab.to"
-        draggable="false"
-        class="flex h-full items-center gap-2 px-2"
-        exactActiveClass="border-b-2 border-primary text-primary border-b"
-      >
-        <Icon v-if="tab.icon" :name="tab.icon" class="h-4 w-4" />
-        <span class="">{{ tab.label }}</span>
-      </RouterLink>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <AdminMobileHeader
+      v-if="isMobile"
+      :title="mobileHeader.title"
+      :back-to="mobileHeader.backTo"
+      :back-label="mobileHeader.backLabel"
+    />
+
+    <div v-else class="surface-1 sticky top-0 z-20 border-b border-default">
+      <UContainer class="flex h-14 items-stretch gap-4">
+        <div class="flex items-center gap-3">
+          <span class="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
+            <UIcon :name="AppIcons.shield" class="size-4.5" />
+          </span>
+          <span class="text-lg font-semibold">Admin</span>
+        </div>
+        <USeparator orientation="vertical" class="h-6 self-center" />
+        <UNavigationMenu
+          :items="tabs"
+          aria-label="Admin sections"
+          color="neutral"
+          orientation="horizontal"
+          variant="link"
+          highlight
+          highlight-color="primary"
+          :ui="{
+            list: 'h-full gap-1.5',
+            link: 'h-full  after:inset-x-0 after:-bottom-px after:h-0.5',
+          }"
+        />
+      </UContainer>
     </div>
 
-    <!-- Vehicle pages -->
-    <main class="mt-8 flex flex-1 flex-col pb-4">
-      <MainContentWrapper>
-        <RouterView />
-      </MainContentWrapper>
-    </main>
+    <UContainer class="flex flex-1 flex-col py-4 lg:py-6">
+      <RouterView />
+    </UContainer>
   </div>
 </template>
-
-<style>
-:root {
-  --vehicle-navbar-height: 3rem;
-}
-</style>

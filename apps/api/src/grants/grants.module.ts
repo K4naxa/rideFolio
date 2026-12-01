@@ -8,5 +8,6 @@ import { GrantsTransformerService } from "./grants.transformer.service";
   imports: [PrismaModule],
   controllers: [GrantsController],
   providers: [GrantsService, GrantsTransformerService],
+  exports: [GrantsService],
 })
 export class GrantsModule {}

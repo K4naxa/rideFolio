@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useFeedbacks } from "@/lib/queries/feedback/feedback-queries.ts";
-import SectionHeader from "@/components/ui/SectionHeader.vue";
 import FetchError from "@/components/ui/FetchError.vue";
 import Spinner from "@/components/ui/spinner/Spinner.vue";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -14,7 +13,10 @@ import FileAudioPlayer from "@/components/files/FileAudioPlayer.vue";
 import FilePdfItem from "@/components/files/FilePdfItem.vue";
 import FileGenericItem from "@/components/files/FileGenericItem.vue";
 import type { FeedbackStatus, FileAsset, ImageAsset, MediaAsset } from "@repo/validation";
+import AppPageHeader from "@/components/app/AppPageHeader.vue";
+import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 
+const isMobile = useIsMobile();
 const { data: feedbacks, isLoading, refetch, isFetching, isError } = useFeedbacks();
 const { mutateAsync: deleteFeedback } = useFeedbackDelete();
 
@@ -64,8 +66,8 @@ function otherFiles(files?: MediaAsset[]) {
 </script>
 
 <template>
-  <main>
-    <SectionHeader class="mb-4">Feedback</SectionHeader>
+  <div class="flex flex-col gap-6">
+    <AppPageHeader v-if="!isMobile" title="Feedback" description="Bug reports and ideas from users" />
 
     <div v-if="isLoading" class="grid h-32 place-items-center">
       <Spinner class="text-muted size-8" />
@@ -167,5 +169,5 @@ function otherFiles(files?: MediaAsset[]) {
         </div>
       </li>
     </ul>
-  </main>
+  </div>
 </template>
