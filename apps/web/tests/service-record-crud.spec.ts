@@ -67,7 +67,7 @@ test.describe("Create service record", () => {
     await page.goto("/dashboard");
     await openCreateServiceModal(page);
 
-    await page.getByRole("button", { name: "Create" }).click();
+    await page.getByRole("button", { name: "Create service" }).click();
 
     await vehicleSelect(page).expectError();
     await expect(page.getByText("Give a title")).toBeVisible();
@@ -92,7 +92,7 @@ test.describe("Create service record", () => {
     await expect(page.getByText("Oil filter")).toBeVisible();
 
     const createResponsePromise = waitForServiceResponse(page, "POST");
-    await page.getByRole("button", { name: "Create" }).click();
+    await page.getByRole("button", { name: "Create service" }).click();
     const createResponse = await createResponsePromise;
     expect(createResponse.ok()).toBe(true);
 
@@ -171,7 +171,7 @@ test.describe("Edit service record", () => {
     await editDialog.getByRole("textbox", { name: "Odometer" }).fill("15500");
 
     const editResponsePromise = waitForServiceResponse(page, "PUT");
-    await editDialog.getByRole("button", { name: "Save Changes" }).click();
+    await editDialog.getByRole("button", { name: "Save service" }).click();
     const editResponse = await editResponsePromise;
     expect(editResponse.ok()).toBe(true);
 

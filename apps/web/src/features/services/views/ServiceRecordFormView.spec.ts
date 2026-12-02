@@ -37,7 +37,7 @@ function renderEditForm(serviceRecord: ServiceRecordView, vehicles: Vehicle[] = 
 
 const submitButton = (
   screen: ReturnType<typeof renderForm>["screen"],
-  label: "Create" | "Save Changes" = "Create",
+  label: "Create service" | "Save service" = "Create service",
 ) => screen.getByRole("button", { name: label });
 
 describe("ServiceRecordFormView", () => {
@@ -60,7 +60,7 @@ describe("ServiceRecordFormView", () => {
       const { screen } = renderForm();
 
       await expect.element(screen.getByText("New service")).toBeVisible();
-      await expect.element(submitButton(screen, "Create")).toBeVisible();
+      await expect.element(submitButton(screen, "Create service")).toBeVisible();
     });
 
     test("titles the dialog for an edit", async () => {
@@ -68,7 +68,7 @@ describe("ServiceRecordFormView", () => {
       const { screen } = renderEditForm(serviceRecord);
 
       await expect.element(screen.getByText("Edit service")).toBeVisible();
-      await expect.element(submitButton(screen, "Save Changes")).toBeVisible();
+      await expect.element(submitButton(screen, "Save service")).toBeVisible();
     });
 
     test("prefills the fields from the service record being edited", async () => {
@@ -154,7 +154,7 @@ describe("ServiceRecordFormView", () => {
       const { screen } = renderEditForm(serviceRecord);
 
       await screen.getByRole("textbox", { name: "Title" }).fill("Updated title");
-      await submitButton(screen, "Save Changes").click();
+      await submitButton(screen, "Save service").click();
 
       await vi.waitFor(() =>
         expect(put).toHaveBeenCalledWith(
@@ -173,7 +173,7 @@ describe("ServiceRecordFormView", () => {
 
       const { screen } = renderEditForm(serviceRecord);
       await expect.element(screen.getByText("Oil filter")).toBeVisible();
-      await submitButton(screen, "Save Changes").click();
+      await submitButton(screen, "Save service").click();
 
       await vi.waitFor(() =>
         expect(put).toHaveBeenCalledWith(

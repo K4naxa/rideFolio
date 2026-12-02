@@ -216,15 +216,14 @@ provide("partsList", partsList);
       </section>
     </UForm>
 
-    <template #footer>
+    <template #submit>
       <UButton
-        type="submit"
         color="primary"
         variant="solid"
         @click="formRef?.submit()"
         loadingAuto
-        :label="isNew ? 'Create Service' : 'Save Changes'"
-        size="lg"
+        :label="isNew ? 'Create' : 'Save'"
+        :aria-label="isNew ? 'Create service' : 'Save service'"
       />
     </template>
   </OverlayPage>
