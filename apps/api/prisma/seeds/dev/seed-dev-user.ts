@@ -19,9 +19,8 @@ import "dotenv/config";
 import { createAuth } from "src/auth/auth";
 import type { EmailService } from "src/email/email.service";
 import { PrismaService } from "src/prisma/prisma.service";
-import { RefillsConsumptionService } from "src/refill/refills.consumption.service";
-import { RefillsRepository } from "src/refill/refills.repository.service";
-import type { PartPosition, Prisma } from "prisma/generated/client";
+import { rebuildConsumption } from "src/refill/refill-consumption";
+import type { PartPosition } from "prisma/generated/client";
 
 import { planVehicle, type CataloguePart } from "./activity";
 import { createPrompter, isEmail, isNonEmpty, isPositiveInt, minLength, parseArgs } from "./cli";
@@ -109,7 +108,6 @@ async function main(): Promise<void> {
   const now = new Date();
 
   const prisma = new PrismaService();
-  const consumptionService = new RefillsConsumptionService(new RefillsRepository(prisma));
 
   try {
     await prisma.$connect();
@@ -285,7 +283,8 @@ async function main(): Promise<void> {
             })),
           });
 
-          await backfillConsumption(tx, vehicle.id);
+          // The same rebuild the API runs after every refill write
+          await rebuildConsumption(tx, vehicle.id);
         },
         { timeout: 120_000, maxWait: 20_000 },
       );
@@ -311,33 +310,6 @@ async function main(): Promise<void> {
     );
   } finally {
     await prisma.$disconnect();
-  }
-
-  /**
-   * Runs the app's own consumption logic over the inserted refills in
-   * chronological order, so validUnits/validFuelVolume/validPeriodCost match
-   * what the API would have written had a user logged each refill by hand.
-   */
-  async function backfillConsumption(tx: Prisma.TransactionClient, vehicleId: string): Promise<void> {
-    const refills = await tx.refill.findMany({
-      where: { vehicleId },
-      orderBy: { date: "asc" },
-    });
-
-    for (const refill of refills) {
-      const consumption = await consumptionService.calculateRefillConsumption(
-        refill,
-        refill.odometer,
-        refill.fuelAmount_L,
-        tx,
-      );
-      if (consumption.validUnits === null) continue;
-
-      await tx.refill.update({
-        where: { id: refill.id },
-        data: consumption,
-      });
-    }
   }
 }
 

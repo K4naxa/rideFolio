@@ -2,16 +2,21 @@ import { AppBadRequestException } from "../exceptions";
 import type { Prisma } from "prisma/generated/client";
 
 /**
- * Validates that the odometer value is within the range of the previous and next refills.
- * @param normalizedOdometer
- * @param previousRefill
- * @param nextRefill
+ * Validates that the refill fits its datetime slot: no other refill at the same datetime, and the
+ * odometer value between the previous and next refills. Refills are ordered by datetime alone, so
+ * both rules are needed for that order to match the odometer order.
+ * `previousRefill` must be the latest refill at or before `date`, as `findAdjacentRefills` returns it.
  */
 export function validateOdometerValue(
+  date: Date,
   normalizedOdometer: number,
   previousRefill: Prisma.RefillModel | null,
   nextRefill: Prisma.RefillModel | null,
 ): void {
+  if (previousRefill?.date.getTime() === date.getTime()) {
+    throw AppBadRequestException.fieldError("date", "Another refill is already logged at this time.");
+  }
+
   if (!previousRefill && !nextRefill) return;
 
   const minValue = previousRefill ? previousRefill.odometer : null;
