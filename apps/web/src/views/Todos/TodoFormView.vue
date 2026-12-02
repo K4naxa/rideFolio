@@ -202,16 +202,15 @@ async function updateTodoData(data: TodoInput) {
       </div>
     </UForm>
 
-    <template #footer>
+    <template #submit>
       <UButton
         @click="formRef?.submit()"
         loading-auto
-        aria-label="Submit"
         color="primary"
         variant="solid"
         data-cy="submit-btn"
-        :label="isNew ? 'Create todo' : 'Save changes'"
-        class="ml-auto w-full justify-center sm:w-auto"
+        :label="isNew ? 'Create' : 'Save'"
+        :aria-label="isNew ? 'Create to-do' : 'Save to-do'"
       />
     </template>
   </OverlayPage>
