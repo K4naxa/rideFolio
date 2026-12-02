@@ -40,7 +40,7 @@ const { close } = useOverlay();
 // Form
 const formError = ref<string | null>(null);
 const formRef = useTemplateRef("form");
-const { formState, isNew } = useRecordForm<Refill, Partial<RefillInput>>({
+const { formState, isNew, isDirty, markClean } = useRecordForm<Refill, Partial<RefillInput>>({
   id: computed(() => props.id),
   record: editableRefill,
   defaults: () => ({
@@ -80,6 +80,7 @@ async function onSubmit(event: FormSubmitEvent<RefillOutput>) {
     successData.value = isNew.value
       ? await createRefill(event.data)
       : await updateRefill({ refillId: editableRefill.value?.id, data: event.data });
+    markClean();
   } catch (error) {
     applyServerError(error, formRef, formError);
   }
@@ -145,6 +146,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
         ? []
         : [{ label: 'Delete refill', icon: AppIcons.trash, color: 'error', onSelect: () => (isDeleteModalOpen = true) }]
     "
+    :dirty="isDirty"
   >
     <Transition name="fade" mode="out-in">
       <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
@@ -427,6 +429,9 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
     v-if="editableRefill && !isNew"
     v-model:open="isDeleteModalOpen"
     :refill="editableRefill"
-    @deleted="close"
+    @deleted="
+      markClean();
+      close();
+    "
   />
 </template>
