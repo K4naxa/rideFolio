@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
 import { type FileValidationResult, validateFileNotBlocked, validateImageAllowedType } from "src/lib/file-validation";
+import { AppBadRequestException } from "src/exceptions";
 
 type FilePreset = "images" | "files";
 interface ValidationOptions {
@@ -43,6 +44,9 @@ export class FileValidationPipe implements PipeTransform {
 
     const isArray = Array.isArray(value);
     const files = isArray ? value : [value];
+    // Every file in one param shares the multipart field name, which is also the form field the error belongs on.
+    const fieldError = (errors: string[]) =>
+      AppBadRequestException.fieldError(files[0]?.fieldname ?? "file", errors.join(" "));
 
     // Validate file count
     if (this.options?.maxFiles && files.length > this.options.maxFiles)
@@ -54,17 +58,17 @@ export class FileValidationPipe implements PipeTransform {
         if (this.options?.maxSize && file.buffer.byteLength > this.options.maxSize)
           return `File "${file.originalname}" exceeds limit of ${(this.options.maxSize / 1024 / 1024).toFixed(0)}MB`;
       })
-      .filter(Boolean);
+      .filter((error): error is string => Boolean(error));
 
     if (sizeErrors.length) {
-      throw new BadRequestException(sizeErrors);
+      throw fieldError(sizeErrors);
     }
 
     // Validate file type and magic bytes
     const results = await Promise.all(files.map((file) => this.validate(file)));
     const errors = results.filter((r) => !r.valid).map((r) => ("reason" in r ? `${r.file}: ${r.reason}` : ""));
 
-    if (errors.length > 0) throw new BadRequestException(errors);
+    if (errors.length > 0) throw fieldError(errors);
 
     return value;
   }

@@ -88,7 +88,8 @@ export class FilesService {
       const { width, height } = await this.imageProcess.getImageMetadata(file.buffer);
       metadata = { width, height };
       if (width * height > MAX_INPUT_PIXELS) {
-        throw AppBadRequestException.formError(
+        throw AppBadRequestException.fieldError(
+          file.fieldname,
           `"${file.originalname}" is too large. Images can be at most ${MAX_INPUT_PIXELS / 1_000_000} megapixels.`,
         );
       }

@@ -1,7 +1,7 @@
 import { UnitConversionService } from "src/utils/unit-conversion.service";
 import { VehicleTransformerService } from "./vehicleTransformer.service";
 import { VehicleRepository } from "./vehicleRepository";
-import { Injectable, Logger } from "@nestjs/common";
+import { HttpException, Injectable, Logger } from "@nestjs/common";
 import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
 import {
   Vehicle,
@@ -73,6 +73,8 @@ export class VehiclesService {
 
       return { newVehicleId };
     } catch (error) {
+      // Errors meant for the user (vehicle type, limits, the image field) pass through as they are.
+      if (error instanceof HttpException) throw error;
       Logger.error("Error creating vehicle:", error);
       throw AppBadRequestException.unknown();
     }
@@ -146,6 +148,7 @@ export class VehiclesService {
         });
       }
     } catch (error) {
+      if (error instanceof HttpException) throw error;
       this.logger.error("Error updating vehicle:", error);
       throw new Error("something went wrong updating a vehicle", {
         cause: error,

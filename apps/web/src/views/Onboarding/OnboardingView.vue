@@ -16,6 +16,9 @@ import { vehicleCreateSchema, type VehicleCreateInput } from "@repo/validation";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { useToast } from "@nuxt/ui/composables";
+import type { AxiosError } from "axios";
+import { applyServerError } from "@/lib/api.ts";
+import FormError from "@/components/forms/FormError.vue";
 
 const TOTAL_STEPS = 3;
 const STEP_LABELS: Record<number, string> = {
@@ -39,6 +42,7 @@ const stepContainerRef = ref<HTMLElement | null>(null);
 const progressPercent = computed(() => (step.value / TOTAL_STEPS) * 100);
 
 const form = useTemplateRef("form");
+const formError = ref<string | null>(null);
 const formState = reactive<Partial<VehicleCreateInput>>({
   name: "",
   model: "",
@@ -114,18 +118,41 @@ async function skipOnboarding() {
   }
 }
 
+/*
+  The form is submitted from the last step, but some fields live on the basics step.
+  A server error on one of those takes the user back there, where its field shows it.
+*/
+const BASICS_FIELDS = ["image", "name", "type", "make", "model"];
+
+/*
+  Kept across Finish presses: if the vehicle was created but completing onboarding
+  failed, pressing Finish again must only retry the onboarding step, not create a
+  second vehicle.
+*/
+const createdVehicleId = ref<string | null>(null);
+
 async function submitVehicle(event: FormSubmitEvent<VehicleCreateInput>) {
+  formError.value = null;
+
+  if (!createdVehicleId.value) {
+    try {
+      createdVehicleId.value = (await createVehicleAsync(event.data)).newVehicleId;
+    } catch (error) {
+      applyServerError(error, form, formError);
+      const field = (error as AxiosError<{ field?: string }>).response?.data?.field;
+      if (field && BASICS_FIELDS.includes(field)) {
+        direction.value = -1;
+        step.value = 2;
+      }
+      return;
+    }
+  }
+
   try {
-    const newVehicle = await createVehicleAsync(event.data);
     await auth.setOnboardingCompleted();
-    await router.push(`/vehicles/${newVehicle.newVehicleId}`);
+    await router.push(`/vehicles/${createdVehicleId.value}`);
   } catch (error) {
-    toast.add({
-      title: "Failed to create vehicle",
-      description: "Please try again later.",
-      color: "error",
-      icon: AppIcons.error,
-    });
+    formError.value = "Your vehicle is saved, but we couldn't finish setting up. Press Finish to try again.";
     console.error(error);
   }
 }
@@ -167,6 +194,7 @@ async function submitVehicle(event: FormSubmitEvent<VehicleCreateInput>) {
         class="md:transition-height flex flex-1 flex-col md:overflow-hidden md:duration-300 md:ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
         <UForm ref="form" :schema="vehicleCreateSchema" :state="formState" @submit="submitVehicle">
+          <FormError :message="formError" class="mb-4" />
           <Transition
             mode="out-in"
             :enter-from-class="stepEnterFromClass"
