@@ -3,6 +3,7 @@ import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
 import { RefillOutput, Refill, RefillSeries, normalizeFuelAmount, normalizeOdometer } from "@repo/validation";
 import { validateOdometerValue } from "./refills.validation";
 import { getUserPreferredUnits } from "../user/user-preferences";
+import { syncVehicleOdometer } from "../vehicles/vehicle-odometer";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
@@ -67,16 +68,7 @@ export class RefillsService {
       // 2. New refill might affect future full refills, we need to check if one exists and sync its values to take the new refill into account
       await this.refillConsumption.syncAffectedFullRefills(newRefill, tx);
 
-      // 3. if this is the latest refill, update vehicle odometer values to the newly given odometer value
-      if (!nextRefill) {
-        await tx.vehicle.update({
-          where: { id: vehicle.id },
-          data: {
-            odometer: normalizedOdometer,
-            lastRefillOdometer: normalizedOdometer,
-          },
-        });
-      }
+      await syncVehicleOdometer(tx, vehicle.id);
 
       return newRefill;
     });
@@ -104,20 +96,9 @@ export class RefillsService {
       // If not latest, recalculate possible next full refill
       if (nextRefill) {
         await this.refillConsumption.recalculateNextFullRefill(refillToDelete.vehicleId, refillToDelete.date, tx);
-        return;
       }
 
-      // Validate and correct the vehicle odometer values
-      const absoluteLatestRefill = await this.refillRepository.findLatestRefill(vehicle.id, tx);
-      const currentOdometer = absoluteLatestRefill ? absoluteLatestRefill.odometer : vehicle.initialOdometer || null;
-
-      await tx.vehicle.update({
-        where: { id: vehicle.id },
-        data: {
-          odometer: currentOdometer,
-          lastRefillOdometer: currentOdometer,
-        },
-      });
+      await syncVehicleOdometer(tx, vehicle.id);
     });
   }
 
@@ -178,17 +159,7 @@ export class RefillsService {
         }
       }
 
-      // Validate and correct the vehicle odometer values
-      const absoluteLatestRefill = await this.refillRepository.findLatestRefill(vehicle.id, tx);
-      const currentOdometer = absoluteLatestRefill ? absoluteLatestRefill.odometer : vehicle.initialOdometer || null;
-
-      await tx.vehicle.update({
-        where: { id: vehicle.id },
-        data: {
-          odometer: currentOdometer,
-          lastRefillOdometer: currentOdometer,
-        },
-      });
+      await syncVehicleOdometer(tx, vehicle.id);
 
       return updatedRefill;
     });

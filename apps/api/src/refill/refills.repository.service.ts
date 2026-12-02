@@ -66,13 +66,6 @@ export class RefillsRepository {
     return refill;
   }
 
-  async findLatestRefill(vehicleId: string, tx: Prisma.TransactionClient) {
-    return tx.refill.findFirst({
-      where: { vehicleId },
-      orderBy: { date: "desc" },
-    });
-  }
-
   /**
    * Returns all refills between the given dates.
    * @param vehicleId

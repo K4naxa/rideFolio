@@ -8,6 +8,7 @@ import { ServiceRecordTransformer } from "./service-records.transformer.service"
 import { normalizeOdometer, normalizePartName, ServiceBodyCreate, ServiceRecordView } from "@repo/validation";
 import { VehicleAccessPrisma } from "src/auth/vehicle-access.prisma";
 import { Prisma, VehicleType } from "prisma/generated/client";
+import { syncVehicleOdometer } from "src/vehicles/vehicle-odometer";
 
 @Injectable()
 export class ServiceRecordServices {
@@ -74,6 +75,7 @@ export class ServiceRecordServices {
       );
 
       await tx.serviceItem.createMany({ data: itemsToCreate });
+      await syncVehicleOdometer(tx, vehicle.id);
     });
   }
 
@@ -152,6 +154,7 @@ export class ServiceRecordServices {
 
       await tx.serviceItem.deleteMany({ where: { id: { in: [...unclaimedIds] } } });
       await tx.serviceItem.createMany({ data: itemsToCreate });
+      await syncVehicleOdometer(tx, vehicleId);
     });
   }
 
@@ -165,7 +168,10 @@ export class ServiceRecordServices {
 
     if (!serviceRecord) throw new AppNotFoundException();
 
-    await this.prisma.serviceRecord.delete({ where: { id: serviceRecordId } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.serviceRecord.delete({ where: { id: serviceRecordId } });
+      await syncVehicleOdometer(tx, serviceRecord.vehicleId);
+    });
   }
 }
 
