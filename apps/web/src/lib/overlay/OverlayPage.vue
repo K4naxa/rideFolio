@@ -12,6 +12,7 @@
  * as `actions` data. `#submit` sits in the header's corner on mobile, where
  * the bottom of a long form is out of reach, and in the footer on desktop.
  * Back, close, the page behind and the motion all come from `overlayRoutes.ts`.
+ * With `dirty`, every way out asks first (`useLeaveGuard`).
  */
 import { computed, nextTick, onMounted, useTemplateRef } from "vue";
 import type { RouteLocationRaw } from "vue-router";
@@ -22,6 +23,8 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useExtensionSafeDismiss } from "@/lib/composables/useExtensionSafeDismiss.ts";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
+import UnsavedChangesDialog from "@/lib/overlay/UnsavedChangesDialog.vue";
+import { useLeaveGuard } from "@/lib/overlay/useLeaveGuard.ts";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { cn } from "@/lib/utils.ts";
 
@@ -66,6 +69,13 @@ const props = withDefaults(
      * and `onSelect`; `color` is optional.
      */
     actions?: DropdownMenuItem[];
+    /**
+     * Unsaved changes. While true, leaving by any route (‹, X, Esc, a click
+     * outside, browser back) asks first, and closing the tab gets the
+     * browser's own prompt. Clear it after a save so the form's own close
+     * goes through (`useRecordForm`'s `markClean`).
+     */
+    dirty?: boolean;
   }>(),
   { dismiss: "back", actions: () => [] },
 );
@@ -96,6 +106,8 @@ const dismissGuard = useExtensionSafeDismiss();
 function leave() {
   return props.backTo ? back(props.backTo) : close();
 }
+
+const leaveGuard = useLeaveGuard(() => props.dirty);
 
 /*
   A route change does not move focus on its own, and the control that opened
@@ -197,6 +209,13 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
     <footer v-if="$slots.footer" class="mt-auto grid gap-3 px-5 py-3 [&_button]:justify-center">
       <slot name="footer" />
     </footer>
+
+    <UnsavedChangesDialog
+      :open="leaveGuard.open.value"
+      :subject="eyebrow?.toLowerCase()"
+      @stay="leaveGuard.stay"
+      @discard="leaveGuard.discard"
+    />
   </div>
 
   <UModal
@@ -236,6 +255,12 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
 
     <template #body>
       <slot />
+      <UnsavedChangesDialog
+        :open="leaveGuard.open.value"
+        :subject="eyebrow?.toLowerCase()"
+        @stay="leaveGuard.stay"
+        @discard="leaveGuard.discard"
+      />
     </template>
 
     <template v-if="$slots.footer || $slots.submit" #footer>
