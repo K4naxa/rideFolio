@@ -132,8 +132,7 @@ export class UsersService {
       await this.files.withProfileImage(image, async (tx, linkAsset) => {
         //  Create new asset and link to user image
         const assetId = await linkAsset({
-          parentType: "USER",
-          parentId: userSession.user.id,
+          storageOwnerType: "PLATFORM",
           accessScope: "GROUP_SHARED",
         });
         if (!assetId) throw new Error("Failed to link asset to user");

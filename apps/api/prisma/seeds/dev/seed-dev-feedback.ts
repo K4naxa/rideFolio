@@ -312,7 +312,7 @@ async function main(): Promise<void> {
             createdAt: new Date(Date.now() - report.minutesAgo * 60_000),
           },
         });
-        return { parentType: "FEEDBACK", parentId: feedback.id, accessScope: "ADMIN_ONLY", feedbackId: feedback.id };
+        return { storageOwnerType: "PLATFORM", accessScope: "ADMIN_ONLY", feedbackId: feedback.id };
       });
       console.log(`   ✅ ${report.status.padEnd(8)} ${report.name} (${uploads.length} files)`);
     }

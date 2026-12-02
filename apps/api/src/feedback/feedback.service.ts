@@ -13,8 +13,7 @@ export class FeedbackService {
         data: { userId: userSession.user.id, ...dto },
       });
       return {
-        parentType: "FEEDBACK" as const,
-        parentId: feedback.id,
+        storageOwnerType: "PLATFORM" as const,
         accessScope: "ADMIN_ONLY" as const,
         feedbackId: feedback.id,
       };

@@ -68,8 +68,7 @@ export class VehiclesService {
 
         // 2. Create the asset and link it back to the vehicle
         const assetId = await linkAsset({
-          parentType: "VEHICLE",
-          parentId: vehicle.id,
+          storageOwnerType: "PLATFORM", // Vehicle image is always platform-paid.
           accessScope: "GROUP_SHARED",
         });
         if (assetId) {
@@ -116,8 +115,7 @@ export class VehiclesService {
 
         await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
           const assetId = await linkAsset({
-            parentType: "VEHICLE",
-            parentId: vehicleId,
+            storageOwnerType: "PLATFORM", // Vehicle image is always platform-paid.
             accessScope: "GROUP_SHARED",
           });
 

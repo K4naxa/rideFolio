@@ -3,7 +3,7 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { PrismaService } from "src/prisma/prisma.service";
 import { UserSession } from "@thallesp/nestjs-better-auth";
-import { type MediaAccessScope, type MediaParentType, Prisma } from "prisma/generated/client";
+import { type MediaAccessScope, Prisma } from "prisma/generated/client";
 import { Readable } from "stream";
 import { AppNotFoundException } from "src/exceptions";
 import { S3Service } from "../s3/s3.service";
@@ -13,9 +13,10 @@ import { ImageProcessingService } from "../image/image-processing.service";
 import { IMAGE_PROCESSING_QUEUE } from "../image/image-processing.constants";
 import { EncryptionService } from "../encryption/encryption.service";
 
-export type AssetRef = {
-  parentType: MediaParentType;
-  parentId: string;
+// Only a vehicle-paid file carries an owner id; PLATFORM never does.
+export type AssetRef = (
+  { storageOwnerType: "VEHICLE"; storageOwnerId: string } | { storageOwnerType: "PLATFORM"; storageOwnerId?: never }
+) & {
   accessScope: MediaAccessScope;
   /** Links the assets to a feedback report, so they cascade with it. */
   feedbackId?: string;
@@ -124,7 +125,7 @@ export class FilesService {
    * Usage:
    *   await this.files.withProfileImage(file, async (tx, linkAsset) => {
    *     const vehicle = await tx.vehicle.create({ data: { ... } });
-   *     await linkAsset({ parentType: 'VEHICLE', parentId: vehicle.id, accessScope: 'GROUP_SHARED' });
+   *     await linkAsset({ storageOwnerType: 'VEHICLE', storageOwnerId: vehicle.id, accessScope: 'GROUP_SHARED' });
    *   });
    */
   async withProfileImage(
@@ -205,7 +206,7 @@ export class FilesService {
    * Usage:
    *   await this.files.withFileUpload(files, async ({ tx }) => {
    *     const feedback = await tx.feedback.create({ data: { ... } });
-   *     return { parentType: 'FEEDBACK', parentId: feedback.id, accessScope: 'ADMIN_ONLY' };
+   *     return { storageOwnerType: 'PLATFORM', accessScope: 'ADMIN_ONLY', feedbackId: feedback.id };
    *   });
    */
   async withFileUpload(files: Express.Multer.File[], fn: (ctx: FileUploadContext) => Promise<AssetRef>): Promise<void> {

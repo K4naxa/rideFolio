@@ -1,9 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { Prisma, type MediaAccessScope, type MediaParentType } from "prisma/generated/client";
+import { Prisma, type MediaAccessScope } from "prisma/generated/client";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { VehicleAccessPrisma } from "src/auth/vehicle-access.prisma";
 import { Cache, CACHE_MANAGER } from "@nestjs/cache-manager";
+
+type Anchor = { type: "VEHICLE" | "USER"; id: string };
 
 @Injectable()
 export class FileAccessService {
@@ -17,23 +19,32 @@ export class FileAccessService {
       return userSession.user.role === "admin";
     }
 
-    // Create cache key and check cache
-    const cacheKey = `file-access:${userSession.user.id}:${asset.accessScope}:${asset.parentType}:${asset.parentId}`;
+    // Create cache key and check cache. Platform-paid files have no owner id, so they key on the asset.
+    const cacheKey = `file-access:${userSession.user.id}:${asset.accessScope}:${asset.storageOwnerType}:${asset.storageOwnerId ?? asset.id}`;
     const cached = await this.cache.get<boolean>(cacheKey);
     if (cached !== null && cached !== undefined) return cached;
 
     // Cache miss, calculate and store new value
-    const result = await this.checkAccess(asset.accessScope, asset.parentType, asset.parentId, userSession.user.id);
+    const anchor = await this.resolveAnchor(asset);
+    const result = anchor ? await this.checkAccess(asset.accessScope, anchor, userSession.user.id) : false;
     await this.cache.set(cacheKey, result, 300000);
     return result;
   }
 
-  private async checkAccess(
-    accessScope: MediaAccessScope,
-    parentType: MediaParentType,
-    parentId: string,
-    userId: string,
-  ): Promise<boolean> {
+  /*
+    The entity whose visibility the file follows. A vehicle-paid file follows its
+    vehicle. The only platform-paid files outside ADMIN_ONLY are avatars, and
+    those follow the user whose avatar they are (found through User.imageAssetId).
+  */
+  private async resolveAnchor(asset: Prisma.MediaAssetModel): Promise<Anchor | null> {
+    if (asset.storageOwnerType === "VEHICLE") {
+      return asset.storageOwnerId ? { type: "VEHICLE", id: asset.storageOwnerId } : null;
+    }
+    const avatarOwner = await this.prisma.user.findFirst({ where: { imageAssetId: asset.id }, select: { id: true } });
+    return avatarOwner ? { type: "USER", id: avatarOwner.id } : null;
+  }
+
+  private async checkAccess(accessScope: MediaAccessScope, { type: parentType, id: parentId }: Anchor, userId: string) {
     switch (accessScope) {
       case "OWNER_ONLY":
         return this.isOwner(parentType, parentId, userId);
@@ -44,7 +55,7 @@ export class FileAccessService {
     }
   }
 
-  private async isOwner(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
+  private async isOwner(parentType: Anchor["type"], parentId: string, userId: string): Promise<boolean> {
     switch (parentType) {
       case "VEHICLE": {
         const vehicle = await this.prisma.vehicle.findUnique({
@@ -59,7 +70,7 @@ export class FileAccessService {
     }
   }
 
-  private async hasParentAccess(parentType: MediaParentType, parentId: string, userId: string): Promise<boolean> {
+  private async hasParentAccess(parentType: Anchor["type"], parentId: string, userId: string): Promise<boolean> {
     // Validate that user has access to the parent item: VEHICLE / USER (private only visible for user)
     switch (parentType) {
       case "VEHICLE": {

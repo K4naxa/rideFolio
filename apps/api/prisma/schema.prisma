@@ -321,7 +321,7 @@ model ServiceRecord {
   // Many-to-many relationship with parts
   items ServiceItem[]
 
-  attachments MediaAsset[] @relation("serviceRecordAttachments")
+  attachments MediaAsset[]
 
   @@index([vehicleId])
   @@index([userId])
@@ -488,9 +488,10 @@ model MediaAsset {
   // Physical files (1 for documents, up to 4 for processed images)
   files MediaFile[]
 
-  // Parent relationship — which entity owns this asset
-  parentType MediaParentType
-  parentId   String
+  // Who pays for the storage, not which record the file belongs to.
+  // This is used to determine which user's storage quota is affected by this asset.
+  storageOwnerType StorageOwnerType @map("parentType")
+  storageOwnerId   String?          @map("parentId") // only empty for PLATFORM-owned assets
 
   // Access control — how strict the access rules are
   accessScope MediaAccessScope
@@ -499,14 +500,20 @@ model MediaAsset {
 
   vehicleProfiles Vehicle[] @relation("VehicleProfileImage")
   userProfiles    User[]    @relation("UserProfileImage")
-  serviceItems ServiceItem[] @relation("serviceItemAttachments")
-  serviceRecords ServiceRecord[] @relation("serviceRecordAttachments")
 
-  // Set on a feedback report's files. parentType/parentId stay the access anchor.
-  feedbackId String?
-  feedback   Feedback? @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  // The record the file belongs to. At most one is set, and deleting that
+  // record deletes the asset. Profile images set none: their FK lives on
+  // User/Vehicle.
+  serviceRecordId String?
+  serviceRecord   ServiceRecord? @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  serviceItemId   String?
+  serviceItem     ServiceItem?   @relation(fields: [serviceItemId], references: [id], onDelete: Cascade)
+  feedbackId      String?
+  feedback        Feedback?      @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
 
-  @@index([parentType, parentId])
+  @@index([storageOwnerType, storageOwnerId])
+  @@index([serviceRecordId])
+  @@index([serviceItemId])
   @@index([feedbackId])
 }
 
@@ -544,10 +551,11 @@ model MediaFile {
 
 //  MEDIA FILE ACCESS CONTROL TABLES
 
-enum MediaParentType {
-  VEHICLE
-  USER
-  FEEDBACK
+enum StorageOwnerType {
+  VEHICLE // the vehicle's owner pays
+  PLATFORM // we pay
+
+  @@map("MediaParentType")
 }
 
 enum MediaAccessScope {
@@ -783,7 +791,7 @@ model ServiceItem {
 
   serviceRecord ServiceRecord    @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
   canonicalPart CanonicalPart? @relation(fields: [canonicalPartId], references: [id], onDelete: SetNull)
-  attachments   MediaAsset[] @relation("serviceItemAttachments")
+  attachments   MediaAsset[]
 
   @@index([serviceRecordId, sortOrder])
   @@index([canonicalPartId])

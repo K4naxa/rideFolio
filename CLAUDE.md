@@ -106,7 +106,7 @@ Both error codes are caught centrally by the axios response interceptor in `src/
 
 ### Media
 
-Uploads go `MediaAsset` (logical) → `MediaFile` (per-variant rows). Images are processed off-request in a BullMQ queue (`media/image/image-processing.processor.ts`, sharp + blurhash), so a file row exists in a `PENDING` state before its variants do. `FileAccessService.hasAccess` derives access from the asset's `parentType`/`parentId` through the same vehicle-access rules, cached in Redis for 5 minutes. `S3CleanupService` runs on `@nestjs/schedule` to reap orphans.
+Uploads go `MediaAsset` (logical) → `MediaFile` (per-variant rows). Images are processed off-request in a BullMQ queue (`media/image/image-processing.processor.ts`, sharp + blurhash), so a file row exists in a `PENDING` state before its variants do. `FileAccessService.hasAccess` derives access from the asset's `storageOwnerType`/`storageOwnerId` (who pays for the storage; avatars resolve through `User.imageAssetId`) through the same vehicle-access rules, cached in Redis for 5 minutes. `S3CleanupService` runs on `@nestjs/schedule` to reap orphans.
 
 Caching is a two-tier Keyv stack (in-memory L1, Redis L2) registered globally in `app.module.ts`.
 
