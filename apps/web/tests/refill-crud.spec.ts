@@ -190,7 +190,7 @@ test.describe("Edit refill", () => {
     await editDialog.getByRole("textbox", { name: "Notes" }).fill("After edit e2e");
 
     const editResponsePromise = waitForRefillResponse(page, "PUT");
-    await editDialog.getByRole("button", { name: "Update refill" }).click();
+    await editDialog.getByRole("button", { name: "Save refill" }).click();
     const editResponse = await editResponsePromise;
     expect(editResponse.ok()).toBe(true);
 

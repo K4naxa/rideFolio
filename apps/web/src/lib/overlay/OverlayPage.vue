@@ -8,9 +8,10 @@
  *   since home-screen apps on iOS have no swipe-back.
  * - Desktop: a modal over the page the overlay was opened from.
  *
- * Callers supply content, plus the header's controls: the primary action in
- * `#submit` and secondary ones as `actions` data. Back, close, the page
- * behind and the motion all come from `overlayRoutes.ts`.
+ * Callers supply content, the primary action in `#submit` and secondary ones
+ * as `actions` data. `#submit` sits in the header's corner on mobile, where
+ * the bottom of a long form is out of reach, and in the footer on desktop.
+ * Back, close, the page behind and the motion all come from `overlayRoutes.ts`.
  */
 import { computed, nextTick, onMounted, useTemplateRef } from "vue";
 import type { RouteLocationRaw } from "vue-router";
@@ -220,8 +221,6 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
             @click="action.onSelect?.($event)"
           />
         </UTooltip>
-        <USeparator v-if="actions.length && $slots.submit" orientation="vertical" class="mx-1 h-5" />
-        <slot name="submit" />
         <UButton color="neutral" variant="ghost" size="sm" :icon="AppIcons.close" aria-label="Close" @click="leave()" />
       </div>
     </template>
@@ -230,13 +229,14 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
       <slot />
     </template>
 
-    <template v-if="$slots.footer" #footer>
+    <template v-if="$slots.footer || $slots.submit" #footer>
       <!-- The design parks a status line opposite the actions. -->
       <span v-if="$slots.hint" class="mono-label min-w-0 flex-1 leading-relaxed">
         <slot name="hint" />
       </span>
       <div class="ml-auto flex gap-2">
         <slot name="footer" />
+        <slot name="submit" />
       </div>
     </template>
   </UModal>

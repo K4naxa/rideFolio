@@ -398,21 +398,20 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
       </UForm>
     </Transition>
 
-    <template #footer>
+    <template v-if="!successData" #submit>
       <UButton
-        v-if="!successData"
         color="primary"
         variant="solid"
-        size="lg"
-        class="w-full justify-center"
         @click="formRef?.submit()"
         loadingAuto
         data-cy="submit-refill-btn"
-        :label="editableRefill ? 'Update refill' : 'Create refill'"
+        :label="isNew ? 'Create' : 'Save'"
+        :aria-label="isNew ? 'Create refill' : 'Save refill'"
       />
+    </template>
 
+    <template v-if="successData" #footer>
       <UButton
-        v-else
         type="button"
         color="neutral"
         variant="subtle"

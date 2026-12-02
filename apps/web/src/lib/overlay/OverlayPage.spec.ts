@@ -98,11 +98,13 @@ describe("OverlayPage", () => {
       await expect.element(dialog.getByText("Volume unit")).toBeVisible();
     });
 
-    test("shows actions as labelled buttons, then the submit button", async () => {
+    test("shows actions as labelled header buttons and the submit button in the footer", async () => {
       const { onDelete } = withActions();
       const dialog = page.getByRole("dialog", { name: "Edit note" });
 
       await expect.element(dialog.getByRole("button", { name: "Save" })).toBeVisible();
+      const footer = page.elementLocator(document.querySelector('[role="dialog"] [data-slot="footer"]')!);
+      await expect.element(footer.getByRole("button", { name: "Save" })).toBeVisible();
       await expect.element(dialog.getByRole("button", { name: "More actions" })).not.toBeInTheDocument();
       await dialog.getByRole("button", { name: "Delete note" }).click();
 
