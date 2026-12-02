@@ -25,6 +25,7 @@ defineEmits<{
     <VehicleAvatar
       :image="props.vehicle?.image"
       :type="props.vehicle?.type.code"
+      sizes="84px"
       :class="cn('aspect-3/2 h-10 w-fit shrink-0  ', props.variant === 'small' && 'h-14')"
     />
     <div class="overflow-hidden truncate">

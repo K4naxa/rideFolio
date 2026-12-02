@@ -26,7 +26,6 @@ import { S3Service } from "src/media/s3/s3.service";
 import { EncryptionService } from "src/media/encryption/encryption.service";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { ImageProcessingService } from "src/media/image/image-processing.service";
-import type { FileAccessService } from "src/media/files/file-access.service";
 import { FilesService, type ImageProcessingJobData } from "src/media/files/files.service";
 import { AdminFeedbackService } from "src/admin/feedback/admin-feedback.service";
 
@@ -257,7 +256,6 @@ async function main(): Promise<void> {
     prisma,
     s3,
     transformer,
-    null as unknown as FileAccessService,
     new ImageProcessingService(),
     encryption,
     queue as unknown as Queue<ImageProcessingJobData>,
@@ -303,7 +301,7 @@ async function main(): Promise<void> {
       const uploads = await Promise.all((report.files ?? []).map(toUpload));
       fileCount += uploads.length;
 
-      await files.withFileUpload(uploads, async ({ tx }) => {
+      await files.withUploads(uploads, async (tx, attach) => {
         const feedback = await tx.feedback.create({
           data: {
             userId: user.id,
@@ -312,7 +310,7 @@ async function main(): Promise<void> {
             createdAt: new Date(Date.now() - report.minutesAgo * 60_000),
           },
         });
-        return { parentType: "FEEDBACK", parentId: feedback.id, accessScope: "ADMIN_ONLY", feedbackId: feedback.id };
+        await attach(uploads, { storageOwnerType: "PLATFORM", feedbackId: feedback.id });
       });
       console.log(`   ✅ ${report.status.padEnd(8)} ${report.name} (${uploads.length} files)`);
     }
@@ -321,7 +319,7 @@ async function main(): Promise<void> {
     for (const job of imageJobs) {
       const asset = await prisma.mediaAsset.findUniqueOrThrow({ where: { id: job.assetId } });
       const original = await prisma.mediaFile.findUniqueOrThrow({ where: { id: job.originalFileId } });
-      await files.processAndFinalizeImage(asset, original);
+      await files.processAndFinalizeImage(asset, original, job.preset);
     }
 
     console.log(`\n🎉 ${REPORTS.length} reports, ${fileCount} attachments (${imageJobs.length} images processed)`);

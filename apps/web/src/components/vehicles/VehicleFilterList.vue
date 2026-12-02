@@ -28,6 +28,7 @@ const vehicleById = computed(() => new Map((vehicles.value ?? []).map((v) => [v.
         v-if="vehicleById.get(option.id)"
         :image="vehicleById.get(option.id)!.image"
         :type="vehicleById.get(option.id)!.type.code"
+        sizes="42px"
         class="aspect-3/2 h-7 w-fit shrink-0 rounded-sm"
       />
       <span v-else class="hatch-surface h-7 w-10.5 shrink-0 rounded-sm" aria-hidden="true" />

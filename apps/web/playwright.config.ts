@@ -34,7 +34,7 @@ export default defineConfig({
   testDir: "./tests",
   outputDir: "./tests/.output/test-results",
   reporter: isCI
-    ? "dot"
+    ? "list"
     : [
         ["list"],
         ["json", { outputFile: "./tests/.output/test-results.json" }],

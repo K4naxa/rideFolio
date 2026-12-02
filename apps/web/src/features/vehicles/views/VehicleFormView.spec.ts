@@ -31,6 +31,8 @@ const PHOTO: ImageAsset = {
   originalName: "golf.jpg",
   blurHash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
   processingStatus: "READY",
+  width: 3000,
+  height: 1500,
   thumbnail: variant(200),
   medium: variant(800),
   large: variant(1600),
@@ -201,6 +203,18 @@ describe("VehicleFormView", () => {
       await screen.getByRole("button", { name: "Save changes" }).click();
 
       await expect.element(screen.getByText("This plate is on another vehicle")).toBeVisible();
+    });
+
+    test("puts a server error about the photo on the photo field", async () => {
+      vi.spyOn(api, "putForm").mockRejectedValue({
+        response: { data: { field: "image", message: '"huge.jpg" is too large. Images can be at most 50 megapixels.' } },
+      });
+      const screen = renderForm(buildVehicle());
+
+      await screen.getByTestId("vehicle-photo-input").upload(imageFile());
+      await screen.getByRole("button", { name: "Save changes" }).click();
+
+      await expect.element(screen.getByText(/at most 50 megapixels/)).toBeVisible();
     });
   });
 });

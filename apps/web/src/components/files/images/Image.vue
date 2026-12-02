@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const resolvedSrc = computed(() => {
-  if (props.image) return props.image.medium.url;
+  if (props.image) return (props.image.medium ?? props.image.thumbnail).url;
   return props.src ?? "";
 });
 
@@ -43,18 +43,22 @@ const hasSource = computed(() => Boolean(resolvedSrc.value));
 
 const resolvedSrcset = computed(() => {
   if (!props.image) return undefined;
+  // Profile images drop some variants (IMAGE_PRESETS), so list only what exists.
   const { thumbnail, medium, large, original } = props.image;
-  return [
-    `${thumbnail.url} ${thumbnail.width}w`,
-    `${medium.url} ${medium.width}w`,
-    `${large.url} ${large.width}w`,
-    `${original.url} ${original.width}w`,
-  ].join(", ");
+  return [thumbnail, medium, large, original].flatMap((v) => (v ? [`${v.url} ${v.width}w`] : [])).join(", ");
 });
 
+/*
+  The browser picks a srcset entry before layout, from `sizes` alone; without it every
+  image is treated as full-viewport and downloads the largest variant. `auto` lets a lazy
+  image use its real rendered width (browsers that support it); the rest fall back to 100vw,
+  so small images should pass their own `sizes`.
+*/
+const resolvedSizes = computed(() => props.sizes ?? (props.lazy ? "auto, 100vw" : "100vw"));
+
 const resolvedBlurHash = computed(() => props.image?.blurHash ?? props.blurHash);
-const resolvedWidth = computed(() => props.image?.original.width ?? props.width);
-const resolvedHeight = computed(() => props.image?.original.height ?? props.height);
+const resolvedWidth = computed(() => props.image?.width ?? props.width);
+const resolvedHeight = computed(() => props.image?.height ?? props.height);
 
 const hasError = ref(false);
 const shouldAnimate = ref(true);
@@ -175,7 +179,7 @@ const objectFitClass = computed(() => {
       v-if="hasSource"
       :src="resolvedSrc"
       :srcset="resolvedSrcset"
-      :sizes="resolvedSrcset ? (props.sizes ?? '100vw') : undefined"
+      :sizes="resolvedSrcset ? resolvedSizes : undefined"
       :alt="props.alt ?? props.image?.originalName"
       :loading="lazy ? 'lazy' : 'eager'"
       decoding="async"

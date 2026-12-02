@@ -8,16 +8,11 @@ export class FeedbackService {
   constructor(private readonly files: FilesService) {}
 
   async createFeedback(userSession: UserSession, dto: FeedbackBodyInput, files: Express.Multer.File[]) {
-    await this.files.withFileUpload(files, async ({ tx }) => {
+    await this.files.withUploads(files, async (tx, attach) => {
       const feedback = await tx.feedback.create({
         data: { userId: userSession.user.id, ...dto },
       });
-      return {
-        parentType: "FEEDBACK" as const,
-        parentId: feedback.id,
-        accessScope: "ADMIN_ONLY" as const,
-        feedbackId: feedback.id,
-      };
+      await attach(files, { storageOwnerType: "PLATFORM", feedbackId: feedback.id });
     });
   }
 }

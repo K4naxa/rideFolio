@@ -229,6 +229,7 @@ function handleEdit() {
             <VehicleAvatar
               :image="vehicle.image"
               :type="vehicle.type.code"
+              sizes="104px"
               class="ring-default h-19 w-26 shrink-0 rounded-xl shadow-sm ring-1"
             />
             <div class="flex min-w-0 flex-col gap-1">
