@@ -60,6 +60,7 @@ const { formState, isNew } = useRecordForm<
     serviceProvider: serviceRecord.serviceProvider ?? undefined,
     notes: serviceRecord.notes ?? undefined,
     parts: serviceRecord.items.map((item) => ({
+      id: item.id,
       rawPartName: item.rawPartName,
       canonicalPartId: item.canonicalPartId ?? undefined,
       cost: item.cost ?? undefined,

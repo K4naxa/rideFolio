@@ -22,6 +22,7 @@ export enum PartCategory {
 }
 
 export type ServiceItemView = {
+  id: string;
   rawPartName: string;
   canonicalPartId: string | null;
 

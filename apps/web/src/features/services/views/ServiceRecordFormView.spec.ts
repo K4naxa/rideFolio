@@ -4,7 +4,7 @@ import type { ServiceRecordView, Vehicle } from "@repo/validation";
 import { renderWithApp } from "@/test/renderWithApp.ts";
 import { vehicleSelect } from "@/test/vehicleSelect.ts";
 import { buildAccessibleVehicle } from "@/test/refill-factories.ts";
-import { buildServiceRecord } from "@/test/service-factories.ts";
+import { buildServiceItem, buildServiceRecord } from "@/test/service-factories.ts";
 import { api } from "@/lib/api.ts";
 import { queryKeys } from "@/lib/queries/queryKeys.ts";
 import ServiceRecordFormView from "@/features/services/views/ServiceRecordFormView.vue";
@@ -95,17 +95,7 @@ describe("ServiceRecordFormView", () => {
 
     test("prefills the parts list from the record being edited", async () => {
       const serviceRecord = buildServiceRecord({
-        items: [
-          {
-            rawPartName: "Oil filter",
-            canonicalPartId: null,
-            productName: "Mann W712",
-            notes: null,
-            cost: 12.5,
-            positions: [],
-            attachments: [],
-          },
-        ],
+        items: [buildServiceItem({ rawPartName: "Oil filter", productName: "Mann W712", cost: 12.5 })],
       });
       const { screen } = renderEditForm(serviceRecord);
 
@@ -173,6 +163,24 @@ describe("ServiceRecordFormView", () => {
         ),
       );
       expect(post).not.toHaveBeenCalled();
+    });
+
+    // The server edits parts by id; without it they'd be recreated and lose their attachments.
+    test("sends each existing part's id with the edit", async () => {
+      const item = buildServiceItem({ rawPartName: "Oil filter" });
+      const serviceRecord = buildServiceRecord({ items: [item] });
+      const put = vi.spyOn(api, "put").mockResolvedValue({ data: serviceRecord });
+
+      const { screen } = renderEditForm(serviceRecord);
+      await expect.element(screen.getByText("Oil filter")).toBeVisible();
+      await submitButton(screen, "Save Changes").click();
+
+      await vi.waitFor(() =>
+        expect(put).toHaveBeenCalledWith(
+          `/services/${serviceRecord.id}`,
+          expect.objectContaining({ parts: [expect.objectContaining({ id: item.id, rawPartName: "Oil filter" })] }),
+        ),
+      );
     });
 
     test("navigates back once the service record is created", async () => {

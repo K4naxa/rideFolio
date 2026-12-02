@@ -3,6 +3,8 @@ import { PartPosition } from "./service.types";
 import { vehicleIdSchema } from "../vehicle";
 
 export const serviceItemSchema = z.object({
+  // Set on parts that already exist, so an update edits that row (and keeps its attachments).
+  id: z.string().optional(),
   rawPartName: z.string().max(255, "Max length 255 characters").trim(),
   productName: z.string().trim().max(255, "Max length 255 characters").optional(),
   notes: z.string().max(2000, "Max length 2000 characters").optional(),
