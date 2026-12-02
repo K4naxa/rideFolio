@@ -8,17 +8,19 @@
  *   since home-screen apps on iOS have no swipe-back.
  * - Desktop: a modal over the page the overlay was opened from.
  *
- * Callers supply content only. Back, close, the page behind and the motion
- * all come from `overlayRoutes.ts`.
+ * Callers supply content, plus the header's controls: the primary action in
+ * `#submit` and secondary ones as `actions` data. Back, close, the page
+ * behind and the motion all come from `overlayRoutes.ts`.
  */
 import { computed, nextTick, onMounted, useTemplateRef } from "vue";
 import type { RouteLocationRaw } from "vue-router";
-import type { ModalProps } from "@nuxt/ui";
+import type { DropdownMenuItem, ModalProps } from "@nuxt/ui";
 import type { HTMLAttributes } from "vue";
 import Icon, { type IconProps } from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { useExtensionSafeDismiss } from "@/lib/composables/useExtensionSafeDismiss.ts";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
+import ResponsiveDropdown from "@/components/forms/ResponsiveDropdown.vue";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { cn } from "@/lib/utils.ts";
 
@@ -55,8 +57,16 @@ const props = withDefaults(
      * it, so a custom layout starts from Nuxt UI's defaults.
      */
     ui?: ModalProps["ui"];
+    /**
+     * Secondary header actions, such as pin and delete. Data rather than a
+     * slot, so each viewport can render them its own way: icon buttons with
+     * tooltips on desktop, one ⋯ menu on mobile, where the header has room
+     * for little beside the title and `#submit`. Each needs `label`, `icon`
+     * and `onSelect`; `color` is optional.
+     */
+    actions?: DropdownMenuItem[];
   }>(),
-  { dismiss: "back" },
+  { dismiss: "back", actions: () => [] },
 );
 
 /*
@@ -157,7 +167,10 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
       </div>
 
       <div class="flex items-center justify-end gap-1">
-        <slot name="actions" />
+        <ResponsiveDropdown v-if="actions.length" :title="title" :items="actions">
+          <UButton variant="ghost" color="neutral" :icon="AppIcons.dotsVertical" aria-label="More actions" />
+        </ResponsiveDropdown>
+        <slot name="submit" />
       </div>
 
       <!-- Rounds the top of the page under the header, so it reads as a sheet. -->
@@ -198,7 +211,17 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
 
     <template #actions>
       <div class="ml-auto flex shrink-0 items-center gap-1">
-        <slot name="actions" />
+        <UTooltip v-for="action in actions" :key="action.label" :text="action.label">
+          <UButton
+            variant="ghost"
+            :color="action.color ?? 'neutral'"
+            :icon="action.icon"
+            :aria-label="action.label"
+            @click="action.onSelect?.($event)"
+          />
+        </UTooltip>
+        <USeparator v-if="actions.length && $slots.submit" orientation="vertical" class="mx-1 h-5" />
+        <slot name="submit" />
         <UButton color="neutral" variant="ghost" size="sm" :icon="AppIcons.close" aria-label="Close" @click="leave()" />
       </div>
     </template>

@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import OverlayPage from "@/lib/overlay/OverlayPage.vue";
-import Icon from "@/components/icons/Icon.vue";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useNote } from "@/lib/queries/notes/note-queries";
 import { noteSchema, type NoteInput, type NoteView } from "@repo/validation";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
-import type { EditorToolbarItem } from "@nuxt/ui";
+import type { DropdownMenuItem, EditorToolbarItem } from "@nuxt/ui";
 import { useNotePinToggle } from "@/lib/queries/notes/note-mutations";
 import NoteDeleteDialog from "@/features/notes/dialogs/components/NoteDeleteDialog.vue";
 import { useNoteAutoSave } from "@/modals/composables/useNoteAutoSave";
 import { AUTO_SAVE_STATUS } from "@/lib/composables/useAutoSave";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
+import { AppIcons } from "@/assets/AppIcons.ts";
 
 /** The note to edit, from `/notes/:id/edit`. Absent on `/notes/new`. */
 const props = defineProps<{ id?: string }>();
@@ -203,6 +203,32 @@ const { status, flush } = useNoteAutoSave({
   },
 });
 
+async function togglePinned() {
+  if (!lastServerState.value) return;
+  const updatedNote = await togglePin({ noteId: lastServerState.value.id, pinned: !lastServerState.value.pinned });
+  lastServerState.value = updatedNote;
+  formState.pinned = updatedNote.pinned;
+}
+
+const noteActions = computed<DropdownMenuItem[]>(() =>
+  isNew.value
+    ? []
+    : [
+        {
+          label: formState.pinned ? "Unpin note" : "Pin note",
+          icon: AppIcons.pin,
+          color: formState.pinned ? "primary" : "neutral",
+          onSelect: togglePinned,
+        },
+        {
+          label: "Delete note",
+          icon: AppIcons.trash,
+          color: "error",
+          onSelect: () => (isDeleteModalOpen.value = true),
+        },
+      ],
+);
+
 const statusChip = computed(() => {
   switch (status.value) {
     case AUTO_SAVE_STATUS.Idle:
@@ -233,9 +259,10 @@ const statusChip = computed(() => {
     eyebrow-class="text-note bg-note/10"
     icon="notes"
     content-class="max-w-4xl pb-4 lg:max-h-50vh!"
+    :actions="noteActions"
   >
-    <template #actions>
-      <div role="status" aria-live="polite" class="inline-flex relative items-center border-r pr-2" v-if="statusChip">
+    <template #submit>
+      <div role="status" aria-live="polite" class="inline-flex relative items-center" v-if="statusChip">
         <Transition name="status" mode="out-in">
           <UButton
             v-if="statusChip?.key === 'error'"
@@ -258,41 +285,6 @@ const statusChip = computed(() => {
             :ui="{ leadingIcon: statusChip.spin ? 'animate-spin' : '' }"
           />
         </Transition>
-      </div>
-
-      <div class="flex gap-0.5 border-r pr-2" v-if="!isNew">
-        <UTooltip text="Delete note">
-          <UButton
-            variant="ghost"
-            square
-            size="md"
-            aria-label="Delete note"
-            name="Delete note"
-            @click="isDeleteModalOpen = true"
-            class="hover:bg-error/20 text-muted hover:text-error!"
-          >
-            <Icon name="trash" class="size-4 t" />
-          </UButton>
-        </UTooltip>
-        <UTooltip :text="formState.pinned ? 'Unpin note' : 'Pin note'">
-          <UButton
-            variant="ghost"
-            size="md"
-            square
-            :color="formState.pinned ? 'primary' : 'neutral'"
-            @click="
-              async () => {
-                if (!lastServerState) return;
-                await togglePin({ noteId: lastServerState.id, pinned: !lastServerState.pinned }).then((updatedNote) => {
-                  lastServerState = updatedNote;
-                  formState.pinned = updatedNote.pinned;
-                });
-              }
-            "
-          >
-            <Icon name="pin" :class="['size-4', formState.pinned && 'stroke-primary']" />
-          </UButton>
-        </UTooltip>
       </div>
     </template>
 

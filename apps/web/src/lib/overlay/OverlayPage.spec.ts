@@ -19,11 +19,24 @@ afterEach(() => {
   isMobileRef.value = false;
 });
 
-function renderOverlay(props: Record<string, unknown> = {}) {
+function renderOverlay(props: Record<string, unknown> = {}, slots: Record<string, () => unknown> = {}) {
   return renderWithApp(OverlayPage, {
     props: { title: "Units & region", ...props },
-    slots: { default: () => h("p", "Volume unit") },
+    slots: { default: () => h("p", "Volume unit"), ...slots },
   });
+}
+
+function withActions() {
+  const onDelete = vi.fn();
+  renderOverlay(
+    {
+      title: "Edit note",
+      dismiss: "close",
+      actions: [{ label: "Delete note", icon: "i-lucide-trash", onSelect: onDelete }],
+    },
+    { submit: () => h("button", { type: "button" }, "Save") },
+  );
+  return { onDelete };
 }
 
 describe("OverlayPage", () => {
@@ -61,6 +74,19 @@ describe("OverlayPage", () => {
 
       expect(replace).toHaveBeenCalledWith({ name: "Dashboard" });
     });
+
+    test("tucks actions into a ⋯ menu beside the submit button", async () => {
+      isMobileRef.value = true;
+      const { onDelete } = withActions();
+
+      await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Delete note" })).not.toBeInTheDocument();
+
+      await page.getByRole("button", { name: "More actions" }).click();
+      await page.getByRole("button", { name: "Delete note" }).click();
+
+      expect(onDelete).toHaveBeenCalledOnce();
+    });
   });
 
   describe("on desktop", () => {
@@ -70,6 +96,17 @@ describe("OverlayPage", () => {
       const dialog = page.getByRole("dialog", { name: "Units & region" });
       await expect.element(dialog).toBeVisible();
       await expect.element(dialog.getByText("Volume unit")).toBeVisible();
+    });
+
+    test("shows actions as labelled buttons, then the submit button", async () => {
+      const { onDelete } = withActions();
+      const dialog = page.getByRole("dialog", { name: "Edit note" });
+
+      await expect.element(dialog.getByRole("button", { name: "Save" })).toBeVisible();
+      await expect.element(dialog.getByRole("button", { name: "More actions" })).not.toBeInTheDocument();
+      await dialog.getByRole("button", { name: "Delete note" }).click();
+
+      expect(onDelete).toHaveBeenCalledOnce();
     });
 
     test("close leaves for the dashboard when nothing sits behind it", async () => {

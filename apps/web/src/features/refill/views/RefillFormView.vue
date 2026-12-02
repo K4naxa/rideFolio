@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
 import { refillSchema, type Refill, type RefillInput, type RefillOutput } from "@repo/validation";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
@@ -24,7 +23,6 @@ import { useRefillPreferencesStore, type RefillMode } from "../stores/refillPref
 import { useRefillCostCalculations } from "../composables/useRefillCostCalculations";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons";
-
 
 // The ID of the refill to edit passed via url props.
 const props = defineProps<{ id?: string }>();
@@ -142,20 +140,12 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
     eyebrow-class="text-refill bg-refill/10"
     icon="refill"
     content-class="max-w-xl"
+    :actions="
+      isNew || successData
+        ? []
+        : [{ label: 'Delete refill', icon: AppIcons.trash, color: 'error', onSelect: () => (isDeleteModalOpen = true) }]
+    "
   >
-    <template #actions>
-      <UButton
-        variant="ghost"
-        v-if="!isNew && !successData"
-        square
-        color="error"
-        aria-label="Delete refill"
-        @click="isDeleteModalOpen = true"
-      >
-        <Icon name="trash" class="size-4" />
-      </UButton>
-    </template>
-
     <Transition name="fade" mode="out-in">
       <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
       <RefillModalSuccess :isNew="isNew" :refill="successData" v-if="successData" @close="close" />
