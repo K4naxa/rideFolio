@@ -301,7 +301,7 @@ async function main(): Promise<void> {
       const uploads = await Promise.all((report.files ?? []).map(toUpload));
       fileCount += uploads.length;
 
-      await files.withFileUpload(uploads, async ({ tx }) => {
+      await files.withUploads(uploads, async (tx, attach) => {
         const feedback = await tx.feedback.create({
           data: {
             userId: user.id,
@@ -310,7 +310,7 @@ async function main(): Promise<void> {
             createdAt: new Date(Date.now() - report.minutesAgo * 60_000),
           },
         });
-        return { storageOwnerType: "PLATFORM", feedbackId: feedback.id };
+        await attach(uploads, { storageOwnerType: "PLATFORM", feedbackId: feedback.id });
       });
       console.log(`   ✅ ${report.status.padEnd(8)} ${report.name} (${uploads.length} files)`);
     }

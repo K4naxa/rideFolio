@@ -53,39 +53,25 @@ export class VehiclesService {
 
       const { odometer: _odometer, ...formattedVehicleData } = vehicleData;
 
-      let vehicleId: string | undefined;
+      const files = image ? [image] : [];
 
-      await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
-        // 1. Create the vehicle
+      const newVehicleId = await this.filesService.withUploads(files, async (tx, attach) => {
+        // Vehicle image is always platform-paid.
+        const [imageAssetId] = await attach(files, { storageOwnerType: "PLATFORM" });
+
         const vehicle = await tx.vehicle.create({
           data: {
             ...formattedVehicleData,
             ownerId: userSession.user.id,
             initialOdometer: normalizedOdometer,
             odometer: normalizedOdometer,
+            imageAssetId,
           },
         });
-
-        // 2. Create the asset and link it back to the vehicle
-        const assetId = await linkAsset({
-          storageOwnerType: "PLATFORM", // Vehicle image is always platform-paid.
-        });
-        if (assetId) {
-          await tx.vehicle.update({
-            where: { id: vehicle.id },
-            data: { imageAssetId: assetId },
-          });
-        }
-
-        vehicleId = vehicle.id;
+        return vehicle.id;
       });
 
-      if (!vehicleId) {
-        Logger.error("Vehicle ID was not assigned after creation");
-        throw new Error("Failed to create vehicle");
-      }
-
-      return { newVehicleId: vehicleId };
+      return { newVehicleId };
     } catch (error) {
       Logger.error("Error creating vehicle:", error);
       throw AppBadRequestException.unknown();
@@ -112,10 +98,9 @@ export class VehiclesService {
       if (image) {
         const oldImageAsset = await findOldImageAsset();
 
-        await this.filesService.withProfileImage(image, async (tx, linkAsset) => {
-          const assetId = await linkAsset({
-            storageOwnerType: "PLATFORM", // Vehicle image is always platform-paid.
-          });
+        await this.filesService.withUploads([image], async (tx, attach) => {
+          // Vehicle image is always platform-paid.
+          const [assetId] = await attach([image], { storageOwnerType: "PLATFORM" });
 
           await tx.vehicle.update({
             where: { id: vehicleId, ownerId: userSession.user.id },

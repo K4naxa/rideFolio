@@ -129,12 +129,8 @@ export class UsersService {
         })
         .then((user) => user?.imageAsset);
 
-      await this.files.withProfileImage(image, async (tx, linkAsset) => {
-        //  Create new asset and link to user image
-        const assetId = await linkAsset({
-          storageOwnerType: "PLATFORM",
-        });
-        if (!assetId) throw new Error("Failed to link asset to user");
+      await this.files.withUploads([image], async (tx, attach) => {
+        const [assetId] = await attach([image], { storageOwnerType: "PLATFORM" });
 
         await tx.user.update({
           where: { id: userSession.user.id },
