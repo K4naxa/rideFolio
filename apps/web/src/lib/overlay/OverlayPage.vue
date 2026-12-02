@@ -35,10 +35,10 @@ const props = withDefaults(
     eyebrowClass?: HTMLAttributes["class"];
     icon?: IconProps["name"];
     /**
-     * How the mobile header lets the user out, following the native split:
-     * `"back"` (default) is an arrow on the left, for a page pushed inside the
-     * overlay; `"close"` is an X on the right, for a task like a form, which
-     * the user dismisses rather than steps back from.
+     * What the mobile header's left chevron does. `"back"` (default) steps
+     * back one page, for a page pushed inside the overlay; `"close"` leaves the
+     * overlay, for a task like a form, which the user dismisses rather than
+     * steps back from. The two look the same; the accessible name differs.
      */
     dismiss?: "back" | "close";
     /**
@@ -99,58 +99,65 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
 
 <template>
   <div v-if="isMobile" class="surface-1 bottom-safe-area flex min-h-app flex-1 flex-col">
+    <!--
+      Native nav-bar layout: the way out on the left, the title centered, the
+      page's own controls on the right. Equal `1fr` side columns keep the title
+      on center; it truncates before it crowds either side. Titles are short
+      task names ("Edit note"), which leaves room for both sides.
+    -->
     <header
-      :class="
-        cn(
-          'surface-0 sticky top-(--sticky-top) z-20 flex items-center gap-2.5 border-b border-default py-2',
-          dismiss === 'back' ? 'px-3' : 'px-5',
-        )
-      "
+      class="surface-0 sticky top-(--sticky-top) z-20 grid min-h-14 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 border-b border-default px-3 py-2"
     >
       <UButton
-        v-if="dismiss === 'back'"
         variant="ghost"
         color="neutral"
-        :icon="AppIcons.arrowLeft"
-        aria-label="Back"
-        @click="back(backTo)"
+        size="lg"
+        class="justify-self-start"
+        :icon="AppIcons.chevronLeft"
+        :ui="{ leadingIcon: 'size-6' }"
+        :aria-label="dismiss === 'close' ? 'Close' : 'Back'"
+        @click="dismiss === 'close' ? leave() : back(backTo)"
       />
 
-      <div class="flex min-w-0 flex-1 items-center gap-2.5">
-        <template v-if="eyebrow">
-          <UBadge size="lg" :class="cn('shrink-0', eyebrowClass)" :label="eyebrow">
-            <template v-if="icon" #leading>
-              <Icon :name="icon" class="size-4" />
-            </template>
-          </UBadge>
-          <UIcon :name="AppIcons.chevronRight" class="text-muted size-4 shrink-0" />
-        </template>
+      <!--
+        One line: the activity tile, then the title. The tile carries the
+        record type in color and icon, the same pairing as timeline rows, so
+        the eyebrow's text label is left to desktop. Decorative here: the
+        title already names the task.
 
-        <!--
+        The tile hangs off the title's left edge rather than sitting beside it
+        in the flow, so the title's text, not tile and text together, is what
+        lands on center. Equal padding on both sides makes room for it.
+      -->
+      <div :class="cn('flex min-w-0 justify-center', icon && 'px-9.5')">
+        <div class="relative flex min-w-0 items-center">
+          <span
+            v-if="icon"
+            aria-hidden="true"
+            :class="
+              cn(
+                'absolute top-1/2 right-full mr-2.5 grid size-7 -translate-y-1/2 place-items-center rounded-md',
+                eyebrowClass,
+              )
+            "
+          >
+            <Icon :name="icon" class="size-4" />
+          </span>
+
+          <!--
           Focused only so screen readers start here; tabindex="-1" keeps it out
           of the Tab order, so it is never a keyboard stop and needs no focus
           ring. Without this, mobile browsers draw one on open and again when
           the phone is unlocked, as they restore focus to it.
         -->
-        <h1
-          ref="heading"
-          tabindex="-1"
-          :class="cn('min-w-0 truncate font-semibold focus:outline-none', eyebrow ? 'text-sm' : 'text-xl')"
-        >
-          {{ title }}
-        </h1>
+          <h1 ref="heading" tabindex="-1" class="min-w-0 truncate text-lg font-semibold focus:outline-none">
+            {{ title }}
+          </h1>
+        </div>
       </div>
 
-      <div class="flex shrink-0 items-center gap-1">
+      <div class="flex items-center justify-end gap-1">
         <slot name="actions" />
-        <UButton
-          v-if="dismiss === 'close'"
-          variant="ghost"
-          color="neutral"
-          :icon="AppIcons.close"
-          aria-label="Close"
-          @click="leave()"
-        />
       </div>
 
       <!-- Rounds the top of the page under the header, so it reads as a sheet. -->

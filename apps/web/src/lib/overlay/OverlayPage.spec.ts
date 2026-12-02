@@ -19,9 +19,9 @@ afterEach(() => {
   isMobileRef.value = false;
 });
 
-function renderOverlay() {
+function renderOverlay(props: Record<string, unknown> = {}) {
   return renderWithApp(OverlayPage, {
-    props: { title: "Units & region" },
+    props: { title: "Units & region", ...props },
     slots: { default: () => h("p", "Volume unit") },
   });
 }
@@ -44,6 +44,20 @@ describe("OverlayPage", () => {
       const replace = vi.spyOn(screen.router, "replace");
 
       await page.getByRole("button", { name: "Back" }).click();
+
+      expect(replace).toHaveBeenCalledWith({ name: "Dashboard" });
+    });
+
+    test("a form's way out is the same left button, named Close", async () => {
+      isMobileRef.value = true;
+      const screen = renderOverlay({ title: "New refill", eyebrow: "Refill", icon: "refill", dismiss: "close" });
+      const replace = vi.spyOn(screen.router, "replace");
+
+      // One line: the icon tile stands in for the eyebrow's text label.
+      await expect.element(page.getByRole("heading", { level: 1, name: "New refill" })).toBeVisible();
+      await expect.element(page.getByText("Refill", { exact: true })).not.toBeInTheDocument();
+      await expect.element(page.getByRole("button", { name: "Back" })).not.toBeInTheDocument();
+      await page.getByRole("button", { name: "Close" }).click();
 
       expect(replace).toHaveBeenCalledWith({ name: "Dashboard" });
     });

@@ -228,7 +228,7 @@ const statusChip = computed(() => {
 <template>
   <OverlayPage
     dismiss="close"
-    :title="isNew ? 'New note' : lastServerState?.title || 'Edit note'"
+    :title="isNew ? 'New note' : 'Edit note'"
     eyebrow="Note"
     eyebrow-class="text-note bg-note/10"
     icon="notes"
