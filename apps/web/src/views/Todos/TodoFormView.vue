@@ -27,7 +27,7 @@ const { data: editableTodo } = useTodoById(computed(() => props.id));
 // Reads the route's vehicle, or the one on the page this form was opened over.
 const { currentVehicle } = useCurrentVehicle();
 
-const { formState, isNew } = useRecordForm<Todo, Partial<TodoInput>>({
+const { formState, isNew, isDirty, markClean } = useRecordForm<Todo, Partial<TodoInput>>({
   id: computed(() => props.id),
   record: editableTodo,
   defaults: () => ({
@@ -66,6 +66,7 @@ async function createNewTodo(data: TodoInput) {
         title: "Todo created successfully",
         color: "success",
       });
+      markClean();
       close();
     },
     onError: (error) => {
@@ -90,6 +91,7 @@ async function updateTodoData(data: TodoInput) {
           title: "Todo updated successfully",
           color: "success",
         });
+        markClean();
         close();
       },
       onError: (error) => {
@@ -114,6 +116,7 @@ async function updateTodoData(data: TodoInput) {
     eyebrow-class="text-todo bg-todo/10"
     icon="todo"
     content-class="max-w-xl"
+    :dirty="isDirty"
   >
     <UForm ref="form" :schema="todoSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
       <UFormField label="Vehicle" required name="vehicleId">
