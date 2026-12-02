@@ -44,7 +44,7 @@ export class ImageProcessingProcessor extends WorkerHost {
       return;
     }
 
-    await this.filesService.processAndFinalizeImage(asset, originalFile);
+    await this.filesService.processAndFinalizeImage(asset, originalFile, job.data.preset);
   }
 
   @OnWorkerEvent("failed")

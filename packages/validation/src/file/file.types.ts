@@ -12,10 +12,15 @@ export type ImageAsset = {
   originalName: string;
   blurHash: string;
   processingStatus: "PENDING" | "READY" | "FAILED";
+  /** Size of the largest stored version: the aspect ratio, and the most it can be shown at. */
+  width: number;
+  height: number;
   thumbnail: VariantInfo;
-  medium: VariantInfo;
-  large: VariantInfo;
-  original: VariantInfo;
+  /** Avatars keep only the thumbnail. */
+  medium?: VariantInfo;
+  large?: VariantInfo;
+  /** Only attachments keep the uploaded original; profile images drop it after processing. */
+  original?: VariantInfo;
 };
 
 export type FileAsset = {

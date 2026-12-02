@@ -31,6 +31,8 @@ const PHOTO: ImageAsset = {
   originalName: "golf.jpg",
   blurHash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
   processingStatus: "READY",
+  width: 3000,
+  height: 1500,
   thumbnail: variant(200),
   medium: variant(800),
   large: variant(1600),

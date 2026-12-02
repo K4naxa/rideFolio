@@ -57,7 +57,7 @@ export class VehiclesService {
 
       const newVehicleId = await this.filesService.withUploads(files, async (tx, attach) => {
         // Vehicle image is always platform-paid.
-        const [imageAssetId] = await attach(files, { storageOwnerType: "PLATFORM" });
+        const [imageAssetId] = await attach(files, { storageOwnerType: "PLATFORM" }, "PROFILE");
 
         const vehicle = await tx.vehicle.create({
           data: {
@@ -100,7 +100,7 @@ export class VehiclesService {
 
         await this.filesService.withUploads([image], async (tx, attach) => {
           // Vehicle image is always platform-paid.
-          const [assetId] = await attach([image], { storageOwnerType: "PLATFORM" });
+          const [assetId] = await attach([image], { storageOwnerType: "PLATFORM" }, "PROFILE");
 
           await tx.vehicle.update({
             where: { id: vehicleId, ownerId: userSession.user.id },

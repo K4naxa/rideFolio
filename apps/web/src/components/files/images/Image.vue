@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const resolvedSrc = computed(() => {
-  if (props.image) return props.image.medium.url;
+  if (props.image) return (props.image.medium ?? props.image.thumbnail).url;
   return props.src ?? "";
 });
 
@@ -43,18 +43,14 @@ const hasSource = computed(() => Boolean(resolvedSrc.value));
 
 const resolvedSrcset = computed(() => {
   if (!props.image) return undefined;
+  // Profile images drop some variants (IMAGE_PRESETS), so list only what exists.
   const { thumbnail, medium, large, original } = props.image;
-  return [
-    `${thumbnail.url} ${thumbnail.width}w`,
-    `${medium.url} ${medium.width}w`,
-    `${large.url} ${large.width}w`,
-    `${original.url} ${original.width}w`,
-  ].join(", ");
+  return [thumbnail, medium, large, original].flatMap((v) => (v ? [`${v.url} ${v.width}w`] : [])).join(", ");
 });
 
 const resolvedBlurHash = computed(() => props.image?.blurHash ?? props.blurHash);
-const resolvedWidth = computed(() => props.image?.original.width ?? props.width);
-const resolvedHeight = computed(() => props.image?.original.height ?? props.height);
+const resolvedWidth = computed(() => props.image?.width ?? props.width);
+const resolvedHeight = computed(() => props.image?.height ?? props.height);
 
 const hasError = ref(false);
 const shouldAnimate = ref(true);

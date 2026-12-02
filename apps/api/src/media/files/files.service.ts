@@ -9,7 +9,7 @@ import { AppNotFoundException } from "src/exceptions";
 import { S3Service } from "../s3/s3.service";
 import { FileTransformerService } from "./file-transformer.service";
 import { FileAccessPrisma } from "./file-access.prisma";
-import { ImageProcessingService } from "../image/image-processing.service";
+import { IMAGE_PRESETS, ImageProcessingService, type ImagePreset } from "../image/image-processing.service";
 import { IMAGE_PROCESSING_QUEUE } from "../image/image-processing.constants";
 import { EncryptionService } from "../encryption/encryption.service";
 
@@ -28,6 +28,7 @@ export type ImageProcessingJobData = {
   originalFileId: string;
   s3Key: string;
   originalName: string;
+  preset: ImagePreset;
 };
 
 @Injectable()
@@ -106,7 +107,8 @@ export class FilesService {
 
   /**
    * Runs `fn` in a transaction with `files` already in S3, and returns what `fn` returns.
-   * Inside it, `attach(files, ref)` creates an asset per file and returns their ids in order.
+   * Inside it, `attach(files, ref, preset?)` creates an asset per file and returns their ids in order.
+   * `preset` picks which image sizes are kept (IMAGE_PRESETS); it defaults to ATTACHMENT.
    * If anything throws, the transaction rolls back and every uploaded key is deleted.
    * Files never attached are deleted after commit. Images are queued for variants after commit.
    *
@@ -120,7 +122,7 @@ export class FilesService {
     files: Express.Multer.File[],
     fn: (
       tx: Prisma.TransactionClient,
-      attach: (files: Express.Multer.File[], ref: AssetRef) => Promise<string[]>,
+      attach: (files: Express.Multer.File[], ref: AssetRef, preset?: ImagePreset) => Promise<string[]>,
     ) => Promise<T>,
   ): Promise<T> {
     const start = performance.now();
@@ -133,7 +135,7 @@ export class FilesService {
     let result: T;
     try {
       result = await this.prisma.$transaction((tx) =>
-        fn(tx, async (toAttach, ref) => {
+        fn(tx, async (toAttach, ref, preset = "ATTACHMENT") => {
           const assetIds: string[] = [];
           for (const file of toAttach) {
             const upload = unattached.get(file);
@@ -141,7 +143,7 @@ export class FilesService {
             if (!upload)
               throw new Error(`attach: "${file.originalname}" was not passed to withUploads or is already attached`);
             unattached.delete(file);
-            assetIds.push(await this.createAsset(tx, upload, ref, pendingImages));
+            assetIds.push(await this.createAsset(tx, upload, ref, preset, pendingImages));
           }
           return assetIds;
         }),
@@ -168,6 +170,7 @@ export class FilesService {
     tx: Prisma.TransactionClient,
     upload: Awaited<ReturnType<FilesService["uploadFile"]>>,
     ref: AssetRef,
+    preset: ImagePreset,
     pendingImages: ImageProcessingJobData[],
   ): Promise<string> {
     const { assetType, s3Key, originalName, mimeType, sizeBytes, width, height, ...encryptionData } = upload;
@@ -198,7 +201,7 @@ export class FilesService {
 
     const originalFile = asset.files[0];
     if (isImage && originalFile) {
-      pendingImages.push({ assetId: asset.id, originalFileId: originalFile.id, s3Key, originalName });
+      pendingImages.push({ assetId: asset.id, originalFileId: originalFile.id, s3Key, originalName, preset });
     }
     return asset.id;
   }
@@ -214,19 +217,25 @@ export class FilesService {
   }
 
   /**
-   * Background job: download original from S3, generate 3 WebP variants,
-   * encrypt and upload them, and update the DB atomically.
+   * Background job: download original from S3, generate the preset's WebP variants,
+   * encrypt and upload them, and update the DB atomically. Presets that don't keep the
+   * original delete it here; until then it is the fallback every variant slot shows.
    * Called by the BullMQ processor.
    */
-  async processAndFinalizeImage(asset: Prisma.MediaAssetModel, originalFile: Prisma.MediaFileModel) {
+  async processAndFinalizeImage(
+    asset: Prisma.MediaAssetModel,
+    originalFile: Prisma.MediaFileModel,
+    preset: ImagePreset,
+  ) {
     const start = performance.now();
+    const { variants, keepOriginal } = IMAGE_PRESETS[preset];
 
     // Download and decrypt the original
     const encryptedBuffer = await this.s3.downloadBuffer(originalFile.s3Key);
     const originalBuffer = this.encryption.decryptFile(encryptedBuffer, originalFile);
 
-    // Generate 3 WebP variants + blurhash
-    const processed = await this.imageProcess.processVariants(originalBuffer, asset.originalName);
+    // Generate the preset's WebP variants + blurhash
+    const processed = await this.imageProcess.processVariants(originalBuffer, asset.originalName, variants);
 
     // Encrypt and upload each variant to S3
     const uploadedVariants = await Promise.all(
@@ -253,6 +262,8 @@ export class FilesService {
           where: { id: asset.id },
           data: { blurHash: processed.blurHash, processingStatus: "READY" },
         }),
+        // deleteMany, so an already-missing row doesn't fail the whole transaction
+        ...(keepOriginal ? [] : [this.prisma.mediaFile.deleteMany({ where: { id: originalFile.id } })]),
       ]);
     } catch (error) {
       // Transaction rolled back — always clean up the orphaned S3 objects we just uploaded.
@@ -270,6 +281,10 @@ export class FilesService {
         }
       }
       throw error;
+    }
+
+    if (!keepOriginal) {
+      await this.deleteS3Files([originalFile]);
     }
 
     this.logger.log(

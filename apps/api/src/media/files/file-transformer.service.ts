@@ -80,42 +80,53 @@ export class FileTransformerService {
     const large = asset.files.find((f) => f.variant === "LARGE");
     const original = asset.files.find((f) => f.variant === "ORIGINAL");
 
-    if (!thumbnail || !medium || !large || !original) {
+    // Profile presets drop other variants after processing (IMAGE_PRESETS); every preset keeps the thumbnail.
+    if (!thumbnail) {
       this.logger.error("Missing image variants for READY asset", {
         assetId: asset.id,
       });
       return null;
     }
 
+    const largest = original ?? large ?? medium ?? thumbnail;
+
     return {
       assetType: "IMAGE",
       originalName: asset.originalName,
       blurHash: asset.blurHash ?? "",
       processingStatus: asset.processingStatus,
+      width: largest.width ?? 0,
+      height: largest.height ?? 0,
       thumbnail: {
         url: `/api/files/${thumbnail.id}`,
         sizeBytes: thumbnail.sizeBytes,
         width: thumbnail.width ?? 0,
         height: thumbnail.height ?? 0,
       },
-      medium: {
-        url: `/api/files/${medium.id}`,
-        sizeBytes: medium.sizeBytes,
-        width: medium.width ?? 0,
-        height: medium.height ?? 0,
-      },
-      large: {
-        url: `/api/files/${large.id}`,
-        sizeBytes: large.sizeBytes,
-        width: large.width ?? 0,
-        height: large.height ?? 0,
-      },
-      original: {
-        url: `/api/files/${original.id}`,
-        sizeBytes: original.sizeBytes,
-        width: original.width ?? 0,
-        height: original.height ?? 0,
-      },
+      ...(medium && {
+        medium: {
+          url: `/api/files/${medium.id}`,
+          sizeBytes: medium.sizeBytes,
+          width: medium.width ?? 0,
+          height: medium.height ?? 0,
+        },
+      }),
+      ...(large && {
+        large: {
+          url: `/api/files/${large.id}`,
+          sizeBytes: large.sizeBytes,
+          width: large.width ?? 0,
+          height: large.height ?? 0,
+        },
+      }),
+      ...(original && {
+        original: {
+          url: `/api/files/${original.id}`,
+          sizeBytes: original.sizeBytes,
+          width: original.width ?? 0,
+          height: original.height ?? 0,
+        },
+      }),
     };
   }
 
@@ -141,6 +152,8 @@ export class FileTransformerService {
       originalName: asset.originalName,
       blurHash: "",
       processingStatus: "FAILED",
+      width: imageInfo.width,
+      height: imageInfo.height,
       thumbnail: imageInfo,
       medium: imageInfo,
       large: imageInfo,
@@ -170,6 +183,8 @@ export class FileTransformerService {
       originalName: asset.originalName,
       blurHash: asset.blurHash ?? "",
       processingStatus: "PENDING",
+      width: imageInfo.width,
+      height: imageInfo.height,
       thumbnail: imageInfo,
       medium: imageInfo,
       large: imageInfo,
@@ -211,6 +226,8 @@ export class FileTransformerService {
         originalName: "external",
         blurHash: "",
         processingStatus: "READY",
+        width: 0,
+        height: 0,
         thumbnail: variant,
         medium: variant,
         large: variant,

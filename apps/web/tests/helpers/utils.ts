@@ -6,6 +6,8 @@ export function buildImageAsset(values?: Partial<ImageAsset>): ImageAsset {
     originalName: values?.originalName ?? "test-image.jpg",
     blurHash: values?.blurHash ?? "L4K6IU~q0L~q00M{M{~q",
     processingStatus: values?.processingStatus ?? "READY",
+    width: values?.width ?? 3840,
+    height: values?.height ?? 2880,
     thumbnail: values?.thumbnail ?? {
       url: "https://example.com/thumb.jpg",
       sizeBytes: 5000,

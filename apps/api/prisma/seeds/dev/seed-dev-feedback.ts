@@ -319,7 +319,7 @@ async function main(): Promise<void> {
     for (const job of imageJobs) {
       const asset = await prisma.mediaAsset.findUniqueOrThrow({ where: { id: job.assetId } });
       const original = await prisma.mediaFile.findUniqueOrThrow({ where: { id: job.originalFileId } });
-      await files.processAndFinalizeImage(asset, original);
+      await files.processAndFinalizeImage(asset, original, job.preset);
     }
 
     console.log(`\n🎉 ${REPORTS.length} reports, ${fileCount} attachments (${imageJobs.length} images processed)`);

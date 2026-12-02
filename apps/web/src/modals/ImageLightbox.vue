@@ -25,8 +25,9 @@ const props = defineProps<{
   class?: HTMLAttributes["class"];
 }>();
 
-const resolvedWidth = computed(() => props.image?.original.width ?? props.width ?? null);
-const resolvedHeight = computed(() => props.image?.original.height ?? props.height ?? null);
+// The largest stored version, so the lightbox never upscales past what exists.
+const resolvedWidth = computed(() => props.image?.width ?? props.width ?? null);
+const resolvedHeight = computed(() => props.image?.height ?? props.height ?? null);
 
 const { width: viewportW, height: viewportH } = useWindowSize();
 

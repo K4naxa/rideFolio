@@ -130,7 +130,7 @@ export class UsersService {
         .then((user) => user?.imageAsset);
 
       await this.files.withUploads([image], async (tx, attach) => {
-        const [assetId] = await attach([image], { storageOwnerType: "PLATFORM" });
+        const [assetId] = await attach([image], { storageOwnerType: "PLATFORM" }, "AVATAR");
 
         await tx.user.update({
           where: { id: userSession.user.id },
