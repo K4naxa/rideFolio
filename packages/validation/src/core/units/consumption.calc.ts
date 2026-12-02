@@ -1,10 +1,6 @@
 import type { Measurement } from "../measurement.types";
 import type { ConsumptionUnitCode } from "./consumption";
-
-export const CONVERSION_FACTORS = {
-  KM_PER_MILE: 1.60934,
-  LITERS_PER_GALLON: 3.78541,
-};
+import { CONVERSION_FACTORS } from "./conversion";
 
 /**
  * One anchored consumption period, in normalized units (km or hours, liters).

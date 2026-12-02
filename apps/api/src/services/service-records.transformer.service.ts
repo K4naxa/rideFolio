@@ -2,15 +2,11 @@ import { Injectable } from "@nestjs/common";
 
 import { ServiceItemTransformer } from "./service-parts.transformer.service";
 import { ServiceRecordGetPayload, ServiceRecordInclude } from "prisma/generated/internal/prismaNamespaceBrowser";
-import { ServiceRecordView } from "@repo/validation";
-import { UnitConversionService } from "src/utils/unit-conversion.service";
+import { getOdometerDataByType, ServiceRecordView } from "@repo/validation";
 
 @Injectable()
 export class ServiceRecordTransformer {
-  constructor(
-    private readonly unitConversion: UnitConversionService,
-    private readonly itemTransformer: ServiceItemTransformer,
-  ) {}
+  constructor(private readonly itemTransformer: ServiceItemTransformer) {}
   DBInclude_ServiceRecordView() {
     return {
       user: {
@@ -32,7 +28,7 @@ export class ServiceRecordTransformer {
 
   toViewFormat(dbServiceRecord: DB_ServiceRecordView): ServiceRecordView {
     const odometerType = dbServiceRecord.vehicle.odometerType;
-    const odometerData = this.unitConversion.getOdometerDataByType(dbServiceRecord.odometer, odometerType);
+    const odometerData = getOdometerDataByType(dbServiceRecord.odometer, odometerType);
 
     return {
       id: dbServiceRecord.id,

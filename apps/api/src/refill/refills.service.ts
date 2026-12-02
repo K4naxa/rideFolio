@@ -1,15 +1,14 @@
-import { UnitConversionService } from "../utils/unit-conversion.service";
 import { Injectable } from "@nestjs/common";
 import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
-import { RefillOutput, Refill, RefillSeries } from "@repo/validation";
+import { RefillOutput, Refill, RefillSeries, normalizeFuelAmount, normalizeOdometer } from "@repo/validation";
+import { validateOdometerValue } from "./refills.validation";
+import { getUserPreferredUnits } from "../user/user-preferences";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
 import { RefillsTransformerService } from "./refills.transformer.service";
-import { RefillsValidationService } from "./refills.validation.service";
 import { RefillsConsumptionService } from "./refills.consumption.service";
 import { RefillsRepository } from "./refills.repository.service";
-import { UserRepository } from "../user/user.repository.service";
 
 // Bounds the payload for pathological histories (fleet vehicles refuelled daily
 // for years). Ordinary vehicles never come close.
@@ -19,13 +18,10 @@ const REFILL_SERIES_LIMIT = 1000;
 export class RefillsService {
   constructor(
     private prisma: PrismaService,
-    private unitConversion: UnitConversionService,
     private authValidation: AuthValidationService,
     private refillTransformer: RefillsTransformerService,
-    private refillValidation: RefillsValidationService,
     private refillRepository: RefillsRepository,
     private refillConsumption: RefillsConsumptionService,
-    private userRepository: UserRepository,
   ) {}
 
   async createRefill(userSession: UserSession, refillDto: RefillOutput): Promise<Refill> {
@@ -33,17 +29,17 @@ export class RefillsService {
     const vehicle = await this.authValidation.canCreateRecord(userSession.user.id, refillDto.vehicleId, "Refill");
 
     // 2. Fetch user unit preferences
-    const preferences = await this.userRepository.getUserPreferredUnits(userSession.user.id);
+    const preferences = await getUserPreferredUnits(this.prisma, userSession.user.id);
 
     // normalize values
     const { odometer, fuelAmount, ...refillData } = refillDto;
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(odometer, vehicle.odometerType);
-    const normalizedFuelLiters = this.unitConversion.normalizeFuelAmount(fuelAmount, preferences.volumeUnit);
+    const normalizedOdometer = normalizeOdometer(odometer, vehicle.odometerType);
+    const normalizedFuelLiters = normalizeFuelAmount(fuelAmount, preferences.volumeUnit);
 
     // fetch adjacent refills by date and validate odometer value
     // And validate that refillData has valid odometer value for the date.
     const { previousRefill, nextRefill } = await this.refillRepository.findAdjacentRefills(vehicle.id, refillData.date);
-    this.refillValidation.validateOdometerValue(normalizedOdometer, previousRefill, nextRefill);
+    validateOdometerValue(normalizedOdometer, previousRefill, nextRefill);
 
     // 3. Calculate consumption values for the new refill
     // Returns consumption values and validFuel amount and valid units
@@ -137,11 +133,11 @@ export class RefillsService {
 
     // Validate user access to the log and fetch user unit preferences
     const vehicle = await this.authValidation.hasAccessToVehicle(userSession.user.id, existingRefill.vehicleId);
-    const userPreferences = await this.userRepository.getUserPreferredUnits(userSession.user.id);
+    const userPreferences = await getUserPreferredUnits(this.prisma, userSession.user.id);
 
     // Normalize values
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(odometer, vehicle.odometerType);
-    const normalizedFuelVolume = this.unitConversion.normalizeFuelAmount(fuelAmount, userPreferences.volumeUnit);
+    const normalizedOdometer = normalizeOdometer(odometer, vehicle.odometerType);
+    const normalizedFuelVolume = normalizeFuelAmount(fuelAmount, userPreferences.volumeUnit);
 
     // Validate odometer against adjacent refills, excluding self
     const { previousRefill, nextRefill } = await this.refillRepository.findAdjacentRefills(
@@ -150,7 +146,7 @@ export class RefillsService {
       undefined,
       { excludeRefillId: refillId },
     );
-    this.refillValidation.validateOdometerValue(normalizedOdometer, previousRefill, nextRefill);
+    validateOdometerValue(normalizedOdometer, previousRefill, nextRefill);
 
     // Calculate new consumption values
     const newConsumptionResult = await this.refillConsumption.calculateRefillConsumption(

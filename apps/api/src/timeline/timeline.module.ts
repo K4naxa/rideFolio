@@ -3,16 +3,14 @@ import { TimelineController } from "./timeline.controller";
 import { TimelineService } from "./timeline.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { VehiclesModule } from "../vehicles/vehicles.module";
-import { UsersModule } from "src/user/user.module";
-import { UnitConversionService } from "../utils/unit-conversion.service";
 import { TimelineTransformerService } from "./timeline.transformer.service";
 
 @Module({
   // The refill / service / todo modules were imported for their
   // transformers, which the timeline no longer borrows — it projects rows with
-  // its own selects. What is left is the two repositories it still reads.
-  imports: [VehiclesModule, UsersModule],
+  // its own selects. What is left is the vehicle repository it still reads.
+  imports: [VehiclesModule],
   controllers: [TimelineController],
-  providers: [TimelineService, PrismaService, UnitConversionService, TimelineTransformerService],
+  providers: [TimelineService, PrismaService, TimelineTransformerService],
 })
 export class TimelineModule {}

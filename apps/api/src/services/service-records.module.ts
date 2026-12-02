@@ -1,6 +1,5 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { PrismaModule } from "src/prisma/prisma.module";
-import { UnitConversionService } from "src/utils/unit-conversion.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
 import { LimitsModule } from "src/limits/limits.module";
 import { VehiclesModule } from "../vehicles/vehicles.module";
@@ -20,7 +19,6 @@ import { ServiceItemService } from "./service-parts.service";
     ServiceRecordServices,
     ServiceItemTransformer,
     ServiceRecordTransformer,
-    UnitConversionService,
     AuthValidationService,
   ],
 })

@@ -1,16 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { UnitConversionService } from "../utils/unit-conversion.service";
 import { RefillSelect } from "../../prisma/generated/models/Refill";
 import type { Prisma } from "../../prisma/generated/client";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
-import { calculateConsumption, Refill } from "@repo/validation";
+import { calculateConsumption, getOdometerDataByType, getVolumeDataByType, Refill } from "@repo/validation";
 
 @Injectable()
 export class RefillsTransformerService {
-  constructor(
-    private readonly unitConversion: UnitConversionService,
-    private readonly fileTransformer: FileTransformerService,
-  ) {}
+  constructor(private readonly fileTransformer: FileTransformerService) {}
 
   DB_refill_include() {
     return {
@@ -47,8 +43,8 @@ export class RefillsTransformerService {
       pricePerUnit: refill.pricePerUnit,
       costTotal: refill.costTotal,
 
-      fuelVolume: this.unitConversion.getVolumeDataByType(refill.fuelAmount_L, user.volumeUnit),
-      odometer: this.unitConversion.getOdometerDataByType(refill.odometer, refill.vehicle.odometerType),
+      fuelVolume: getVolumeDataByType(refill.fuelAmount_L, user.volumeUnit),
+      odometer: getOdometerDataByType(refill.odometer, refill.vehicle.odometerType),
       consumption: calculateConsumption(refill, userConsumptionUnit),
       createdAt: refill.createdAt,
       creator: refill.user

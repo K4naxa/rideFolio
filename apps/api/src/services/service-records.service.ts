@@ -4,9 +4,8 @@ import { AppNotFoundException } from "src/exceptions";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
-import { UnitConversionService } from "src/utils/unit-conversion.service";
 import { ServiceRecordTransformer } from "./service-records.transformer.service";
-import { normalizePartName, ServiceBodyCreate, ServiceRecordView } from "@repo/validation";
+import { normalizeOdometer, normalizePartName, ServiceBodyCreate, ServiceRecordView } from "@repo/validation";
 import { VehicleAccessPrisma } from "src/auth/vehicle-access.prisma";
 import { Prisma, VehicleType } from "prisma/generated/client";
 
@@ -15,7 +14,6 @@ export class ServiceRecordServices {
   constructor(
     private prisma: PrismaService,
     private authValidation: AuthValidationService,
-    private unitConversion: UnitConversionService,
     private serviceRecordTransformer: ServiceRecordTransformer,
   ) {}
 
@@ -49,7 +47,7 @@ export class ServiceRecordServices {
       }),
     ]);
 
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(serviceData.odometer, vehicle.odometerType);
+    const normalizedOdometer = normalizeOdometer(serviceData.odometer, vehicle.odometerType);
 
     await this.prisma.$transaction(async (tx) => {
       // Create the service record first
@@ -109,7 +107,7 @@ export class ServiceRecordServices {
       }),
     ]);
 
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(recordData.odometer, vehicle.odometerType);
+    const normalizedOdometer = normalizeOdometer(recordData.odometer, vehicle.odometerType);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.serviceRecord.update({

@@ -1,5 +1,4 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { RefillsValidationService } from "src/refill/refills.validation.service";
 import { RefillsConsumptionService } from "src/refill/refills.consumption.service";
 import { RefillsRepository } from "src/refill/refills.repository.service";
 
@@ -11,7 +10,6 @@ describe("RefillsConsumptionService", () => {
     getRefillsBetweenDates: jest.Mock;
     findNextFullRefillFromDate: jest.Mock;
   };
-  let mockValidationService: any;
   let mockTx: any; // Used to spy on Prisma transaction updates
 
   beforeEach(async () => {
@@ -20,8 +18,6 @@ describe("RefillsConsumptionService", () => {
       getRefillsBetweenDates: jest.fn(),
       findNextFullRefillFromDate: jest.fn(),
     };
-
-    mockValidationService = {};
 
     // Mock a basic Prisma transaction client with an update method we can spy on
     mockTx = {
@@ -34,7 +30,6 @@ describe("RefillsConsumptionService", () => {
       providers: [
         RefillsConsumptionService,
         { provide: RefillsRepository, useValue: mockRefillsRepo },
-        { provide: RefillsValidationService, useValue: mockValidationService },
       ],
     }).compile();
 

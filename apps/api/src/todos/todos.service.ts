@@ -1,10 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { AppNotFoundException } from "src/exceptions";
-import { CompletedTodoQuery, CompletedTodos, Todo, TodoInput } from "@repo/validation";
+import { CompletedTodoQuery, CompletedTodos, normalizeOdometer, Todo, TodoInput } from "@repo/validation";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
-import { UnitConversionService } from "src/utils/unit-conversion.service";
 import { TodoFormatterService } from "src/todos/todoFormatter.service";
 import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
 
@@ -26,7 +25,6 @@ function overdueRank(todo: Todo): number {
 export class TodosService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly unitConversion: UnitConversionService,
     private readonly authValidation: AuthValidationService,
     private readonly todoFormatter: TodoFormatterService,
   ) {}
@@ -43,9 +41,7 @@ export class TodosService {
           description: todoDto.description,
           isCompleted: false,
           dueDate: todoDto.dueDate ? new Date(todoDto.dueDate) : null,
-          dueOdometer: todoDto.dueOdometer
-            ? this.unitConversion.normalizeOdometer(todoDto.dueOdometer, vehicle.odometerType)
-            : null,
+          dueOdometer: todoDto.dueOdometer ? normalizeOdometer(todoDto.dueOdometer, vehicle.odometerType) : null,
           createdById: userSession.user.id,
         },
         include: this.todoFormatter.DB_include_baseTodo(),
@@ -193,9 +189,7 @@ export class TodosService {
     // vehicleId is dropped: a todo can't be moved to another vehicle, and the access filter above
     // only covers the todo's current one.
     const { vehicleId: _vehicleId, dueOdometer, dueDate, ...directFields } = todoDto;
-    const normalizedDueOdometer = dueOdometer
-      ? this.unitConversion.normalizeOdometer(dueOdometer, vehicle.odometerType)
-      : null;
+    const normalizedDueOdometer = dueOdometer ? normalizeOdometer(dueOdometer, vehicle.odometerType) : null;
 
     // Update
     const updatedTodo = await this.prisma.todo.update({

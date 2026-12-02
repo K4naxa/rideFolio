@@ -1,16 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { Todo } from "@repo/validation";
+import { getOdometerDataByType, Todo } from "@repo/validation";
 import type { Prisma } from "prisma/generated/client";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
-import { UnitConversionService } from "src/utils/unit-conversion.service";
 import { TodoGetPayload, TodoInclude } from "../../prisma/generated/models/Todo";
 
 @Injectable()
 export class TodoFormatterService {
-  constructor(
-    private readonly unitConversion: UnitConversionService,
-    private readonly fileTransformer: FileTransformerService,
-  ) {}
+  constructor(private readonly fileTransformer: FileTransformerService) {}
 
   DB_include_baseTodo() {
     return {
@@ -65,7 +61,7 @@ export class TodoFormatterService {
           }
         : null,
       date: todo.completedAt_date,
-      odometer: this.unitConversion.getOdometerDataByType(todo.completedAt_odometer, todo.vehicle.odometerType),
+      odometer: getOdometerDataByType(todo.completedAt_odometer, todo.vehicle.odometerType),
     };
   }
 
@@ -101,7 +97,7 @@ export class TodoFormatterService {
     const vehicleOdometer = vehicle.odometer ?? 0;
 
     return {
-      ...this.unitConversion.getOdometerDataByType(todoDueOdometer, vehicle.odometerType),
+      ...getOdometerDataByType(todoDueOdometer, vehicle.odometerType),
       overdue: vehicleOdometer >= todoDueOdometer,
       remaining: todoDueOdometer - vehicleOdometer,
     };
