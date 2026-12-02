@@ -35,7 +35,7 @@ const { mutateAsync: serviceRecordUpdate } = useServiceRecordUpdate();
 // Form
 const formError = ref<string | null>(null);
 const formRef = useTemplateRef("form");
-const { formState, isNew } = useRecordForm<
+const { formState, isNew, isDirty, markClean } = useRecordForm<
   ServiceRecordView,
   Partial<ServiceBodyCreate> & { date: Date; parts: ServiceBodyCreate["parts"] }
 >({
@@ -100,6 +100,7 @@ async function onSubmit(event: FormSubmitEvent<ServiceBodyCreate>) {
     applyServerError(error, formRef, formError);
     return;
   }
+  markClean();
   close();
 }
 
@@ -116,6 +117,7 @@ provide("partsList", partsList);
     eyebrow-class="bg-service/10 text-service"
     icon="service"
     content-class="max-w-7xl"
+    :dirty="isDirty"
   >
     <UForm
       :schema="serviceBodySchema"
