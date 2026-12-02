@@ -109,7 +109,16 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
 </script>
 
 <template>
-  <div v-if="isMobile" class="surface-1 bottom-safe-area flex min-h-app flex-1 flex-col">
+  <!--
+    Sized with `dvh`, not `min-h-app` (svh): once a mobile browser hides its
+    URL bar on scroll the window outgrows `100svh`, and a form shorter than
+    the window would stop short of the bottom edge, showing the canvas under
+    it. `dvh` follows the bar, so the page always reaches the bottom.
+  -->
+  <div
+    v-if="isMobile"
+    class="surface-1 bottom-safe-area flex min-h-[calc(100dvh-var(--safe-area-top))] flex-1 flex-col"
+  >
     <!--
       Native nav-bar layout: the way out on the left, the title centered, the
       page's own controls on the right. Equal `1fr` side columns keep the title
