@@ -493,9 +493,6 @@ model MediaAsset {
   storageOwnerType StorageOwnerType @map("parentType")
   storageOwnerId   String?          @map("parentId") // only empty for PLATFORM-owned assets
 
-  // Access control — how strict the access rules are
-  accessScope MediaAccessScope
-
   createdAt DateTime @default(now())
 
   vehicleProfiles Vehicle[] @relation("VehicleProfileImage")
@@ -549,19 +546,11 @@ model MediaFile {
   @@index([s3Key])
 }
 
-//  MEDIA FILE ACCESS CONTROL TABLES
-
 enum StorageOwnerType {
   VEHICLE // the vehicle's owner pays
   PLATFORM // we pay
 
   @@map("MediaParentType")
-}
-
-enum MediaAccessScope {
-  GROUP_SHARED // Parent owner + group members
-  OWNER_ONLY // Parent owner only
-  ADMIN_ONLY // Admin only
 }
 
 // BENEFITS

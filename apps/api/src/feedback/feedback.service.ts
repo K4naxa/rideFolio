@@ -14,7 +14,6 @@ export class FeedbackService {
       });
       return {
         storageOwnerType: "PLATFORM" as const,
-        accessScope: "ADMIN_ONLY" as const,
         feedbackId: feedback.id,
       };
     });

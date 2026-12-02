@@ -133,7 +133,6 @@ export class UsersService {
         //  Create new asset and link to user image
         const assetId = await linkAsset({
           storageOwnerType: "PLATFORM",
-          accessScope: "GROUP_SHARED",
         });
         if (!assetId) throw new Error("Failed to link asset to user");
 

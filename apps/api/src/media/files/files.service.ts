@@ -3,12 +3,12 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { PrismaService } from "src/prisma/prisma.service";
 import { UserSession } from "@thallesp/nestjs-better-auth";
-import { type MediaAccessScope, Prisma } from "prisma/generated/client";
+import { Prisma } from "prisma/generated/client";
 import { Readable } from "stream";
 import { AppNotFoundException } from "src/exceptions";
 import { S3Service } from "../s3/s3.service";
 import { FileTransformerService } from "./file-transformer.service";
-import { FileAccessService } from "./file-access.service";
+import { FileAccessPrisma } from "./file-access.prisma";
 import { ImageProcessingService } from "../image/image-processing.service";
 import { IMAGE_PROCESSING_QUEUE } from "../image/image-processing.constants";
 import { EncryptionService } from "../encryption/encryption.service";
@@ -17,7 +17,6 @@ import { EncryptionService } from "../encryption/encryption.service";
 export type AssetRef = (
   { storageOwnerType: "VEHICLE"; storageOwnerId: string } | { storageOwnerType: "PLATFORM"; storageOwnerId?: never }
 ) & {
-  accessScope: MediaAccessScope;
   /** Links the assets to a feedback report, so they cascade with it. */
   feedbackId?: string;
 };
@@ -40,7 +39,6 @@ export class FilesService {
     private readonly prisma: PrismaService,
     private readonly s3: S3Service,
     private readonly transformer: FileTransformerService,
-    private readonly access: FileAccessService,
     private readonly imageProcess: ImageProcessingService,
     private readonly encryption: EncryptionService,
     @InjectQueue(IMAGE_PROCESSING_QUEUE)
@@ -51,12 +49,12 @@ export class FilesService {
     fileId: string,
     userSession: UserSession,
   ): Promise<{ stream: Readable; mimeType: string; originalName: string }> {
-    const file = await this.prisma.mediaFile.findUnique({
-      where: { id: fileId },
+    const file = await this.prisma.mediaFile.findFirst({
+      where: { id: fileId, asset: FileAccessPrisma.forUser(userSession.user) },
       include: { asset: true },
     });
 
-    if (!file || !(await this.access.hasAccess(file.asset, userSession))) {
+    if (!file) {
       throw new AppNotFoundException();
     }
 
@@ -125,7 +123,7 @@ export class FilesService {
    * Usage:
    *   await this.files.withProfileImage(file, async (tx, linkAsset) => {
    *     const vehicle = await tx.vehicle.create({ data: { ... } });
-   *     await linkAsset({ storageOwnerType: 'VEHICLE', storageOwnerId: vehicle.id, accessScope: 'GROUP_SHARED' });
+   *     await linkAsset({ storageOwnerType: 'VEHICLE', storageOwnerId: vehicle.id });
    *   });
    */
   async withProfileImage(
@@ -206,7 +204,7 @@ export class FilesService {
    * Usage:
    *   await this.files.withFileUpload(files, async ({ tx }) => {
    *     const feedback = await tx.feedback.create({ data: { ... } });
-   *     return { storageOwnerType: 'PLATFORM', accessScope: 'ADMIN_ONLY', feedbackId: feedback.id };
+   *     return { storageOwnerType: 'PLATFORM', feedbackId: feedback.id };
    *   });
    */
   async withFileUpload(files: Express.Multer.File[], fn: (ctx: FileUploadContext) => Promise<AssetRef>): Promise<void> {
