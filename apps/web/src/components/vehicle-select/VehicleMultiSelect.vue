@@ -62,6 +62,7 @@ function toggle(id: string) {
         <VehicleAvatar
           v-for="vehicle in selectedVehicles.slice(0, 3)"
           :key="vehicle.id"
+          sizes="30px"
           class="h-5 w-7.5 ring-2 ring-(--ui-bg)"
           :image="vehicle.image"
           :type="vehicle.type.code"
@@ -100,7 +101,7 @@ function toggle(id: string) {
     </template>
 
     <template #item-leading="{ item }">
-      <VehicleAvatar class="h-8 w-12" :image="item.image" :type="item.vehicleType.code" />
+      <VehicleAvatar class="h-8 w-12" sizes="48px" :image="item.image" :type="item.vehicleType.code" />
     </template>
   </USelectMenu>
 

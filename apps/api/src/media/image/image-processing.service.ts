@@ -10,6 +10,20 @@ const VARIANT_SETTINGS = {
 } as const;
 type ResizedVariant = keyof typeof VARIANT_SETTINGS;
 
+/*
+  Most pixels we'll decode, about a 48 MP phone photo. A small file can declare huge
+  dimensions and decode to gigabytes of RAM; sharp refuses anything larger, and
+  uploadFile checks it first so the user gets an error instead of a FAILED image.
+*/
+export const MAX_INPUT_PIXELS = 50_000_000;
+
+/*
+  autoOrient applies the camera's EXIF rotation to the pixels. Output carries no
+  metadata, so without it portrait phone photos come out sideways. Colour is left
+  at sharp's default: converted to sRGB with the ICC profile dropped.
+*/
+const SHARP_OPTIONS = { limitInputPixels: MAX_INPUT_PIXELS, autoOrient: true } satisfies sharp.SharpOptions;
+
 const BLURHASH_COMPONENT_X = 4;
 const BLURHASH_COMPONENT_Y = 3;
 
@@ -45,7 +59,7 @@ export type ProcessedImage = {
 export class ImageProcessingService {
   logger = new Logger(ImageProcessingService.name);
   /**
-   * Generate the given resized WebP variants + BlurHash from a raw image buffer.
+   * Generate the given resized WebP variants (skipping sizes the source is too small for) + BlurHash from a raw image buffer.
    * Does NOT include the original — that is uploaded separately before this runs.
    */
   async processVariants(
@@ -57,11 +71,18 @@ export class ImageProcessingService {
     const time = (since: number) => `${(performance.now() - since).toFixed(0)}ms`;
 
     try {
-      // Decode once, share decoded pixels across all pipelines via clone()
       const resizeStart = performance.now();
-      const source = sharp(buffer);
+      // clone() shares the input; each size is its own pipeline (shrink-on-load keeps small ones cheap)
+      const source = sharp(buffer, SHARP_OPTIONS);
+
+      // Make each size narrower than the source, plus the first one at least as wide: that one
+      // is a full-resolution copy, and any size after it would store the same pixels again.
+      const { autoOrient } = await source.metadata();
+      const firstFull = variants.findIndex((variant) => VARIANT_SETTINGS[variant].width >= autoOrient.width);
+      const toMake = firstFull === -1 ? variants : variants.slice(0, firstFull + 1);
+
       const processed = await Promise.all(
-        variants.map(async (variant): Promise<ProcessedVariant> => {
+        toMake.map(async (variant): Promise<ProcessedVariant> => {
           const { width, quality } = VARIANT_SETTINGS[variant];
           const { data, info } = await source
             .clone()
@@ -98,10 +119,13 @@ export class ImageProcessingService {
     }
   }
 
-  /** Extract image dimensions from a buffer without full decoding */
+  /**
+   * Upright dimensions (EXIF rotation applied) from the header, without decoding.
+   * No pixel limit here: reading the header is cheap, and the caller enforces MAX_INPUT_PIXELS.
+   */
   async getImageMetadata(buffer: Buffer): Promise<{ width: number; height: number }> {
-    const meta = await sharp(buffer).metadata();
-    return { width: meta.width ?? 0, height: meta.height ?? 0 };
+    const { autoOrient } = await sharp(buffer, { limitInputPixels: false }).metadata();
+    return { width: autoOrient.width, height: autoOrient.height };
   }
 
   /**

@@ -137,6 +137,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
               <VehicleAvatar
                 :image="item.image"
                 :type="item.typeCode"
+                sizes="36px"
                 class="h-7 w-9 aspect-video shrink-0 rounded-sm"
               />
               <span class="truncate">{{ item.label }}</span>

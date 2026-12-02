@@ -77,7 +77,7 @@ function handleSelect(value: string) {
       }"
     >
       <template #item-leading="{ item }">
-        <VehicleAvatar class="h-8 w-12" :image="item.image" :type="item.vehicleType.code" />
+        <VehicleAvatar class="h-8 w-12" sizes="48px" :image="item.image" :type="item.vehicleType.code" />
       </template>
     </USelectMenu>
   </template>

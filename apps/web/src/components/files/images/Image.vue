@@ -48,6 +48,14 @@ const resolvedSrcset = computed(() => {
   return [thumbnail, medium, large, original].flatMap((v) => (v ? [`${v.url} ${v.width}w`] : [])).join(", ");
 });
 
+/*
+  The browser picks a srcset entry before layout, from `sizes` alone; without it every
+  image is treated as full-viewport and downloads the largest variant. `auto` lets a lazy
+  image use its real rendered width (browsers that support it); the rest fall back to 100vw,
+  so small images should pass their own `sizes`.
+*/
+const resolvedSizes = computed(() => props.sizes ?? (props.lazy ? "auto, 100vw" : "100vw"));
+
 const resolvedBlurHash = computed(() => props.image?.blurHash ?? props.blurHash);
 const resolvedWidth = computed(() => props.image?.width ?? props.width);
 const resolvedHeight = computed(() => props.image?.height ?? props.height);
@@ -171,7 +179,7 @@ const objectFitClass = computed(() => {
       v-if="hasSource"
       :src="resolvedSrc"
       :srcset="resolvedSrcset"
-      :sizes="resolvedSrcset ? (props.sizes ?? '100vw') : undefined"
+      :sizes="resolvedSrcset ? resolvedSizes : undefined"
       :alt="props.alt ?? props.image?.originalName"
       :loading="lazy ? 'lazy' : 'eager'"
       decoding="async"

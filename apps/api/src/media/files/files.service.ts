@@ -5,11 +5,11 @@ import { PrismaService } from "src/prisma/prisma.service";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { Prisma } from "prisma/generated/client";
 import { Readable } from "stream";
-import { AppNotFoundException } from "src/exceptions";
+import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
 import { S3Service } from "../s3/s3.service";
 import { FileTransformerService } from "./file-transformer.service";
 import { FileAccessPrisma } from "./file-access.prisma";
-import { IMAGE_PRESETS, ImageProcessingService, type ImagePreset } from "../image/image-processing.service";
+import { IMAGE_PRESETS, ImageProcessingService, MAX_INPUT_PIXELS, type ImagePreset } from "../image/image-processing.service";
 import { IMAGE_PROCESSING_QUEUE } from "../image/image-processing.constants";
 import { EncryptionService } from "../encryption/encryption.service";
 
@@ -82,17 +82,23 @@ export class FilesService {
   async uploadFile(file: Express.Multer.File) {
     const assetType = this.transformer.getAssetType(file.mimetype);
 
+    // Get metadata, and reject oversized images before anything is stored
+    let metadata: { width?: number; height?: number } = {};
+    if (assetType === "IMAGE") {
+      const { width, height } = await this.imageProcess.getImageMetadata(file.buffer);
+      metadata = { width, height };
+      if (width * height > MAX_INPUT_PIXELS) {
+        throw AppBadRequestException.formError(
+          `"${file.originalname}" is too large. Images can be at most ${MAX_INPUT_PIXELS / 1_000_000} megapixels.`,
+        );
+      }
+    }
+
     // Encrypt the file buffer
     const { encryptedBlob, ...encryptionData } = this.encryption.encryptBuffer(file.buffer);
 
     // Upload the file to S3
     const s3Key = await this.s3.upload(encryptedBlob);
-
-    // Get metadata
-    let metadata: { width?: number; height?: number } = {};
-    if (assetType === "IMAGE") {
-      metadata = await this.imageProcess.getImageMetadata(file.buffer);
-    }
 
     return {
       s3Key,

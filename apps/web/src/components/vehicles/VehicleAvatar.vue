@@ -21,6 +21,8 @@ const props = defineProps<{
   /** Drives the glyph shown over the hatch. Pass `null` for bare texture. */
   type: string | null | undefined;
   alt?: string;
+  /** Rendered width for srcset, e.g. "48px". Pass it on small avatars; the default assumes full width. */
+  sizes?: string;
   class?: string;
   hoverEffect?: boolean;
 }>();
@@ -42,7 +44,7 @@ const imageClass = computed(() =>
       cn('bg-muted group relative h-full w-full overflow-hidden rounded @container', props.class)
     "
   >
-    <Image :image="props.image" :src="props.src" :alt="props.alt" :class="imageClass">
+    <Image :image="props.image" :src="props.src" :sizes="props.sizes" :alt="props.alt" :class="imageClass">
       <template #fallback>
         <VehicleTypeIcon
           v-if="props.type"
