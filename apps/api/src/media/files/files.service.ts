@@ -9,7 +9,12 @@ import { AppBadRequestException, AppNotFoundException } from "src/exceptions";
 import { S3Service } from "../s3/s3.service";
 import { FileTransformerService } from "./file-transformer.service";
 import { FileAccessPrisma } from "./file-access.prisma";
-import { IMAGE_PRESETS, ImageProcessingService, MAX_INPUT_PIXELS, type ImagePreset } from "../image/image-processing.service";
+import {
+  IMAGE_PRESETS,
+  ImageProcessingService,
+  MAX_INPUT_PIXELS,
+  type ImagePreset,
+} from "../image/image-processing.service";
 import { IMAGE_PROCESSING_QUEUE } from "../image/image-processing.constants";
 import { EncryptionService } from "../encryption/encryption.service";
 
