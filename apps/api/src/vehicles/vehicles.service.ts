@@ -1,4 +1,3 @@
-import { UnitConversionService } from "src/utils/unit-conversion.service";
 import { VehicleTransformerService } from "./vehicleTransformer.service";
 import { VehicleRepository } from "./vehicleRepository";
 import { HttpException, Injectable, Logger } from "@nestjs/common";
@@ -10,6 +9,9 @@ import {
   VehicleDetails,
   VehicleCategory,
   calculateConsumption,
+  getOdometerDataByType,
+  getVolumeDataByType,
+  normalizeOdometer,
 } from "@repo/validation";
 import { PrismaService } from "src/prisma/prisma.service";
 import { UserSession } from "@thallesp/nestjs-better-auth";
@@ -17,19 +19,17 @@ import { VehicleAccessPrisma } from "../auth/vehicle-access.prisma";
 import { FilesService } from "src/media/files/files.service";
 import { AuthValidationService } from "../utils/authValidation.service";
 import { VehicleStatsService } from "./vehicle.stats.service";
-import { UserRepository } from "../user/user.repository.service";
+import { getUserPreferredUnits } from "../user/user-preferences";
 
 @Injectable()
 export class VehiclesService {
   private logger = new Logger(VehiclesService.name);
   constructor(
     private prisma: PrismaService,
-    private unitConversion: UnitConversionService,
     private vehicleRepository: VehicleRepository,
     private vehicleTransformer: VehicleTransformerService,
     private filesService: FilesService,
     private readonly authValidation: AuthValidationService,
-    private userRepo: UserRepository,
     private readonly vehicleStats: VehicleStatsService,
   ) {}
 
@@ -48,7 +48,7 @@ export class VehiclesService {
       await this.authValidation.canCreateVehicle(userSession.user.id);
 
       const normalizedOdometer = vehicleData.odometer
-        ? this.unitConversion.normalizeOdometer(vehicleData.odometer, vehicleData.odometerType)
+        ? normalizeOdometer(vehicleData.odometer, vehicleData.odometerType)
         : null;
 
       const { odometer: _odometer, ...formattedVehicleData } = vehicleData;
@@ -213,7 +213,7 @@ export class VehiclesService {
 
     const [vehicleStats, userPreferences] = await Promise.all([
       this.vehicleStats.getVehicleStats(vehicle.id),
-      this.userRepo.getUserPreferredUnits(userSession.user.id),
+      getUserPreferredUnits(this.prisma, userSession.user.id),
     ]);
 
     const isHourly = vehicle.odometerType === "HOUR";
@@ -223,15 +223,9 @@ export class VehiclesService {
       createdAt: vehicle.createdAt.toISOString(),
 
       lifetimeStats: {
-        totalFuelConsumed: this.unitConversion.getVolumeDataByType(
-          vehicleStats.totalFuelConsumed,
-          userPreferences.volumeUnit,
-        ),
+        totalFuelConsumed: getVolumeDataByType(vehicleStats.totalFuelConsumed, userPreferences.volumeUnit),
         totalCost: vehicleStats.totalCost ?? 0,
-        totalTrackedOdometer: this.unitConversion.getOdometerDataByType(
-          vehicleStats.totalTrackedUnits,
-          vehicle.odometerType,
-        ),
+        totalTrackedOdometer: getOdometerDataByType(vehicleStats.totalTrackedUnits, vehicle.odometerType),
         consumption: calculateConsumption(
           {
             validUnits: vehicleStats.totalValidUnits,

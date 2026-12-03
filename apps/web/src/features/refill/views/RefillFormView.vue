@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import Icon from "@/components/icons/Icon.vue";
 import { refillSchema, type Refill, type RefillInput, type RefillOutput } from "@repo/validation";
 import { computed, ref, useTemplateRef, watch } from "vue";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
@@ -25,7 +24,6 @@ import { useRefillCostCalculations } from "../composables/useRefillCostCalculati
 import type { FormSubmitEvent } from "@nuxt/ui";
 import { AppIcons } from "@/assets/AppIcons";
 
-
 // The ID of the refill to edit passed via url props.
 const props = defineProps<{ id?: string }>();
 const { data: editableRefill } = useRefill(computed(() => props.id));
@@ -42,7 +40,7 @@ const { close } = useOverlay();
 // Form
 const formError = ref<string | null>(null);
 const formRef = useTemplateRef("form");
-const { formState, isNew } = useRecordForm<Refill, Partial<RefillInput>>({
+const { formState, isNew, isDirty, markClean } = useRecordForm<Refill, Partial<RefillInput>>({
   id: computed(() => props.id),
   record: editableRefill,
   defaults: () => ({
@@ -82,6 +80,7 @@ async function onSubmit(event: FormSubmitEvent<RefillOutput>) {
     successData.value = isNew.value
       ? await createRefill(event.data)
       : await updateRefill({ refillId: editableRefill.value?.id, data: event.data });
+    markClean();
   } catch (error) {
     applyServerError(error, formRef, formError);
   }
@@ -142,20 +141,13 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
     eyebrow-class="text-refill bg-refill/10"
     icon="refill"
     content-class="max-w-xl"
+    :actions="
+      isNew || successData
+        ? []
+        : [{ label: 'Delete refill', icon: AppIcons.trash, color: 'error', onSelect: () => (isDeleteModalOpen = true) }]
+    "
+    :dirty="isDirty"
   >
-    <template #actions>
-      <UButton
-        variant="ghost"
-        v-if="!isNew && !successData"
-        square
-        color="error"
-        aria-label="Delete refill"
-        @click="isDeleteModalOpen = true"
-      >
-        <Icon name="trash" class="size-4" />
-      </UButton>
-    </template>
-
     <Transition name="fade" mode="out-in">
       <!-- ============== SUCCESS / CONFIRMATION VIEW ============== -->
       <RefillModalSuccess :isNew="isNew" :refill="successData" v-if="successData" @close="close" />
@@ -408,21 +400,20 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
       </UForm>
     </Transition>
 
-    <template #footer>
+    <template v-if="!successData" #submit>
       <UButton
-        v-if="!successData"
         color="primary"
         variant="solid"
-        size="lg"
-        class="w-full justify-center"
         @click="formRef?.submit()"
         loadingAuto
         data-cy="submit-refill-btn"
-        :label="editableRefill ? 'Update refill' : 'Create refill'"
+        :label="isNew ? 'Create' : 'Save'"
+        :aria-label="isNew ? 'Create refill' : 'Save refill'"
       />
+    </template>
 
+    <template v-if="successData" #footer>
       <UButton
-        v-else
         type="button"
         color="neutral"
         variant="subtle"
@@ -438,6 +429,9 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
     v-if="editableRefill && !isNew"
     v-model:open="isDeleteModalOpen"
     :refill="editableRefill"
-    @deleted="close"
+    @deleted="
+      markClean();
+      close();
+    "
   />
 </template>

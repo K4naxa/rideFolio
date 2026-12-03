@@ -13,7 +13,8 @@ export function useNoteCreate() {
       const response = await api.post<NoteView>("/notes", data);
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      queryClient.setQueryData<NoteView[]>(queryKeys.notes.all, (old) => old && [...old, data]);
       queryClient.invalidateQueries({ queryKey: queryKeys.notes.all });
     },
   });

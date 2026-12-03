@@ -35,7 +35,7 @@ const { mutateAsync: serviceRecordUpdate } = useServiceRecordUpdate();
 // Form
 const formError = ref<string | null>(null);
 const formRef = useTemplateRef("form");
-const { formState, isNew } = useRecordForm<
+const { formState, isNew, isDirty, markClean } = useRecordForm<
   ServiceRecordView,
   Partial<ServiceBodyCreate> & { date: Date; parts: ServiceBodyCreate["parts"] }
 >({
@@ -60,6 +60,7 @@ const { formState, isNew } = useRecordForm<
     serviceProvider: serviceRecord.serviceProvider ?? undefined,
     notes: serviceRecord.notes ?? undefined,
     parts: serviceRecord.items.map((item) => ({
+      id: item.id,
       rawPartName: item.rawPartName,
       canonicalPartId: item.canonicalPartId ?? undefined,
       cost: item.cost ?? undefined,
@@ -99,6 +100,7 @@ async function onSubmit(event: FormSubmitEvent<ServiceBodyCreate>) {
     applyServerError(error, formRef, formError);
     return;
   }
+  markClean();
   close();
 }
 
@@ -115,6 +117,7 @@ provide("partsList", partsList);
     eyebrow-class="bg-service/10 text-service"
     icon="service"
     content-class="max-w-7xl"
+    :dirty="isDirty"
   >
     <UForm
       :schema="serviceBodySchema"
@@ -215,15 +218,14 @@ provide("partsList", partsList);
       </section>
     </UForm>
 
-    <template #footer>
+    <template #submit>
       <UButton
-        type="submit"
         color="primary"
         variant="solid"
         @click="formRef?.submit()"
         loadingAuto
-        :label="isNew ? 'Create Service' : 'Save Changes'"
-        size="lg"
+        :label="isNew ? 'Create' : 'Save'"
+        :aria-label="isNew ? 'Create service' : 'Save service'"
       />
     </template>
   </OverlayPage>

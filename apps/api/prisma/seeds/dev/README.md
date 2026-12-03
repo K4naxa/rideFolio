@@ -73,9 +73,9 @@ exactly when chasing a bug.
   from distance travelled and carries a running "debt" across partial fills, so
   the consumption the app calculates lands in a realistic range. Prices drift
   seasonally. A few refills are partial, skipped or unpriced to exercise the
-  null paths in the consumption service.
+  null paths in the consumption calculation.
 - **Consumption** — `validUnits` / `validFuelVolume` / `validPeriodCost` are
-  backfilled by calling `RefillsConsumptionService`, the same code the API uses,
+  backfilled by calling `rebuildConsumption`, the same code the API uses,
   rather than being computed a second way here.
 - **Service records** — 3–6 per year, all items of one service drawn from a
   single part category so the title matches the items. Odometer readings are

@@ -27,7 +27,7 @@ const { data: editableTodo } = useTodoById(computed(() => props.id));
 // Reads the route's vehicle, or the one on the page this form was opened over.
 const { currentVehicle } = useCurrentVehicle();
 
-const { formState, isNew } = useRecordForm<Todo, Partial<TodoInput>>({
+const { formState, isNew, isDirty, markClean } = useRecordForm<Todo, Partial<TodoInput>>({
   id: computed(() => props.id),
   record: editableTodo,
   defaults: () => ({
@@ -55,8 +55,14 @@ const formRef = useTemplateRef("form");
 const { odometerUnit, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 async function onSubmit(event: FormSubmitEvent<TodoInput>) {
-  if (isNew.value) await createNewTodo(event.data);
-  else await updateTodoData(event.data);
+  // mutateAsync still rejects after its onError has reported the failure, so the
+  // rejection is caught here instead of going unhandled.
+  try {
+    if (isNew.value) await createNewTodo(event.data);
+    else await updateTodoData(event.data);
+  } catch {
+    // Reported by onError; the form stays open.
+  }
 }
 
 async function createNewTodo(data: TodoInput) {
@@ -66,6 +72,7 @@ async function createNewTodo(data: TodoInput) {
         title: "Todo created successfully",
         color: "success",
       });
+      markClean();
       close();
     },
     onError: (error) => {
@@ -90,6 +97,7 @@ async function updateTodoData(data: TodoInput) {
           title: "Todo updated successfully",
           color: "success",
         });
+        markClean();
         close();
       },
       onError: (error) => {
@@ -114,6 +122,7 @@ async function updateTodoData(data: TodoInput) {
     eyebrow-class="text-todo bg-todo/10"
     icon="todo"
     content-class="max-w-xl"
+    :dirty="isDirty"
   >
     <UForm ref="form" :schema="todoSchema" :state="formState" @submit="onSubmit" class="flex flex-col gap-4">
       <UFormField label="Vehicle" required name="vehicleId">
@@ -202,16 +211,15 @@ async function updateTodoData(data: TodoInput) {
       </div>
     </UForm>
 
-    <template #footer>
+    <template #submit>
       <UButton
         @click="formRef?.submit()"
         loading-auto
-        aria-label="Submit"
         color="primary"
         variant="solid"
         data-cy="submit-btn"
-        :label="isNew ? 'Create todo' : 'Save changes'"
-        class="ml-auto w-full justify-center sm:w-auto"
+        :label="isNew ? 'Create' : 'Save'"
+        :aria-label="isNew ? 'Create to-do' : 'Save to-do'"
       />
     </template>
   </OverlayPage>

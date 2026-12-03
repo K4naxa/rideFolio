@@ -18,6 +18,7 @@ export class ServiceItemTransformer {
 
   toViewFormat(item: DB_ServiceItem): ServiceItemView {
     return {
+      id: item.id,
       rawPartName: item.rawPartName,
       productName: item.productName,
       canonicalPartId: item.canonicalPartId,

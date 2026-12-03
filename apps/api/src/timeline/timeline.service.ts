@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { TimelineItem } from "@repo/validation";
+import { getUserPreferredUnits } from "src/user/user-preferences";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { VehicleRepository } from "../vehicles/vehicleRepository";
-import { UserRepository } from "src/user/user.repository.service";
 import { TimelineTransformerService, type UserUnits } from "./timeline.transformer.service";
 
 @Injectable()
@@ -12,13 +12,12 @@ export class TimelineService {
     private prisma: PrismaService,
     private vehicleRepo: VehicleRepository,
     private timelineTransformer: TimelineTransformerService,
-    private userRepo: UserRepository,
   ) {}
 
   async getTimeline(session: UserSession): Promise<TimelineItem[]> {
     const [vehicles, user] = await Promise.all([
       this.vehicleRepo.findAccessibleVehicleIds(session.user.id),
-      this.userRepo.getUserPreferredUnits(session.user.id),
+      getUserPreferredUnits(this.prisma, session.user.id),
     ]);
 
     // Early return if no vehicles are found for the user

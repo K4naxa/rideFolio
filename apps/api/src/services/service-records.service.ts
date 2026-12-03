@@ -4,18 +4,17 @@ import { AppNotFoundException } from "src/exceptions";
 import { UserSession } from "@thallesp/nestjs-better-auth";
 import { PrismaService } from "src/prisma/prisma.service";
 import { AuthValidationService } from "src/utils/authValidation.service";
-import { UnitConversionService } from "src/utils/unit-conversion.service";
 import { ServiceRecordTransformer } from "./service-records.transformer.service";
-import { normalizePartName, ServiceBodyCreate, ServiceRecordView } from "@repo/validation";
+import { normalizeOdometer, normalizePartName, ServiceBodyCreate, ServiceRecordView } from "@repo/validation";
 import { VehicleAccessPrisma } from "src/auth/vehicle-access.prisma";
 import { Prisma, VehicleType } from "prisma/generated/client";
+import { syncVehicleOdometer } from "src/vehicles/vehicle-odometer";
 
 @Injectable()
 export class ServiceRecordServices {
   constructor(
     private prisma: PrismaService,
     private authValidation: AuthValidationService,
-    private unitConversion: UnitConversionService,
     private serviceRecordTransformer: ServiceRecordTransformer,
   ) {}
 
@@ -49,7 +48,7 @@ export class ServiceRecordServices {
       }),
     ]);
 
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(serviceData.odometer, vehicle.odometerType);
+    const normalizedOdometer = normalizeOdometer(serviceData.odometer, vehicle.odometerType);
 
     await this.prisma.$transaction(async (tx) => {
       // Create the service record first
@@ -76,6 +75,7 @@ export class ServiceRecordServices {
       );
 
       await tx.serviceItem.createMany({ data: itemsToCreate });
+      await syncVehicleOdometer(tx, vehicle.id);
     });
   }
 
@@ -109,7 +109,7 @@ export class ServiceRecordServices {
       }),
     ]);
 
-    const normalizedOdometer = this.unitConversion.normalizeOdometer(recordData.odometer, vehicle.odometerType);
+    const normalizedOdometer = normalizeOdometer(recordData.odometer, vehicle.odometerType);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.serviceRecord.update({
@@ -124,11 +124,7 @@ export class ServiceRecordServices {
         },
       });
 
-      // The incoming DTO carries no item ids to diff against, so items are replaced wholesale
-      // on every update rather than reconciled in place.
-      await tx.serviceItem.deleteMany({ where: { serviceRecordId } });
-
-      const itemsToCreate = await buildServiceItemsInput(
+      const items = await buildServiceItemsInput(
         tx,
         serviceRecordId,
         recordData.parts,
@@ -137,7 +133,28 @@ export class ServiceRecordServices {
         partAliases,
       );
 
+      /*
+        Items are reconciled by id, not replaced: deleting a row cascades its attachments.
+        A part whose id is one of this record's items updates that row; any other part
+        (no id, or an id from elsewhere) is created. Items left unclaimed were removed.
+      */
+      const unclaimedIds = new Set(
+        (await tx.serviceItem.findMany({ where: { serviceRecordId }, select: { id: true } })).map((item) => item.id),
+      );
+      const itemsToCreate: Prisma.ServiceItemCreateManyInput[] = [];
+
+      for (const [i, item] of items.entries()) {
+        const id = recordData.parts[i]?.id;
+        if (id && unclaimedIds.delete(id)) {
+          await tx.serviceItem.update({ where: { id }, data: item });
+        } else {
+          itemsToCreate.push(item);
+        }
+      }
+
+      await tx.serviceItem.deleteMany({ where: { id: { in: [...unclaimedIds] } } });
       await tx.serviceItem.createMany({ data: itemsToCreate });
+      await syncVehicleOdometer(tx, vehicleId);
     });
   }
 
@@ -151,7 +168,10 @@ export class ServiceRecordServices {
 
     if (!serviceRecord) throw new AppNotFoundException();
 
-    await this.prisma.serviceRecord.delete({ where: { id: serviceRecordId } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.serviceRecord.delete({ where: { id: serviceRecordId } });
+      await syncVehicleOdometer(tx, serviceRecord.vehicleId);
+    });
   }
 }
 
@@ -209,8 +229,8 @@ function getNormalizedPartNames(parts: ServiceBodyCreate["parts"]) {
 
 /**
  * Validates the incoming parts against the vehicle type (canonical parts + positions) and maps
- * them to rows ready for `serviceItem.createMany`, shared by create and update since both need
- * to resolve the same canonical-part/alias matching from scratch.
+ * them, in order, to item rows, shared by create and update since both need to resolve the same
+ * canonical-part/alias matching from scratch. Client ids are left out; update matches them itself.
  */
 async function buildServiceItemsInput(
   tx: Prisma.TransactionClient,

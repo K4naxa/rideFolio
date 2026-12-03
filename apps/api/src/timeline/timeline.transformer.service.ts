@@ -1,6 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { calculateConsumption, TimelineServiceRecord, TimelineRefillItem, TimelineTodoItem } from "@repo/validation";
-import { UnitConversionService } from "../utils/unit-conversion.service";
+import {
+  calculateConsumption,
+  getOdometerDataByType,
+  getVolumeDataByType,
+  TimelineServiceRecord,
+  TimelineRefillItem,
+  TimelineTodoItem,
+} from "@repo/validation";
 
 import { Prisma } from "prisma/generated/client";
 import { RefillGetPayload, RefillSelect } from "prisma/generated/models/Refill";
@@ -28,8 +34,6 @@ export type UserUnits = Pick<
  */
 @Injectable()
 export class TimelineTransformerService {
-  constructor(private readonly unitConversion: UnitConversionService) {}
-
   DBSelect_refill() {
     return {
       id: true,
@@ -89,8 +93,8 @@ export class TimelineTransformerService {
       timestamp: refill.date,
       cost: refill.costTotal,
       notes: refill.notes,
-      fuelVolume: this.unitConversion.getVolumeDataByType(refill.fuelAmount_L, user.volumeUnit),
-      odometer: this.unitConversion.getOdometerDataByType(refill.odometer, refill.vehicle.odometerType),
+      fuelVolume: getVolumeDataByType(refill.fuelAmount_L, user.volumeUnit),
+      odometer: getOdometerDataByType(refill.odometer, refill.vehicle.odometerType),
       consumption: calculateConsumption(
         refill,
         isVehicleHourly ? user.consumptionUnitCode_hour : user.consumptionUnitCode_distance,
@@ -108,7 +112,7 @@ export class TimelineTransformerService {
       title: serviceRecord.title,
       serviceProvider: serviceRecord.serviceProvider,
       notes: serviceRecord.notes,
-      odometer: this.unitConversion.getOdometerDataByType(serviceRecord.odometer, serviceRecord.vehicle.odometerType),
+      odometer: getOdometerDataByType(serviceRecord.odometer, serviceRecord.vehicle.odometerType),
       // One group is one part in the dialog, however many locations it covers.
       partCount: serviceRecord.items.length,
     };

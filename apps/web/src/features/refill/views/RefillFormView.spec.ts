@@ -38,7 +38,7 @@ function renderEditForm(refill: Refill, vehicles: Vehicle[] = [buildAccessibleVe
 
 const submitButton = (
   screen: ReturnType<typeof renderForm>["screen"],
-  label: "Create refill" | "Update refill" = "Create refill",
+  label: "Create refill" | "Save refill" = "Create refill",
 ) => screen.getByRole("button", { name: label });
 
 describe("RefillFormView", () => {
@@ -297,7 +297,7 @@ describe("RefillFormView", () => {
       const { screen } = renderEditForm(initialRefill);
 
       await screen.getByRole("textbox", { name: "Amount" }).fill("50");
-      await submitButton(screen, "Update refill").click();
+      await submitButton(screen, "Save refill").click();
 
       await vi.waitFor(() =>
         expect(put).toHaveBeenCalledWith(

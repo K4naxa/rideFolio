@@ -16,6 +16,12 @@ export interface useRecordFormResult<TState extends object> {
   formState: TState;
   // Derived from the id prop
   isNew: ComputedRef<boolean>;
+  // True once formState differs from the defaults or the hydrated record
+  isDirty: ComputedRef<boolean>;
+  // Takes the current formState as the new clean baseline, e.g. after a save.
+  // Pass the state that was sent instead when the form stays open while it
+  // saves, so whatever was typed in the meantime still counts as unsaved.
+  markClean: (state?: TState) => void;
 }
 
 export function useRecordForm<TRecord, TState extends object>(
@@ -23,6 +29,26 @@ export function useRecordForm<TRecord, TState extends object>(
 ): useRecordFormResult<TState> {
   const formState = reactive(options.defaults()) as TState;
   const isNew = computed(() => !toValue(options.id));
+
+  // Compared by value, so reverting an edit makes the form clean again.
+  // JSON covers what form state holds (primitives, Dates, arrays of parts).
+  const normalizeEmptyStrings = (value: unknown): unknown => {
+    if (value === "") return undefined;
+    if (Array.isArray(value)) return value.map(normalizeEmptyStrings);
+    if (value && typeof value === "object" && !(value instanceof Date)) {
+      return Object.fromEntries(
+        Object.entries(value).map(([key, fieldValue]) => [key, normalizeEmptyStrings(fieldValue)]),
+      );
+    }
+    return value;
+  };
+
+  const snapshot = (state: TState = formState) => JSON.stringify(normalizeEmptyStrings(state)) ?? "";
+  const baseline = ref(snapshot());
+  const isDirty = computed(() => snapshot() !== baseline.value);
+  const markClean = (state?: TState) => {
+    baseline.value = state ? snapshot(state) : snapshot();
+  };
 
   // The id we've already hydrated formState from. A background refetch
   // (window refocus, cache invalidation after this form's own mutation)
@@ -32,7 +58,15 @@ export function useRecordForm<TRecord, TState extends object>(
 
   watch(
     () => [toValue(options.id), options.record.value] as const,
-    ([id, record]) => {
+    ([id, record], previous) => {
+      // A new form that gets an id has just created that record and stays
+      // open under its edit URL. It already holds the record, so loading it
+      // in again would only overwrite what was typed since.
+      if (id && previous && !previous[0]) {
+        hydratedFor.value = id;
+        return;
+      }
+
       if (!id || !record) {
         hydratedFor.value = undefined;
         return;
@@ -43,10 +77,11 @@ export function useRecordForm<TRecord, TState extends object>(
       }
 
       Object.assign(formState, options.toFormState(record));
+      markClean();
       hydratedFor.value = id;
     },
     { immediate: true },
   );
 
-  return { formState, isNew };
+  return { formState, isNew, isDirty, markClean };
 }

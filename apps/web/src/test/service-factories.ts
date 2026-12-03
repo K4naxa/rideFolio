@@ -5,6 +5,7 @@ import { buildConversionResult } from "../../tests/helpers/utils.ts";
 
 export function buildServiceItem(values?: Partial<ServiceItemView>): ServiceItemView {
   return {
+    id: values?.id ?? cuid(),
     rawPartName: values?.rawPartName ?? "Oil filter",
     canonicalPartId: values?.canonicalPartId ?? null,
     productName: values?.productName ?? null,

@@ -95,6 +95,21 @@ describe("useRecordForm", () => {
     expect(formState.title).toBe("Second");
   });
 
+  test("keeps its own state when a new form gets the id of the record it created", async () => {
+    const id = ref<string | undefined>(undefined);
+    const record = ref<TestRecord | undefined>(undefined);
+    const { formState, isNew } = setup(id, record);
+
+    formState.title = "Typed after create";
+    id.value = "r1";
+    await nextTick();
+    record.value = { id: "r1", title: "As created" };
+    await nextTick();
+
+    expect(isNew.value).toBe(false);
+    expect(formState.title).toBe("Typed after create");
+  });
+
   test("each call gets its own formState, even from a shared defaults factory", () => {
     const defaults = () => ({ title: "" });
     const toFormState = (record: TestRecord) => ({ title: record.title });
@@ -115,5 +130,87 @@ describe("useRecordForm", () => {
     a.formState.title = "Only A";
 
     expect(b.formState.title).toBe("");
+  });
+
+  describe("isDirty", () => {
+    test("is clean on a fresh form from defaults", () => {
+      const { isDirty } = setup(ref(undefined), ref(undefined));
+
+      expect(isDirty.value).toBe(false);
+    });
+
+    test("is clean right after hydration, even when the record arrives late", async () => {
+      const record = ref<TestRecord | undefined>(undefined);
+      const { isDirty } = setup(ref("r1"), record);
+
+      record.value = { id: "r1", title: "From server" };
+      await nextTick();
+
+      expect(isDirty.value).toBe(false);
+    });
+
+    test("turns dirty on an edit and clean again when the edit is reverted", () => {
+      const { formState, isDirty } = setup(ref("r1"), ref({ id: "r1", title: "Original" }));
+
+      formState.title = "Changed";
+      expect(isDirty.value).toBe(true);
+
+      formState.title = "Original";
+      expect(isDirty.value).toBe(false);
+    });
+
+    test("markClean takes the current state as the new baseline", () => {
+      const { formState, isDirty, markClean } = setup(ref(undefined), ref(undefined));
+
+      formState.title = "Saved";
+      markClean();
+      expect(isDirty.value).toBe(false);
+
+      formState.title = "Edited after save";
+      expect(isDirty.value).toBe(true);
+    });
+
+    test("markClean with a given state takes that as the baseline", () => {
+      const { formState, isDirty, markClean } = setup(ref(undefined), ref(undefined));
+
+      formState.title = "Sent";
+      const sent = { ...formState };
+      formState.title = "Sent, then typed more";
+      markClean(sent);
+      expect(isDirty.value).toBe(true);
+
+      formState.title = "Sent";
+      expect(isDirty.value).toBe(false);
+    });
+
+    test("stays dirty when a refetch hands back the same record", async () => {
+      const record = ref<TestRecord | undefined>({ id: "r1", title: "From server" });
+      const { formState, isDirty } = setup(ref("r1"), record);
+
+      formState.title = "User is typing";
+      record.value = { id: "r1", title: "From server" };
+      await nextTick();
+
+      expect(isDirty.value).toBe(true);
+    });
+
+    test("tracks nested arrays and Dates by value", () => {
+      const form = useRecordForm<TestRecord, { date: Date; parts: { name: string }[] }>({
+        id: ref(undefined),
+        record: ref(undefined),
+        defaults: () => ({ date: new Date("2026-01-01T00:00:00Z"), parts: [] }),
+        toFormState: () => ({ date: new Date(), parts: [] }),
+      });
+
+      form.formState.parts.push({ name: "Oil filter" });
+      expect(form.isDirty.value).toBe(true);
+      form.formState.parts.pop();
+      expect(form.isDirty.value).toBe(false);
+
+      form.formState.date = new Date("2026-01-01T00:00:00Z");
+      expect(form.isDirty.value).toBe(false);
+      form.formState.date = new Date("2026-02-01T00:00:00Z");
+      expect(form.isDirty.value).toBe(true);
+    });
   });
 });

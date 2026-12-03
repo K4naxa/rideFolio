@@ -1,16 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "prisma/generated/client";
 
-import { Vehicle } from "@repo/validation";
-import { OdometerService } from "src/utils/odometer.service";
+import { getOdometerDataByType, ODOMETER_TYPES, OdometerReading, Vehicle } from "@repo/validation";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 
 @Injectable()
 export class VehicleTransformerService {
-  constructor(
-    private odometerService: OdometerService,
-    private fileTransformer: FileTransformerService,
-  ) {}
+  constructor(private fileTransformer: FileTransformerService) {}
 
   /**
    * Viewer-scoped on purpose: `Vehicle.sharedVia` names the group the vehicle
@@ -61,6 +57,17 @@ export class VehicleTransformerService {
     return image?.assetType === "IMAGE" ? image : null;
   }
 
+  private toOdometerReading(rawVehicle: DB_Vehicle): OdometerReading {
+    const { odometer, lastRefillOdometer, odometerType } = rawVehicle;
+    return {
+      value: odometer === null ? null : getOdometerDataByType(odometer, odometerType).value,
+      lastRefillValue:
+        lastRefillOdometer === null ? null : getOdometerDataByType(lastRefillOdometer, odometerType).value,
+      unit: ODOMETER_TYPES[odometerType].unit,
+      type: odometerType,
+    };
+  }
+
   toVehicle(rawVehicle: DB_Vehicle): Vehicle {
     const groupAccess = rawVehicle.groups?.[0];
 
@@ -79,7 +86,7 @@ export class VehicleTransformerService {
       year: rawVehicle.year,
       licensePlate: rawVehicle.licensePlate,
       fuelType: rawVehicle.fuelType,
-      odometerData: this.odometerService.getOdometerValues(rawVehicle),
+      odometerData: this.toOdometerReading(rawVehicle),
 
       owner: {
         id: rawVehicle.owner.id,
