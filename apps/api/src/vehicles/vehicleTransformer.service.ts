@@ -60,7 +60,7 @@ export class VehicleTransformerService {
   private toOdometerReading(rawVehicle: DB_Vehicle): OdometerReading {
     const { odometer, lastRefillOdometer, odometerType } = rawVehicle;
     return {
-      value: getOdometerDataByType(odometer, odometerType).value,
+      value: odometer === null ? null : getOdometerDataByType(odometer, odometerType).value,
       lastRefillValue:
         lastRefillOdometer === null ? null : getOdometerDataByType(lastRefillOdometer, odometerType).value,
       unit: ODOMETER_TYPES[odometerType].unit,
