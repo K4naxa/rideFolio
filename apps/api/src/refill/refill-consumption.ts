@@ -54,17 +54,6 @@ export function computeConsumption(refills: ConsumptionInput[]): Map<string, Con
   the same transaction.
 */
 export async function rebuildConsumption(tx: Prisma.TransactionClient, vehicleId: string): Promise<void> {
-  /*
-    Locks this vehicle's row until the transaction ends; it reads nothing we use. Without it, two refill
-    writes for the same vehicle running at once (two group members saving together) would each load the
-    list before the other commits, and the last to save would overwrite values that miss the other refill.
-    With it, the second transaction waits here until the first commits. Postgres runs each statement with a
-    fresh snapshot (READ COMMITTED, its default), so the findMany below then sees the first refill too.
-    NO KEY UPDATE, not UPDATE: inserting a refill already holds a KEY SHARE lock on this row for the
-    foreign key, and FOR UPDATE conflicts with KEY SHARE, so two concurrent creates would deadlock.
-  */
-  await tx.$queryRaw`SELECT 1 FROM "Vehicle" WHERE id = ${vehicleId} FOR NO KEY UPDATE`;
-
   // Validation keeps odometer order equal to datetime order, and no two refills share a datetime
   const refills = await tx.refill.findMany({
     where: { vehicleId },

@@ -10,6 +10,7 @@ import { AuthValidationService } from "src/utils/authValidation.service";
 import { RefillsTransformerService } from "./refills.transformer.service";
 import { RefillsRepository } from "./refills.repository.service";
 import { rebuildConsumption } from "./refill-consumption";
+import { Prisma } from "prisma/generated/client";
 
 // Bounds the payload for pathological histories (fleet vehicles refuelled daily
 // for years). Ordinary vehicles never come close.
@@ -42,6 +43,7 @@ export class RefillsService {
 
     // Create the refill and calculate the consumption for the vehicle in a single transaction to ensure consistency
     const createdRefill = await this.prisma.$transaction(async (tx) => {
+      await this._lockVehicle(tx, vehicle.id); // Lock the vehicle row to prevent concurrent writes from interfering with each other
       const { id } = await tx.refill.create({
         data: {
           userId: userSession.user.id,
@@ -69,6 +71,7 @@ export class RefillsService {
     const vehicle = await this.authValidation.hasAccessToVehicle(userSession.user.id, refillToDelete.vehicleId);
 
     await this.prisma.$transaction(async (tx) => {
+      await this._lockVehicle(tx, vehicle.id); // Lock the vehicle row to prevent concurrent writes from interfering with each other
       await tx.refill.delete({ where: { id: refillId } });
       await rebuildConsumption(tx, vehicle.id);
       await syncVehicleOdometer(tx, vehicle.id);
@@ -103,6 +106,7 @@ export class RefillsService {
     validateOdometerValue(refillData.date, normalizedOdometer, previousRefill, nextRefill);
 
     const updatedRefill = await this.prisma.$transaction(async (tx) => {
+      await this._lockVehicle(tx, vehicle.id); // Lock the vehicle row to prevent concurrent writes from interfering with each other
       await tx.refill.update({
         where: { id: refillId },
         data: {
@@ -199,4 +203,17 @@ export class RefillsService {
       truncated,
     };
   }
+
+  /**
+   *  Locks the vehicle row for the duration of the transaction,
+   *  so two concurrent refill writes for same vehicle wait for each other
+   *  instead of overwriting each other's consumption values. The lock is on the vehicle row,
+   *  not the refills, so two concurrent writes for different vehicles don't block each other.
+   * @param tx
+   * @param vehicleId
+   * @returns
+   */
+  private _lockVehicle = (tx: Prisma.TransactionClient, vehicleId: string) => {
+    return tx.$queryRaw`SELECT 1 FROM "Vehicle" WHERE id = ${vehicleId} FOR NO KEY UPDATE`;
+  };
 }
