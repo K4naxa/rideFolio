@@ -32,11 +32,22 @@ export function useRecordForm<TRecord, TState extends object>(
 
   // Compared by value, so reverting an edit makes the form clean again.
   // JSON covers what form state holds (primitives, Dates, arrays of parts).
-  const snapshot = () => JSON.stringify(formState);
+  const normalizeEmptyStrings = (value: unknown): unknown => {
+    if (value === "") return undefined;
+    if (Array.isArray(value)) return value.map(normalizeEmptyStrings);
+    if (value && typeof value === "object" && !(value instanceof Date)) {
+      return Object.fromEntries(
+        Object.entries(value).map(([key, fieldValue]) => [key, normalizeEmptyStrings(fieldValue)]),
+      );
+    }
+    return value;
+  };
+
+  const snapshot = (state: TState = formState) => JSON.stringify(normalizeEmptyStrings(state)) ?? "";
   const baseline = ref(snapshot());
   const isDirty = computed(() => snapshot() !== baseline.value);
   const markClean = (state?: TState) => {
-    baseline.value = state ? JSON.stringify(state) : snapshot();
+    baseline.value = state ? snapshot(state) : snapshot();
   };
 
   // The id we've already hydrated formState from. A background refetch

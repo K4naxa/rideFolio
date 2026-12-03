@@ -294,7 +294,7 @@ const noteActions = computed<DropdownMenuItem[]>(() =>
         <UEditor
           v-if="isNew || editableNote"
           v-model="formState.content"
-          content-type="html"
+          content-type="markdown"
           v-slot="{ editor }"
           :ui="{
             base: 'px-4! min-h-60 lg:min-h-96',
