@@ -16,9 +16,7 @@ import { vehicleSelect } from "./helpers/vehicle-select";
  * Notes page (`/vehicles/:id/notes`) and the Notes section of its overview
  * (`/vehicles/:id`, first three notes). Every flow checks both.
  *
- * Notes have no save button — the form persists itself through autosave — so
- * "create" here means typing into `/notes/new` and waiting for the POST the
- * autosave sends. The timing of that save is covered in note-autosave.spec.ts.
+ * Saving, the unsaved-changes prompt and pinning are covered in note-form.spec.ts.
  *
  * Vehicles (and their notes, via cascade) are cleaned up by the auto
  * `vehicles` fixture.
@@ -38,21 +36,17 @@ test.describe("Create note", () => {
     // Opened over the vehicle's page, so that vehicle is preselected
     await expect(vehicleSelect(page).trigger(vehicle.name)).toBeVisible();
 
-    const createResponse = waitForNoteSave(page, "POST");
     await form.title.fill("Winter tyres e2e");
     await form.editor.fill("Swap to studded tyres before November");
+    const createResponse = waitForNoteSave(page, "POST");
+    await form.save.click();
     const created = await (await createResponse).json();
 
-    // Autosave swaps the URL over to the new note, so a reload keeps editing it
-    await expect(page).toHaveURL(new RegExp(`/notes/${created.id}/edit$`));
-
-    await form.close.click();
     await expect(form.dialog).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`/vehicles/${vehicle.id}/notes$`));
 
-    // Server has the whole note, body included (the close flushes anything
-    // typed after the create went out)
-    await expect.poll(async () => (await getNote(page, created.id))?.content).toContain("studded tyres");
+    // Server has the whole note, body included
+    expect((await getNote(page, created.id))?.content).toContain("studded tyres");
     expect((await getNote(page, created.id))?.vehicleId).toBe(vehicle.id);
 
     // Vehicle notes page
@@ -93,8 +87,7 @@ test.describe("Read note", () => {
     await expect(form.title).toHaveValue("Read from overview e2e");
     await expect(form.editor).toHaveText("Body");
 
-    // Opening and closing an untouched note must not write to it — a stray
-    // PATCH here means the form's snapshot doesn't match the server's.
+    // Opening and closing an untouched note neither asks nor writes to it
     await form.close.click();
     await expect(form.dialog).toBeHidden();
     await page.waitForLoadState("networkidle");

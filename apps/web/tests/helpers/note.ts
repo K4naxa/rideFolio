@@ -4,18 +4,14 @@ import { type Locator, type Page, type Request } from "@playwright/test";
 export type SeedNotePayload = {
   vehicleId: string;
   title: string;
-  /**
-   * Must already be in the shape the editor serializes to (`<p>…</p>`) or be
-   * left out. Plain text gets re-serialized by TipTap on mount, which dirties
-   * the form and fires an autosave nobody asked for.
-   */
+  /** HTML as the editor writes it (`<p>…</p>`); plain text shows as one paragraph. */
   content?: string | null;
   pinned?: boolean;
 };
 
 /**
  * Seeds a note straight through the API — used by read/edit/delete and
- * autosave tests so they don't depend on the create-via-UI flow passing first.
+ * form tests so they don't depend on the create-via-UI flow passing first.
  */
 export async function createNote(page: Page, payload: SeedNotePayload): Promise<NoteView> {
   const res = await page.request.post("/api/notes", {
@@ -44,12 +40,12 @@ export async function getNote(page: Page, noteId: string): Promise<NoteView | un
 type NoteSave = { method: "POST" | "PATCH"; url: string; body: { title?: string; content?: string | null } };
 
 /**
- * Records every autosave request the page sends — `POST /api/notes` for a new
- * note, `PATCH /api/notes/:id` for an existing one. The pin toggle has its own
- * endpoint (`/pin`) and isn't an autosave, so it's left out.
+ * Records every note save the page sends — `POST /api/notes` for a new note,
+ * `PATCH /api/notes/:id` for an existing one. The pin toggle has its own
+ * endpoint (`/pin`) and isn't a form save, so it's left out.
  *
- * Counting requests rather than awaiting responses is what lets the timing
- * tests assert that nothing was sent *yet*.
+ * Counting requests rather than awaiting responses is what lets a test assert
+ * that nothing was sent.
  */
 export function trackNoteSaves(page: Page) {
   const saves: NoteSave[] = [];
@@ -97,6 +93,9 @@ export function noteForm(page: Page) {
     /** TipTap's contenteditable. */
     editor: dialog.locator(".ProseMirror"),
     close: dialog.getByRole("button", { name: "Close", exact: true }),
+    /** "Create note" on a new note, "Save note" on an existing one. */
+    save: dialog.getByRole("button", { name: /^(Create|Save) note$/ }),
+    pinButton: dialog.getByRole("button", { name: /^(Pin|Unpin) note$/ }),
     deleteButton: dialog.getByRole("button", { name: "Delete note" }),
   };
 }

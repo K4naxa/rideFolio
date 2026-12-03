@@ -1,23 +1,22 @@
 <script setup lang="ts">
 import OverlayPage from "@/lib/overlay/OverlayPage.vue";
-import { computed, ref } from "vue";
-import { useRouter } from "vue-router";
+import { computed, ref, useTemplateRef } from "vue";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useNote } from "@/lib/queries/notes/note-queries";
 import { noteSchema, type NoteInput, type NoteView } from "@repo/validation";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
-import type { DropdownMenuItem, EditorToolbarItem } from "@nuxt/ui";
-import { useNotePinToggle } from "@/lib/queries/notes/note-mutations";
+import type { DropdownMenuItem, EditorToolbarItem, FormSubmitEvent } from "@nuxt/ui";
+import { useToast } from "@nuxt/ui/composables";
+import { useNoteCreate, useNotePinToggle, useNoteUpdate } from "@/lib/queries/notes/note-mutations";
 import NoteDeleteDialog from "@/features/notes/dialogs/components/NoteDeleteDialog.vue";
-import { useNoteAutoSave } from "@/modals/composables/useNoteAutoSave";
-import { AUTO_SAVE_STATUS } from "@/lib/composables/useAutoSave";
+import FormError from "@/components/forms/FormError.vue";
+import { applyServerError } from "@/lib/api.ts";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
 import { AppIcons } from "@/assets/AppIcons.ts";
 
 /** The note to edit, from `/notes/:id/edit`. Absent on `/notes/new`. */
 const props = defineProps<{ id?: string }>();
 
-const router = useRouter();
 const { close } = useOverlay();
 
 const { currentVehicleId } = useCurrentVehicle();
@@ -25,27 +24,30 @@ const { currentVehicleId } = useCurrentVehicle();
 const { data: editableNote } = useNote(computed(() => props.id));
 
 // Queries and mutations
+const { mutateAsync: createNote } = useNoteCreate();
+const { mutateAsync: updateNote } = useNoteUpdate();
 const { mutateAsync: togglePin } = useNotePinToggle();
+const toast = useToast();
 
 const isDeleteModalOpen = ref(false);
+const formRef = useTemplateRef("form");
+const formError = ref<string | null>(null);
 
-// Keep track of the last server state to determine if there are unsaved changes
-const lastServerState = ref<NoteView | undefined>(editableNote.value);
-
-const { formState, isNew } = useRecordForm<NoteView, Partial<NoteInput>>({
+// Pinning is not part of the form: it saves straight away from the actions menu,
+// so it never leaves unsaved changes behind. An update leaves `pinned` out and
+// the server keeps its value.
+const { formState, isNew, isDirty, markClean } = useRecordForm<NoteView, Partial<NoteInput>>({
   id: computed(() => props.id),
   record: editableNote,
   defaults: () => ({
     title: "",
     content: "",
     vehicleId: currentVehicleId.value ?? undefined,
-    pinned: false,
   }),
   toFormState: (note) => ({
     title: note.title ?? undefined,
     content: note.content || undefined,
     vehicleId: note.vehicleId,
-    pinned: note.pinned || false,
   }),
 });
 
@@ -190,34 +192,36 @@ const suggestionMenuItems: EditorToolbarItem[][] = [
   ],
 ];
 
-const { status, flush } = useNoteAutoSave({
-  noteId: () => props.id,
-  note: editableNote,
-  formState,
-  // The create can land after the form is gone — closing a new note flushes it
-  // on unmount — and swapping the URL then would reopen the form on the page
-  // the user just went back to. Only move to the edit URL while still on it.
-  onCreated: (note) => {
-    if (router.currentRoute.value.name !== "NoteNew") return;
-    void router.replace({ name: "NoteEdit", params: { id: note.id } });
-  },
-});
+async function onSubmit(event: FormSubmitEvent<NoteInput>) {
+  try {
+    if (isNew.value) {
+      await createNote(event.data);
+      toast.add({ color: "success", title: "Note created." });
+    } else {
+      await updateNote({ noteId: props.id!, data: event.data });
+      toast.add({ color: "success", title: "Note updated." });
+    }
+  } catch (error) {
+    applyServerError(error, formRef, formError);
+    return;
+  }
+  markClean();
+  close();
+}
 
 async function togglePinned() {
-  if (!lastServerState.value) return;
-  const updatedNote = await togglePin({ noteId: lastServerState.value.id, pinned: !lastServerState.value.pinned });
-  lastServerState.value = updatedNote;
-  formState.pinned = updatedNote.pinned;
+  if (!editableNote.value) return;
+  await togglePin({ noteId: editableNote.value.id, pinned: !editableNote.value.pinned });
 }
 
 const noteActions = computed<DropdownMenuItem[]>(() =>
-  isNew.value
+  isNew.value || !editableNote.value
     ? []
     : [
         {
-          label: formState.pinned ? "Unpin note" : "Pin note",
+          label: editableNote.value.pinned ? "Unpin note" : "Pin note",
           icon: AppIcons.pin,
-          color: formState.pinned ? "primary" : "neutral",
+          color: editableNote.value.pinned ? "primary" : "neutral",
           onSelect: togglePinned,
         },
         {
@@ -228,27 +232,6 @@ const noteActions = computed<DropdownMenuItem[]>(() =>
         },
       ],
 );
-
-const statusChip = computed(() => {
-  switch (status.value) {
-    case AUTO_SAVE_STATUS.Idle:
-      return null;
-    case AUTO_SAVE_STATUS.Pending:
-    case AUTO_SAVE_STATUS.Saving:
-      return { key: "saving", icon: "i-lucide-loader-circle", color: "neutral" as const, spin: true };
-
-    case AUTO_SAVE_STATUS.Blocked:
-      return {
-        key: "blocked",
-        icon: "i-lucide-circle-alert",
-        color: "warning" as const,
-      };
-    case AUTO_SAVE_STATUS.Error:
-      return { key: "error", label: "Retry", icon: "i-lucide-circle-alert", color: "error" as const };
-    case AUTO_SAVE_STATUS.Saved:
-      return { key: "saved", icon: "i-lucide-check", color: "success" as const };
-  }
-});
 </script>
 
 <template>
@@ -260,42 +243,27 @@ const statusChip = computed(() => {
     icon="notes"
     content-class="max-w-4xl pb-4 lg:max-h-50vh!"
     :actions="noteActions"
+    :dirty="isDirty"
   >
     <template #submit>
-      <div role="status" aria-live="polite" class="inline-flex relative items-center" v-if="statusChip">
-        <Transition name="status" mode="out-in">
-          <UButton
-            v-if="statusChip?.key === 'error'"
-            size="xs"
-            variant="soft"
-            color="error"
-            :icon="statusChip.icon"
-            :label="statusChip.label"
-            @click="flush"
-          />
-
-          <UBadge
-            v-else
-            :key="statusChip.key"
-            size="md"
-            variant="soft"
-            :color="statusChip.color"
-            :icon="statusChip.icon"
-            :label="statusChip.label"
-            :ui="{ leadingIcon: statusChip.spin ? 'animate-spin' : '' }"
-          />
-        </Transition>
-      </div>
+      <UButton
+        @click="formRef?.submit()"
+        loading-auto
+        color="primary"
+        variant="solid"
+        :label="isNew ? 'Create' : 'Save'"
+        :aria-label="isNew ? 'Create note' : 'Save note'"
+      />
     </template>
 
-    <!-- No @submit: useNoteAutoSave owns every save. A submit handler here fired on Enter in the
-         title and raced the autosave's create, leaving two copies of a new note. -->
     <UForm
       :state="formState"
       :schema="noteSchema"
       ref="form"
+      @submit="onSubmit"
       class="gap-2.5 flex flex-col overflow-y-auto lg:max-h-[80vh] scrollbar-thin"
     >
+      <FormError :message="formError" />
       <UFormField name="vehicleId" required>
         <VehicleSelect
           :disabled="!isNew"
@@ -310,13 +278,20 @@ const statusChip = computed(() => {
           variant="none"
           placeholder="Note title"
           class="w-full"
+          @keydown.enter.prevent
           :ui="{ base: 'text-xl font-medium' }"
         />
       </UFormField>
 
       <UFormField name="content">
+        <!-- Mounted only once the note is in the form. Content set after mount goes through
+             setContent, which writes TipTap's re-serialised HTML back (plain text → <p>…</p>)
+             and would mark an untouched note as changed. content-type is explicit because
+             a note without a body mounts with undefined, which UEditor would read as JSON. -->
         <UEditor
+          v-if="isNew || editableNote"
           v-model="formState.content"
+          content-type="html"
           v-slot="{ editor }"
           :ui="{
             base: 'px-4! min-h-60 lg:min-h-96',
@@ -347,6 +322,9 @@ const statusChip = computed(() => {
     v-if="editableNote && !isNew"
     v-model:open="isDeleteModalOpen"
     :note="editableNote"
-    @deleted="close"
+    @deleted="
+      markClean();
+      close();
+    "
   />
 </template>

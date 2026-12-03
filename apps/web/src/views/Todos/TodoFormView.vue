@@ -55,8 +55,14 @@ const formRef = useTemplateRef("form");
 const { odometerUnit, odometer } = useVehicleDisplay(computed(() => formState.vehicleId));
 
 async function onSubmit(event: FormSubmitEvent<TodoInput>) {
-  if (isNew.value) await createNewTodo(event.data);
-  else await updateTodoData(event.data);
+  // mutateAsync still rejects after its onError has reported the failure, so the
+  // rejection is caught here instead of going unhandled.
+  try {
+    if (isNew.value) await createNewTodo(event.data);
+    else await updateTodoData(event.data);
+  } catch {
+    // Reported by onError; the form stays open.
+  }
 }
 
 async function createNewTodo(data: TodoInput) {
