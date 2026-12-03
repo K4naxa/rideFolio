@@ -18,8 +18,10 @@ export interface useRecordFormResult<TState extends object> {
   isNew: ComputedRef<boolean>;
   // True once formState differs from the defaults or the hydrated record
   isDirty: ComputedRef<boolean>;
-  // Takes the current formState as the new clean baseline, e.g. after a save
-  markClean: () => void;
+  // Takes the current formState as the new clean baseline, e.g. after a save.
+  // Pass the state that was sent instead when the form stays open while it
+  // saves, so whatever was typed in the meantime still counts as unsaved.
+  markClean: (state?: TState) => void;
 }
 
 export function useRecordForm<TRecord, TState extends object>(
@@ -33,8 +35,8 @@ export function useRecordForm<TRecord, TState extends object>(
   const snapshot = () => JSON.stringify(formState);
   const baseline = ref(snapshot());
   const isDirty = computed(() => snapshot() !== baseline.value);
-  const markClean = () => {
-    baseline.value = snapshot();
+  const markClean = (state?: TState) => {
+    baseline.value = state ? JSON.stringify(state) : snapshot();
   };
 
   // The id we've already hydrated formState from. A background refetch
@@ -45,7 +47,15 @@ export function useRecordForm<TRecord, TState extends object>(
 
   watch(
     () => [toValue(options.id), options.record.value] as const,
-    ([id, record]) => {
+    ([id, record], previous) => {
+      // A new form that gets an id has just created that record and stays
+      // open under its edit URL. It already holds the record, so loading it
+      // in again would only overwrite what was typed since.
+      if (id && previous && !previous[0]) {
+        hydratedFor.value = id;
+        return;
+      }
+
       if (!id || !record) {
         hydratedFor.value = undefined;
         return;

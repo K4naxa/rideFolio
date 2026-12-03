@@ -4,8 +4,9 @@ import { createNote, getNote, noteCard, noteForm, trackNoteSaves, waitForNoteSav
 
 /**
  * The note form saves only from its Create / Save button, like every other
- * activity form, and asks before unsaved changes are left behind. Pinning is an
- * action of its own that saves straight away, so it never counts as a change.
+ * activity form, and asks before unsaved changes are left behind. Unlike them
+ * it stays open after a save, so writing can go on. Pinning is an action of its
+ * own that saves straight away, so it never counts as a change.
  *
  * Create and the lists it updates are covered in note-crud.spec.ts.
  */
@@ -43,6 +44,10 @@ test.describe("Saving", () => {
     await form.save.click();
     expect((await saved).ok()).toBe(true);
 
+    // Stays open with nothing left to save, so closing doesn't ask
+    await expect(form.saved).toBeDisabled();
+    await expect(form.title).toHaveValue("Save after");
+    await form.close.click();
     await expect(form.dialog).toBeHidden();
     await expect(discardPrompt(page)).toBeHidden();
     await expect(noteCard(page, "Save after")).toBeVisible();
@@ -51,6 +56,56 @@ test.describe("Saving", () => {
     const stored = await getNote(page, note.id);
     expect(stored?.title).toBe("Save after");
     expect(stored?.content).toContain("Saved body");
+  });
+
+  test("should offer no save until something changes", async ({ page, vehicles }) => {
+    const vehicle = await vehicles.create({ name: "Note Untouched Car" });
+    await createNote(page, { vehicleId: vehicle.id!, title: "Untouched" });
+
+    const form = await openFromNotesPage(page, vehicle.id!, "Untouched");
+    await expect(form.saved).toBeDisabled();
+
+    await form.title.fill("Touched");
+    await expect(form.save).toBeEnabled();
+
+    // Undoing the edit leaves nothing to save again
+    await form.title.fill("Untouched");
+    await expect(form.saved).toBeDisabled();
+
+    await page.goto(`/vehicles/${vehicle.id}/notes`);
+    await page.getByRole("link", { name: "New note" }).click();
+    await expect(form.save).toBeDisabled();
+  });
+
+  test("should keep writing after a create, and save into the same note", async ({ page, vehicles }) => {
+    const vehicle = await vehicles.create({ name: "Note Keep Writing Car" });
+
+    await page.goto(`/vehicles/${vehicle.id}/notes`);
+    await page.getByRole("link", { name: "New note" }).click();
+    const form = noteForm(page);
+    const saves = trackNoteSaves(page);
+
+    await form.title.fill("Draft");
+    const createdResponse = waitForNoteSave(page, "POST");
+    await form.save.click();
+    const created = await (await createdResponse).json();
+    await expect(page).toHaveURL(new RegExp(`/notes/${created.id}/edit$`));
+    await expect(form.saved).toBeDisabled();
+
+    // More writing is an unsaved change again
+    await form.editor.fill("Second thoughts");
+    await expect(form.save).toBeEnabled();
+    await form.close.click();
+    await discardPrompt(page).getByRole("button", { name: "Keep editing" }).click();
+
+    const updated = waitForNoteSave(page, "PATCH");
+    await form.save.click();
+    expect((await updated).ok()).toBe(true);
+    await expect(form.saved).toBeDisabled();
+
+    expect(saves.count).toBe(2);
+    expect(saves.last?.url).toContain(created.id);
+    expect((await getNote(page, created.id))?.content).toContain("Second thoughts");
   });
 
   test("should not submit when Enter is pressed in the title", async ({ page, vehicles }) => {

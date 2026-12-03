@@ -95,6 +95,8 @@ export function noteForm(page: Page) {
     close: dialog.getByRole("button", { name: "Close", exact: true }),
     /** "Create note" on a new note, "Save note" on an existing one. */
     save: dialog.getByRole("button", { name: /^(Create|Save) note$/ }),
+    /** The same button once nothing is left to save. */
+    saved: dialog.getByRole("button", { name: "Note saved" }),
     pinButton: dialog.getByRole("button", { name: /^(Pin|Unpin) note$/ }),
     deleteButton: dialog.getByRole("button", { name: "Delete note" }),
   };

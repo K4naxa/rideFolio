@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import OverlayPage from "@/lib/overlay/OverlayPage.vue";
 import { computed, ref, useTemplateRef } from "vue";
+import { useRouter } from "vue-router";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useNote } from "@/lib/queries/notes/note-queries";
 import { noteSchema, type NoteInput, type NoteView } from "@repo/validation";
 import { useRecordForm } from "@/lib/composables/useRecordForm";
 import type { DropdownMenuItem, EditorToolbarItem, FormSubmitEvent } from "@nuxt/ui";
-import { useToast } from "@nuxt/ui/composables";
 import { useNoteCreate, useNotePinToggle, useNoteUpdate } from "@/lib/queries/notes/note-mutations";
 import NoteDeleteDialog from "@/features/notes/dialogs/components/NoteDeleteDialog.vue";
+import NoteSaveButton from "@/features/notes/components/NoteSaveButton.vue";
 import FormError from "@/components/forms/FormError.vue";
 import { applyServerError } from "@/lib/api.ts";
 import { useCurrentVehicle } from "@/lib/composables/useCurrentVehicle";
@@ -18,6 +19,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
 const props = defineProps<{ id?: string }>();
 
 const { close } = useOverlay();
+const router = useRouter();
 
 const { currentVehicleId } = useCurrentVehicle();
 
@@ -27,7 +29,6 @@ const { data: editableNote } = useNote(computed(() => props.id));
 const { mutateAsync: createNote } = useNoteCreate();
 const { mutateAsync: updateNote } = useNoteUpdate();
 const { mutateAsync: togglePin } = useNotePinToggle();
-const toast = useToast();
 
 const isDeleteModalOpen = ref(false);
 const formRef = useTemplateRef("form");
@@ -192,21 +193,30 @@ const suggestionMenuItems: EditorToolbarItem[][] = [
   ],
 ];
 
+// A save keeps the note open, so writing can go on; the button shows it
+// landed. What was sent becomes the clean state, and anything typed while the
+// request was out stays an unsaved change.
 async function onSubmit(event: FormSubmitEvent<NoteInput>) {
+  const sent = { ...formState };
+  formError.value = null;
   try {
     if (isNew.value) {
-      await createNote(event.data);
-      toast.add({ color: "success", title: "Note created." });
+      const created = await createNote(event.data);
+      // Later saves update the note, so the form moves to its edit URL in
+      // place: clean for the move, which the leave guard would otherwise hold.
+      // Skipped if the user left while it was saving.
+      if (router.currentRoute.value.name === "NoteNew") {
+        markClean();
+        await router.replace({ name: "NoteEdit", params: { id: created.id } });
+      }
     } else {
       await updateNote({ noteId: props.id!, data: event.data });
-      toast.add({ color: "success", title: "Note updated." });
     }
   } catch (error) {
     applyServerError(error, formRef, formError);
     return;
   }
-  markClean();
-  close();
+  markClean(sent);
 }
 
 async function togglePinned() {
@@ -246,14 +256,7 @@ const noteActions = computed<DropdownMenuItem[]>(() =>
     :dirty="isDirty"
   >
     <template #submit>
-      <UButton
-        @click="formRef?.submit()"
-        loading-auto
-        color="primary"
-        variant="solid"
-        :label="isNew ? 'Create' : 'Save'"
-        :aria-label="isNew ? 'Create note' : 'Save note'"
-      />
+      <NoteSaveButton :is-new="isNew" :dirty="isDirty" :save="async () => formRef?.submit()" />
     </template>
 
     <UForm

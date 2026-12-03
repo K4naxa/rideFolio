@@ -95,6 +95,21 @@ describe("useRecordForm", () => {
     expect(formState.title).toBe("Second");
   });
 
+  test("keeps its own state when a new form gets the id of the record it created", async () => {
+    const id = ref<string | undefined>(undefined);
+    const record = ref<TestRecord | undefined>(undefined);
+    const { formState, isNew } = setup(id, record);
+
+    formState.title = "Typed after create";
+    id.value = "r1";
+    await nextTick();
+    record.value = { id: "r1", title: "As created" };
+    await nextTick();
+
+    expect(isNew.value).toBe(false);
+    expect(formState.title).toBe("Typed after create");
+  });
+
   test("each call gets its own formState, even from a shared defaults factory", () => {
     const defaults = () => ({ title: "" });
     const toFormState = (record: TestRecord) => ({ title: record.title });
@@ -153,6 +168,19 @@ describe("useRecordForm", () => {
 
       formState.title = "Edited after save";
       expect(isDirty.value).toBe(true);
+    });
+
+    test("markClean with a given state takes that as the baseline", () => {
+      const { formState, isDirty, markClean } = setup(ref(undefined), ref(undefined));
+
+      formState.title = "Sent";
+      const sent = { ...formState };
+      formState.title = "Sent, then typed more";
+      markClean(sent);
+      expect(isDirty.value).toBe(true);
+
+      formState.title = "Sent";
+      expect(isDirty.value).toBe(false);
     });
 
     test("stays dirty when a refetch hands back the same record", async () => {

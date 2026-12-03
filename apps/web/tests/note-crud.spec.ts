@@ -42,6 +42,10 @@ test.describe("Create note", () => {
     await form.save.click();
     const created = await (await createResponse).json();
 
+    // The form stays open on the new note, with nothing left to save
+    await expect(form.saved).toBeDisabled();
+    await expect(page).toHaveURL(new RegExp(`/notes/${created.id}/edit$`));
+    await form.close.click();
     await expect(form.dialog).toBeHidden();
     await expect(page).toHaveURL(new RegExp(`/vehicles/${vehicle.id}/notes$`));
 
