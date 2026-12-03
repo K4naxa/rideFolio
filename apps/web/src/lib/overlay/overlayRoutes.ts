@@ -123,7 +123,11 @@ function shouldAnimate(to: RouteLocationNormalized, from: RouteLocationNormalize
   if (!isOverlayRoute(to) && !isOverlayRoute(from)) return false;
   if (!window.matchMedia(mobileMediaQuery()).matches) return false;
   // The same component in the same router view is a re-render, not a push or pop. (notes create)
-  if (to.matched.at(-1)?.components?.default === from.matched.at(-1)?.components?.default) return false;
+  if (
+    to.matched[to.matched.length - 1]?.components?.default ===
+    from.matched[from.matched.length - 1]?.components?.default
+  )
+    return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   return typeof ViewTransition !== "undefined" && "types" in ViewTransition.prototype;
 }
