@@ -51,7 +51,7 @@ export function computeConsumption(refills: ConsumptionInput[]): Map<string, Con
 /*
   Consumption values are derived data, so instead of working out which neighbours a write affects,
   every refill write recomputes the whole vehicle from its refill list. Call it after the write, in
-  the same transaction.
+  the same transaction, which must have locked the vehicle row first (RefillsService._lockVehicle).
 */
 export async function rebuildConsumption(tx: Prisma.TransactionClient, vehicleId: string): Promise<void> {
   // Validation keeps odometer order equal to datetime order, and no two refills share a datetime

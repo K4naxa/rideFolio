@@ -209,6 +209,10 @@ export class RefillsService {
    *  so two concurrent refill writes for same vehicle wait for each other
    *  instead of overwriting each other's consumption values. The lock is on the vehicle row,
    *  not the refills, so two concurrent writes for different vehicles don't block each other.
+   *  Take it before touching any refill: the rebuild rewrites other refills of the vehicle, so a
+   *  write that held its own refill row while waiting here could deadlock with another write's rebuild.
+   *  NO KEY UPDATE, not UPDATE: rows that reference the vehicle (service records, notes) take a
+   *  KEY SHARE lock on it when inserted, and only FOR UPDATE would make them wait.
    * @param tx
    * @param vehicleId
    * @returns
