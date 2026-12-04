@@ -490,8 +490,8 @@ model MediaAsset {
 
   // Who pays for the storage, not which record the file belongs to.
   // This is used to determine which user's storage quota is affected by this asset.
-  storageOwnerType StorageOwnerType @map("parentType")
-  storageOwnerId   String?          @map("parentId") // only empty for PLATFORM-owned assets
+  storageOwnerType StorageOwnerType
+  storageOwnerId   String? // only empty for PLATFORM-owned assets
 
   createdAt DateTime @default(now())
 
@@ -550,8 +550,6 @@ model MediaFile {
 enum StorageOwnerType {
   VEHICLE // the vehicle's owner pays
   PLATFORM // we pay
-
-  @@map("MediaParentType")
 }
 
 // BENEFITS
