@@ -6,6 +6,10 @@ import { computed } from "vue";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useRoute } from "vue-router";
 import { useUpdatePrompt } from "@/lib/relaunch/useUpdatePrompt.ts";
+import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
+import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
+import ServiceRecordDetailsDialog from "@/features/services/dialogs/ServiceRecordDetailsDialog.vue";
+import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
 
 useUpdatePrompt();
 
@@ -47,5 +51,11 @@ const showMobileBottomNav = computed(() => isMobile.value && !isOverlay.value &&
     <div v-if="showMobileBottomNav" class="bottom-safe-area sticky bottom-0 z-30 mt-auto flex w-full">
       <MobileBottomNav />
     </div>
+
+    <!-- Detail dialogs live here, not in App.vue, so guest pages never mount them or their queries. -->
+    <VehicleDetailsDialog />
+    <RefillDetailsDialog />
+    <ServiceRecordDetailsDialog />
+    <TodoDetailsDialog />
   </div>
 </template>
