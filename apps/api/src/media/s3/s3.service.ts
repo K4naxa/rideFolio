@@ -68,24 +68,9 @@ export class S3Service implements OnModuleInit {
     this.bucket = bucket;
   }
 
-  async upload(buffer: Buffer): Promise<string> {
-    const { client, bucket } = this.ready();
+  async upload(buffer: Buffer, contentType: string): Promise<string> {
     const s3Key = crypto.randomUUID();
-
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: s3Key,
-        Body: buffer,
-        ContentType: "application/octet-stream", // encrypted blobs are opaque
-        ChecksumAlgorithm: "SHA256", // S3-side integrity check on upload
-        Metadata: {
-          // version of your encryption scheme, so you can migrate later
-          "x-ridefolio-enc-version": "1",
-        },
-      }),
-    );
-
+    await this.uploadPlain(buffer, s3Key, contentType);
     return s3Key;
   }
 
@@ -152,5 +137,19 @@ export class S3Service implements OnModuleInit {
       })),
       nextToken: response.IsTruncated ? response.NextContinuationToken : undefined,
     };
+  }
+
+  async uploadPlain(buffer: Buffer, s3Key: string, contentType: string) {
+    const { client, bucket } = this.ready();
+    const command = new PutObjectCommand({
+      Bucket: bucket,
+      Key: s3Key,
+      Body: buffer,
+      ContentType: contentType, // e.g. file.mimeType from Prisma
+      ChecksumAlgorithm: "SHA256",
+      Metadata: { "x-ridefolio-enc-version": "0" },
+    });
+
+    await client.send(command);
   }
 }

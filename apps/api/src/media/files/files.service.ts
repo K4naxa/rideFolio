@@ -100,11 +100,8 @@ export class FilesService {
       }
     }
 
-    // Encrypt the file buffer
-    const { encryptedBlob, ...encryptionData } = this.encryption.encryptBuffer(file.buffer);
-
     // Upload the file to S3
-    const s3Key = await this.s3.upload(encryptedBlob);
+    const s3Key = await this.s3.upload(file.buffer, file.mimetype);
 
     return {
       s3Key,
@@ -112,7 +109,6 @@ export class FilesService {
       mimeType: file.mimetype,
       sizeBytes: file.size,
       ...metadata,
-      ...encryptionData,
       assetType,
     };
   }
@@ -185,7 +181,7 @@ export class FilesService {
     preset: ImagePreset,
     pendingImages: ImageProcessingJobData[],
   ): Promise<string> {
-    const { assetType, s3Key, originalName, mimeType, sizeBytes, width, height, ...encryptionData } = upload;
+    const { assetType, s3Key, originalName, mimeType, sizeBytes, width, height } = upload;
     const isImage = assetType === "IMAGE";
 
     const asset = await tx.mediaAsset.create({
@@ -204,7 +200,6 @@ export class FilesService {
             variant: "ORIGINAL",
             width: width ?? null,
             height: height ?? null,
-            ...encryptionData,
           },
         },
       },
@@ -230,7 +225,7 @@ export class FilesService {
 
   /**
    * Background job: download original from S3, generate the preset's WebP variants,
-   * encrypt and upload them, and update the DB atomically. Presets that don't keep the
+   * upload them, and update the DB atomically. Presets that don't keep the
    * original delete it here; until then it is the fallback every variant slot shows.
    * Called by the BullMQ processor.
    */
@@ -242,19 +237,18 @@ export class FilesService {
     const start = performance.now();
     const { variants, keepOriginal } = IMAGE_PRESETS[preset];
 
-    // Download and decrypt the original
+    // Download the original (decrypting it if it predates plain storage)
     const encryptedBuffer = await this.s3.downloadBuffer(originalFile.s3Key);
     const originalBuffer = this.encryption.decryptFile(encryptedBuffer, originalFile);
 
     // Generate the preset's WebP variants + blurhash
     const processed = await this.imageProcess.processVariants(originalBuffer, asset.originalName, variants);
 
-    // Encrypt and upload each variant to S3
+    // Upload each variant to S3
     const uploadedVariants = await Promise.all(
       processed.variants.map(async ({ buffer, ...variant }) => {
-        const { encryptedBlob, ...encryptData } = this.encryption.encryptBuffer(buffer);
-        const s3Key = await this.s3.upload(encryptedBlob);
-        return { ...variant, s3Key, ...encryptData };
+        const s3Key = await this.s3.upload(buffer, variant.mimeType);
+        return { ...variant, s3Key };
       }),
     );
 

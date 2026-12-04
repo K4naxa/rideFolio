@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "MediaFile" ALTER COLUMN "dekAuthTag" DROP NOT NULL,
+ALTER COLUMN "fileIv" DROP NOT NULL,
+ALTER COLUMN "fileAuthTag" DROP NOT NULL;

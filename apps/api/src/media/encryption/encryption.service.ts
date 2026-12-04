@@ -6,11 +6,11 @@ import { Readable } from "stream";
 
 /** The encryption fields needed to decrypt a file — any model with these fields works */
 export type EncryptedFileData = {
-  encryptedDek: Uint8Array;
-  dekIv: Uint8Array;
-  dekAuthTag: Uint8Array;
-  fileIv: Uint8Array;
-  fileAuthTag: Uint8Array;
+  encryptedDek: Uint8Array | null;
+  dekIv: Uint8Array | null;
+  dekAuthTag: Uint8Array | null;
+  fileIv: Uint8Array | null;
+  fileAuthTag: Uint8Array | null;
 };
 
 // --- DO NOT TOUCH — changing these breaks decryption of all existing files ---
@@ -83,18 +83,33 @@ export class EncryptionService implements OnModuleInit {
   }
 
   decryptFile(buffer: Buffer, encryptedFile: EncryptedFileData) {
+    if (!encryptedFile.encryptedDek || !encryptedFile.dekIv) {
+      return buffer; // File is not encrypted, return as-is
+    }
+
     const fileDecipher = this.getDecipherer(encryptedFile);
     return Buffer.concat([fileDecipher.update(buffer), fileDecipher.final()]);
   }
 
   getDecryptStream(s3Stream: Readable, encryptedFile: EncryptedFileData): Readable {
+    if (!encryptedFile.encryptedDek || !encryptedFile.dekIv) {
+      return s3Stream; // File is not encrypted, return as-is
+    }
     const fileDecipher = this.getDecipherer(encryptedFile);
     return s3Stream.pipe(fileDecipher);
   }
 
   private getDecipherer(encryptedFile: EncryptedFileData): Decipheriv {
     const kek = this.ensureReady();
-
+    if (
+      !encryptedFile.encryptedDek ||
+      !encryptedFile.dekIv ||
+      !encryptedFile.dekAuthTag ||
+      !encryptedFile.fileIv ||
+      !encryptedFile.fileAuthTag
+    ) {
+      throw new InternalServerErrorException("Encrypted file is missing encryption metadata");
+    }
     const dekIv = Buffer.from(encryptedFile.dekIv);
     const encryptedDek = Buffer.from(encryptedFile.encryptedDek);
 
