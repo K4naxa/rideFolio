@@ -1,8 +1,11 @@
 import { useRegisterSW } from "virtual:pwa-register/vue";
+import { relaunch } from "@/lib/relaunch/relaunch";
 
 const SW_CACHE_NAMES = ["file-cache", "default-cache"];
 const intervalMS = 60 * 60 * 1000;
 const { needRefresh, updateServiceWorker } = useRegisterSW({
+  // Replaces the plugin's bare window.location.reload() once the new worker takes control.
+  onNeedReload: () => relaunch(),
   onRegisteredSW(swUrl, registration) {
     if (!registration) return;
 

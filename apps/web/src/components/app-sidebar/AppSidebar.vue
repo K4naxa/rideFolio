@@ -101,7 +101,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
     <template #header>
       <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-2.5">
-          <AppLogo class="size-5.5" />
+          <AppLogo class="size-5.5" data-brand-logo />
           <h1 class="text-highlighted text-base font-semibold">RideFolio</h1>
         </div>
         <NotificationTrigger />

@@ -9,6 +9,9 @@ import router from "./router";
 import { VueQueryPlugin } from "@tanstack/vue-query";
 import { useThemeStore } from "@/stores/theme";
 import ui from "@nuxt/ui/vue-plugin";
+import { revealSplash } from "@/lib/relaunch/splash";
+// Registers the service worker on every page; the update prompt lives in AuthLayout.
+import "@/lib/composables/usePwa.ts";
 
 const app = createApp(App);
 const pinia = createPinia();
@@ -24,3 +27,5 @@ const themeStore = useThemeStore();
 themeStore.initialize();
 
 app.mount("#app");
+// After an update relaunch, the splash stays up until the first route (and its guards) has resolved.
+void router.isReady().finally(revealSplash);
