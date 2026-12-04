@@ -167,7 +167,6 @@ Icons go through `src/assets/AppIcons.ts` (lucide) and the `Icon` component.
 - API imports use the `src/...` path alias; web uses `@/...`.
 - Non-obvious decisions are documented as block comments right above the code (see `vite.config.ts` drawer slots, the notification-definition variance note, `queryKeys.ts`). Follow that habit instead of writing a separate doc.
 - CI (`.github/workflows/ci.yml`) runs lint+build, then unit/component tests, then Playwright e2e against `docker-compose.test.yml`. E2E uses ports offset from dev: api :3101, web :5174 (:4173 in CI), Postgres :5433, Redis :6380, Garage :3910, Mailpit :1026.
-- `.env` at the repo root; see `.env.example`. `ENCRYPTION_MASTER_KEY` must be exactly 64 hex chars or the API refuses to boot.
 
 ## Design Context
 

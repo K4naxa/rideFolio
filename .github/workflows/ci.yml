@@ -2,13 +2,12 @@ name: CI
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 # Global env vars for all jobs
 env:
   VITE_API_URL: http://localhost:3101
   DATABASE_URL: "postgresql://user:password@localhost/dummy"
-
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -44,41 +43,41 @@ jobs:
       - run: "pnpm lint:ci"
 
   unit:
-   name: unit & component tests
+    name: unit & component tests
 
-   needs: quality
-   runs-on: ubuntu-24.04-arm
-   timeout-minutes: 10
+    needs: quality
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
 
-   steps:
-     - uses: actions/checkout@v7
-     - uses: pnpm/action-setup@v6
-     - uses: actions/setup-node@v7
-#       Download cached turbo build from previous quality job
-     - name: Cache turbo
-       uses: actions/cache@v6
-       with:
-         path: .turbo
-         key: turbo-${{ runner.arch }}-${{ github.ref_name }}-${{ github.event.pull_request.head.sha }}
-         restore-keys: |
-           turbo-${{ runner.arch }}-${{ github.ref_name }}-
-           turbo-${{ runner.arch }}-main-
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+      #       Download cached turbo build from previous quality job
+      - name: Cache turbo
+        uses: actions/cache@v6
+        with:
+          path: .turbo
+          key: turbo-${{ runner.arch }}-${{ github.ref_name }}-${{ github.event.pull_request.head.sha }}
+          restore-keys: |
+            turbo-${{ runner.arch }}-${{ github.ref_name }}-
+            turbo-${{ runner.arch }}-main-
 
-     - name: Install dependencies
-       run: pnpm install --frozen-lockfile
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-     - name: Install Playwright Browser for component tests
-       run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Install Playwright Browser for component tests
+        run: pnpm --filter web exec playwright install --with-deps chromium
 
-     - name: Generate Prisma Client
-       run: pnpm --filter api exec prisma generate
+      - name: Generate Prisma Client
+        run: pnpm --filter api exec prisma generate
 
-    # Built instantly from the quality jobs turbo cache
-     - name: Build packages
-       run: pnpm build
+      # Built instantly from the quality jobs turbo cache
+      - name: Build packages
+        run: pnpm build
 
-     - name: Run component tests
-       run: pnpm test
+      - name: Run component tests
+        run: pnpm test
 
   e2e:
     name: Playwright tests (${{ matrix.project }})
@@ -99,19 +98,15 @@ jobs:
       FRONTEND_URL: http://localhost:4173
       SMTP_HOST: localhost
       SMTP_PORT: 1026
-      SMTP_SECURE: 'false'
+      SMTP_SECURE: "false"
       MAIL_FROM_EMAIL: noreply@ridefolio.test
       MAIL_FROM_NAME: RideFolio
       BACKEND_URL: http://localhost:3101
       DATABASE_URL: "postgresql://root:root@localhost:5433/ridefolio-test?schema=public"
 
-
       # ---- Secrets (define in Settings -> Secrets and variables -> Actions)
       # BETTER_AUTH_SECRET: any 32+ byte high-entropy string dedicated to CI.
-      # ENCRYPTION_MASTER_KEY: exactly 64 hex chars; required at API boot by
-      #   encryption.service.ts:36. Must be CI-only — never reuse the prod value.
       BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-      ENCRYPTION_MASTER_KEY: ${{ secrets.ENCRYPTION_MASTER_KEY }}
 
     steps:
       - name: Checkout
@@ -129,7 +124,7 @@ jobs:
           node-version: 24
           cache: pnpm
 
-#      Get cached turbo build from previous quality job
+      #      Get cached turbo build from previous quality job
       - name: Cache turbo
         uses: actions/cache@v6
         with:
@@ -206,8 +201,3 @@ jobs:
     steps:
       - name: Check matrix result
         run: test "${{ needs.e2e.result }}" = "success"
-
-
-
-
-

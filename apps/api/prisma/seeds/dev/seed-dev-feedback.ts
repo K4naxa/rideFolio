@@ -4,7 +4,7 @@
  * Creates a handful of reporter accounts and one report each, in every status,
  * spread over the last two weeks. Attachments are real files (PNG screenshots
  * drawn with sharp, a PDF, a text log) uploaded through FilesService, so they
- * are encrypted, stored in S3 and get their image variants like a real upload.
+ * are stored in S3 and get their image variants like a real upload.
  *
  *   pnpm --filter api seed:dev-feedback
  *
@@ -23,7 +23,6 @@ import { createAuth } from "src/auth/auth";
 import type { EmailService } from "src/email/email.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { S3Service } from "src/media/s3/s3.service";
-import { EncryptionService } from "src/media/encryption/encryption.service";
 import { FileTransformerService } from "src/media/files/file-transformer.service";
 import { ImageProcessingService } from "src/media/image/image-processing.service";
 import { FilesService, type ImageProcessingJobData } from "src/media/files/files.service";
@@ -243,7 +242,6 @@ async function main(): Promise<void> {
   const config = new ConfigService();
   const prisma = new PrismaService();
   const s3 = new S3Service(config);
-  const encryption = new EncryptionService(config);
   const imageJobs: ImageProcessingJobData[] = [];
   const queue = {
     add: (_name: string, job: ImageProcessingJobData) => {
@@ -257,13 +255,11 @@ async function main(): Promise<void> {
     s3,
     transformer,
     new ImageProcessingService(),
-    encryption,
     queue as unknown as Queue<ImageProcessingJobData>,
   );
 
   try {
     await prisma.$connect();
-    encryption.onModuleInit();
     await s3.onModuleInit();
 
     const freePlan = await prisma.subscriptionPlan.findUnique({ where: { code: "FREE" } });
