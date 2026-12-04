@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "MediaFile" ALTER COLUMN "encryptedDek" DROP NOT NULL,
+ALTER COLUMN "dekIv" DROP NOT NULL;
