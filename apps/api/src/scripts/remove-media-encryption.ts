@@ -36,6 +36,8 @@ async function removeMediaEncryption() {
     },
   });
 
+  logger.log(`Found ${files.length} files with encryption metadata to process`);
+
   async function processFile(file: MediaFile & { encryptedDek: Buffer; dekIv: Buffer }) {
     const key = file.s3Key;
 
