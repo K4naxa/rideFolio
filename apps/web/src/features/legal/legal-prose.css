@@ -1,0 +1,131 @@
+/*
+  Body text for the legal pages. The app has no typography plugin (the old views
+  used `prose` classes that resolved to nothing, so paragraphs ran together), and
+  the content files are plain semantic HTML, so the styling lives here instead.
+  Layouts tune it through `--legal-size` and `--legal-flow`.
+*/
+.legal-prose {
+  container-type: inline-size;
+  font-size: var(--legal-size, 0.9375rem);
+  line-height: var(--legal-leading, 1.7);
+  color: var(--ui-text);
+  overflow-wrap: break-word;
+}
+
+.legal-prose > * + * {
+  margin-top: var(--legal-flow, 0.9em);
+}
+
+.legal-prose h3 {
+  margin-top: 2.1em;
+  font-size: 1em;
+  line-height: 1.4;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.006em;
+  color: var(--ui-text-highlighted);
+}
+
+.legal-prose h3 + * {
+  margin-top: 0.45em;
+}
+
+.legal-prose ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.legal-prose li {
+  padding-left: 0.3em;
+}
+
+.legal-prose li + li {
+  margin-top: 0.4em;
+}
+
+.legal-prose li::marker {
+  color: var(--ui-text-dimmed);
+}
+
+.legal-prose strong {
+  font-weight: var(--font-weight-semibold);
+  color: var(--ui-text-highlighted);
+}
+
+/* Amber text fails AA on the light canvas, so links keep the text colour and
+   carry the accent in the underline. */
+.legal-prose a {
+  font-weight: var(--font-weight-medium);
+  color: var(--ui-text-highlighted);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ui-primary) 65%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.legal-prose a:hover {
+  text-decoration-color: var(--ui-primary);
+}
+
+.legal-prose a:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Privacy §3.1 — the private / anonymized split. */
+.legal-compare {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@container (min-width: 34rem) {
+  .legal-compare {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.legal-compare > div {
+  border-radius: var(--radius-lg);
+  background: var(--ui-bg-muted);
+  padding: 1rem 1.125rem 1.125rem;
+  font-size: 0.9375em;
+}
+
+.legal-compare-title {
+  margin-bottom: 0.6em;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  color: var(--ui-text-highlighted);
+}
+
+/* Privacy §5 — third-party services as a definition list. */
+.legal-dl {
+  border-top: 1px solid var(--ui-border);
+}
+
+.legal-dl > div {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+@container (min-width: 34rem) {
+  .legal-dl > div {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.legal-dl dt {
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5;
+  color: var(--ui-text-highlighted);
+}
+
+.legal-dl dt span {
+  display: block;
+  font-size: 0.8125em;
+  font-weight: 400;
+  color: var(--ui-text-muted);
+}
