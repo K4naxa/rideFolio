@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 RideFolio is a vehicle logging and statistics tracking app, where users can log their vehicles refills, services, create notes and todo lists. Users can also create groups where they can share access rights to shared vehicles so everyone can create logs and track the shared vehicles. pnpm + Turborepo monorepo:
 
-- `apps/api` — NestJS 11 REST API (`/api` prefix), Prisma 7 + Postgres, Better Auth, BullMQ, Redis, S3 (Garage locally, Hetzner Object Storage in prod)
+- `apps/api` — NestJS 11 REST API (`/api` prefix), Prisma 7 + Postgres, Better Auth, BullMQ, Redis, S3 (Garage locally, Cloudflare R2 in prod)
 - `apps/web` — Vue 3 + Vite SPA (PWA), Nuxt UI 4 + Tailwind 4, TanStack Query, Pinia, vue-router
 - `packages/validation` (`@repo/validation`) — Zod schemas + shared types, the contract between API and web
 - `packages/{eslint,oxlint,prettier,typescript}-config` — shared tooling configs
