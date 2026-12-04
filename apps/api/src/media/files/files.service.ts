@@ -16,7 +16,6 @@ import {
   type ImagePreset,
 } from "../image/image-processing.service";
 import { IMAGE_PROCESSING_QUEUE } from "../image/image-processing.constants";
-import { EncryptionService } from "../encryption/encryption.service";
 
 // Only a vehicle-paid file carries an owner id; PLATFORM never does.
 export type AssetRef = (
@@ -44,7 +43,6 @@ export class FilesService {
     private readonly s3: S3Service,
     private readonly transformer: FileTransformerService,
     private readonly imageProcess: ImageProcessingService,
-    private readonly encryption: EncryptionService,
     @InjectQueue(IMAGE_PROCESSING_QUEUE)
     private readonly imageQueue: Queue<ImageProcessingJobData>,
   ) {}
@@ -74,11 +72,8 @@ export class FilesService {
       throw error;
     }
 
-    // Decrypt the file buffer
-    const decryptStream = this.encryption.getDecryptStream(s3Stream, file);
-
     return {
-      stream: decryptStream,
+      stream: s3Stream,
       mimeType: file.mimeType,
       originalName: file.asset.originalName,
     };
@@ -237,9 +232,8 @@ export class FilesService {
     const start = performance.now();
     const { variants, keepOriginal } = IMAGE_PRESETS[preset];
 
-    // Download the original (decrypting it if it predates plain storage)
-    const encryptedBuffer = await this.s3.downloadBuffer(originalFile.s3Key);
-    const originalBuffer = this.encryption.decryptFile(encryptedBuffer, originalFile);
+    // Download the original
+    const originalBuffer = await this.s3.downloadBuffer(originalFile.s3Key);
 
     // Generate the preset's WebP variants + blurhash
     const processed = await this.imageProcess.processVariants(originalBuffer, asset.originalName, variants);

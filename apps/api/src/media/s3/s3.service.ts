@@ -69,8 +69,17 @@ export class S3Service implements OnModuleInit {
   }
 
   async upload(buffer: Buffer, contentType: string): Promise<string> {
+    const { client, bucket } = this.ready();
     const s3Key = crypto.randomUUID();
-    await this.uploadPlain(buffer, s3Key, contentType);
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: s3Key,
+        Body: buffer,
+        ContentType: contentType,
+        ChecksumAlgorithm: "SHA256",
+      }),
+    );
     return s3Key;
   }
 
@@ -137,19 +146,5 @@ export class S3Service implements OnModuleInit {
       })),
       nextToken: response.IsTruncated ? response.NextContinuationToken : undefined,
     };
-  }
-
-  async uploadPlain(buffer: Buffer, s3Key: string, contentType: string) {
-    const { client, bucket } = this.ready();
-    const command = new PutObjectCommand({
-      Bucket: bucket,
-      Key: s3Key,
-      Body: buffer,
-      ContentType: contentType, // e.g. file.mimeType from Prisma
-      ChecksumAlgorithm: "SHA256",
-      Metadata: { "x-ridefolio-enc-version": "0" },
-    });
-
-    await client.send(command);
   }
 }

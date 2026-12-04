@@ -51,9 +51,10 @@ api.interceptors.response.use(
 );
 
 function handleApiError(error: AxiosError<ApiError>): boolean {
-  const toast = useToast();
   const apiError = error.response?.data;
   if (!apiError?.code) return false;
+  // Called outside setup, so its inject() warns; only reach for it when a toast is due.
+  const toast = useToast();
   switch (apiError.code) {
     case ErrorCodes.DATABASE_LIMIT_EXCEEDED:
       toast.add({

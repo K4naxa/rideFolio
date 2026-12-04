@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
-import VehicleDetailsDialog from "@/modals/VehicleDetailsDialog.vue";
-import RefillDetailsDialog from "@/features/refill/dialogs/RefillDetailsDialog.vue";
-import TodoDetailsDialog from "@/features/todos/dialogs/TodoDetailsDialog.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
-import ServiceRecordDetailsDialog from "./features/services/dialogs/ServiceRecordDetailsDialog.vue";
 
 const isMobile = useIsMobile();
 </script>
@@ -18,11 +14,5 @@ const isMobile = useIsMobile();
        real `:focus-visible` keyboard focus. -->
   <UApp :toaster="{ position: isMobile ? 'top-center' : 'bottom-right' }" :tooltip="{ ignoreNonKeyboardFocus: true }">
     <RouterView />
-
-    <!-- Modals -->
-    <VehicleDetailsDialog />
-    <RefillDetailsDialog />
-    <ServiceRecordDetailsDialog />
-    <TodoDetailsDialog />
   </UApp>
 </template>

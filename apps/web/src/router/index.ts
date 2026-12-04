@@ -21,6 +21,10 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
       return { ...savedPosition, behavior: "instant" };
+    } else if (to.hash) {
+      // Section links on the legal pages. `top` clears their sticky bars; vue-router
+      // scrolls with window.scrollTo, which ignores CSS scroll-margin.
+      return { el: to.hash, top: 88, behavior: to.path === from.path ? "smooth" : "instant" };
     } else {
       return { top: 0, behavior: "instant" };
     }

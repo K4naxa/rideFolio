@@ -1,6 +1,5 @@
 name: RideFolio-stack
 services:
-
   #  Web server
   web:
     image: ghcr.io/k4naxa/ridefolio-web:latest
@@ -23,7 +22,6 @@ services:
       - "traefik.http.services.ridefolio-web.loadbalancer.server.port=80"
       - "traefik.docker.network=traefik-network"
 
-
   #  Backend server
   api:
     image: ghcr.io/k4naxa/ridefolio-api:latest
@@ -36,7 +34,7 @@ services:
       - ridefolio-network
       - ridefolio-db-network
       - traefik-network
-    expose: [ "3000" ]
+    expose: ["3000"]
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.ridefolio-api.rule=Host(`ridefolio.app`) && PathPrefix(`/api`)"
@@ -48,7 +46,7 @@ services:
       - "traefik.http.services.ridefolio-api.loadbalancer.server.port=3000"
       - "traefik.docker.network=traefik-network"
       # Compression runs here rather than in Nest so it never shares the event
-      # loop with the file endpoint, which already decrypts up to 100MB in the
+      # loop with the file endpoint, which streams up to 100MB through the
       # pipe. An allowlist, not an exclude list: every compressible API response
       # is JSON, and `/api/files/:id` streams images, PDFs and octet-streams
       # that must pass through untouched.
@@ -71,7 +69,6 @@ services:
       - BREVO_API_KEY
       - BREVO_SENDER_EMAIL
       - BREVO_SENDER_NAME
-      - ENCRYPTION_MASTER_KEY
       - S3_ENDPOINT
       - S3_REGION
       - S3_BUCKET
@@ -91,17 +88,15 @@ services:
       POSTGRES_USER: ridefolio
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ridefolio
-    expose: [ "5432" ]
+    expose: ["5432"]
     volumes:
       - ridefolio-db-data:/var/lib/postgresql
-
-
 
   # Redis cache
   redis:
     image: redis:8.6.2
     container_name: ridefolio-redis
-    expose: [ "6379" ]
+    expose: ["6379"]
     networks:
       - ridefolio-db-network
     volumes:
@@ -122,4 +117,3 @@ volumes:
     name: ridefolio-db-data
   ridefolio-redis-data:
     name: ridefolio-redis-data
-
