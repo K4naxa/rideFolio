@@ -16,7 +16,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           label="Back to login"
         />
         <h1 class="text-default text-3xl font-bold tracking-tight">Privacy Policy</h1>
-        <p class="text-muted mt-2 text-sm">Last updated: March 29, 2026</p>
+        <p class="text-muted mt-2 text-sm">Last updated: December 4, 2026</p>
       </div>
 
       <div class="prose prose-neutral dark:prose-invert text-default/90 max-w-none space-y-8 text-sm leading-relaxed">
@@ -84,8 +84,8 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           <h3 class="text-default mt-4 text-base font-medium">2.5 Files & Images</h3>
           <p>
             When you upload files or images (such as service photos or feedback attachments), we store the file along
-            with metadata including filename, file type, dimensions, and file size. All uploaded files are encrypted
-            before storage (see Section 4).
+            with metadata including filename, file type, dimensions, and file size. Files are stored in Cloudflare R2
+            object storage in the EU and are encrypted at rest (see Section 4).
           </p>
 
           <h3 class="text-default mt-4 text-base font-medium">2.6 Preferences</h3>
@@ -195,32 +195,16 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           </p>
         </section>
 
-        <!-- Encryption & Security -->
+        <!-- Data Security -->
         <section>
-          <h2 class="text-default text-lg font-semibold">4. Encryption & Data Security</h2>
+          <h2 class="text-default text-lg font-semibold">4. Data Security</h2>
           <p>We take the security of your data seriously. Here is how we protect it:</p>
 
-          <h3 class="text-default mt-4 text-base font-medium">4.1 File Encryption</h3>
+          <h3 class="text-default mt-4 text-base font-medium">4.1 File Storage</h3>
           <p>
-            All uploaded files (images, attachments) are encrypted using
-            <strong>AES-256-GCM</strong>, an industry-standard authenticated encryption algorithm. This means your files
-            are both encrypted and tamper-proof.
+            Uploaded files (images, attachments) are stored in <strong>Cloudflare R2</strong> object storage located in
+            the European Union. Cloudflare encrypts all stored files at rest.
           </p>
-          <ul class="list-disc space-y-1 pl-6">
-            <li>
-              Each file is encrypted with its own unique <strong>Data Encryption Key (DEK)</strong>, randomly generated
-              per file
-            </li>
-            <li>
-              DEKs are wrapped (encrypted) using a <strong>Key Encryption Key (KEK)</strong> derived via
-              <strong>HKDF-SHA256</strong> from a master key
-            </li>
-            <li>
-              Encrypted files are stored in S3-compatible object storage — even if storage were breached, files cannot
-              be read without the encryption keys
-            </li>
-            <li>DEKs are securely wiped from memory after use</li>
-          </ul>
 
           <h3 class="text-default mt-4 text-base font-medium">4.2 Password Security</h3>
           <p>
@@ -266,17 +250,15 @@ import { AppIcons } from "@/assets/AppIcons.ts";
               </p>
             </div>
             <div>
-              <p class="font-medium">Hetzner (Hosting & Storage)</p>
-              <p>
-                Our application, database, and encrypted file storage are hosted on Hetzner infrastructure located in
-                Europe. All files stored in S3-compatible object storage are encrypted before upload (see Section 4.1).
-              </p>
+              <p class="font-medium">Hetzner (Hosting)</p>
+              <p>Our application and database are hosted on Hetzner infrastructure located in Europe.</p>
             </div>
             <div>
-              <p class="font-medium">Cloudflare (DNS & Protection)</p>
+              <p class="font-medium">Cloudflare (DNS, Protection & File Storage)</p>
               <p>
                 We use Cloudflare for DNS management and DDoS protection. Cloudflare may process connection metadata (IP
-                address, request headers) as part of routing traffic to our servers.
+                address, request headers) as part of routing traffic to our servers. Uploaded files are stored in
+                Cloudflare R2 object storage in the EU and are encrypted at rest by Cloudflare (see Section 4.1).
               </p>
             </div>
             <div>

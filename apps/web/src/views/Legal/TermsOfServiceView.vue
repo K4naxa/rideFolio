@@ -16,7 +16,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           label="Back to login"
         />
         <h1 class="text-default text-3xl font-bold tracking-tight">Terms of Service</h1>
-        <p class="text-muted mt-2 text-sm">Last updated: March 29, 2026</p>
+        <p class="text-muted mt-2 text-sm">Last updated: December 4, 2026</p>
       </div>
 
       <div class="prose prose-neutral dark:prose-invert text-default/90 max-w-none space-y-8 text-sm leading-relaxed">
@@ -98,7 +98,7 @@ import { AppIcons } from "@/assets/AppIcons.ts";
           <p class="mt-2">
             This content is <strong>always private to you</strong> (and anyone you explicitly share with via groups). We
             will never access, analyze, sell, share, or use your private content for any purpose other than storing and
-            displaying it back to you. All uploaded files are encrypted at rest (see our
+            displaying it back to you. Uploaded files are stored in the EU and encrypted at rest (see our
             <RouterLink to="/privacy" class="text-primary hover:text-primary/80 underline underline-offset-4"
               >Privacy Policy</RouterLink
             >
