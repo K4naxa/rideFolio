@@ -4,7 +4,7 @@
  * on its headers; the classes follow the UTable theme in vite.config.ts.
  */
 import { computed } from "vue";
-import { format, formatDistanceToNowStrict } from "date-fns";
+import { format, formatDistanceToNowStrict, toDate } from "date-fns";
 import type { AdminUserListItem, AdminUserSort } from "@repo/validation";
 import { AppIcons } from "@/assets/AppIcons.ts";
 import { cn } from "@/lib/utils.ts";
@@ -14,6 +14,12 @@ import AdminUserIdentity from "./AdminUserIdentity.vue";
 const props = defineProps<{ items: AdminUserListItem[]; stale?: boolean; selectedId?: string; compact?: boolean }>();
 const sort = defineModel<AdminUserSort>("sort", { required: true });
 const dir = defineModel<"asc" | "desc">("dir", { required: true });
+
+function isOnline(lastActiveAt: Date | null) {
+  if (!lastActiveAt) return false;
+  const elapsed = Date.now() - toDate(lastActiveAt).getTime();
+  return elapsed >= 0 && elapsed <= 5 * 60 * 1000;
+}
 
 /** First click sorts names A→Z and everything else newest/most first; the next click flips it. */
 function toggleSort(key: AdminUserSort) {
@@ -123,7 +129,10 @@ const columns = computed(() => (props.compact ? COLUMNS.filter((col) => !col.wid
             <span class="mono-data" :class="!user.logs30d && 'text-dimmed'">{{ user.logs30d }}</span>
           </td>
           <td class="px-4 py-3 whitespace-nowrap" :class="user.lastActiveAt ? 'text-default' : 'text-dimmed'">
-            {{ user.lastActiveAt ? formatDistanceToNowStrict(user.lastActiveAt, { addSuffix: true }) : "Never" }}
+            <UBadge v-if="isOnline(user.lastActiveAt)" color="success" label="Online" />
+            <template v-else>
+              {{ user.lastActiveAt ? formatDistanceToNowStrict(user.lastActiveAt, { addSuffix: true }) : "Never" }}
+            </template>
           </td>
           <td v-if="!compact" class="px-4 py-3 whitespace-nowrap text-muted">
             {{ format(user.createdAt, "d MMM yyyy") }}
