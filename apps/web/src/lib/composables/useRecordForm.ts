@@ -1,5 +1,6 @@
 import { ref, watch } from "vue";
 import { computed, reactive, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref } from "vue";
+import { keepDraftOnRelaunch, takeRelaunchDraft } from "@/lib/relaunch/relaunch";
 
 export interface useRecordFormOptions<TRecord, TState extends object> {
   // Drives the form: Absent -> creating new
@@ -50,6 +51,20 @@ export function useRecordForm<TRecord, TState extends object>(
     baseline.value = state ? snapshot(state) : snapshot();
   };
 
+  // An update relaunch reloads the page. Unsaved edits are saved for this URL just
+  // before, and laid back over the defaults, or over the record once it has loaded.
+  // Dates come back from JSON as strings, so a field that holds a Date gets one again.
+  let draft = takeRelaunchDraft();
+  keepDraftOnRelaunch(() => (isDirty.value ? formState : undefined));
+  const applyDraft = () => {
+    if (!draft) return;
+    const state = formState as Record<string, unknown>;
+    for (const [key, value] of Object.entries(draft)) {
+      state[key] = state[key] instanceof Date && typeof value === "string" ? new Date(value) : value;
+    }
+    draft = undefined;
+  };
+
   // The id we've already hydrated formState from. A background refetch
   // (window refocus, cache invalidation after this form's own mutation)
   // changes `record`'s identity without changing `id` — that must NOT
@@ -79,9 +94,11 @@ export function useRecordForm<TRecord, TState extends object>(
       Object.assign(formState, options.toFormState(record));
       markClean();
       hydratedFor.value = id;
+      applyDraft();
     },
     { immediate: true },
   );
+  if (!toValue(options.id)) applyDraft();
 
   return { formState, isNew, isDirty, markClean };
 }

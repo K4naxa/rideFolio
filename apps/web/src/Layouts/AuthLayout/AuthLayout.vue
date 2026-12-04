@@ -5,6 +5,9 @@ import { useIsMobile } from "@/lib/composables/useMediaQuery.ts";
 import { computed } from "vue";
 import { useOverlay } from "@/lib/overlay/overlayRoutes.ts";
 import { useRoute } from "vue-router";
+import { useUpdatePrompt } from "@/lib/relaunch/useUpdatePrompt.ts";
+
+useUpdatePrompt();
 
 const isMobile = useIsMobile();
 const { isOverlay, backgroundRoute } = useOverlay();
