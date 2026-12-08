@@ -14,7 +14,6 @@ export const queryKeys = {
 
   groups: {
     all: ["groups"] as const,
-    lists: () => ["groups", "list"] as const,
     detail: (groupId: string) => ["groups", "detail", groupId] as const,
   },
 
@@ -37,7 +36,6 @@ export const queryKeys = {
 
   notes: {
     all: ["notes"] as const,
-    editable: (noteId: string) => ["notes", "editable", noteId] as const,
   },
 
   services: {
@@ -57,7 +55,6 @@ export const queryKeys = {
     stats: ["user", "stats"] as const,
     entitlements: ["user", "entitlements"] as const,
     grants: ["user", "grants"] as const,
-    upcomingActivity: ["user", "upcoming-activity"] as const,
   },
 
   admin: {

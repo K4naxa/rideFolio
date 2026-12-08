@@ -11,19 +11,6 @@
 
 export const FORMAT_LOCALE = "en-GB";
 
-export function getClientLocale() {
-  if (typeof navigator !== "undefined") {
-    return navigator.languages && navigator.languages.length
-      ? navigator.languages[0]
-      : navigator.language;
-  }
-  return "en-US";
-}
-
-export function getClientTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone; // "Europe/Helsinki"
-}
-
 export function formatDateTime(
   dateStr: string | Date | number,
   options?: Intl.DateTimeFormatOptions,
@@ -59,14 +46,6 @@ export function formatTime(
   }).format(new Date(dateStr));
 }
 
-export function formatMonthYear(dateStr: string | Date | number, timeZone?: string) {
-  return new Intl.DateTimeFormat(FORMAT_LOCALE, {
-    month: "long",
-    year: "numeric",
-    timeZone,
-  }).format(new Date(dateStr));
-}
-
 export function formatDateMonth(
   dateStr: string | Date | number,
   timeZone?: string,
@@ -75,18 +54,6 @@ export function formatDateMonth(
   return new Intl.DateTimeFormat(FORMAT_LOCALE, {
     day: "2-digit",
     month: "short",
-    timeZone,
-    ...options,
-  }).format(new Date(dateStr));
-}
-
-export function formatDay(
-  dateStr: string | Date | number,
-  timeZone?: string,
-  options?: Intl.DateTimeFormatOptions,
-) {
-  return new Intl.DateTimeFormat(FORMAT_LOCALE, {
-    day: "2-digit",
     timeZone,
     ...options,
   }).format(new Date(dateStr));
