@@ -28,23 +28,6 @@ export type UserProfile = {
   preferences: UserPreferences;
 };
 
-/**
- * Profile display counters. Kept off UserProfile because that payload is
- * patched in place by the preference/image mutations, which have no business
- * recomputing counts.
- *
- * Entry counts are "logged by this user" — they follow the creator, not the
- * vehicle, so they survive a vehicle being transferred away or unshared.
- */
-export type UserStats = {
-  vehicleCount: number;
-  entries: {
-    total: number;
-    refills: number;
-    services: number;
-  };
-};
-
 export type UserEntitlements = {
   maxVehicles: number;
   maxFileStorageBytes: number;
