@@ -11,8 +11,6 @@ RideFolio is a vehicle logging and statistics tracking app, where users can log 
 - `packages/validation` (`@repo/validation`) — Zod schemas + shared types, the contract between API and web
 - `packages/{eslint,oxlint,prettier,typescript}-config` — shared tooling configs
 
-The root `README.md` is unmodified Turborepo starter boilerplate — ignore it.
-
 ## Commands
 
 All turbo tasks run from the repo root; use `--filter api` / `--filter web` to scope.

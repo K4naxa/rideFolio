@@ -65,7 +65,3 @@ CLAUDE.md
 Dockerfile
 **/Dockerfile
 docker-compose.yml
-
-# Misc
-favicon.zip
-qodana.yaml
