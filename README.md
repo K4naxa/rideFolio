@@ -1,135 +1,98 @@
-# Turborepo starter
+# RideFolio
 
-This Turborepo starter is maintained by the Turborepo core team.
+A logbook for every vehicle you own. Log refills and services, keep notes and todo lists, and see what each vehicle costs you over time. Vehicles can be shared with a group, so a household or a club can keep one history together.
 
-## Using this example
+**Live:** [ridefolio.app](https://ridefolio.app)
 
-Run the following command:
+<!-- TODO: add 2–3 screenshots (dashboard, vehicle overview, refill form on mobile) -->
+<!-- ![Dashboard](docs/screenshots/dashboard.png) -->
 
-```sh
-npx create-turbo@latest
-```
+RideFolio works for any vehicle: cars, motorcycles, boats, tractors, even lawnmowers. It installs as a PWA and works the same on phone and desktop.
 
-## What's inside?
+## Features
 
-This Turborepo includes the following packages/apps:
+- **Refills** with fuel consumption calculated across partial and missed fill-ups
+- **Service records** with categories, parts, costs and photo attachments
+- **Notes and todo lists** for each vehicle
+- **Timeline** of everything that happened to a vehicle, month by month
+- **Groups** that share vehicles, so every member can add logs
+- **Charts** for running costs and fuel consumption on each vehicle's overview
+- **Redeem codes** that unlock extra vehicles or storage
+- **Admin panel** for managing users and reading feedback
 
-### Apps and Packages
+## Tech stack
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+| Layer    | Tools                                                                         |
+| -------- | ----------------------------------------------------------------------------- |
+| Frontend | Vue 3, Vite, Nuxt UI 4, Tailwind CSS 4, TanStack Query, Pinia, PWA            |
+| Backend  | NestJS 11, Prisma 7, PostgreSQL, Redis, BullMQ, Better Auth                   |
+| Shared   | Zod schemas and types in a workspace package used by both apps                |
+| Storage  | S3-compatible object storage, image processing with sharp and blurhash        |
+| Tooling  | pnpm workspaces, Turborepo, TypeScript, oxlint, ESLint, Prettier              |
+| Testing  | Jest (API), Vitest in Node and in a real browser (web), Playwright (e2e)      |
+| Ops      | Docker, GitHub Actions CI, images published to GHCR, Traefik in production    |
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+## How it's built
 
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+A pnpm + Turborepo monorepo:
 
 ```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+apps/
+  api/          NestJS REST API
+  web/          Vue 3 single-page app
+packages/
+  validation/   Zod schemas and shared types: the contract between api and web
+  *-config/     shared ESLint, oxlint, Prettier and TypeScript configs
 ```
 
-### Develop
+Some decisions worth a closer look:
 
-To develop all apps and packages, run the following command:
+**One schema for both sides.** Every request body and response type is defined once with Zod in [`packages/validation`](packages/validation/src). The API validates input with these schemas, and the web forms validate against the same ones, so a field's rules can't drift between client and server.
 
-```
-cd my-turborepo
+**Authorization lives in the query.** Access is scoped by data, not by role. [`VehicleAccessPrisma`](apps/api/src/auth/vehicle-access.prisma.ts) builds the Prisma `where` clause for "vehicles this user owns or reaches through a group", and every vehicle-scoped query goes through it. A missing record and a forbidden one return the same error, so the API never reveals whether something exists.
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
+**Consumption across messy data.** People forget to log refills or don't fill the tank all the way. [`refill-consumption.ts`](apps/api/src/refill/refill-consumption.ts) measures consumption from one full tank to the next, adds up the partial refills in between, and starts a new period when a refill is marked as missed, instead of reporting a wrong number.
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
+**Media off the request path.** Uploads create a file record right away. A BullMQ worker then resizes the image with sharp and generates a blurhash placeholder, and a scheduled job cleans up orphaned objects in storage.
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+**Dates are UTC instants.** Timeline windows and monthly groupings are calculated in the user's time zone on the server. The reasoning is recorded in [ADR 0001](docs/adr/0001-datetime-storage-model.md).
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+**Plans and fair-use limits.** Storage and vehicle limits come from the user's plan plus any campaign grants on top of it. Separate per-table caps protect the database. Both are enforced on the server, and the client turns their errors into toasts in one central place.
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+## Testing
 
-### Remote Caching
+| Suite          | Runner                                    | Covers                                                |
+| -------------- | ----------------------------------------- | ----------------------------------------------------- |
+| API unit       | Jest                                      | services and domain logic                             |
+| Web unit       | Vitest (Node)                             | composables and pure functions                        |
+| Web component  | Vitest browser mode (Chromium)            | components rendered in a real browser                 |
+| End-to-end     | Playwright                                | full flows against a disposable Docker stack          |
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+The e2e suite starts its own Postgres, Redis, object storage and mail inbox, runs migrations and seeds the database, then exercises flows like registration, password reset and refill CRUD by reading real emails from the test inbox. CI runs lint, build, unit, component and e2e tests on every pull request.
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+## Running locally
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+Requirements: Node 18+, pnpm, Docker.
 
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+```bash
+pnpm install
+cp apps/api/.env.example apps/api/.env
+docker compose up -d                       # Postgres, Redis, object storage, Mailpit
+pnpm --filter api exec prisma migrate deploy
+pnpm --filter api seed                     # reference data
+pnpm --filter api seed:dev-user            # optional: a demo account with a year of history
+pnpm dev                                   # API on :3001, web on :5173
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+Mail sent in development shows up in Mailpit at http://localhost:8025.
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+```bash
+pnpm test           # unit and component tests
+pnpm test:e2e       # Playwright end-to-end
+pnpm lint
+pnpm check-types
 ```
 
-## Useful Links
+## License
 
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+The source is published so people can read it. All rights reserved: please don't reuse or redistribute it without permission.
