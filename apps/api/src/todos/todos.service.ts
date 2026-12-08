@@ -111,21 +111,6 @@ export class TodosService {
     return this.todoFormatter.toBaseTodo(todo);
   }
 
-  async getVehicleTodos(userSession: UserSession, vehicleId: string): Promise<Todo[]> {
-    // Validate vehicle access
-    await this.authValidation.hasAccessToVehicle(userSession.user.id, vehicleId);
-
-    // fetch todos
-    const todos = await this.prisma.todo.findMany({
-      where: { vehicleId },
-      include: this.todoFormatter.DB_include_baseTodo(),
-      // Array form: multi-key ordering needs a defined precedence.
-      orderBy: [{ isCompleted: "asc" }, { dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
-    });
-
-    return todos.map((todo) => this.todoFormatter.toBaseTodo(todo));
-  }
-
   async toggleTodoCompletion(userSession: UserSession, todoId: string, complete: boolean): Promise<Todo> {
     // Find the vehicle and validate access
     const vehicle = await this.prisma.todo
