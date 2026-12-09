@@ -75,7 +75,7 @@ watchEffect(() => {
     }"
   >
     <div class="flex w-48 shrink-0 flex-col border-r border-default lg:w-52">
-      <nav aria-label="Settings sections" class="flex flex-col gap-5 px-2 py-3 surface-1 flex-1">
+      <nav aria-label="Settings sections" class="flex flex-1 flex-col gap-5 surface-1 px-2 py-3">
         <div
           v-for="group in settingsGroups"
           :key="group.id"
@@ -100,7 +100,7 @@ watchEffect(() => {
                   'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
                   activeSection === section
                     ? 'sidebar-active-item font-medium'
-                    : 'text-muted hover:bg-elevated-hover hover:text-default',
+                    : 'hover:bg-elevated-hover text-muted hover:text-default',
                 )
               "
               @click="navigate"

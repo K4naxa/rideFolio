@@ -14,8 +14,8 @@ const { data: user } = useUser();
       <div class="flex items-center gap-4">
         <UserAvatar :name="user?.name" :image="user?.image" class="size-14 rounded-xl" class-fallback="text-base" />
         <div class="min-w-0">
-          <p class="text-default truncate text-lg leading-tight font-semibold">{{ user?.name }}</p>
-          <p class="text-muted truncate text-sm">{{ user?.email }}</p>
+          <p class="truncate text-lg leading-tight font-semibold text-default">{{ user?.name }}</p>
+          <p class="truncate text-sm text-muted">{{ user?.email }}</p>
         </div>
       </div>
 

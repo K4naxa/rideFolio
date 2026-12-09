@@ -2,12 +2,7 @@ import { fetchApi, isResourceUnavailableError } from "@/lib/api";
 import { useAuth } from "@/lib/authClient";
 import { queryKeys } from "@/lib/queries/queryKeys";
 import { handleEmpty } from "@/lib/queries/util";
-import {
-  type Vehicle,
-  type RefillSeries,
-  type VehicleDetails,
-  type VehicleCategory,
-} from "@repo/validation";
+import { type Vehicle, type RefillSeries, type VehicleDetails, type VehicleCategory } from "@repo/validation";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, type MaybeRef, unref } from "vue";
 

@@ -4,9 +4,9 @@ import MobileVehiclesDrawer from "@/Layouts/AuthLayout/MobileBottomNav/component
 </script>
 
 <template>
-  <UContainer class="flex gap-4 items-center">
+  <UContainer class="flex items-center gap-4">
     <div
-      class="grid grid-cols-3 items-center border backdrop-blur-xl bg-elevated/50 h-fit flex-1 rounded-full px-3 py-2.5"
+      class="grid h-fit flex-1 grid-cols-3 items-center rounded-full border bg-elevated/50 px-3 py-2.5 backdrop-blur-xl"
     >
       <!-- Dashboard -->
       <ULink

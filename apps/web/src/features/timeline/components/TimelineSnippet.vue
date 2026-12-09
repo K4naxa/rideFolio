@@ -38,7 +38,7 @@ const items = computed(() =>
 
     <AppCard class="overflow-hidden rounded-2xl p-0">
       <div v-if="isPending" class="grid min-h-40 place-items-center">
-        <Spinner class="text-muted size-8" />
+        <Spinner class="size-8 text-muted" />
       </div>
       <FetchError v-else-if="isError" title="Failed to load activity" :refetch :isFetching class="border-0" />
       <UEmpty

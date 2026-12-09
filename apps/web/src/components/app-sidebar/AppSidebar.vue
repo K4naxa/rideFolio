@@ -102,7 +102,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
       <div class="flex w-full items-center justify-between gap-4">
         <div class="flex items-center gap-2.5">
           <AppLogo class="size-5.5" data-brand-logo />
-          <h1 class="text-highlighted text-base font-semibold">RideFolio</h1>
+          <h1 class="text-base font-semibold text-highlighted">RideFolio</h1>
         </div>
         <NotificationTrigger />
       </div>
@@ -138,7 +138,7 @@ const groupNavItems = computed<NavigationMenuItem[]>(() => {
                 :image="item.image"
                 :type="item.typeCode"
                 sizes="36px"
-                class="h-7 w-9 aspect-video shrink-0 rounded-sm"
+                class="aspect-video h-7 w-9 shrink-0 rounded-sm"
               />
               <span class="truncate">{{ item.label }}</span>
             </div>

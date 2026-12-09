@@ -21,28 +21,28 @@ const { currencySymbol } = useUserPreferences();
     title="Serviced part details"
   >
     <template #trigger>
-      <button class="flex w-full text-start items-center gap-3 hover:bg-elevated py-2 px-3 border-b border-default">
+      <button class="flex w-full items-center gap-3 border-b border-default px-3 py-2 text-start hover:bg-elevated">
         <div class="flex flex-col">
-          <span class="truncate font-medium leading-tight">{{ item.rawPartName }}</span>
+          <span class="truncate leading-tight font-medium">{{ item.rawPartName }}</span>
           <span v-if="item.productName" class="text-sm text-muted">
             {{ item.productName }}
           </span>
           <span v-else class="text-sm text-muted italic">No product set</span>
         </div>
-        <div class="ml-auto flex gap-3 items-center">
-          <UBadge v-if="item.cost" class="text-sm bg-muted text-muted">
+        <div class="ml-auto flex items-center gap-3">
+          <UBadge v-if="item.cost" class="bg-muted text-sm text-muted">
             {{ item.cost ? `${item.cost}${currencySymbol}` : "" }}
           </UBadge>
           <Badge v-else variant="outline" class="border-dashed text-sm"> No cost </Badge>
-          <UIcon :name="AppIcons.chevronRight" class="text-muted size-4" />
+          <UIcon :name="AppIcons.chevronRight" class="size-4 text-muted" />
         </div>
       </button>
     </template>
 
     <template #header>
       <div>
-        <span v-if="item" class="mono-label uppercase text-primary"> Serviced part details </span>
-        <h2 class="text-default text-lg font-medium">{{ item.rawPartName }}</h2>
+        <span v-if="item" class="mono-label text-primary uppercase"> Serviced part details </span>
+        <h2 class="text-lg font-medium text-default">{{ item.rawPartName }}</h2>
       </div>
     </template>
 
@@ -73,7 +73,7 @@ const { currencySymbol } = useUserPreferences();
         color="neutral"
         variant="subtle"
         label="Close"
-        class="ml-auto w-full lg:w-auto justify-center"
+        class="ml-auto w-full justify-center lg:w-auto"
         size="lg"
         @click="isOpen = false"
       />

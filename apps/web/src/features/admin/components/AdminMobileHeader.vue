@@ -33,7 +33,7 @@ watch(
 </script>
 
 <template>
-  <header class="surface-0 sticky top-(--sticky-top) z-20 flex items-center gap-2.5 border-b border-default px-3 py-2">
+  <header class="sticky top-(--sticky-top) z-20 flex items-center gap-2.5 border-b border-default surface-0 px-3 py-2">
     <UButton variant="ghost" color="neutral" :icon="AppIcons.arrowLeft" :aria-label="backLabel" @click="goBack" />
     <h1 ref="heading" tabindex="-1" class="min-w-0 flex-1 truncate text-xl font-semibold focus:outline-none">
       {{ title }}

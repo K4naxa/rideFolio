@@ -44,18 +44,18 @@ const showDetails = ref(false);
 </script>
 
 <template>
-  <UCollapsible v-model:open="showDetails" class="py-2 px-3 w-full border-b bg-muted border-default">
+  <UCollapsible v-model:open="showDetails" class="w-full border-b border-default bg-muted px-3 py-2">
     <div class="flex w-full items-center gap-3">
       <div class="flex w-full">
         <div>
-          <p class="truncate font-medium leading-tight">{{ part.rawPartName }}</p>
+          <p class="truncate leading-tight font-medium">{{ part.rawPartName }}</p>
           <span v-if="part.productName" class="text-sm text-muted">
             {{ part.productName }}
           </span>
           <span v-else class="text-sm text-muted italic">No product set</span>
         </div>
-        <div class="ml-auto flex gap-3 items-center">
-          <UBadge v-if="part.cost" class="text-sm bg-muted text-muted">
+        <div class="ml-auto flex items-center gap-3">
+          <UBadge v-if="part.cost" class="bg-muted text-sm text-muted">
             {{ part.cost ? `${part.cost}${currencySymbol}` : "" }}
           </UBadge>
           <Badge v-else variant="outline" class="border-dashed text-sm"> No cost </Badge>
@@ -69,7 +69,7 @@ const showDetails = ref(false);
     </div>
     <template #content>
       <div class="mt-2 flex flex-col items-center gap-3">
-        <UForm :state="part" :schema="serviceItemSchema" class="w-full flex flex-col gap-3">
+        <UForm :state="part" :schema="serviceItemSchema" class="flex w-full flex-col gap-3">
           <UFormField name="productName" label="Product Name">
             <UInput v-model="part.productName" placeholder="Product name" class="w-full" />
           </UFormField>

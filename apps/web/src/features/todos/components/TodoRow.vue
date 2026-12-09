@@ -66,12 +66,12 @@ function handleClick() {
       />
 
       <div class="flex min-w-0 flex-1 flex-col gap-0.5 lg:contents">
-        <span :class="cn('text-highlighted min-w-0 leading-snug wrap-break-word', col('title'))">
+        <span :class="cn('min-w-0 leading-snug wrap-break-word text-highlighted', col('title'))">
           {{ todo.title }}
         </span>
         <span
           v-if="vehicleName || dueSignals.length"
-          class="text-muted flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs lg:contents lg:text-sm"
+          class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted lg:contents lg:text-sm"
         >
           <span v-if="vehicleName" :class="cn('min-w-0 truncate', col('vehicle'))">{{ vehicleName }}</span>
 
@@ -82,9 +82,9 @@ function handleClick() {
             :aria-label="signal.label"
             :class="
               cn(
-                'mono-data text-muted inline-flex items-center gap-1 font-normal',
+                'inline-flex items-center gap-1 mono-data font-normal text-muted',
                 col(signal.kind === 'date' ? 'date' : 'odometer'),
-                signal.overdue && 'text-error font-medium',
+                signal.overdue && 'font-medium text-error',
               )
             "
           >
@@ -106,10 +106,7 @@ function handleClick() {
           square
           class="text-dimmed"
         >
-          <Icon
-            name="chevronDown"
-            :class="cn('transition duration-200', isExpanded && 'rotate-180')"
-          />
+          <Icon name="chevronDown" :class="cn('transition duration-200', isExpanded && 'rotate-180')" />
         </UButton>
 
         <!-- ResponsiveDropdown renders a headless root, so @click.stop must sit on a real element -->
@@ -119,7 +116,7 @@ function handleClick() {
       </div>
     </div>
 
-    <p v-if="isExpanded" class="text-muted ps-12 pe-4 pb-3 -mt-1 text-sm whitespace-pre-line lg:ps-13 lg:max-w-[75ch]">
+    <p v-if="isExpanded" class="-mt-1 ps-12 pe-4 pb-3 text-sm whitespace-pre-line text-muted lg:max-w-[75ch] lg:ps-13">
       {{ todo.description }}
     </p>
   </li>

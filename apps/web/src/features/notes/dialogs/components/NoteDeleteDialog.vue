@@ -34,10 +34,10 @@ const { name: vehicleName } = useVehicleDisplay(props.note.vehicleId);
     confirmColor="error"
   >
     <div class="flex flex-col gap-4" data-testid="note-delete-dialog">
-      <p class="text-default text-sm sm:text-base">Are you sure you want to delete this note?</p>
+      <p class="text-sm text-default sm:text-base">Are you sure you want to delete this note?</p>
 
       <!-- Contextual data block so the user knows exactly what they are deleting -->
-      <div class="bg-muted text-muted border-default flex flex-col gap-1.5 rounded-lg border p-3 text-sm">
+      <div class="flex flex-col gap-1.5 rounded-lg border border-default bg-muted p-3 text-sm text-muted">
         <div v-if="props.note.title"><span class="font-medium">Title:</span> {{ props.note.title }}</div>
         <div><span class="font-medium">Vehicle:</span> {{ vehicleName }}</div>
         <div v-if="props.note.updatedAt">
@@ -45,7 +45,7 @@ const { name: vehicleName } = useVehicleDisplay(props.note.vehicleId);
         </div>
       </div>
 
-      <p class="text-muted text-sm">This will permanently remove the note. This action cannot be undone.</p>
+      <p class="text-sm text-muted">This will permanently remove the note. This action cannot be undone.</p>
     </div>
   </AlertDialog>
 </template>

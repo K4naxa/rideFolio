@@ -25,14 +25,11 @@ const router = useRouter();
 
 <template>
   <section class="flex w-full flex-col gap-3">
-    <AppSectionHeader
-      title="Notes"
-      :to="currentVehicleId ? `/vehicles/${currentVehicleId}/notes` : '/notes'"
-    />
+    <AppSectionHeader title="Notes" :to="currentVehicleId ? `/vehicles/${currentVehicleId}/notes` : '/notes'" />
 
     <div class="scrollbar-macos w-full min-w-0 overflow-x-auto">
       <div v-if="isNotesLoading" class="grid flex-1 place-items-center">
-        <Spinner class="text-muted size-10" />
+        <Spinner class="size-10 text-muted" />
       </div>
       <FetchError v-else-if="isNotesError" title="Failed to load notes" :refetch :isFetching />
 

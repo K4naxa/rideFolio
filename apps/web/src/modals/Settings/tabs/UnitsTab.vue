@@ -60,7 +60,7 @@ const consumptionUnitsHour = hourConsumptionUnits.map((unit) => {
         <div class="flex items-center justify-between gap-6">
           <div>
             <Label>Fuel volume unit</Label>
-            <span class="text-muted text-sm"> Used in fuel logs and statistics </span>
+            <span class="text-sm text-muted"> Used in fuel logs and statistics </span>
           </div>
           <ResponsiveSelect
             :items="volumeUnitsArray"
@@ -77,15 +77,13 @@ const consumptionUnitsHour = hourConsumptionUnits.map((unit) => {
         <div class="flex items-center justify-between gap-6">
           <div>
             <Label>Distance odometer</Label>
-            <span class="text-muted text-sm">Consumption unit for distance-based vehicles</span>
+            <span class="text-sm text-muted">Consumption unit for distance-based vehicles</span>
           </div>
           <ResponsiveSelect
             :items="consumptionUnitsDistance"
             :modelValue="user?.preferences.consumptionUnitCode_distance"
             value-key="value"
-            @select="
-              (value) => value && updatePreference({ key: 'consumptionUnitCode_distance', value })
-            "
+            @select="(value) => value && updatePreference({ key: 'consumptionUnitCode_distance', value })"
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
             triggerClass="w-40 md:w-50"
@@ -94,15 +92,13 @@ const consumptionUnitsHour = hourConsumptionUnits.map((unit) => {
         <div class="flex items-center justify-between gap-6">
           <div>
             <Label>Hourly odometer</Label>
-            <span class="text-muted text-sm">Consumption unit for hour-based vehicles</span>
+            <span class="text-sm text-muted">Consumption unit for hour-based vehicles</span>
           </div>
           <ResponsiveSelect
             :items="consumptionUnitsHour"
             :modelValue="user?.preferences.consumptionUnitCode_hour"
             value-key="value"
-            @select="
-              (value) => value && updatePreference({ key: 'consumptionUnitCode_hour', value })
-            "
+            @select="(value) => value && updatePreference({ key: 'consumptionUnitCode_hour', value })"
             placeholder="Select Consumption Unit"
             title="Consumption Unit"
             triggerClass="w-40 md:w-50"
@@ -116,7 +112,7 @@ const consumptionUnitsHour = hourConsumptionUnits.map((unit) => {
         <div class="flex items-center justify-between gap-4">
           <div>
             <Label>Currency</Label>
-            <span class="text-muted text-sm">Used for visual representation only</span>
+            <span class="text-sm text-muted">Used for visual representation only</span>
           </div>
           <ResponsiveSelect
             :items="currencyOptionsArray"

@@ -20,10 +20,7 @@ function renderTable(todos: Todo[], props: Record<string, unknown> = {}) {
 
 describe("TodoTable", () => {
   test("renders one row per todo", async () => {
-    const screen = renderTable([
-      buildTodo({ title: "Change oil" }),
-      buildTodo({ title: "Rotate tires" }),
-    ]);
+    const screen = renderTable([buildTodo({ title: "Change oil" }), buildTodo({ title: "Rotate tires" })]);
 
     await expect.element(screen.getByText("Change oil")).toBeVisible();
     await expect.element(screen.getByText("Rotate tires")).toBeVisible();
@@ -40,9 +37,7 @@ describe("TodoTable", () => {
     test("defaults to open rows", async () => {
       const screen = renderTable([buildTodo({ description: "synthetic 5w30" })]);
 
-      await expect
-        .element(screen.getByRole("button", { name: "Toggle description" }))
-        .toBeVisible();
+      await expect.element(screen.getByRole("button", { name: "Toggle description" })).toBeVisible();
     });
 
     test("completed renders the done row instead", async () => {
@@ -51,9 +46,7 @@ describe("TodoTable", () => {
       });
 
       await expect.element(screen.getByText("Replaced wipers")).toHaveClass("line-through");
-      await expect
-        .element(screen.getByRole("button", { name: "Toggle description" }))
-        .not.toBeInTheDocument();
+      await expect.element(screen.getByRole("button", { name: "Toggle description" })).not.toBeInTheDocument();
     });
 
     test("open rows are not struck through", async () => {

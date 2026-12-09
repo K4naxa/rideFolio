@@ -11,10 +11,7 @@
 
 export const FORMAT_LOCALE = "en-GB";
 
-export function formatDateTime(
-  dateStr: string | Date | number,
-  options?: Intl.DateTimeFormatOptions,
-) {
+export function formatDateTime(dateStr: string | Date | number, options?: Intl.DateTimeFormatOptions) {
   const date = new Date(dateStr);
   return new Intl.DateTimeFormat(FORMAT_LOCALE, {
     dateStyle: "medium",
@@ -32,11 +29,7 @@ export function formatDate(dateStr: string | Date | number, options?: Intl.DateT
 }
 
 /** Time only, 24h, in the viewer's zone unless a timeZone is given. */
-export function formatTime(
-  dateStr: string | Date | number,
-  timeZone?: string,
-  options?: Intl.DateTimeFormatOptions,
-) {
+export function formatTime(dateStr: string | Date | number, timeZone?: string, options?: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat(FORMAT_LOCALE, {
     hour: "2-digit",
     minute: "2-digit",

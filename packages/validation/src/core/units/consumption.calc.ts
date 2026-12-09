@@ -25,10 +25,7 @@ function formatValue(value: number, decimals: number = 2): number {
  * own buckets from raw series points, and any second implementation of this
  * would eventually disagree with the server's numbers.
  */
-export function calculateConsumption(
-  sample: ConsumptionSample,
-  preferredUnit: ConsumptionUnitCode,
-): Measurement {
+export function calculateConsumption(sample: ConsumptionSample, preferredUnit: ConsumptionUnitCode): Measurement {
   const units = sample.validUnits ?? 0;
   const liters = sample.validFuelVolume ?? 0;
 
@@ -36,10 +33,7 @@ export function calculateConsumption(
   const miles = units / CONVERSION_FACTORS.KM_PER_MILE;
   const gallons = liters / CONVERSION_FACTORS.LITERS_PER_GALLON;
 
-  const consumptionStrategies: Record<
-    ConsumptionUnitCode,
-    { unit: string; calculate: () => number }
-  > = {
+  const consumptionStrategies: Record<ConsumptionUnitCode, { unit: string; calculate: () => number }> = {
     // HOUR UNITS
     LITERS_PER_HOUR: { unit: "L/h", calculate: () => liters / units },
     HOURS_PER_LITER: { unit: "h/L", calculate: () => units / liters },
@@ -65,8 +59,7 @@ export function calculateConsumption(
   };
 
   const strategy = consumptionStrategies[preferredUnit];
-  if (!strategy)
-    throw new Error(`Unsupported consumption unit: ${String(preferredUnit)}`);
+  if (!strategy) throw new Error(`Unsupported consumption unit: ${String(preferredUnit)}`);
 
   // Prevent division by zero or NaN values cleanly
   const hasValidData = units > 0 && liters > 0;
@@ -86,18 +79,14 @@ export function calculateConsumption(
  * would over-weight short periods — use this for every bucket and lifetime
  * figure rather than taking the mean of `calculateConsumption` results.
  */
-export function aggregateConsumption(
-  samples: ConsumptionSample[],
-  preferredUnit: ConsumptionUnitCode,
-): Measurement {
+export function aggregateConsumption(samples: ConsumptionSample[], preferredUnit: ConsumptionUnitCode): Measurement {
   const totals = samples.reduce<{
     validUnits: number;
     validFuelVolume: number;
   }>(
     (sum, sample) => {
       // A period missing either half contributes neither, so the ratio stays honest
-      if (sample.validUnits === null || sample.validFuelVolume === null)
-        return sum;
+      if (sample.validUnits === null || sample.validFuelVolume === null) return sum;
       return {
         validUnits: sum.validUnits + sample.validUnits,
         validFuelVolume: sum.validFuelVolume + sample.validFuelVolume,

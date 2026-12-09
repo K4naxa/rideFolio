@@ -30,7 +30,7 @@ const odometer = computed(() => formatMeasurement(props.refill.odometer));
 
       <AppDetailRow label="Total Cost" mono v-if="props.refill.costTotal != null">
         {{ props.refill.costTotal.toFixed(2) }} {{ currencySymbol }}
-        <span v-if="props.refill.pricePerUnit != null" class="text-muted ml-1.5 text-sm font-medium">
+        <span v-if="props.refill.pricePerUnit != null" class="ml-1.5 text-sm font-medium text-muted">
           {{ props.refill.pricePerUnit.toFixed(3) }} {{ currencySymbol }}/{{ props.refill.fuelVolume.unit }}
         </span>
       </AppDetailRow>
@@ -40,7 +40,7 @@ const odometer = computed(() => formatMeasurement(props.refill.odometer));
       <AppDetailRow label="Time" mono :value="formatTime(props.refill.date)" class="border-b" />
 
       <!-- Notes -->
-      <AppDetailRow v-if="props.refill.notes" class="border-t-0 flex flex-col gap-2 mt-4" label="Notes">
+      <AppDetailRow v-if="props.refill.notes" class="mt-4 flex flex-col gap-2 border-t-0" label="Notes">
         <div class="w-full text-start text-sm whitespace-pre-line">
           {{ props.refill.notes }}
         </div>

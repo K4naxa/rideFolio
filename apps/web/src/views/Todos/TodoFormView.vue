@@ -142,7 +142,7 @@ async function updateTodoData(data: TodoInput) {
         <UTextarea v-model="formState.description" placeholder="Add more details" autoresize class="w-full" />
       </UFormField>
 
-      <div class="flex gap-2.5 flex-wrap">
+      <div class="flex flex-wrap gap-2.5">
         <UFormField name="DueDate">
           <ResponsivePopover>
             <template #trigger>

@@ -85,7 +85,7 @@ const imageSizes = computed(() => {
       </div>
 
       <button
-        class="bg-default/80 hover:bg-default fixed top-4 right-4 z-50 flex size-9 items-center justify-center rounded-full backdrop-blur-sm transition-colors"
+        class="fixed top-4 right-4 z-50 flex size-9 items-center justify-center rounded-full bg-default/80 backdrop-blur-sm transition-colors hover:bg-default"
         aria-label="Close preview"
         @click="close"
       >

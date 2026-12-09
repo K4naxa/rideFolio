@@ -71,18 +71,18 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
       <!-- Error state -->
       <div v-else-if="isError" class="flex flex-col items-center gap-3 px-6 py-10 text-center">
         <div class="bg-destructive/10 flex size-12 items-center justify-center rounded-full">
-          <Icon name="alert" class="text-error size-6" />
+          <Icon name="alert" class="size-6 text-error" />
         </div>
         <div>
-          <p class="text-default font-medium">Couldn't load vehicles</p>
-          <p class="text-muted mt-1 text-sm">Something went wrong. Pull down to refresh or try again later.</p>
+          <p class="font-medium text-default">Couldn't load vehicles</p>
+          <p class="mt-1 text-sm text-muted">Something went wrong. Pull down to refresh or try again later.</p>
         </div>
       </div>
 
       <!-- Empty state -->
       <Empty v-else-if="!vehicles || vehicles.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
+          <EmptyMedia variant="icon" class="size-12 bg-primary/10 text-primary">
             <Icon name="car" />
           </EmptyMedia>
           <EmptyTitle>No vehicles found</EmptyTitle>
@@ -93,7 +93,7 @@ const isVehiclePage = computed(() => route.matched.some((route) => route.name ==
             <Icon name="plus" class="size-4" />
             Add your first vehicle
           </Button>
-          <p v-else class="text-muted text-xs">You've reached your vehicle limit. Upgrade your plan to get started.</p>
+          <p v-else class="text-xs text-muted">You've reached your vehicle limit. Upgrade your plan to get started.</p>
         </EmptyContent>
       </Empty>
 

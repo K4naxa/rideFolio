@@ -92,9 +92,7 @@ test.describe("Edit vehicle", () => {
 
     // Validate that the modal is open and contains the correct data
     await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue(vehicle.name);
-    await expect(page.getByRole("textbox", { name: "License plate" })).toHaveValue(
-      vehicle.licensePlate!,
-    );
+    await expect(page.getByRole("textbox", { name: "License plate" })).toHaveValue(vehicle.licensePlate!);
     await page.getByRole("textbox", { name: /^Name/ }).fill("Edit Completed");
     await page.getByRole("textbox", { name: "Make" }).fill("make edit");
     await page.getByRole("textbox", { name: "Model" }).fill("model edit");

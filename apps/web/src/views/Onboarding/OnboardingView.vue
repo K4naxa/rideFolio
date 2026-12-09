@@ -56,9 +56,7 @@ const formState = reactive<Partial<VehicleCreateInput>>({
   fuelType: "GASOLINE",
 });
 
-const canAdvanceFromBasics = computed(
-  () => Boolean(formState.name?.trim()) && Boolean(formState.type),
-);
+const canAdvanceFromBasics = computed(() => Boolean(formState.name?.trim()) && Boolean(formState.type));
 
 const stepEnterFromClass = computed(() =>
   direction.value === 1 ? "opacity-0 translate-x-4" : "opacity-0 -translate-x-4",
@@ -175,9 +173,7 @@ async function submitVehicle(event: FormSubmitEvent<VehicleCreateInput>) {
         />
         <div v-else class="size-8" aria-hidden="true" />
 
-        <p
-          class="text-muted flex-1 text-center text-[11px] font-medium tracking-[0.14em] uppercase"
-        >
+        <p class="flex-1 text-center text-[11px] font-medium tracking-[0.14em] text-muted uppercase">
           Step {{ step }} of {{ TOTAL_STEPS }} · {{ STEP_LABELS[step] }}
         </p>
 
@@ -191,7 +187,7 @@ async function submitVehicle(event: FormSubmitEvent<VehicleCreateInput>) {
     <div>
       <div
         ref="stepContainerRef"
-        class="md:transition-height flex flex-1 flex-col md:overflow-hidden md:duration-300 md:ease-[cubic-bezier(0.22,1,0.36,1)]"
+        class="flex flex-1 flex-col md:overflow-hidden md:transition-height md:duration-300 md:ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
         <UForm ref="form" :schema="vehicleCreateSchema" :state="formState" @submit="submitVehicle">
           <FormError :message="formError" class="mb-4" />
@@ -223,10 +219,7 @@ async function submitVehicle(event: FormSubmitEvent<VehicleCreateInput>) {
     </div>
 
     <!-- Footer CTAs: sticky on mobile, inline on desktop -->
-    <footer
-      v-if="step !== 2 || canCreateVehicle || isLoadingUser"
-      class="bottom-safe-area mt-auto pt-6 sm:mt-0"
-    >
+    <footer v-if="step !== 2 || canCreateVehicle || isLoadingUser" class="mt-auto pt-6 bottom-safe-area sm:mt-0">
       <div class="flex items-center gap-3 md:justify-end">
         <UButton
           v-if="step > 1"

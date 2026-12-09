@@ -32,11 +32,13 @@ const id = useId();
       <div
         class="timeline-month-sticky sticky top-[calc(var(--sticky-top)+var(--filter-bar-h,0px))] z-10 -mx-4 sm:-mx-6 lg:mx-0"
       >
-        <header class="timeline-month-bar surface-1 flex items-baseline justify-between gap-3 px-4 pt-2 pb-2.5 sm:px-6 lg:px-1">
-          <h2 :id="`${id}-${month.key}`" class="text-highlighted text-base font-semibold">{{ month.label }}</h2>
-          <p class="text-muted text-sm">
-            {{ month.items.length }} {{ month.items.length === 1 ? "entry" : "entries" }}<template
-              v-if="month.total > 0"
+        <header
+          class="timeline-month-bar flex items-baseline justify-between gap-3 surface-1 px-4 pt-2 pb-2.5 sm:px-6 lg:px-1"
+        >
+          <h2 :id="`${id}-${month.key}`" class="text-base font-semibold text-highlighted">{{ month.label }}</h2>
+          <p class="text-sm text-muted">
+            {{ month.items.length }} {{ month.items.length === 1 ? "entry" : "entries"
+            }}<template v-if="month.total > 0"
               >, <span class="text-highlighted tabular-nums">{{ money(month.total, currencySymbol) }}</span></template
             >
           </p>
@@ -44,7 +46,7 @@ const id = useId();
       </div>
 
       <!-- Preflight strips list-style, which makes Safari drop list semantics; the role restores them. -->
-      <ul role="list" class="surface-2 border-default overflow-clip rounded-xl border">
+      <ul role="list" class="overflow-clip rounded-xl border border-default surface-2">
         <TimelineEntryRow
           v-for="item in month.items"
           :key="item.id"

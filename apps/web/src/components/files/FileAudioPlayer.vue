@@ -67,10 +67,7 @@ function seek(e: MouseEvent) {
 }
 
 const timeDisplay = computed(() => {
-  const secs =
-    isPlaying.value && audio.value
-      ? audio.value.duration - audio.value.currentTime
-      : duration.value;
+  const secs = isPlaying.value && audio.value ? audio.value.duration - audio.value.currentTime : duration.value;
   if (!secs || !isFinite(secs)) return "";
   const m = Math.floor(secs / 60);
   const s = Math.floor(secs % 60);
@@ -88,13 +85,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="group bg-muted flex h-10 items-center gap-2.5 overflow-hidden rounded-lg border px-3 transition-all duration-300"
-    :class="isPlaying ? 'ring-primary/20 ring-1' : ''"
+    class="group flex h-10 items-center gap-2.5 overflow-hidden rounded-lg border bg-muted px-3 transition-all duration-300"
+    :class="isPlaying ? 'ring-1 ring-primary/20' : ''"
   >
     <!-- Play / pause -->
     <button
       type="button"
-      class="bg-primary/10 text-primary hover:bg-primary/20 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
+      class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20"
       :aria-label="isPlaying ? 'Pause' : 'Play'"
       @click.stop="toggle"
     >
@@ -104,26 +101,26 @@ onBeforeUnmount(() => {
     <!-- Progress bar (visible when playing or has been played) -->
     <div
       v-if="isPlaying || progress > 0"
-      class="bg-border relative h-1 min-w-0 flex-1 cursor-pointer rounded-full"
+      class="relative h-1 min-w-0 flex-1 cursor-pointer rounded-full bg-border"
       @click.stop="seek"
     >
       <div
-        class="bg-primary absolute inset-y-0 left-0 rounded-full transition-[width] duration-75"
+        class="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-75"
         :style="{ width: `${progress * 100}%` }"
       />
       <div
-        class="bg-primary absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full shadow-sm transition-[left] duration-75"
+        class="absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full bg-primary shadow-sm transition-[left] duration-75"
         :style="{ left: `calc(${progress * 100}% - 5px)` }"
       />
     </div>
 
     <!-- Filename (shown when not playing) -->
-    <span v-if="!isPlaying && progress === 0" class="text-muted min-w-0 flex-1 truncate text-xs">
+    <span v-if="!isPlaying && progress === 0" class="min-w-0 flex-1 truncate text-xs text-muted">
       {{ name }}
     </span>
 
     <!-- Time -->
-    <span v-if="timeDisplay" class="text-muted shrink-0 text-[11px] tabular-nums">
+    <span v-if="timeDisplay" class="shrink-0 text-[11px] text-muted tabular-nums">
       {{ timeDisplay }}
     </span>
 
@@ -131,7 +128,7 @@ onBeforeUnmount(() => {
     <button
       v-if="removable"
       type="button"
-      class="text-muted hover:bg-destructive/10 hover:text-error ml-auto flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-0 transition-all group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+      class="hover:bg-destructive/10 ml-auto flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted opacity-0 transition-all group-hover:opacity-100 hover:text-error [@media(hover:none)]:opacity-100"
       aria-label="Remove audio"
       @click.stop="emit('remove')"
     >

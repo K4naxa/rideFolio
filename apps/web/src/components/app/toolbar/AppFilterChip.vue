@@ -28,7 +28,7 @@ defineEmits<{ toggle: [] }>();
     :class="
       cn(
         'flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors outline-none',
-        'focus-visible:ring-primary/50 focus-visible:ring-2',
+        'focus-visible:ring-2 focus-visible:ring-primary/50',
         props.pressed
           ? 'border-primary/60 bg-primary/10 text-highlighted'
           : 'border-default bg-default text-default hover:bg-elevated/60',

@@ -51,10 +51,7 @@ async function onSubmit(event: FormSubmitEvent<PasswordResetValues>) {
             color: "error",
             icon: AppIcons.error,
           });
-          console.log(
-            "Something went wrong: ",
-            error.message.split(" ").slice(0, 3).join(" ") + "...",
-          );
+          console.log("Something went wrong: ", error.message.split(" ").slice(0, 3).join(" ") + "...");
         }
       },
       onSuccess: async () => {
@@ -87,21 +84,11 @@ async function onSubmit(event: FormSubmitEvent<PasswordResetValues>) {
           <h1>Reset your password</h1>
           <p class="text-muted">Enter your new password below.</p>
         </header>
-        <UForm
-          :state="formState"
-          :schema="passwordResetSchema"
-          @submit="onSubmit"
-          class="space-y-4"
-        >
+        <UForm :state="formState" :schema="passwordResetSchema" @submit="onSubmit" class="space-y-4">
           <FormError :message="formError" v-if="formError" />
 
           <UFormField name="newPassword" label="New Password" required>
-            <UInput
-              v-model="formState.newPassword"
-              placeholder="Enter a new password"
-              type="password"
-              class="w-full"
-            />
+            <UInput v-model="formState.newPassword" placeholder="Enter a new password" type="password" class="w-full" />
           </UFormField>
           <UFormField name="newPasswordConfirmation" label="Confirm New Password" required>
             <UInput

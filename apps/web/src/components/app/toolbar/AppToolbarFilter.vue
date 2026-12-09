@@ -60,9 +60,9 @@ const noop = () => {};
       :aria-label="`${label}: ${summary}`"
       :class="cn('shrink-0 justify-start', width)"
     >
-      <component :is="AppIcons[icon]" v-if="icon" class="text-dimmed size-4 shrink-0" aria-hidden="true" />
+      <component :is="AppIcons[icon]" v-if="icon" class="size-4 shrink-0 text-dimmed" aria-hidden="true" />
       <span class="truncate">{{ summary }}</span>
-      <component :is="AppIcons.chevronDown" class="text-dimmed ml-auto size-4 shrink-0" aria-hidden="true" />
+      <component :is="AppIcons.chevronDown" class="ml-auto size-4 shrink-0 text-dimmed" aria-hidden="true" />
     </UButton>
 
     <template #content="{ close }">

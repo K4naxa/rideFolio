@@ -33,10 +33,10 @@ function pick(option: FilterOption) {
       <button
         type="button"
         :aria-pressed="option.isActive"
-        class="hover:bg-accented focus-visible:ring-primary flex w-full cursor-pointer items-center gap-3 px-(--row-px) py-2.5 text-left transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-inset"
+        class="flex w-full cursor-pointer items-center gap-3 px-(--row-px) py-2.5 text-left transition-colors outline-none select-none hover:bg-accented focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
         @click="pick(option)"
       >
-        <span class="text-primary flex w-4 shrink-0 justify-center" aria-hidden="true">
+        <span class="flex w-4 shrink-0 justify-center text-primary" aria-hidden="true">
           <component :is="AppIcons.check" v-if="option.isActive" class="size-4" />
         </span>
 
@@ -44,14 +44,14 @@ function pick(option: FilterOption) {
 
         <span
           class="min-w-0 flex-1 truncate text-sm"
-          :class="option.isActive ? 'text-highlighted font-medium' : 'text-toned'"
+          :class="option.isActive ? 'font-medium text-highlighted' : 'text-toned'"
         >
           {{ option.label }}
         </span>
 
         <span
           v-if="'count' in option"
-          class="mono-data w-10 shrink-0 text-right text-[13px]"
+          class="w-10 shrink-0 text-right mono-data text-[13px]"
           :class="option.isActive ? 'text-primary' : 'text-dimmed'"
         >
           <template v-if="option.count !== undefined">{{ option.count }}</template>

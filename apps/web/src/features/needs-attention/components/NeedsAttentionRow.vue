@@ -44,7 +44,7 @@ function open() {
     <button
       type="button"
       :aria-label="label"
-      class="hover:bg-muted focus-visible:ring-primary flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+      class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-3 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
       @click="open"
     >
       <LogTypeIcon v-bind="typeIcon[item.source]" class="shrink-0" />
@@ -53,14 +53,14 @@ function open() {
         <span class="truncate leading-tight" :class="item.severity === 'upcoming' ? 'text-muted' : 'text-highlighted'">
           {{ item.title }}
         </span>
-        <span v-if="showVehicleName && item.vehicleName" class="text-sm text-dimmed truncate">
+        <span v-if="showVehicleName && item.vehicleName" class="truncate text-sm text-dimmed">
           {{ item.vehicleName }}
         </span>
       </div>
 
       <span
         :class="
-          cn('mono-data ml-auto inline-flex shrink-0 items-center gap-1 text-[13px]', deadlineTone[item.severity])
+          cn('ml-auto inline-flex shrink-0 items-center gap-1 mono-data text-[13px]', deadlineTone[item.severity])
         "
       >
         <Icon :name="item.icon" class="size-3 shrink-0" />

@@ -100,15 +100,15 @@ function handleCompletedToggle(bool: boolean) {
     <template #body>
       <!-- Loading -->
       <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
-        <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-        <span class="text-muted text-sm">Loading details...</span>
+        <div class="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <span class="text-sm text-muted">Loading details...</span>
       </div>
 
       <div v-else-if="todo" class="flex flex-col gap-4">
         <!-- Title + description -->
         <div class="flex flex-col gap-1">
-          <h2 class="text-default text-lg leading-tight font-medium">{{ todo.title }}</h2>
-          <p v-if="todo.description" class="text-toned text-sm leading-relaxed">
+          <h2 class="text-lg leading-tight font-medium text-default">{{ todo.title }}</h2>
+          <p v-if="todo.description" class="text-sm leading-relaxed text-toned">
             {{ todo.description }}
           </p>
         </div>

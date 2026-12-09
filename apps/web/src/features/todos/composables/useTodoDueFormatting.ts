@@ -67,8 +67,7 @@ export function getPrimaryDue(todo: Todo): TodoPrimaryDue | null {
   const dueOdometer = todo.dueOdometer;
 
   const odometerLabel = formatOdometerDue(dueOdometer);
-  const preferOdometer =
-    odometerLabel !== null && (!dueDate || (dueOdometer!.overdue && !dueDate.overdue));
+  const preferOdometer = odometerLabel !== null && (!dueDate || (dueOdometer!.overdue && !dueDate.overdue));
 
   if (preferOdometer) {
     return {

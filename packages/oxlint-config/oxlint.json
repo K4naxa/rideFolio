@@ -1,13 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "vue"
-  ],
-  "jsPlugins": [
-    "eslint-plugin-prettier"
-  ],
+  "plugins": ["typescript", "unicorn", "vue"],
+  "jsPlugins": ["eslint-plugin-prettier"],
   "categories": {
     "correctness": "off"
   },
@@ -233,13 +227,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.mts",
-        "**/*.cts",
-        "**/*.vue"
-      ],
+      "files": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts", "**/*.vue"],
       "rules": {
         "constructor-super": "off",
         "getter-return": "off",
@@ -264,9 +252,7 @@
       }
     },
     {
-      "files": [
-        "src/**/__tests__/*"
-      ],
+      "files": ["src/**/__tests__/*"],
       "rules": {
         "vitest/expect-expect": "error",
         "vitest/no-commented-out-tests": "error",
@@ -286,9 +272,7 @@
         "vitest/valid-expect-in-promise": "error",
         "vitest/valid-title": "error"
       },
-      "plugins": [
-        "vitest"
-      ]
+      "plugins": ["vitest"]
     }
   ]
 }

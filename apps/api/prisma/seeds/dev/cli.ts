@@ -31,9 +31,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
 }
 
 export function createPrompter(interactive: boolean) {
-  const rl: Interface | null = interactive
-    ? createInterface({ input: stdin, output: stdout })
-    : null;
+  const rl: Interface | null = interactive ? createInterface({ input: stdin, output: stdout }) : null;
 
   /**
    * Resolves a value from --flags first, then by asking. When there is no TTY
@@ -56,9 +54,7 @@ export function createPrompter(interactive: boolean) {
 
     if (!rl) {
       if (fallback === undefined) {
-        throw new Error(
-          `Missing value for "${label}" and no TTY to prompt on. Pass it as a --flag.`,
-        );
+        throw new Error(`Missing value for "${label}" and no TTY to prompt on. Pass it as a --flag.`);
       }
       return fallback;
     }
@@ -100,6 +96,5 @@ export function isNonEmpty(value: string): string | null {
 }
 
 export function minLength(length: number) {
-  return (value: string): string | null =>
-    value.length >= length ? null : `Must be at least ${length} characters.`;
+  return (value: string): string | null => (value.length >= length ? null : `Must be at least ${length} characters.`);
 }

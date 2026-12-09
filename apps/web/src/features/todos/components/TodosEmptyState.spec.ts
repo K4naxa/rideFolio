@@ -14,9 +14,7 @@ describe("TodosEmptyState", () => {
       const { screen } = renderEmptyState({ variant: "none" });
 
       await expect.element(screen.getByText("No todos yet")).toBeVisible();
-      await expect
-        .element(screen.getByText("The noise to chase, the thing you keep meaning to fix."))
-        .toBeVisible();
+      await expect.element(screen.getByText("The noise to chase, the thing you keep meaning to fix.")).toBeVisible();
     });
 
     test("emits create when the action is clicked", async () => {
@@ -55,9 +53,7 @@ describe("TodosEmptyState", () => {
     test("offers no create action — the todo may well exist, just not here", async () => {
       const { screen } = renderEmptyState({ variant: "noMatch", searchQuery: "brakes" });
 
-      await expect
-        .element(screen.getByRole("button", { name: "New todo" }))
-        .not.toBeInTheDocument();
+      await expect.element(screen.getByRole("button", { name: "New todo" })).not.toBeInTheDocument();
     });
   });
 });

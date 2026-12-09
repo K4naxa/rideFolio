@@ -191,7 +191,7 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
         </UFormField>
       </div>
 
-      <div class="row-divider my-1" aria-hidden="true" />
+      <div class="my-1 row-divider" aria-hidden="true" />
 
       <div class="grid items-start gap-4 sm:grid-cols-2">
         <UFormField
@@ -233,7 +233,7 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
         <PillTabs :items="fuelTypeItems" v-model="formState.fuelType" aria-label="Fuel type" class="bg-muted/50" grow />
       </UFormField>
 
-      <div class="row-divider my-1" aria-hidden="true" />
+      <div class="my-1 row-divider" aria-hidden="true" />
 
       <div class="grid items-start gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <UFormField name="licensePlate" label="License plate" hint="Optional">
@@ -262,10 +262,14 @@ async function onSubmit(event: FormSubmitEvent<VehicleCreateInput>) {
         >
           <!-- "Optional" like the other optional fields until typing starts, then the counter. -->
           <template #hint>
-            <span v-if="vinLength" :class="vinLength === 17 ? 'text-success' : 'text-dimmed'" class="text-xs tabular-nums">
+            <span
+              v-if="vinLength"
+              :class="vinLength === 17 ? 'text-success' : 'text-dimmed'"
+              class="text-xs tabular-nums"
+            >
               {{ vinLength }} / 17
             </span>
-            <span v-else class="text-dimmed text-xs">Optional</span>
+            <span v-else class="text-xs text-dimmed">Optional</span>
           </template>
           <UInput
             :model-value="formState.vin"

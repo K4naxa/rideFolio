@@ -54,7 +54,7 @@ watch(
 <template>
   <div
     :class="
-      isMobile ? 'flex flex-col' : 'surface-2 flex h-full flex-col overflow-hidden rounded-xl border border-default'
+      isMobile ? 'flex flex-col' : 'flex h-full flex-col overflow-hidden rounded-xl border border-default surface-2'
     "
   >
     <!-- Desktop: a fixed bar, so closing stays in reach however far the details scroll. -->

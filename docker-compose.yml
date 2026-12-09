@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
     command: ["/garage", "server", "--single-node", "--default-bucket"]
     ports:
-      - "3900:3900"   # S3 API
+      - "3900:3900" # S3 API
     environment:
       # Access key ids must be "GK" + 24 hex chars, secrets 64 hex chars.
       GARAGE_DEFAULT_ACCESS_KEY: GK000000000000000000000001
@@ -48,7 +48,7 @@ services:
     image: redis/redisinsight:latest
     container_name: redisinsight-ridefolio
     ports:
-      - '5540:5540'
+      - "5540:5540"
     depends_on:
       - redis
 

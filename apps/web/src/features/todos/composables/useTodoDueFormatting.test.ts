@@ -36,10 +36,7 @@ describe("getDueSignals", () => {
     });
 
     expect(getDueSignals(todo).map((signal) => signal.kind)).toEqual(["date", "odometer"]);
-    expect(getDueSignals(todo).map((signal) => signal.text)).toEqual([
-      formatDate(date),
-      "in 500 km",
-    ]);
+    expect(getDueSignals(todo).map((signal) => signal.text)).toEqual([formatDate(date), "in 500 km"]);
   });
 
   test("spells the deadline out for screen readers, since the icon carries it visually", () => {

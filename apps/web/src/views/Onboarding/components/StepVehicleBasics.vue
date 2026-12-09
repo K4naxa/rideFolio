@@ -38,11 +38,11 @@ const vehicleTypeOptions = computed(() =>
   <section class="flex flex-1 flex-col gap-7">
     <!-- Plan limit reached -->
     <div v-if="!isLoadingUser && !canCreateVehicle" class="space-y-4 py-6 text-center">
-      <Lock class="text-muted mx-auto size-10" />
+      <Lock class="mx-auto size-10 text-muted" />
       <p class="font-medium">Vehicle limit reached</p>
-      <p class="text-muted text-sm">
-        Your current plan allows up to {{ maxVehicles }}
-        {{ maxVehicles === 1 ? "vehicle" : "vehicles" }}. Upgrade your plan to add more.
+      <p class="text-sm text-muted">
+        Your current plan allows up to {{ maxVehicles }} {{ maxVehicles === 1 ? "vehicle" : "vehicles" }}. Upgrade your
+        plan to add more.
       </p>
       <Button variant="outline" @click="$emit('skip')">Go to dashboard</Button>
     </div>
@@ -50,7 +50,7 @@ const vehicleTypeOptions = computed(() =>
     <template v-else>
       <div>
         <h1>Add your first ride</h1>
-        <p class="text-muted mt-1.5">Just the essentials. You can flesh out the rest after.</p>
+        <p class="mt-1.5 text-muted">Just the essentials. You can flesh out the rest after.</p>
       </div>
 
       <div class="space-y-5">

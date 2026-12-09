@@ -192,7 +192,7 @@ function handleEdit() {
         </div>
         <section v-for="rows in [4, 5]" :key="rows" class="flex flex-col gap-1.5">
           <USkeleton class="h-3 w-24" />
-          <div class="bg-elevated/50 flex flex-col rounded border">
+          <div class="flex flex-col rounded border bg-elevated/50">
             <div
               v-for="n in rows"
               :key="n"
@@ -206,7 +206,7 @@ function handleEdit() {
         <section class="flex flex-col gap-3">
           <USkeleton class="h-3 w-16" />
           <div class="grid grid-cols-2 gap-2.5">
-            <div v-for="n in 4" :key="n" class="border-default flex items-center gap-3 rounded-xl border p-3">
+            <div v-for="n in 4" :key="n" class="flex items-center gap-3 rounded-xl border border-default p-3">
               <USkeleton class="size-9 shrink-0 rounded-lg" />
               <USkeleton class="h-4 flex-1" />
               <USkeleton class="h-4 w-5" />
@@ -230,13 +230,13 @@ function handleEdit() {
               :image="vehicle.image"
               :type="vehicle.type.code"
               sizes="104px"
-              class="ring-default h-19 w-26 shrink-0 rounded-xl shadow-sm ring-1"
+              class="h-19 w-26 shrink-0 rounded-xl shadow-sm ring-1 ring-default"
             />
             <div class="flex min-w-0 flex-col gap-1">
-              <h3 class="text-highlighted text-2xl leading-tight font-semibold tracking-tight wrap-break-word">
+              <h3 class="text-2xl leading-tight font-semibold tracking-tight wrap-break-word text-highlighted">
                 {{ vehicle.name }}
               </h3>
-              <p v-if="subtitle" class="text-muted text-sm">{{ subtitle }}</p>
+              <p v-if="subtitle" class="text-sm text-muted">{{ subtitle }}</p>
             </div>
           </div>
         </div>
@@ -244,7 +244,7 @@ function handleEdit() {
         <!-- Lifetime stats -->
         <section class="flex flex-col gap-1.5">
           <SectionHeader>Lifetime stats</SectionHeader>
-          <dl class="flex flex-col bg-elevated/50 rounded border">
+          <dl class="flex flex-col rounded border bg-elevated/50">
             <div
               v-for="(stat, i) in lifetimeStats"
               :key="stat.label"
@@ -254,9 +254,9 @@ function handleEdit() {
               <dd class="flex min-w-0 items-baseline gap-1 text-sm">
                 <template v-if="stat.value">
                   <span class="truncate font-semibold">{{ stat.value }}</span>
-                  <span class="text-muted shrink-0">{{ stat.unit }}</span>
+                  <span class="shrink-0 text-muted">{{ stat.unit }}</span>
                 </template>
-                <span v-else class="text-dimmed leading-none">—</span>
+                <span v-else class="leading-none text-dimmed">—</span>
               </dd>
             </div>
           </dl>
@@ -265,7 +265,7 @@ function handleEdit() {
         <!-- Vehicle facts -->
         <section class="flex flex-col gap-1">
           <SectionHeader>Details</SectionHeader>
-          <dl class="flex flex-col border rounded bg-elevated/50">
+          <dl class="flex flex-col rounded border bg-elevated/50">
             <div
               v-for="(f, i) in vehicleFacts"
               :key="f.label"
@@ -277,11 +277,11 @@ function handleEdit() {
                 <button
                   v-if="f.copyable && canCopy"
                   type="button"
-                  class="group hover:bg-elevated focus-visible:ring-primary/50 -mr-1.5 flex flex-1 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 focus-visible:ring-2 focus-visible:outline-none"
+                  class="group -mr-1.5 flex flex-1 cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-elevated focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
                   :aria-label="`Copy ${f.label}`"
                   @click="copyFact(f)"
                 >
-                  <span :class="['mono-data truncate font-semibold', f.label === 'VIN' && 'tracking-wider']">
+                  <span :class="['truncate mono-data font-semibold', f.label === 'VIN' && 'tracking-wider']">
                     {{ f.value }}
                   </span>
                   <UIcon
@@ -292,7 +292,7 @@ function handleEdit() {
                     ]"
                   />
                 </button>
-                <span v-else class="mono-data block truncate font-semibold">{{ f.value }}</span>
+                <span v-else class="block truncate mono-data font-semibold">{{ f.value }}</span>
               </dd>
             </div>
           </dl>
@@ -306,13 +306,13 @@ function handleEdit() {
               v-for="e in entries"
               :key="e.label"
               type="button"
-              class="border-default hover:bg-elevated focus-visible:ring-primary/50 flex min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              class="flex min-w-0 items-center gap-3 rounded-xl border border-default p-3 text-left transition-colors hover:bg-elevated focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
               @click="e.open"
             >
               <span :class="['grid size-9 shrink-0 place-items-center rounded-lg', e.tone]">
                 <Icon :name="e.icon" class="size-4.5" />
               </span>
-              <span class="text-highlighted min-w-0 flex-1 truncate text-sm font-medium">{{ e.label }}</span>
+              <span class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted">{{ e.label }}</span>
               <span class="mono-data text-sm font-semibold">{{ e.count }}</span>
             </button>
           </div>

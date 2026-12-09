@@ -1,8 +1,4 @@
-<script
-  setup
-  lang="ts"
-  generic="T extends Record<string, any>, VK extends keyof T | undefined = undefined"
->
+<script setup lang="ts" generic="T extends Record<string, any>, VK extends keyof T | undefined = undefined">
 import Icon from "@/components/icons/Icon.vue";
 import { useIsMobile } from "@/lib/composables/useMediaQuery";
 import { computed, type HTMLAttributes, ref } from "vue";
@@ -75,21 +71,16 @@ const selectedOption = computed(() => {
 });
 
 const getLabel = (item: T) => item[props.labelKey];
-const getValue = (item: T): ModelValue =>
-  (props.valueKey ? item[props.valueKey] : item) as ModelValue;
+const getValue = (item: T): ModelValue => (props.valueKey ? item[props.valueKey] : item) as ModelValue;
 const getSymbol = (item: T) => item[props.symbolKey];
 const isSelected = (item: T) =>
-  props.valueKey
-    ? item[props.valueKey] === modelValue.value
-    : item === (modelValue.value as unknown as T);
+  props.valueKey ? item[props.valueKey] === modelValue.value : item === (modelValue.value as unknown as T);
 </script>
 
 <template>
   <!-- Desktop -->
   <div class="group relative flex flex-col gap-1" :class="props.contentClass">
-    <Label v-if="label" class="group-aria-invalid:text-error mb-1 ml-1 font-medium">{{
-      label
-    }}</Label>
+    <Label v-if="label" class="mb-1 ml-1 font-medium group-aria-invalid:text-error">{{ label }}</Label>
 
     <USelect
       v-model:open="isOpen"
@@ -112,13 +103,7 @@ const isSelected = (item: T) =>
       </template>
     </USelect>
 
-    <UDrawer
-      v-else
-      v-model:open="isOpen"
-      :title="props.title"
-      :description="props.description"
-      handleOnly
-    >
+    <UDrawer v-else v-model:open="isOpen" :title="props.title" :description="props.description" handleOnly>
       <UButton
         :variant="variant"
         :color="color"
@@ -127,7 +112,7 @@ const isSelected = (item: T) =>
         :class="cn('w-full justify-start', props.triggerClass)"
       >
         <span v-if="selectedOption">{{ getLabel(selectedOption) }}</span>
-        <span class="text-dimmed text- font-normal" v-else>{{ placeholder }}</span>
+        <span class="text- font-normal text-dimmed" v-else>{{ placeholder }}</span>
 
         <template #trailing>
           <Icon name="chevronDown" class="ml-auto h-4 w-4 shrink-0 opacity-50" />

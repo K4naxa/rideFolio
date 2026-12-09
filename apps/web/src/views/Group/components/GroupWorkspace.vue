@@ -50,7 +50,7 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
     <header class="flex items-start justify-between gap-4">
       <div class="flex min-w-0 flex-col gap-1.5">
         <h1 class="text-2xl wrap-break-word lg:text-3xl">{{ group.name }}</h1>
-        <p v-if="group.description" class="text-muted max-w-prose">{{ group.description }}</p>
+        <p v-if="group.description" class="max-w-prose text-muted">{{ group.description }}</p>
       </div>
       <GroupManagementDropdown :details="group" />
     </header>
@@ -89,20 +89,20 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
           <li v-for="{ vehicle } in group.vehicles" :key="vehicle.id" class="group relative min-w-0">
             <RouterLink
               :to="`/vehicles/${vehicle.id}`"
-              class="border-default bg-default hover:border-accented hover:surface-2 focus-visible:ring-primary/50 flex h-full flex-col overflow-hidden rounded-xl border outline-none focus-visible:ring-2"
+              class="flex h-full flex-col overflow-hidden rounded-xl border border-default bg-default outline-none hover:border-accented hover:surface-2 focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               <div class="relative aspect-video">
                 <VehicleAvatar :image="vehicle.image" :type="vehicle.type.code" class="absolute inset-0 rounded-none" />
-                <UBadge v-if="vehicle.licensePlate" class="glass-chip absolute top-2 left-2" size="sm">
+                <UBadge v-if="vehicle.licensePlate" class="absolute top-2 left-2 glass-chip" size="sm">
                   {{ vehicle.licensePlate }}
                 </UBadge>
               </div>
               <div class="flex flex-1 flex-col gap-2 p-3">
                 <div class="flex min-w-0 flex-col gap-0.5">
-                  <span class="text-highlighted line-clamp-2 font-medium leading-snug">{{ vehicle.name }}</span>
-                  <span class="text-muted truncate text-xs">{{ vehicleSpec(vehicle) || "No details" }}</span>
+                  <span class="line-clamp-2 leading-snug font-medium text-highlighted">{{ vehicle.name }}</span>
+                  <span class="truncate text-xs text-muted">{{ vehicleSpec(vehicle) || "No details" }}</span>
                 </div>
-                <div class="text-muted mt-auto flex items-center justify-between gap-2 text-xs">
+                <div class="mt-auto flex items-center justify-between gap-2 text-xs text-muted">
                   <span class="flex min-w-0 items-center gap-1.5">
                     <UserAvatar
                       :name="vehicle.owner.name"
@@ -112,7 +112,7 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
                     />
                     <span class="truncate">{{ vehicle.owner.id === currentUserId ? "You" : vehicle.owner.name }}</span>
                   </span>
-                  <span class="mono-data text-muted hidden shrink-0 font-normal sm:inline">{{
+                  <span class="hidden shrink-0 mono-data font-normal text-muted sm:inline">{{
                     vehicleOdometer(vehicle)
                   }}</span>
                 </div>
@@ -127,7 +127,7 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
           <li v-if="canAddVehicles">
             <button
               type="button"
-              class="border-accented text-muted hover:text-highlighted hover:bg-elevated/60 focus-visible:ring-primary/50 flex h-full min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed transition-colors outline-none focus-visible:ring-2"
+              class="flex h-full min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-accented text-muted transition-colors outline-none hover:bg-elevated/60 hover:text-highlighted focus-visible:ring-2 focus-visible:ring-primary/50"
               @click="emit('addVehicle')"
             >
               <Icon name="plus" class="size-5" />
@@ -141,7 +141,7 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
       <aside v-show="show('members')" class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6">
         <AppCard padding="none" class="overflow-hidden">
           <div class="flex items-center justify-between gap-3 py-2 ps-4 pe-2">
-            <h2 class="text-highlighted flex items-baseline gap-2 text-base font-semibold">Members</h2>
+            <h2 class="flex items-baseline gap-2 text-base font-semibold text-highlighted">Members</h2>
             <UButton
               v-if="canManage"
               :icon="AppIcons.userPlus"
@@ -151,7 +151,7 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
               @click="emit('invite')"
             />
           </div>
-          <ul class="border-default border-t">
+          <ul class="border-t border-default">
             <li
               v-for="member in group.members"
               :key="member.user.id"
@@ -159,10 +159,10 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
             >
               <UserAvatar :name="member.user.name" :image="member.user.image" class="size-8 shrink-0" />
               <div class="flex min-w-0 flex-1 flex-col">
-                <span class="text-highlighted truncate text-sm">
+                <span class="truncate text-sm text-highlighted">
                   {{ member.user.name }}<span v-if="member.user.id === currentUserId" class="text-dimmed"> (you)</span>
                 </span>
-                <span class="text-muted text-xs">{{ getGroupMemberRoleLabel(member.role) }}</span>
+                <span class="text-xs text-muted">{{ getGroupMemberRoleLabel(member.role) }}</span>
               </div>
               <div class="flex w-8 shrink-0 justify-end">
                 <GroupMemberMenu
@@ -180,13 +180,13 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
               class="row-divider-inset flex items-center gap-3 py-2.5 ps-4 pe-2"
             >
               <span
-                class="border-accented text-dimmed grid size-8 shrink-0 place-items-center rounded-full border border-dashed"
+                class="grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-accented text-dimmed"
               >
                 <Icon name="mail" class="size-3.5" />
               </span>
               <div class="flex min-w-0 flex-1 flex-col">
-                <span class="text-default truncate text-sm">{{ invite.email }}</span>
-                <span class="text-dimmed text-xs"
+                <span class="truncate text-sm text-default">{{ invite.email }}</span>
+                <span class="text-xs text-dimmed"
                   >Invited as {{ getGroupMemberRoleLabel(invite.roleToGrant).toLowerCase() }}</span
                 >
               </div>
@@ -203,8 +203,8 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
         </AppCard>
 
         <AppCard padding="none" class="overflow-hidden">
-          <h2 class="text-highlighted py-3 ps-4 text-base font-semibold">About this group</h2>
-          <dl class="border-default divide-default divide-y border-t text-sm">
+          <h2 class="py-3 ps-4 text-base font-semibold text-highlighted">About this group</h2>
+          <dl class="divide-y divide-default border-t border-default text-sm">
             <div class="flex items-center justify-between gap-3 px-4 py-2.5">
               <dt class="text-muted">Your role</dt>
               <dd><GroupRoleBadge :role="group.userRole" /></dd>
@@ -218,7 +218,7 @@ const show = (which: "vehicles" | "members") => !isMobile.value || pane.value ==
               <dd class="text-default">{{ formatDate(group.createdAt) }}</dd>
             </div>
           </dl>
-          <div v-if="canManage" class="border-default border-t p-2">
+          <div v-if="canManage" class="border-t border-default p-2">
             <UButton
               :icon="AppIcons.edit"
               label="Edit group"

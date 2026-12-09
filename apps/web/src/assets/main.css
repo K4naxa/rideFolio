@@ -339,7 +339,7 @@ img {
 
 @layer base {
   h1 {
-    @apply font-semibold tracking-tight text-3xl;
+    @apply text-3xl font-semibold tracking-tight;
   }
 
   h2 {
@@ -355,7 +355,7 @@ img {
   }
 
   body {
-    @apply text-default bg-default font-sans font-normal antialiased;
+    @apply bg-default font-sans font-normal text-default antialiased;
   }
 
   .ProseMirror:focus {
@@ -376,7 +376,7 @@ img {
 
 @layer components {
   .iconBackground {
-    @apply from-default bg-linear-to-t to-transparent dark:to-transparent;
+    @apply bg-linear-to-t from-default to-transparent dark:to-transparent;
   }
 
   .hover-bg-override:hover {
@@ -384,20 +384,15 @@ img {
   }
 
   .inputField {
-    @apply file:text-default placeholder:text-muted selection:bg-primary selection:text-primary bg-elevated
-    focus-visible:border-primary focus-visible:ring-primary/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-error
-    border-default flex h-12! w-full min-w-0 appearance-none rounded-md px-3 py-2 text-base transition-[color] outline-none file:inline-flex file:h-7
-    file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply flex h-12! w-full min-w-0 appearance-none rounded-md border-default bg-elevated px-3 py-2 text-base transition-[color] outline-none selection:bg-primary selection:text-primary file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-default placeholder:text-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40;
   }
 
   .input {
-    @apply bg-elevated h-12 w-full appearance-none rounded-md px-3 py-2 text-base;
+    @apply h-12 w-full appearance-none rounded-md bg-elevated px-3 py-2 text-base;
   }
 
   .inputMinimal {
-    @apply file:text-default placeholder:text-muted text-default selection:bg-primary selection:text-primary
-    aria-invalid:ring-error/20 flex h-10 w-full min-w-0 appearance-none border-b py-2 text-base outline-none focus:ring-0 focus-visible:ring-0
-    disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply flex h-10 w-full min-w-0 appearance-none border-b py-2 text-base text-default outline-none selection:bg-primary selection:text-primary file:text-default placeholder:text-muted focus:ring-0 focus-visible:ring-0 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-error/20;
   }
 }
 
@@ -457,15 +452,15 @@ img {
    Canvas value is 9px/0.12em; snapped to the nearest scale steps (text-2xs is
    the 10px step added in §1, tracking-widest is 0.1em). */
 @utility mono-label {
-  @apply text-dimmed font-mono text-2xs leading-none font-medium tracking-widest uppercase;
+  @apply font-mono text-2xs leading-none font-medium tracking-widest text-dimmed uppercase;
 }
 
 @utility mono-data {
-  @apply text-highlighted font-mono font-medium tabular-nums;
+  @apply font-mono font-medium text-highlighted tabular-nums;
 }
 
 @utility row-divider {
-  @apply border-muted border-t;
+  @apply border-t border-muted;
 }
 
 /* Same hairline as row-divider, drawn as an overlay line instead of a border.
@@ -549,7 +544,7 @@ img {
    a slightly denser fill on hover.
  */
 @utility glass-chip {
-  @apply bg-ash-50/60! dark:bg-ash-950/60! text-highlighted! border-default border backdrop-blur-md;
+  @apply border border-default bg-ash-50/60! text-highlighted! backdrop-blur-md dark:bg-ash-950/60!;
 
   &:where(a, button):hover {
     @apply bg-ash-50/75! dark:bg-ash-950/75!;

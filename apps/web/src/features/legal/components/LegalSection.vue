@@ -22,9 +22,9 @@ const number = computed(() => ctx.sections.findIndex((s) => s.id === props.id) +
 </script>
 
 <template>
-  <section :id="id" class="border-default border-t pt-9 pb-1 first:border-t-0 first:pt-0" :aria-labelledby="`${id}-h`">
-    <h2 :id="`${id}-h`" class="text-highlighted flex items-baseline gap-3 text-xl">
-      <span class="mono-data text-dimmed w-6 shrink-0 text-base font-medium">{{ number }}</span>
+  <section :id="id" class="border-t border-default pt-9 pb-1 first:border-t-0 first:pt-0" :aria-labelledby="`${id}-h`">
+    <h2 :id="`${id}-h`" class="flex items-baseline gap-3 text-xl text-highlighted">
+      <span class="w-6 shrink-0 mono-data text-base font-medium text-dimmed">{{ number }}</span>
       {{ title }}
     </h2>
     <div class="legal-prose mt-3 sm:pl-9">

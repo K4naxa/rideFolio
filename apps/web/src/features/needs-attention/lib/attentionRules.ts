@@ -1,12 +1,7 @@
 import type { Todo } from "@repo/validation";
 import { formatDate } from "@/lib/utils/date.ts";
 import { daysUntilDue } from "@/features/todos/todoDueBuckets.ts";
-import type {
-  AttentionItem,
-  AttentionSeverity,
-  AttentionWindows,
-  DisplayLimits,
-} from "./attentionItem.ts";
+import type { AttentionItem, AttentionSeverity, AttentionWindows, DisplayLimits } from "./attentionItem.ts";
 
 const SEVERITY_RANK: Record<AttentionSeverity, number> = { overdue: 0, soon: 1, upcoming: 2 };
 
@@ -26,7 +21,13 @@ function dateSignal(todo: Todo, windowDays: number, now: number): Signal | null 
   }
 
   const detail =
-    days <= 0 ? "Due today" : days === 1 ? "Due tomorrow" : days <= 30 ? `in ${days} days` : formatDate(todo.dueDate!.date);
+    days <= 0
+      ? "Due today"
+      : days === 1
+        ? "Due tomorrow"
+        : days <= 30
+          ? `in ${days} days`
+          : formatDate(todo.dueDate!.date);
   return { ...base, severity: days <= windowDays ? "soon" : "upcoming", detail };
 }
 

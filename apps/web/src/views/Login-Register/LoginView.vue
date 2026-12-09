@@ -126,22 +126,22 @@ async function onSubmitForm(payload: FormSubmitEvent<UserLoginInput>) {
           size="lg"
           label="Continue with Google"
           icon="i-simple-icons:google"
-          class="w-full justify-center gap-2.5 [&_svg]:fill-current [&_svg]:size-4"
+          class="w-full justify-center gap-2.5 [&_svg]:size-4 [&_svg]:fill-current"
           :disabled="activeProvider === 'google'"
           @click="onGoogleLogin"
           data-testid="google-login"
         />
 
-        <p class="text-muted text-center text-sm">
+        <p class="text-center text-sm text-muted">
           Don't have an account?
-          <ULink variant="link" to="/register" class="text-highlighted ml-1">Sign up</ULink>
+          <ULink variant="link" to="/register" class="ml-1 text-highlighted">Sign up</ULink>
         </p>
       </div>
     </UContainer>
 
-    <div class="bottom-safe-area flex items-center justify-center px-2.5">
+    <div class="flex items-center justify-center px-2.5 bottom-safe-area">
       <div
-        class="text-muted [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="mt-2 text-center text-xs text-balance text-muted [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-primary"
       >
         By using this service, you agree to our
         <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.

@@ -58,7 +58,7 @@ inject("partsList", []);
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <!-- Matches the UFormField label recipe in vite.config.ts: this heads a field, not a page section. -->
-    <h3 class="text-default text-sm font-medium">Serviced parts</h3>
+    <h3 class="text-sm font-medium text-default">Serviced parts</h3>
     <!-- part Creation -->
 
     <div class="mt-1">
@@ -98,14 +98,14 @@ inject("partsList", []);
 
     <!-- parts list -->
 
-    <div class="scrollbar-thin relative h-full flex-1 gap-2 overflow-y-auto rounded border mt-3">
+    <div class="relative mt-3 scrollbar-thin h-full flex-1 gap-2 overflow-y-auto rounded border">
       <UEmpty
         variant="naked"
         title="No parts added yet"
         description="You will see your listed parts here once you add them"
         v-if="formParts.length === 0"
       />
-      <TransitionGroup name="list" tag="div" class="relative flex lg:max-h-0 min-h-0 flex-col">
+      <TransitionGroup name="list" tag="div" class="relative flex min-h-0 flex-col lg:max-h-0">
         <ServicePartForm
           v-for="(part, index) in formParts"
           :key="part.rawPartName"

@@ -129,7 +129,7 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
   -->
   <div
     v-if="isMobile"
-    class="surface-1 bottom-safe-area flex min-h-[calc(100dvh-var(--safe-area-top))] flex-1 flex-col"
+    class="flex min-h-[calc(100dvh-var(--safe-area-top))] flex-1 flex-col surface-1 bottom-safe-area"
   >
     <!--
       Native nav-bar layout: the way out on the left, the title centered, the
@@ -138,7 +138,7 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
       task names ("Edit note"), which leaves room for both sides.
     -->
     <header
-      class="surface-0 sticky top-(--sticky-top) z-20 grid min-h-14 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 border-b border-default px-3 py-2"
+      class="sticky top-(--sticky-top) z-20 grid min-h-14 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 border-b border-default surface-0 px-3 py-2"
     >
       <UButton
         variant="ghost"
@@ -234,7 +234,7 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
           <Icon :name="icon" class="size-4" />
         </template>
       </UBadge>
-      <UIcon :name="AppIcons.chevronRight" class="text-muted size-4" />
+      <UIcon :name="AppIcons.chevronRight" class="size-4 text-muted" />
       <span class="truncate text-sm">{{ title }}</span>
     </template>
 
@@ -265,7 +265,7 @@ onMounted(() => nextTick(() => heading.value?.focus({ preventScroll: true })));
 
     <template v-if="$slots.footer || $slots.submit" #footer>
       <!-- The design parks a status line opposite the actions. -->
-      <span v-if="$slots.hint" class="mono-label min-w-0 flex-1 leading-relaxed">
+      <span v-if="$slots.hint" class="min-w-0 flex-1 mono-label leading-relaxed">
         <slot name="hint" />
       </span>
       <div class="ml-auto flex gap-2">

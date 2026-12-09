@@ -59,7 +59,7 @@ function formatDate(date: Date) {
 <template>
   <div class="group py-3">
     <div class="flex items-start gap-3">
-      <div class="bg-muted grid size-9 shrink-0 place-items-center rounded-lg">
+      <div class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
         <SmartphoneIcon v-if="userAgentInfo?.device.type === 'mobile'" class="size-4" />
         <TabletIcon v-else-if="userAgentInfo?.device.type === 'tablet'" class="size-4" />
         <MonitorIcon v-else class="size-4" />
@@ -70,9 +70,7 @@ function formatDate(date: Date) {
           <span class="text-sm font-medium">{{ browserInformation }}</span>
           <Badge v-if="props.isCurrent" variant="default" class="text-xs">Current</Badge>
         </div>
-        <p class="text-muted mt-0.5 text-xs">
-          Last active {{ formatDate(props.session.updatedAt) }}
-        </p>
+        <p class="mt-0.5 text-xs text-muted">Last active {{ formatDate(props.session.updatedAt) }}</p>
       </div>
 
       <Button
@@ -82,7 +80,7 @@ function formatDate(date: Date) {
         size="sm"
         aria-label="Log out session"
         @click="emits('RevokeSession', props.session.token)"
-        class="text-muted hover:text-error shrink-0 transition-opacity md:opacity-0 md:group-hover:opacity-100"
+        class="shrink-0 text-muted transition-opacity hover:text-error md:opacity-0 md:group-hover:opacity-100"
       >
         <Icon name="trash" class="size-4" />
         <span class="sr-only md:not-sr-only">Remove</span>

@@ -61,9 +61,7 @@ export function useTodoFilters() {
   const sort = ref<TodoSort>("due");
 
   function toggleDue(bucket: TodoDueBucket) {
-    due.value = due.value.includes(bucket)
-      ? due.value.filter((value) => value !== bucket)
-      : [...due.value, bucket];
+    due.value = due.value.includes(bucket) ? due.value.filter((value) => value !== bucket) : [...due.value, bucket];
   }
 
   function setSort(value: TodoSort) {

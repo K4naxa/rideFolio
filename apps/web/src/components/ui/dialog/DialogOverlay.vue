@@ -14,7 +14,7 @@ const delegatedProps = reactiveOmit(props, "class");
     data-slot="dialog-overlay"
     v-bind="delegatedProps"
     :class="[
-      'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 grid h-dvh place-items-center bg-black/50 backdrop-blur-md',
+      'fixed inset-0 z-50 grid h-dvh place-items-center bg-black/50 backdrop-blur-md data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
       props.class,
     ]"
   >

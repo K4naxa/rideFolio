@@ -6,9 +6,7 @@ import { computed } from "vue";
 export function useUserPreferences() {
   const { data: user } = useUser();
 
-  const preferences = computed<UserProfile["preferences"] | undefined>(
-    () => user.value?.preferences,
-  );
+  const preferences = computed<UserProfile["preferences"] | undefined>(() => user.value?.preferences);
   const currencySymbol = computed(() =>
     preferences.value ? getCurrencySymbol(preferences.value.currency) : undefined,
   );

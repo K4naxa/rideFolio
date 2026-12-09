@@ -29,12 +29,12 @@ const showMobileBottomNav = computed(() => isMobile.value && !isOverlay.value &&
 </script>
 
 <template>
-  <div class="flex min-h-app flex-col lg:flex-row lg:max-h-app" id="authLayout">
+  <div class="flex min-h-app flex-col lg:max-h-app lg:flex-row" id="authLayout">
     <AppSidebar />
     <ResponsiveNotification />
 
     <!-- Each route renders its own header. -->
-    <main class="relative flex w-full min-w-0 flex-col rounded-xl surface-1 lg:overflow-y-auto scrollbar-thin lg:m-4">
+    <main class="relative scrollbar-thin flex w-full min-w-0 flex-col rounded-xl surface-1 lg:m-4 lg:overflow-y-auto">
       <RouterView :route="showAsModal ? backgroundRoute : undefined" v-slot="{ Component }">
         <div class="flex min-w-0 flex-1 flex-col">
           <component :is="Component" />
@@ -48,7 +48,7 @@ const showMobileBottomNav = computed(() => isMobile.value && !isOverlay.value &&
       </RouterView>
     </main>
 
-    <div v-if="showMobileBottomNav" class="bottom-safe-area sticky bottom-0 z-30 mt-auto flex w-full">
+    <div v-if="showMobileBottomNav" class="sticky bottom-0 z-30 mt-auto flex w-full bottom-safe-area">
       <MobileBottomNav />
     </div>
 

@@ -11,7 +11,7 @@ defineProps<{ label: string }>();
   <div
     role="group"
     :aria-label="label"
-    class="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+    class="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
   >
     <slot />
   </div>

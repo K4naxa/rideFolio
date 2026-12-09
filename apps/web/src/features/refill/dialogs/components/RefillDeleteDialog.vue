@@ -37,12 +37,12 @@ async function handleConfirmDelete() {
     confirmColor="error"
   >
     <div class="flex flex-col gap-4" data-testid="refill-delete-dialog">
-      <p class="text-default text-sm sm:text-base">Are you sure you want to delete this refill?</p>
+      <p class="text-sm text-default sm:text-base">Are you sure you want to delete this refill?</p>
 
       <!-- Contextual data block so the user knows exactly what they are deleting -->
       <div
         v-if="props.refill"
-        class="bg-muted text-muted border-default flex flex-col gap-1.5 rounded-lg border p-3 text-sm"
+        class="flex flex-col gap-1.5 rounded-lg border border-default bg-muted p-3 text-sm text-muted"
       >
         <div v-if="props.refill.date">
           <span class="font-medium">Date:</span> {{ formatDateTime(props.refill.date) }}
@@ -57,9 +57,9 @@ async function handleConfirmDelete() {
         </div>
       </div>
 
-      <p class="text-muted text-sm">
-        This will permanently remove the record and recalculate your vehicle's consumption
-        statistics. This action cannot be undone.
+      <p class="text-sm text-muted">
+        This will permanently remove the record and recalculate your vehicle's consumption statistics. This action
+        cannot be undone.
       </p>
     </div>
   </AlertDialog>

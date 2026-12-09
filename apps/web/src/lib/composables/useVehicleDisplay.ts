@@ -20,9 +20,7 @@ export const useVehicleDisplay = (vehicleId: MaybeRefOrGetter<string | undefined
 
   const make = computed(() => vehicle.value?.make);
   const model = computed(() => vehicle.value?.model);
-  const subtitle = computed(
-    () => [make.value, model.value].filter(Boolean).join(" · ") || undefined,
-  );
+  const subtitle = computed(() => [make.value, model.value].filter(Boolean).join(" · ") || undefined);
 
   return {
     vehicle,

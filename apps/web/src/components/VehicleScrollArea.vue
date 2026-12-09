@@ -38,7 +38,7 @@ const { canCreateVehicle } = useEntitlements();
   <nav
     ref="wrapper"
     v-if="vehicles?.length"
-    class="scrollbar-macos items-start -mx-4 flex gap-4 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:gap-6"
+    class="-mx-4 scrollbar-macos flex items-start gap-4 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:gap-6"
     :style="style"
   >
     <!--
@@ -53,8 +53,8 @@ const { canCreateVehicle } = useEntitlements();
       :key="vehicle.id"
       :class="
         cn(
-          'group border-default -mx-2 p-2  focus-visible:ring-primary/50 shrink-0 relative isolate flex cursor-pointer flex-col rounded-2xl outline-none focus-visible:ring-[3px]',
-          'before:bg-muted before:absolute before:inset-0 before:-z-10 before:scale-90 before:rounded-2xl before:opacity-0 before:transition before:duration-200 before:ease-out hover:before:scale-100 hover:before:opacity-100 motion-reduce:before:scale-100',
+          'group relative isolate -mx-2 flex shrink-0 cursor-pointer flex-col rounded-2xl border-default p-2 outline-none focus-visible:ring-[3px] focus-visible:ring-primary/50',
+          'before:absolute before:inset-0 before:-z-10 before:scale-90 before:rounded-2xl before:bg-muted before:opacity-0 before:transition before:duration-200 before:ease-out hover:before:scale-100 hover:before:opacity-100 motion-reduce:before:scale-100',
           props.size === 'sm' && 'w-40',
           props.size === 'md' && 'w-56',
           props.size === 'lg' && 'w-64 sm:w-75',
@@ -62,7 +62,7 @@ const { canCreateVehicle } = useEntitlements();
         )
       "
     >
-      <div class="relative flex shrink-0 aspect-video rounded-2xl overflow-hidden">
+      <div class="relative flex aspect-video shrink-0 overflow-hidden rounded-2xl">
         <VehicleAvatar
           :image="vehicle.image"
           :type="vehicle.type.code"
@@ -77,10 +77,10 @@ const { canCreateVehicle } = useEntitlements();
           <UBadge
             v-if="isOwnedByCurrentUser(vehicle)"
             :icon="AppIcons.user"
-            class="glass-chip ml-auto"
+            class="ml-auto glass-chip"
             aria-label="Private vehicle"
           />
-          <UBadge v-else :icon="AppIcons.users" class="glass-chip ml-auto truncate">
+          <UBadge v-else :icon="AppIcons.users" class="ml-auto truncate glass-chip">
             {{ vehicle.sharedVia?.name }}
           </UBadge>
         </div>
@@ -90,7 +90,7 @@ const { canCreateVehicle } = useEntitlements();
         <span class="truncate leading-tight font-semibold">
           {{ vehicle.name }}
         </span>
-        <span v-if="specLine(vehicle)" class="text-toned truncate font-mono text-xs leading-none">
+        <span v-if="specLine(vehicle)" class="truncate font-mono text-xs leading-none text-toned">
           {{ specLine(vehicle) }}
         </span>
       </div>
@@ -102,7 +102,7 @@ const { canCreateVehicle } = useEntitlements();
       :disabled="!canCreateVehicle"
       :class="
         cn(
-          'border-default text-dimmed  disabled:cursor-not-allowed shadow-none hover:border-accented hover:bg-muted hover:text-default mt-2 focus-visible:ring-primary/50 flex aspect-video shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed transition-colors outline-none focus-visible:ring-[3px]',
+          'mt-2 flex aspect-video shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-default text-dimmed shadow-none transition-colors outline-none hover:border-accented hover:bg-muted hover:text-default focus-visible:ring-[3px] focus-visible:ring-primary/50 disabled:cursor-not-allowed',
           props.size === 'sm' && 'w-40',
           props.size === 'md' && 'w-56',
           props.size === 'lg' && 'w-60 sm:w-72',
@@ -111,11 +111,11 @@ const { canCreateVehicle } = useEntitlements();
       @click="openCreateVehicleModal"
     >
       <template v-if="canCreateVehicle">
-        <UIcon name="i-lucide-plus" class="size-7" /> <span class="text-inherit text-sm">Add vehicle</span>
+        <UIcon name="i-lucide-plus" class="size-7" /> <span class="text-sm text-inherit">Add vehicle</span>
       </template>
       <section v-else>
-        <UIcon name="i-lucide-lock" class="size-5 mx-auto mb-2" />
-        <span class="text-muted text-sm leading-0.5">Upgrade to create more vehicles</span>
+        <UIcon name="i-lucide-lock" class="mx-auto mb-2 size-5" />
+        <span class="text-sm leading-0.5 text-muted">Upgrade to create more vehicles</span>
       </section>
     </button>
   </nav>

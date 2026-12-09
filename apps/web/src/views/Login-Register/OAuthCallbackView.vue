@@ -35,10 +35,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="bg-default text-muted flex min-h-screen items-center justify-center px-6 text-sm">
+  <div class="flex min-h-screen items-center justify-center bg-default px-6 text-sm text-muted">
     <template v-if="stranded">
       <div class="max-w-sm text-center">
-        <p class="text-default text-base font-medium">Sign-in complete</p>
+        <p class="text-base font-medium text-default">Sign-in complete</p>
         <p class="mt-2">You can close this tab and return to rideFolio.</p>
       </div>
     </template>

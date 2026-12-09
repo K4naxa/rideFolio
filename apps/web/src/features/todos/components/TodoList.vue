@@ -69,7 +69,7 @@ useIntersectionObserver(
   -->
   <div
     ref="wrapper"
-    class="scrollbar-thin relative flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-gutter-stable"
+    class="relative scrollbar-thin flex min-h-0 flex-1 scrollbar-gutter-stable flex-col overflow-y-auto"
     :style="style"
   >
     <Transition name="fade" mode="out-in">
@@ -78,7 +78,7 @@ useIntersectionObserver(
           <!-- Same row skeleton as NeedsAttentionRow; the checkbox takes the icon's slot and
                can't nest inside the button, so the hover surface sits on the wrapper. -->
           <li v-for="todo in props.todos" :key="todo.id" data-testid="todoItem" class="row-divider-inset">
-            <div class="hover:bg-muted flex items-center gap-3 px-4 transition-colors">
+            <div class="flex items-center gap-3 px-4 transition-colors hover:bg-muted">
               <UCheckbox
                 :aria-label="`Mark ${todo.title} as ${todo.isCompleted ? 'incomplete' : 'complete'}`"
                 :model-value="todo.isCompleted"
@@ -91,7 +91,7 @@ useIntersectionObserver(
               <button
                 type="button"
                 :aria-label="[todo.title, dueById.get(todo.id)?.label].filter(Boolean).join(', ')"
-                class="focus-visible:ring-primary flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                 @click="openTodoDetails(todo.id)"
               >
                 <span
@@ -105,7 +105,7 @@ useIntersectionObserver(
                   v-if="dueById.get(todo.id)"
                   :class="
                     cn(
-                      'mono-data ml-auto inline-flex shrink-0 items-center gap-1 text-[13px] text-muted',
+                      'ml-auto inline-flex shrink-0 items-center gap-1 mono-data text-[13px] text-muted',
                       dueById.get(todo.id)!.overdue && 'text-error',
                     )
                   "

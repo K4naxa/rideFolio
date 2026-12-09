@@ -207,7 +207,9 @@ describe("VehicleFormView", () => {
 
     test("puts a server error about the photo on the photo field", async () => {
       vi.spyOn(api, "putForm").mockRejectedValue({
-        response: { data: { field: "image", message: '"huge.jpg" is too large. Images can be at most 50 megapixels.' } },
+        response: {
+          data: { field: "image", message: '"huge.jpg" is too large. Images can be at most 50 megapixels.' },
+        },
       });
       const screen = renderForm(buildVehicle());
 

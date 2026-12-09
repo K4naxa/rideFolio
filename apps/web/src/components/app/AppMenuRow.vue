@@ -82,7 +82,7 @@ const isButton = computed(() => !props.to && props.as === "button");
       cn(
         'group/menu-row flex min-h-14 w-full items-center gap-3.5 rounded-xl px-2 py-2 text-left',
         'hover:bg-elevated active:bg-accented/50',
-        'focus-visible:ring-primary/50 focus-visible:ring-2 focus-visible:outline-none',
+        'focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none',
         props.disabled && 'pointer-events-none opacity-50',
         props.size === 'sm' && 'min-h-12 py-1.5',
         props.class,
@@ -94,7 +94,7 @@ const isButton = computed(() => !props.to && props.as === "button");
         v-if="props.icon"
         :class="
           cn(
-            'grid size-9 shrink-0 place-items-center rounded-lg ',
+            'grid size-9 shrink-0 place-items-center rounded-lg',
             'bg-accented text-toned',
             props.color !== 'neutral' && 'bg-' + props.color + '/10 text-' + props.color,
             props.iconClass,
@@ -109,7 +109,7 @@ const isButton = computed(() => !props.to && props.as === "button");
     <span class="min-w-0 flex-1">
       <slot>
         <span class="block truncate text-sm font-medium">{{ props.label }}</span>
-        <span v-if="props.description" class="text-muted mt-0.5 block truncate text-xs">
+        <span v-if="props.description" class="mt-0.5 block truncate text-xs text-muted">
           {{ props.description }}
         </span>
       </slot>
@@ -121,7 +121,7 @@ const isButton = computed(() => !props.to && props.as === "button");
       <Icon
         v-if="props.variant === 'navigation'"
         name="chevronRight"
-        class="text-dimmed size-4 transition-transform duration-150 group-hover/menu-row:translate-x-0.5"
+        class="size-4 text-dimmed transition-transform duration-150 group-hover/menu-row:translate-x-0.5"
       />
     </span>
   </UButton>

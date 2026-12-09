@@ -49,9 +49,7 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
             formRef.value?.setErrors([{ name: "code", message: "Invalid code" }]);
             return;
           case 429:
-            formRef.value?.setErrors([
-              { name: "code", message: "Too many retries. Please try again later." },
-            ]);
+            formRef.value?.setErrors([{ name: "code", message: "Too many retries. Please try again later." }]);
             return;
           case 409:
             formRef.value?.setErrors([{ name: "code", message: "Code already redeemed" }]);
@@ -89,12 +87,7 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
         data-testid="redeem-code-form"
       >
         <UFormField name="code" label="Promo code">
-          <UInput
-            type="text"
-            v-model="formState.code"
-            placeholder="Enter your code"
-            class="w-full"
-          />
+          <UInput type="text" v-model="formState.code" placeholder="Enter your code" class="w-full" />
         </UFormField>
 
         <UButton loadingAuto type="submit" class="w-full justify-center" label="Redeem code" />
@@ -103,39 +96,32 @@ async function onSubmit(event: FormSubmitEvent<CodeValidationValues>) {
 
     <template v-else-if="activeWindow === 'success'">
       <div class="flex flex-col items-center justify-center gap-4 text-center" v-if="redeemedGrant">
-        <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
-          <Icon name="check" class="text-primary size-8" />
+        <div class="flex size-16 items-center justify-center rounded-full bg-primary/10">
+          <Icon name="check" class="size-8 text-primary" />
         </div>
         <div>
-          <h3 class="text-default text-xl font-semibold">{{ redeemedGrant.name }}</h3>
-          <p class="text-muted mt-2 text-sm">
+          <h3 class="text-xl font-semibold text-default">{{ redeemedGrant.name }}</h3>
+          <p class="mt-2 text-sm text-muted">
             {{ redeemedGrant.description || "Code successfully redeemed!" }}
           </p>
         </div>
 
         <div
-          class="bg-muted mt-2 w-full rounded-lg p-4 text-left"
-          v-if="
-            redeemedGrant.grantedValues.extraVehicles ||
-            redeemedGrant.grantedValues.extraFileStorageBytes
-          "
+          class="mt-2 w-full rounded-lg bg-muted p-4 text-left"
+          v-if="redeemedGrant.grantedValues.extraVehicles || redeemedGrant.grantedValues.extraFileStorageBytes"
         >
-          <h4 class="text-default mb-3 text-sm font-medium">Rewards unlocked:</h4>
-          <ul class="text-muted space-y-2 text-sm">
+          <h4 class="mb-3 text-sm font-medium text-default">Rewards unlocked:</h4>
+          <ul class="space-y-2 text-sm text-muted">
             <li v-if="redeemedGrant.grantedValues.extraVehicles" class="flex items-center gap-2">
               <Icon name="plus" class="size-4" />
               {{ redeemedGrant.grantedValues.extraVehicles }} Extra Vehicles
             </li>
-            <li
-              v-if="redeemedGrant.grantedValues.extraFileStorageBytes"
-              class="flex items-center gap-2"
-            >
+            <li v-if="redeemedGrant.grantedValues.extraFileStorageBytes" class="flex items-center gap-2">
               <Icon name="plus" class="size-4" />
-              {{ formatBytes(redeemedGrant.grantedValues.extraFileStorageBytes) }} Extra File
-              Storage Space
+              {{ formatBytes(redeemedGrant.grantedValues.extraFileStorageBytes) }} Extra File Storage Space
             </li>
           </ul>
-          <div class="text-muted mt-4 flex items-center gap-2 text-sm">
+          <div class="mt-4 flex items-center gap-2 text-sm text-muted">
             <Icon name="calendar" class="size-4" />
             <span v-if="redeemedGrant.expiresAt">
               Valid until

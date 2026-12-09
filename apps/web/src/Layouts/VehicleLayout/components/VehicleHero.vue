@@ -31,11 +31,11 @@ const isMobile = useIsMobile();
 <template>
   <section data-testid="vehicle-hero" class="relative flex min-h-75 flex-col justify-end overflow-hidden lg:min-h-82.5">
     <VehicleAvatar :image="vehicle?.image" :type="vehicle?.type.code" class="absolute inset-0 rounded-none" />
-    <div aria-hidden="true" class="hero-scrim absolute inset-0" />
+    <div aria-hidden="true" class="absolute inset-0 hero-scrim" />
 
     <!-- Top overlay — this hero owns the route's back affordance and controls menu. -->
     <div class="absolute inset-x-0 top-0">
-      <UContainer class="flex items-center gap-4 py-4! justify-between">
+      <UContainer class="flex items-center justify-between gap-4 py-4!">
         <UButton color="neutral" variant="ghost" to="/dashboard" square class="glass-chip">
           <Icon name="chevronLeft" class="h-4 w-4" />
           <span class="sr-only">Back to dashboard</span>
@@ -71,12 +71,12 @@ const isMobile = useIsMobile();
 
           <h1
             data-testid="vehicle-name"
-            class="hero-text-glow text-highlighted text-3xl leading-none font-semibold tracking-tight wrap-break-word lg:text-4xl"
+            class="text-3xl leading-none font-semibold tracking-tight wrap-break-word text-highlighted hero-text-glow lg:text-4xl"
           >
             {{ vehicle?.name || "Unnamed Vehicle" }}
           </h1>
 
-          <p v-if="specLine" class="hero-text-glow text-toned text-sm wrap-break-word lg:text-base">
+          <p v-if="specLine" class="text-sm wrap-break-word text-toned hero-text-glow lg:text-base">
             {{ specLine }}
           </p>
         </div>
@@ -91,13 +91,13 @@ const isMobile = useIsMobile();
         -->
         <dl
           v-if="(odometer || vehicle?.vin) && !isMobile"
-          class="hero-text-glow flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3"
+          class="flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3 hero-text-glow"
         >
           <div v-if="odometer" class="flex flex-col gap-1.5">
             <dt class="mono-label text-muted">Odometer</dt>
-            <dd class="mono-data flex items-baseline gap-1.5 text-lg leading-none">
+            <dd class="flex items-baseline gap-1.5 mono-data text-lg leading-none">
               {{ odometer.value }}
-              <span class="text-muted text-sm">{{ odometer.unit }}</span>
+              <span class="text-sm text-muted">{{ odometer.unit }}</span>
             </dd>
           </div>
         </dl>

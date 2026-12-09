@@ -48,13 +48,13 @@ function openDetails() {
       type="button"
       :aria-labelledby="ids.name"
       :aria-describedby="[ids.details, view.metric && ids.metric, ids.amount].filter(Boolean).join(' ')"
-      class="hover:bg-muted active:bg-elevated focus-visible:ring-primary grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset lg:grid-cols-[auto_minmax(0,1fr)_7rem_6rem] lg:gap-4"
+      class="grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset active:bg-elevated lg:grid-cols-[auto_minmax(0,1fr)_7rem_6rem] lg:gap-4"
       @click="openDetails"
     >
       <LogTypeIcon :type="view.iconType" :icon="view.icon" size="lg" class="rounded-xl p-2.5" />
 
       <span class="flex min-w-0 flex-col gap-1">
-        <span :id="ids.name" class="text-highlighted truncate font-medium">
+        <span :id="ids.name" class="truncate font-medium text-highlighted">
           <span class="sr-only">{{ view.typeLabel }}: </span>{{ view.title }}
         </span>
         <TimelineDetails
@@ -70,13 +70,13 @@ function openDetails() {
            column from lg), so both copies are hidden from assistive tech and this
            one absolutely-positioned node describes it, at every width. -->
       <span v-if="view.metric" :id="ids.metric" class="sr-only">Consumption {{ view.metric }}</span>
-      <span aria-hidden="true" class="text-primary hidden text-right text-sm tabular-nums lg:block">
+      <span aria-hidden="true" class="hidden text-right text-sm text-primary tabular-nums lg:block">
         {{ view.metric }}
       </span>
 
       <span :id="ids.amount" class="flex flex-col items-end gap-1">
         <span v-if="view.cost" class="mono-data text-sm"><span class="sr-only">Cost </span>{{ view.cost }}</span>
-        <time :datetime="new Date(item.timestamp).toISOString()" class="text-dimmed text-xs tabular-nums">
+        <time :datetime="new Date(item.timestamp).toISOString()" class="text-xs text-dimmed tabular-nums">
           {{ formatDateMonth(item.timestamp) }}
         </time>
       </span>

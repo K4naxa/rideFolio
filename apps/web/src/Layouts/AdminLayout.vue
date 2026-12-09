@@ -52,7 +52,7 @@ const tabs = computed<NavigationMenuItem[]>(() =>
       :back-label="mobileHeader.backLabel"
     />
 
-    <div v-else class="surface-1 sticky top-0 z-20 border-b border-default">
+    <div v-else class="sticky top-0 z-20 border-b border-default surface-1">
       <UContainer class="flex h-14 items-stretch gap-4">
         <div class="flex items-center gap-3">
           <span class="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">

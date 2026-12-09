@@ -78,7 +78,7 @@ provideDrawerScope(isMobile);
             <Icon v-if="icon" :name="icon" class="size-4" />
           </template>
         </UBadge>
-        <UIcon v-if="eyebrow" :name="AppIcons.chevronRight" class="text-muted size-4 shrink-0" />
+        <UIcon v-if="eyebrow" :name="AppIcons.chevronRight" class="size-4 shrink-0 text-muted" />
         <span class="truncate text-sm font-semibold">{{ title }}</span>
       </div>
       <div v-if="$slots.actions" class="ml-auto flex shrink-0 items-center gap-1">
@@ -122,7 +122,7 @@ provideDrawerScope(isMobile);
             <Icon v-if="icon" :name="icon" class="size-4" />
           </template>
         </UBadge>
-        <UIcon v-if="eyebrow" :name="AppIcons.chevronRight" class="text-muted size-4 shrink-0" />
+        <UIcon v-if="eyebrow" :name="AppIcons.chevronRight" class="size-4 shrink-0 text-muted" />
         <span class="truncate text-sm">{{ title }}</span>
       </div>
       <div class="ml-auto flex shrink-0 items-center gap-1">

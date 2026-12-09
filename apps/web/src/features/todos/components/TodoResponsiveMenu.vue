@@ -90,7 +90,7 @@ async function handleConfirmDelete() {
       color="neutral"
       size="sm"
       aria-label="To-do actions"
-      class="text-dimmed pointer-fine:opacity-0 pointer-fine:group-hover/todo:opacity-100 pointer-fine:group-focus-within/todo:opacity-100 data-[state=open]:opacity-100 transition-opacity"
+      class="text-dimmed transition-opacity data-[state=open]:opacity-100 pointer-fine:opacity-0 pointer-fine:group-focus-within/todo:opacity-100 pointer-fine:group-hover/todo:opacity-100"
     />
   </UDropdownMenu>
 
@@ -115,19 +115,14 @@ async function handleConfirmDelete() {
 
     <template #title>
       <div class="flex gap-4">
-        <span
-          :class="cn('grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-toned')"
-        >
+        <span :class="cn('grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-toned')">
           <Icon name="todo" class="size-4.5" />
         </span>
         <div class="w-full">
           <span class="block truncate text-base leading-tight font-semibold">{{ todo.title }}</span>
           <span class="flex items-center gap-3">
             <AppMonoLabel><span class="text-muted">Todo</span> · {{ vehicleName }}</AppMonoLabel>
-            <AppMonoLabel
-              v-if="primaryDue"
-              :class="cn('ml-auto', primaryDue.overdue && 'text-error')"
-            >
+            <AppMonoLabel v-if="primaryDue" :class="cn('ml-auto', primaryDue.overdue && 'text-error')">
               {{ primaryDue.label }}
             </AppMonoLabel>
           </span>
@@ -151,13 +146,7 @@ async function handleConfirmDelete() {
     </template>
 
     <template #footer>
-      <UButton
-        label="Cancel"
-        variant="subtle"
-        size="xl"
-        class="justify-center"
-        @click="closeMenu"
-      />
+      <UButton label="Cancel" variant="subtle" size="xl" class="justify-center" @click="closeMenu" />
     </template>
   </UDrawer>
 

@@ -9,7 +9,7 @@ import ThemeSelectionGroup from "@/modals/Settings/components/ThemeSelectionGrou
 
     <!-- Theme lives in localStorage (stores/theme.ts), unlike the account-level units. -->
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <span class="text-muted text-sm">Applies to this device only</span>
+      <span class="text-sm text-muted">Applies to this device only</span>
       <ThemeSelectionGroup variant="big" class="sm:w-64" />
     </div>
   </div>

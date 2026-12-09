@@ -22,7 +22,7 @@ services:
     image: dxflrs/garage:v2.4.1
     command: ["/garage", "server", "--single-node", "--default-bucket"]
     ports:
-      - "3910:3900"   # S3 API
+      - "3910:3900" # S3 API
     environment:
       GARAGE_DEFAULT_ACCESS_KEY: GK000000000000000000000002
       GARAGE_DEFAULT_SECRET_KEY: "2222222222222222222222222222222222222222222222222222222222222222"

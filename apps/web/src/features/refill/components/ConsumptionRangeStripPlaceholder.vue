@@ -69,14 +69,7 @@ const description = computed(() => {
   >
     <svg :height="geo.height" width="100%" role="img" :aria-label="description">
       <title>{{ description }}</title>
-      <rect
-        class="placeholder-track"
-        x="0"
-        :y="geo.trackY"
-        width="100%"
-        :height="geo.trackH"
-        :rx="geo.trackH / 2"
-      />
+      <rect class="placeholder-track" x="0" :y="geo.trackY" width="100%" :height="geo.trackH" :rx="geo.trackH / 2" />
     </svg>
 
     <!-- aria-hidden: `description` already carries this, unabbreviated. -->

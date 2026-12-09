@@ -61,12 +61,14 @@ const hasCount = computed(() => props.count !== undefined && props.count !== nul
     <component
       :is="tag"
       v-if="props.variant === 'section'"
-      class="text-highlighted flex min-w-0 items-baseline gap-2 text-base leading-tight font-semibold tracking-normal"
+      class="flex min-w-0 items-baseline gap-2 text-base leading-tight font-semibold tracking-normal text-highlighted"
     >
-      <span class="truncate"><slot>{{ props.title }}</slot></span>
+      <span class="truncate"
+        ><slot>{{ props.title }}</slot></span
+      >
       <!-- Explicit space: without it the heading is announced as "Open3". -->
       <template v-if="hasCount">
-        {{ " " }}<span class="text-dimmed text-sm font-medium tabular-nums">{{ props.count }}</span>
+        {{ " " }}<span class="text-sm font-medium text-dimmed tabular-nums">{{ props.count }}</span>
       </template>
     </component>
 
@@ -79,7 +81,7 @@ const hasCount = computed(() => props.count !== undefined && props.count !== nul
       <ULink
         v-if="props.to"
         :to="props.to"
-        class="text-muted hover:text-highlighted inline-flex items-center gap-0.5 text-sm font-medium transition-colors"
+        class="inline-flex items-center gap-0.5 text-sm font-medium text-muted transition-colors hover:text-highlighted"
       >
         {{ props.linkLabel }}
         <Icon name="chevronRight" class="size-4" />

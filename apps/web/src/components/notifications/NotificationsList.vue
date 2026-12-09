@@ -61,7 +61,7 @@ function handleNotificationClick(notification: Notification) {
 <template>
   <div v-if="sections.length">
     <section v-for="section in sections" :key="section.key" :aria-label="`${section.label} notifications`">
-      <ul class="divide-default divide-y border-b border-default">
+      <ul class="divide-y divide-default border-b border-default">
         <li v-for="notification in section.items" :key="notification.id">
           <!-- Unread rows are the only ones that do something on tap, so only they are buttons. -->
           <component
@@ -70,7 +70,7 @@ function handleNotificationClick(notification: Notification) {
             class="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors"
             :class="
               !notification.isRead &&
-              'hover:bg-elevated/50 active:bg-elevated focus-visible:bg-elevated/50 cursor-pointer focus-visible:outline-none'
+              'cursor-pointer hover:bg-elevated/50 focus-visible:bg-elevated/50 focus-visible:outline-none active:bg-elevated'
             "
             @click="handleNotificationClick(notification)"
           >
@@ -81,7 +81,7 @@ function handleNotificationClick(notification: Notification) {
               <UIcon :name="TYPE_ICONS[notification.type]" class="size-4.5" />
               <span
                 v-if="!notification.isRead"
-                class="bg-primary absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-(--ui-bg)"
+                class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-(--ui-bg)"
               />
               <span v-if="!notification.isRead" class="sr-only">Unread</span>
             </span>
@@ -94,15 +94,15 @@ function handleNotificationClick(notification: Notification) {
                 >
                   {{ notification.title }}
                 </span>
-                <time :datetime="notification.createdAt" class="text-dimmed ml-auto shrink-0 text-xs tabular-nums">
+                <time :datetime="notification.createdAt" class="ml-auto shrink-0 text-xs text-dimmed tabular-nums">
                   {{ timeAgo(notification.createdAt) }}
                 </time>
               </span>
-              <span class="text-muted line-clamp-2 text-sm">{{ notification.message }}</span>
+              <span class="line-clamp-2 text-sm text-muted">{{ notification.message }}</span>
 
               <span
                 v-if="!notification.isRead && notification.type === 'GROUP_INVITE'"
-                class="text-primary mt-1.5 inline-flex items-center gap-1 text-sm font-medium"
+                class="mt-1.5 inline-flex items-center gap-1 text-sm font-medium text-primary"
               >
                 Review invite
                 <UIcon :name="AppIcons.chevronRight" class="size-4" />

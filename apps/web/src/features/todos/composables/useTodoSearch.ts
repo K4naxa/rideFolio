@@ -9,10 +9,7 @@ import type { Todo } from "@repo/validation";
 export function matchesTodoSearch(todo: Todo, query: string): boolean {
   if (!query) return true;
   const qr = query.toLowerCase();
-  return (
-    Boolean(todo.title?.toLowerCase().includes(qr)) ||
-    Boolean(todo.description?.toLowerCase().includes(qr))
-  );
+  return Boolean(todo.title?.toLowerCase().includes(qr)) || Boolean(todo.description?.toLowerCase().includes(qr));
 }
 
 /**
@@ -22,9 +19,7 @@ export function matchesTodoSearch(todo: Todo, query: string): boolean {
  */
 export function useTodoSearch(query: MaybeRefOrGetter<string>) {
   const filter = (todos: MaybeRefOrGetter<Todo[] | undefined>) =>
-    computed(() =>
-      (toValue(todos) ?? []).filter((todo) => matchesTodoSearch(todo, toValue(query))),
-    );
+    computed(() => (toValue(todos) ?? []).filter((todo) => matchesTodoSearch(todo, toValue(query))));
 
   return { filter };
 }

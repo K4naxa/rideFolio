@@ -65,7 +65,10 @@ export function keepDraftOnRelaunch(getDraft: () => object | undefined) {
     if (!draft) return;
     try {
       // Files can't survive a reload, and JSON would turn them into empty objects.
-      sessionStorage.setItem(key, JSON.stringify(draft, (_, value) => (value instanceof Blob ? undefined : value)));
+      sessionStorage.setItem(
+        key,
+        JSON.stringify(draft, (_, value) => (value instanceof Blob ? undefined : value)),
+      );
     } catch {
       // Storage full or blocked: the draft is lost, the update still happens.
     }

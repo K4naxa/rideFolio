@@ -21,7 +21,7 @@ const { style } = useScrollShadow(listEl);
 
     <AppCard class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-2xl p-2">
       <div v-if="isLoading" class="grid min-h-0 flex-1 place-items-center">
-        <Spinner class="text-muted size-8" />
+        <Spinner class="size-8 text-muted" />
       </div>
       <FetchError v-else-if="isError" class="min-h-0 flex-1" title="Failed to load to-dos" :refetch :isFetching />
       <UEmpty
@@ -39,7 +39,7 @@ const { style } = useScrollShadow(listEl);
       <div
         v-else
         ref="list"
-        class="scrollbar-thin -mr-2 flex min-h-0 flex-1 flex-col gap-3 pr-2 lg:overflow-y-auto lg:scrollbar-gutter-stable"
+        class="-mr-2 scrollbar-thin flex min-h-0 flex-1 flex-col gap-3 pr-2 lg:scrollbar-gutter-stable lg:overflow-y-auto"
         :style="style"
       >
         <ul v-if="attention.length">

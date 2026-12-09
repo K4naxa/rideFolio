@@ -51,9 +51,7 @@ async function handleBlur() {
 
 <template>
   <div :aria-invalid="!!errorMessage" :class="cn('flex w-full flex-col', props.class)">
-    <Label v-if="label" class="group-aria-invalid:text-error mb-2 ml-1 font-medium">{{
-      label
-    }}</Label>
+    <Label v-if="label" class="mb-2 ml-1 font-medium group-aria-invalid:text-error">{{ label }}</Label>
 
     <div class="relative">
       <textarea
@@ -66,15 +64,15 @@ async function handleBlur() {
         @blur="handleBlur"
         :class="
           cn(
-            'placeholder:text-muted focus-visible:border-primary focus-visible:ring-primary/50 aria-invalid:ring-error/20 aria-invalid:border-error bg-elevated flex field-sizing-content min-h-16 w-full rounded-md border px-3 py-2 pb-4 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+            'flex field-sizing-content min-h-16 w-full rounded-md border bg-elevated px-3 py-2 pb-4 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-error/20',
             props.textClass,
           )
         "
       />
-      <p v-if="props.maxlength" class="text-muted absolute right-2 bottom-1 mt-1 ml-2 text-sm">
+      <p v-if="props.maxlength" class="absolute right-2 bottom-1 mt-1 ml-2 text-sm text-muted">
         {{ value?.length }} / {{ props.maxlength }}
       </p>
     </div>
-    <p v-if="errorMessage" class="text-error mt-1 ml-2 text-sm">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="mt-1 ml-2 text-sm text-error">{{ errorMessage }}</p>
   </div>
 </template>

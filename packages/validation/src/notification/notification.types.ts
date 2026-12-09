@@ -44,9 +44,6 @@ export interface Notification<T extends NotificationType = NotificationType> {
 }
 
 // TYPE guard utility for getting typed metadata in frontend components
-export function isNotificationType<T extends NotificationType>(
-  n: Notification,
-  type: T,
-): n is Notification<T> {
+export function isNotificationType<T extends NotificationType>(n: Notification, type: T): n is Notification<T> {
   return n.type === type;
 }

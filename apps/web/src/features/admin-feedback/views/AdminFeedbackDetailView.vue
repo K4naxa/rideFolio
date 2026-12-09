@@ -127,7 +127,7 @@ watch(feedbackId, async () => {
       v-if="actions"
       :class="
         isMobile
-          ? 'surface-0 sticky bottom-0 z-10 flex flex-col gap-2 border-t border-default px-4 pt-3 pb-[calc(0.75rem+var(--safe-area-bottom,0px))]'
+          ? 'sticky bottom-0 z-10 flex flex-col gap-2 border-t border-default surface-0 px-4 pt-3 pb-[calc(0.75rem+var(--safe-area-bottom,0px))]'
           : 'flex shrink-0 items-center gap-2 border-t border-default px-8 py-3'
       "
     >

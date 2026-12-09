@@ -81,12 +81,7 @@ describe("compareTodoUrgency", () => {
     const soon = buildTodo({ title: "soon", dueDate: dueIn(2) });
     const overdue = buildTodo({ title: "overdue", dueDate: dueIn(-10) });
 
-    expect(sorted([backlog, later, soon, overdue])).toEqual([
-      "overdue",
-      "soon",
-      "later",
-      "backlog",
-    ]);
+    expect(sorted([backlog, later, soon, overdue])).toEqual(["overdue", "soon", "later", "backlog"]);
   });
 
   test("inside a bucket the nearer date wins", () => {

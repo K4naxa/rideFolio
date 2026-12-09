@@ -265,20 +265,20 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
           >
             <template #hint>
               <ResponsiveTooltip title="Missed previous refill">
-                <p class="text-muted mb-2.5 text-sm">
-                  Answer <span class="text-default font-medium">Yes</span> if you filled up at some point and never
+                <p class="mb-2.5 text-sm text-muted">
+                  Answer <span class="font-medium text-default">Yes</span> if you filled up at some point and never
                   logged it, so there is a gap between your last entry and this one.
                 </p>
-                <p class="text-muted mb-2.5 text-sm">
+                <p class="mb-2.5 text-sm text-muted">
                   Consumption is measured from one full tank to the next. With a fill-up missing in between, the fuel
                   used no longer matches the distance driven, so the figure would be wrong.
                 </p>
-                <ul class="text-muted list-disc space-y-1 ps-4 text-sm marker:text-dimmed">
+                <ul class="list-disc space-y-1 ps-4 text-sm text-muted marker:text-dimmed">
                   <li>This fill-up gets no consumption figure.</li>
                   <li>Measuring starts over at your next full tank.</li>
                   <li>Refills before the gap keep their figures.</li>
                 </ul>
-                <p class="text-dimmed mt-2.5 text-xs">Amount, cost and odometer are saved either way.</p>
+                <p class="mt-2.5 text-xs text-dimmed">Amount, cost and odometer are saved either way.</p>
               </ResponsiveTooltip>
             </template>
             <PillTabs
@@ -310,7 +310,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
         <!-- Cost breakdown -->
         <div class="">
           <div class="mb-1.5 flex items-center justify-between">
-            <span class="text-default text-sm font-medium">Cost & amount</span>
+            <span class="text-sm font-medium text-default">Cost & amount</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5 md:grid-cols-3">
             <UFormField name="fuelAmount" required class="col-span-2 md:col-span-1">
@@ -329,7 +329,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
                 }"
               >
                 <template #leading>
-                  <span class="text-muted font-medium">Amount</span>
+                  <span class="font-medium text-muted">Amount</span>
                 </template>
                 <template #trailing>
                   {{ preferredVolumeUnit }}
@@ -352,7 +352,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
                 }"
               >
                 <template #leading>
-                  <span class="text-muted font-medium">Unit</span>
+                  <span class="font-medium text-muted">Unit</span>
                 </template>
                 <template #trailing>
                   {{ currencySymbol }}
@@ -375,7 +375,7 @@ watch([tripValue, lastRefillOdometer, () => preferenceStore.odometerInputMode], 
                 }"
               >
                 <template #leading>
-                  <span class="text-muted font-medium">Total</span>
+                  <span class="font-medium text-muted">Total</span>
                 </template>
                 <template #trailing>
                   {{ currencySymbol }}

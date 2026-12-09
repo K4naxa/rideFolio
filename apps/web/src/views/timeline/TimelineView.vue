@@ -66,7 +66,7 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
   </UContainer>
 
   <UContainer class="pb-6">
-    <div ref="bar" class="sticky surface-1 top-(--sticky-top) z-20 -mx-4 px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+    <div ref="bar" class="sticky top-(--sticky-top) z-20 -mx-4 surface-1 px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
       <AppToolbar
         v-model:search="searchInput"
         search-label="Search the timeline"
@@ -97,7 +97,7 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
         mode="out-in"
       >
         <!-- ── Loading ──────────────────────────────────────────────── -->
-        <div v-if="isLoading" key="loading" class="surface-2 border-default flex flex-col rounded-xl border py-20">
+        <div v-if="isLoading" key="loading" class="flex flex-col rounded-xl border border-default surface-2 py-20">
           <Spinner class="mx-auto size-12" />
         </div>
 
@@ -105,13 +105,13 @@ const vehicleNameFor = (item: TimelineItem) => getVehicleName(item.vehicleId);
         <div
           v-else-if="filteredItems.length === 0"
           key="empty"
-          class="surface-2 border-default flex flex-col items-center justify-center rounded-xl border py-20 text-center"
+          class="flex flex-col items-center justify-center rounded-xl border border-default surface-2 py-20 text-center"
         >
-          <div class="bg-muted mb-4 rounded-full p-4">
+          <div class="mb-4 rounded-full bg-muted p-4">
             <Icon name="calendar" class="text-muted" size="lg" />
           </div>
           <p class="font-medium">No events found</p>
-          <p class="text-muted mt-1 max-w-xs text-sm">
+          <p class="mt-1 max-w-xs text-sm text-muted">
             Try adjusting your filters or check back once you've logged some activity.
           </p>
           <UButton

@@ -142,9 +142,7 @@ describe("TodoSections", () => {
       });
       const screen = renderSections();
 
-      await expect
-        .element(screen.getByText("Nothing completed in the last 3 months."))
-        .toBeVisible();
+      await expect.element(screen.getByText("Nothing completed in the last 3 months.")).toBeVisible();
       await expect.element(screen.getByRole("button", { name: "Show all 1" })).toBeVisible();
     });
 
@@ -216,10 +214,7 @@ describe("TodoSections", () => {
     test("keeps only the given vehicle's open todos", async () => {
       const vehicleId = crypto.randomUUID();
       mockTodoApi({
-        active: [
-          buildTodo({ title: "Change oil", vehicleId }),
-          buildTodo({ title: "Rotate tires" }),
-        ],
+        active: [buildTodo({ title: "Change oil", vehicleId }), buildTodo({ title: "Rotate tires" })],
       });
       const screen = renderSections({ vehicleId });
 

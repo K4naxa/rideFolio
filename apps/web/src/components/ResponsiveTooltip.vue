@@ -66,7 +66,7 @@ const nested = computed(() => props.nested ?? insideDrawer.value);
     </slot>
 
     <template #content>
-      <p v-if="props.title" class="mono-label mb-2.5">{{ props.title }}</p>
+      <p v-if="props.title" class="mb-2.5 mono-label">{{ props.title }}</p>
       <slot />
     </template>
   </UPopover>

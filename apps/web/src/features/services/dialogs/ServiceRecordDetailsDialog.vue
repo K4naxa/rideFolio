@@ -85,14 +85,14 @@ function handleEdit() {
     <template #body>
       <!-- Loading -->
       <div v-if="isLoading" class="flex flex-col items-center justify-center gap-3 py-12">
-        <div class="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-        <span class="text-muted text-sm">Loading details...</span>
+        <div class="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <span class="text-sm text-muted">Loading details...</span>
       </div>
 
       <div v-else-if="serviceRecord" class="flex flex-col gap-5">
         <div>
-          <h2 v-if="serviceRecord" class="text-default text-lg font-medium">{{ serviceRecord.title }}</h2>
-          <p v-if="serviceRecord" class="text-toned text-sm">{{ serviceRecord.notes }}</p>
+          <h2 v-if="serviceRecord" class="text-lg font-medium text-default">{{ serviceRecord.title }}</h2>
+          <p v-if="serviceRecord" class="text-sm text-toned">{{ serviceRecord.notes }}</p>
           <AppDetailRow label="Date" :divider="false" mono :value="formatDate(serviceRecord.date)" />
           <AppDetailRow label="Odometer" mono :value="formatMeasurement(serviceRecord.odometerData)" />
           <AppDetailRow
@@ -105,7 +105,7 @@ function handleEdit() {
 
         <!-- Parts -->
         <section v-if="serviceRecord.items.length > 0" class="flex flex-col gap-2">
-          <span class="w-full mono-label items-end flex justify-between">
+          <span class="flex w-full items-end justify-between mono-label">
             <span>Parts</span>
             <UBadge :label="serviceRecord.items.length" class="ml-auto"></UBadge>
           </span>

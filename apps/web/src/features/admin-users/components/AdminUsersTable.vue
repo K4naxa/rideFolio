@@ -44,7 +44,7 @@ const columns = computed(() => (props.compact ? COLUMNS.filter((col) => !col.wid
 </script>
 
 <template>
-  <div class="surface-2 overflow-x-auto rounded-lg border border-default">
+  <div class="overflow-x-auto rounded-lg border border-default surface-2">
     <table class="w-full border-collapse text-sm" :aria-busy="stale">
       <thead>
         <tr class="border-b border-default">
@@ -53,7 +53,7 @@ const columns = computed(() => (props.compact ? COLUMNS.filter((col) => !col.wid
             :key="col.label"
             scope="col"
             :aria-sort="col.sort && sort === col.sort ? (dir === 'asc' ? 'ascending' : 'descending') : undefined"
-            :class="cn('mono-label h-11 px-4 text-left whitespace-nowrap', col.end && 'text-right', col.class)"
+            :class="cn('h-11 px-4 text-left mono-label whitespace-nowrap', col.end && 'text-right', col.class)"
           >
             <button
               v-if="col.sort"

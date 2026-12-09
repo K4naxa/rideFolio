@@ -13,7 +13,7 @@ defineProps<{ items: AdminUserListItem[]; stale?: boolean }>();
     :aria-busy="stale"
     :class="
       cn(
-        'surface-2 overflow-hidden rounded-lg border border-default transition-opacity duration-150',
+        'overflow-hidden rounded-lg border border-default surface-2 transition-opacity duration-150',
         stale && 'opacity-60',
       )
     "
