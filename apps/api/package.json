@@ -4,6 +4,7 @@
   "description": "",
   "author": "",
   "private": true,
+  "prettier": "@repo/prettier-config",
   "license": "UNLICENSED",
   "scripts": {
     "generate": "prisma generate",

@@ -2,6 +2,7 @@
   "name": "web",
   "version": "0.0.0",
   "private": true,
+  "prettier": "@repo/prettier-config",
   "type": "module",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

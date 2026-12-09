@@ -3,6 +3,7 @@
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
   "types": "./src/index.ts",
+  "prettier": "@repo/prettier-config",
   "scripts": {
     "build": "pnpm run build:cjs && pnpm run build:esm && pnpm run build:types",
     "build:cjs": "tsc -p tsconfig.cjs.json",
