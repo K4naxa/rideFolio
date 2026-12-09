@@ -8,6 +8,7 @@
     "build:cjs": "tsc -p tsconfig.cjs.json",
     "build:esm": "tsc -p tsconfig.esm.json",
     "build:types": "tsc -p tsconfig.types.json",
+    "check-types": "tsc --noEmit -p tsconfig.json",
     "dev": "concurrently \"tsc -p tsconfig.cjs.json --watch\" \"tsc -p tsconfig.esm.json --watch\" \"tsc -p tsconfig.types.json --watch\""
   },
   "exports": {
