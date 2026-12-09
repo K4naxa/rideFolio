@@ -16,7 +16,7 @@ const { data: user } = useUser();
     <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Username</Label>
-        <span class="text-muted text-sm">{{ user?.name }}</span>
+        <span class="text-sm text-muted">{{ user?.name }}</span>
       </div>
       <UButton color="neutral" variant="outline" :to="{ name: 'SettingsUsername' }" label="Change" />
     </div>

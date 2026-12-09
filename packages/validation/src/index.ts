@@ -13,5 +13,4 @@ export * from "./timeline/index.js";
 export * from "./feedback/index.js";
 export * from "./file/index.js";
 export * from "./grant/index.js";
-export * from "./subscription/index.js";
 export * from "./admin/index.js";

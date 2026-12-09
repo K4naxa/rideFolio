@@ -93,11 +93,11 @@ const items = computed<DropdownMenuItem[][]>(() => [
       ]"
     >
       <template #item="{ item }">
-        <div class="flex items-center gap-2 w-full">
+        <div class="flex w-full items-center gap-2">
           <UserAvatar :name="item.label" :image="item.uAvatar" />
           <div class="grid text-left text-sm leading-tight">
             <span class="truncate font-medium text-default">{{ item.label }}</span>
-            <span class="text-muted truncate text-xs">{{ item.subscriptionPlan }}</span>
+            <span class="truncate text-xs text-muted">{{ item.subscriptionPlan }}</span>
           </div>
         </div>
       </template>

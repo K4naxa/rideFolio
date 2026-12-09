@@ -261,13 +261,13 @@ const hasAnyInterval = computed(() => (refillSeries.data.value?.points.length ??
   <AppCard as="article" class="flex min-w-0 flex-col gap-3">
     <header aria-live="polite" class="flex flex-col gap-1">
       <AppMonoLabel as="h3">Consumption · per refuel</AppMonoLabel>
-      <span class="mono-data text-highlighted text-3xl font-medium">
+      <span class="mono-data text-3xl font-medium text-highlighted">
         <template v-if="headlineValue !== null"
-          >{{ fmt(headlineValue) }} <span class="text-muted text-base"> {{ unitLabel }}</span></template
+          >{{ fmt(headlineValue) }} <span class="text-base text-muted"> {{ unitLabel }}</span></template
         >
         <template v-else>—</template>
       </span>
-      <span class="text-muted min-h-4 text-sm">
+      <span class="min-h-4 text-sm text-muted">
         <template v-if="selectedInterval">
           {{ dateFormat.format(selectedInterval.date) }}
           <template v-if="selectedInterval.rolling !== null">
@@ -282,7 +282,7 @@ const hasAnyInterval = computed(() => (refillSeries.data.value?.points.length ??
 
     <div ref="chart" class="relative h-36">
       <div v-if="refillSeries.isLoading.value" class="absolute inset-0 grid place-items-center">
-        <Spinner class="text-muted size-8" />
+        <Spinner class="size-8 text-muted" />
       </div>
       <FetchError
         v-else-if="refillSeries.isError.value"
@@ -306,7 +306,7 @@ const hasAnyInterval = computed(() => (refillSeries.data.value?.points.length ??
         role="img"
         :aria-label="summary"
         tabindex="0"
-        class="focus-visible:ring-primary/50 block touch-pan-y rounded-sm outline-none select-none focus-visible:ring-2"
+        class="block touch-pan-y rounded-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-primary/50"
         v-on="handlers"
       >
         <defs>
@@ -410,16 +410,16 @@ const hasAnyInterval = computed(() => (refillSeries.data.value?.points.length ??
 
     <footer class="flex items-center gap-4">
       <span v-if="hasRolling" class="flex items-center gap-1.5">
-        <span class="bg-primary h-0.5 w-3.5 rounded-full" />
-        <span class="text-muted text-xs">Rolling avg ({{ ROLLING_WINDOW }} fills)</span>
+        <span class="h-0.5 w-3.5 rounded-full bg-primary" />
+        <span class="text-xs text-muted">Rolling avg ({{ ROLLING_WINDOW }} fills)</span>
       </span>
       <span v-if="showDots" class="flex items-center gap-1.5">
         <span class="size-1.5 rounded-full bg-(--ui-text-dimmed)" />
-        <span class="text-muted text-xs">Single refuel</span>
+        <span class="text-xs text-muted">Single refuel</span>
       </span>
       <span class="flex items-center gap-1.5">
         <span class="w-3.5 border-t border-dashed border-(--ui-text-dimmed)!" />
-        <span class="text-muted text-xs">Average</span>
+        <span class="text-xs text-muted">Average</span>
       </span>
     </footer>
   </AppCard>

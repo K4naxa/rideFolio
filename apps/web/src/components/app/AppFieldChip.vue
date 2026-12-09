@@ -43,10 +43,10 @@ const emit = defineEmits<{
       variant="subtle"
       :class="
         cn(
-          'flex  w-fit items-center gap-2 rounded-lg border  px-2 py-1.5  text-xs',
+          'flex w-fit items-center gap-2 rounded-lg border px-2 py-1.5 text-xs',
           props.tone === 'error' ? 'border-error/50! text-error' : 'border-default/50 text-default',
           props.readonly ? 'bg-muted/50' : 'bg-muted',
-          props.disabled ? 'opacity-50 pointer-events-none' : 'cursor-default',
+          props.disabled ? 'pointer-events-none opacity-50' : 'cursor-default',
           !hasValue && 'text-toned',
           props.tone === 'error' && hasValue && 'text-error',
           props.class,

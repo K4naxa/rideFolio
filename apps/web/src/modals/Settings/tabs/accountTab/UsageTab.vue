@@ -10,7 +10,7 @@ const { entitlements } = useEntitlements();
   <section class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
       <Label>Vehicles</Label>
-      <span v-if="entitlements" class="text-muted text-sm">
+      <span v-if="entitlements" class="text-sm text-muted">
         {{ entitlements.usedVehicles }} of
         {{ entitlements.maxVehicles === -1 ? "unlimited" : entitlements.maxVehicles }}
       </span>
@@ -18,7 +18,7 @@ const { entitlements } = useEntitlements();
 
     <div class="flex items-center justify-between gap-4">
       <Label>File storage</Label>
-      <span v-if="entitlements" class="text-muted text-sm">
+      <span v-if="entitlements" class="text-sm text-muted">
         {{ formatBytes(entitlements.usedFileStorageBytes) }} of
         {{ formatBytes(entitlements.maxFileStorageBytes) }}
       </span>

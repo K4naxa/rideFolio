@@ -198,10 +198,10 @@ const isEmpty = computed(() => series.value.total === 0);
   <AppCard as="article" class="flex min-w-0 flex-col gap-3">
     <header aria-live="polite" class="flex flex-col gap-1">
       <AppMonoLabel as="h3">Running costs</AppMonoLabel>
-      <span class="mono-data text-highlighted text-3xl font-medium">
+      <span class="mono-data text-3xl font-medium text-highlighted">
         {{ money(selectedBucket ? selectedBucket.fuel + selectedBucket.other : series.total) }}
       </span>
-      <span class="text-muted text-sm">
+      <span class="text-sm text-muted">
         <template v-if="selectedBucket">
           {{ bucketLabel(selectedBucket.start, true) }} · fuel {{ money(selectedBucket.fuel) }} · other
           {{ money(selectedBucket.other) }}
@@ -213,7 +213,7 @@ const isEmpty = computed(() => series.value.total === 0);
 
     <div ref="chart" class="relative h-36">
       <div v-if="timeline.isLoading.value" class="absolute inset-0 grid place-items-center">
-        <Spinner class="text-muted size-8" />
+        <Spinner class="size-8 text-muted" />
       </div>
       <FetchError
         v-else-if="timeline.isError.value"
@@ -235,7 +235,7 @@ const isEmpty = computed(() => series.value.total === 0);
         role="img"
         :aria-label="summary"
         tabindex="0"
-        class="focus-visible:ring-primary/50 block touch-pan-y rounded-sm outline-none select-none focus-visible:ring-2"
+        class="block touch-pan-y rounded-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-primary/50"
         v-on="handlers"
       >
         <g>
@@ -289,12 +289,12 @@ const isEmpty = computed(() => series.value.total === 0);
 
     <footer class="flex items-center gap-4">
       <span class="flex items-center gap-1.5">
-        <span class="bg-refill size-2 rounded-xs" />
-        <span class="text-muted text-xs">Fuel</span>
+        <span class="size-2 rounded-xs bg-refill" />
+        <span class="text-xs text-muted">Fuel</span>
       </span>
       <span class="flex items-center gap-1.5">
-        <span class="bg-service size-2 rounded-xs" />
-        <span class="text-muted text-xs">Service</span>
+        <span class="size-2 rounded-xs bg-service" />
+        <span class="text-xs text-muted">Service</span>
       </span>
     </footer>
   </AppCard>

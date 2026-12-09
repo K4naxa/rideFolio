@@ -87,7 +87,7 @@ const maxSizeLabel = `${Math.round(MAX_IMAGE_SIZE / 1024 / 1024)} MB`;
         type="button"
         aria-label="Edit photo"
         data-testid="vehicle-photo"
-        class="focus-visible:outline-primary relative block aspect-video w-full overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 sm:aspect-3/1"
+        class="relative block aspect-video w-full overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:aspect-3/1"
       >
         <VehicleAvatar
           :image="file ? undefined : current"
@@ -98,7 +98,7 @@ const maxSizeLabel = `${Math.round(MAX_IMAGE_SIZE / 1024 / 1024)} MB`;
         />
         <span
           aria-hidden="true"
-          class="bg-default/70 text-highlighted absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-md border border-white/25 px-2 py-1 text-xs font-medium backdrop-blur-md"
+          class="absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-default/70 px-2 py-1 text-xs font-medium text-highlighted backdrop-blur-md"
         >
           <UIcon :name="AppIcons.camera" class="size-3.5" />
           Edit photo
@@ -112,23 +112,23 @@ const maxSizeLabel = `${Math.round(MAX_IMAGE_SIZE / 1024 / 1024)} MB`;
       type="button"
       :class="
         cn(
-          'border-accented bg-default text-muted hover:text-default flex h-28 w-full flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-dashed text-sm transition-colors sm:h-32',
-          'hover:border-primary/60 focus-visible:outline-primary focus-visible:outline-2 focus-visible:outline-offset-2',
+          'flex h-28 w-full flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-dashed border-accented bg-default text-sm text-muted transition-colors hover:text-default sm:h-32',
+          'hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
           isOverDropZone && 'border-primary bg-primary/5',
         )
       "
       @click="browse"
     >
-      <UIcon :name="AppIcons.camera" class="text-dimmed mb-0.5 size-5" />
-      <span class="text-default font-medium">Add a photo</span>
-      <span class="text-dimmed text-xs">JPG, PNG or WEBP, up to {{ maxSizeLabel }}</span>
+      <UIcon :name="AppIcons.camera" class="mb-0.5 size-5 text-dimmed" />
+      <span class="font-medium text-default">Add a photo</span>
+      <span class="text-xs text-dimmed">JPG, PNG or WEBP, up to {{ maxSizeLabel }}</span>
     </button>
 
-    <p v-if="removed && current" class="text-muted flex items-center gap-2 text-xs">
+    <p v-if="removed && current" class="flex items-center gap-2 text-xs text-muted">
       Photo will be removed when you save.
       <UButton variant="link" size="xs" class="p-0" label="Undo" @click="removed = false" />
     </p>
-    <p v-if="error" role="alert" class="text-error text-xs">{{ error }}</p>
+    <p v-if="error" role="alert" class="text-xs text-error">{{ error }}</p>
 
     <input
       ref="input"

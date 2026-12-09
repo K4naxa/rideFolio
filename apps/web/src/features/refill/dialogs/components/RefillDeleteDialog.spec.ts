@@ -50,9 +50,7 @@ describe("RefillDeleteDialog", () => {
 
     test('renders the "are you sure" message', async () => {
       const { screen } = renderDialog();
-      await expect
-        .element(screen.getByText("Are you sure you want to delete this refill?"))
-        .toBeVisible();
+      await expect.element(screen.getByText("Are you sure you want to delete this refill?")).toBeVisible();
     });
     test("hides volume and odometer context if values are missing", async () => {
       // Render with null volume and null odometer

@@ -1,9 +1,7 @@
 import { VehicleCreateInput, type Vehicle } from "@repo/validation";
 import { Page } from "@playwright/test";
 
-export async function generateTestVehicle(
-  overrides?: Partial<VehicleCreateInput>,
-): Promise<VehicleCreateInput> {
+export async function generateTestVehicle(overrides?: Partial<VehicleCreateInput>): Promise<VehicleCreateInput> {
   const { name, type, odometerType, fuelType, ...rest } = overrides || {};
 
   return {

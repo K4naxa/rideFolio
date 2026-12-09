@@ -96,12 +96,12 @@ onBeforeUnmount(() => observer?.disconnect());
     ref="listRef"
     role="tablist"
     aria-orientation="horizontal"
-    class="bg-elevated border-default relative flex rounded-lg border p-1 select-none"
+    class="relative flex rounded-lg border border-default bg-elevated p-1 select-none"
     :class="props.grow ? 'w-full' : 'w-fit'"
   >
     <span
       aria-hidden="true"
-      class="bg-accented absolute inset-y-1 left-0 rounded-md"
+      class="absolute inset-y-1 left-0 rounded-md bg-accented"
       :class="ready ? 'transition-[translate,width] duration-200 ease-out' : ''"
       :style="indicatorStyle"
     />
@@ -115,7 +115,7 @@ onBeforeUnmount(() => observer?.disconnect());
       :aria-selected="index === activeIndex"
       :tabindex="index === activeIndex ? 0 : -1"
       :disabled="item.disabled"
-      class="focus-visible:ring-primary/50 relative z-1 inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 font-mono text-2xs font-medium tracking-wider whitespace-nowrap uppercase transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+      class="relative z-1 inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 font-mono text-2xs font-medium tracking-wider whitespace-nowrap uppercase transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
       :class="[
         index === activeIndex ? 'text-highlighted' : 'text-dimmed hover:text-default',
         props.grow ? 'flex-1' : 'flex-initial',

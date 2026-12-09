@@ -201,7 +201,7 @@ const objectFitClass = computed(() => {
     -->
     <div
       v-if="showFallback"
-      class="hatch-surface grid place-items-center"
+      class="grid place-items-center hatch-surface"
       :class="hasSource ? 'absolute inset-0' : 'h-full w-full'"
       :role="props.alt ? 'img' : undefined"
       :aria-label="props.alt || undefined"

@@ -44,7 +44,9 @@ function brandLogo(): SVGElement | null {
 }
 
 const name = (element: SVGElement | null, value: string | null) =>
-  value ? element?.style.setProperty("view-transition-name", value) : element?.style.removeProperty("view-transition-name");
+  value
+    ? element?.style.setProperty("view-transition-name", value)
+    : element?.style.removeProperty("view-transition-name");
 
 async function transition(kind: "reveal" | "cover", plain = false) {
   const boot = kind === "reveal" ? "app" : "cover";
@@ -52,7 +54,9 @@ async function transition(kind: "reveal" | "cover", plain = false) {
   if (plain || !document.startViewTransition || document.visibilityState === "hidden") {
     const fade = [{ opacity: kind === "reveal" ? 1 : 0 }, { opacity: kind === "reveal" ? 0 : 1 }];
     if (kind === "cover") html().dataset.boot = boot;
-    await splash()?.animate(fade, { duration: 220, easing: "ease-out" }).finished.catch(() => {});
+    await splash()
+      ?.animate(fade, { duration: 220, easing: "ease-out" })
+      .finished.catch(() => {});
     html().dataset.boot = boot;
     return;
   }
@@ -90,7 +94,10 @@ export async function revealSplash() {
   if (html().dataset.boot !== "app") {
     // Let Vue's first render reach the screen, and Inter load, so the app doesn't
     // reflow right after it appears. Neither may hold the splash up for long.
-    await Promise.race([Promise.all([frame().then(frame), document.fonts.ready]), new Promise((r) => setTimeout(r, 400))]);
+    await Promise.race([
+      Promise.all([frame().then(frame), document.fonts.ready]),
+      new Promise((r) => setTimeout(r, 400)),
+    ]);
     await transition("reveal", !inShell);
   }
   markRevealed();

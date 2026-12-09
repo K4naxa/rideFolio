@@ -97,9 +97,7 @@ export function useTodoToggle() {
         patchTodoInCache(context.client, todoId, { isCompleted: onMutateResult.wasCompleted });
       }
       if (onMutateResult?.insertedIntoActive) {
-        context.client.setQueryData<Todo[]>(queryKeys.todos.active, (old) =>
-          old?.filter((todo) => todo.id !== todoId),
-        );
+        context.client.setQueryData<Todo[]>(queryKeys.todos.active, (old) => old?.filter((todo) => todo.id !== todoId));
       }
 
       console.error("Todo API: Toggle Error  ", error);

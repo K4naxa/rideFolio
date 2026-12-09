@@ -16,7 +16,7 @@ const filters = useTodoFilters();
 
 <template>
   <!-- Full width: the list's desktop columns use the space a side rail used to take. -->
-  <UContainer class="max-w-wide flex flex-col gap-6 py-4 sm:py-6">
+  <UContainer class="flex max-w-wide flex-col gap-6 py-4 sm:py-6">
     <TodoToolbar v-model:search="searchQuery" :filters="filters" :vehicle-id="currentVehicleId" />
 
     <TodoSections :search-query="searchQuery" :vehicle-id="currentVehicleId" :filters="filters" />

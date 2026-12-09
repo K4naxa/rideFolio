@@ -17,7 +17,10 @@ import { useServicePartOptions } from "./useServicePartOptions.ts";
  * without it Vue warns on every call and the cleanup is silently dropped).
  */
 function withCatalog<T>(
-  values: { catalog?: ReturnType<typeof buildServicePartCatalog>; suggestions?: ReturnType<typeof buildServicePartSuggestion>[] },
+  values: {
+    catalog?: ReturnType<typeof buildServicePartCatalog>;
+    suggestions?: ReturnType<typeof buildServicePartSuggestion>[];
+  },
   run: (options: ReturnType<typeof useServicePartOptions>) => T,
 ): T {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

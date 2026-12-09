@@ -16,10 +16,10 @@ const props = defineProps<{
 <template>
   <!-- Same pattern as VehicleAvatar: `Image` paints the hatch when there is no picture
        (or it fails), and the initials sit on top of it via the fallback slot. -->
-  <div :class="cn('bg-muted relative size-10 shrink-0 overflow-hidden rounded-lg', props.class)">
+  <div :class="cn('relative size-10 shrink-0 overflow-hidden rounded-lg bg-muted', props.class)">
     <Image :image="props.image" sizes="80px" :alt="props.name || 'User avatar'" class="size-full">
       <template #fallback>
-        <span :class="cn('text-muted text-xs font-medium', props.classFallback)">
+        <span :class="cn('text-xs font-medium text-muted', props.classFallback)">
           {{ getInitials(props.name).toUpperCase() }}
         </span>
       </template>

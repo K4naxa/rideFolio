@@ -24,14 +24,12 @@ export function mockTodoApi({
 } = {}) {
   const history = completedAll ?? completedRecent;
 
-  return vi
-    .spyOn(api, "get")
-    .mockImplementation((url: string, config?: { params?: CompletedTodoQuery }) => {
-      if (url === "/todos/active") return Promise.resolve({ data: active });
-      if (url === "/todos/completed") {
-        const items = config?.params?.range === "all" ? history : completedRecent;
-        return Promise.resolve({ data: { items, total: history.length } });
-      }
-      return Promise.resolve({ data: [] });
-    });
+  return vi.spyOn(api, "get").mockImplementation((url: string, config?: { params?: CompletedTodoQuery }) => {
+    if (url === "/todos/active") return Promise.resolve({ data: active });
+    if (url === "/todos/completed") {
+      const items = config?.params?.range === "all" ? history : completedRecent;
+      return Promise.resolve({ data: { items, total: history.length } });
+    }
+    return Promise.resolve({ data: [] });
+  });
 }

@@ -53,7 +53,7 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
     <template #header>
       <slot name="header" />
 
-      <div class="ml-auto flex gap-2 items-start">
+      <div class="ml-auto flex items-start gap-2">
         <slot name="actions" />
       </div>
     </template>
@@ -77,7 +77,7 @@ const contentAttrs = computed(() => ({ "aria-label": props.title }) as unknown a
 
     <template #header>
       <slot name="header" />
-      <div class="ml-auto flex gap-2 items-start">
+      <div class="ml-auto flex items-start gap-2">
         <slot name="actions" />
         <UButton variant="ghost" size="sm" color="info" class="ml-4" @click="open = false" :icon="AppIcons.close" />
       </div>

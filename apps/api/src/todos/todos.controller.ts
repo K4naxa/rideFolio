@@ -38,13 +38,6 @@ export class TodosController {
     return await this.todoservice.getTodoById(userSession, todoId);
   }
 
-  @Get("vehicle/:vehicleId")
-  async getTodos(
-    @Session() userSession: UserSession,
-    @Param("vehicleId", new ZodValidationPipe(z.cuid2())) vehicleId: string,
-  ) {
-    return await this.todoservice.getVehicleTodos(userSession, vehicleId);
-  }
   @Patch(":todoId/toggle")
   async toggleTodo(
     @Session() userSession: UserSession,

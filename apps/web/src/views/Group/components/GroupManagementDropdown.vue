@@ -127,7 +127,7 @@ function handleEditGroup() {
     <template #header>
       <div>
         <h1>{{ props.details?.name }}</h1>
-        <p class="text-muted text-sm">{{ props.details?.description }}</p>
+        <p class="text-sm text-muted">{{ props.details?.description }}</p>
       </div>
     </template>
   </ResponsiveDropdown>

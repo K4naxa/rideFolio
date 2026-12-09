@@ -94,12 +94,10 @@ async function resendEmail() {
       <UColorModeButton />
     </div>
     <UContainer class="flex max-w-lg flex-1 flex-col items-center justify-center space-y-6">
-      <UIcon :name="AppIcons.mail" class="text-primary bg-primary/10 size-14 rounded p-3" />
+      <UIcon :name="AppIcons.mail" class="size-14 rounded bg-primary/10 p-3 text-primary" />
       <h1>Verify your email</h1>
       <div class="w-full space-y-2 text-center">
-        <p class="text-muted">
-          We have sent you an email with a link to verify your email address.
-        </p>
+        <p class="text-muted">We have sent you an email with a link to verify your email address.</p>
 
         <p class="text-default" :title="email" data-cy="verify-email-address">
           {{ email }}
@@ -109,7 +107,7 @@ async function resendEmail() {
       <USeparator />
 
       <div class="flex flex-col items-center">
-        <p class="text-muted text-sm">Didn't receive the link?</p>
+        <p class="text-sm text-muted">Didn't receive the link?</p>
         <UButton
           variant="ghost"
           class="w-full"
@@ -122,13 +120,12 @@ async function resendEmail() {
         />
       </div>
     </UContainer>
-    <div class="bottom-safe-area flex items-center justify-center px-2.5">
+    <div class="flex items-center justify-center px-2.5 bottom-safe-area">
       <div
-        class="text-muted [&_a:hover]:text-primary mt-2 text-center text-xs text-balance [&_a]:underline [&_a]:underline-offset-4"
+        class="mt-2 text-center text-xs text-balance text-muted [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-primary"
       >
         By using this service, you agree to our
-        <RouterLink to="/terms">Terms of Service</RouterLink> and
-        <RouterLink to="/privacy">Privacy Policy</RouterLink>.
+        <RouterLink to="/terms">Terms of Service</RouterLink> and <RouterLink to="/privacy">Privacy Policy</RouterLink>.
       </div>
     </div>
   </main>

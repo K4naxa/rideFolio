@@ -106,14 +106,21 @@ function toggle(id: string) {
   </USelectMenu>
 
   <!-- Mobile drawer: rows toggle, Done closes -->
-  <UDrawer v-else v-model:open="isOpen" :nested="props.nested" :title="props.title" :description="props.description" handle-only>
+  <UDrawer
+    v-else
+    v-model:open="isOpen"
+    :nested="props.nested"
+    :title="props.title"
+    :description="props.description"
+    handle-only
+  >
     <UButton
       type="button"
       variant="subtle"
       color="neutral"
       size="xl"
       :disabled="props.disabled"
-      class="bg-muted w-full justify-between font-normal [&_svg]:text-muted"
+      class="w-full justify-between bg-muted font-normal [&_svg]:text-muted"
       :trailing-icon="AppIcons.chevronDown"
     >
       <TriggerContent />

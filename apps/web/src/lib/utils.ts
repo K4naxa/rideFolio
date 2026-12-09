@@ -19,15 +19,6 @@ export function getInitials(name?: string | null) {
   return initials.toUpperCase().slice(0, 2);
 }
 
-export function getFaviconUrl(url: string) {
-  try {
-    const { hostname } = new URL(url);
-    return `https://www.google.com/s2/favicons?sz=64&domain=${hostname}`;
-  } catch {
-    return "";
-  }
-}
-
 /**
  * Cleans raw text typed into a decimal field: drops anything that isn't part of a
  * number and keeps at most one leading minus and one decimal separator.

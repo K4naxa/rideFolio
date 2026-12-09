@@ -116,10 +116,9 @@ describe("TimelineEntryRow", () => {
       const screen = renderRow(buildTodoEvent({ timestamp: date }));
 
       await expect.element(screen.getByText("€")).not.toBeInTheDocument();
-      await expect.element(screen.getByRole("button").element().querySelector("time")!).toHaveAttribute(
-        "datetime",
-        date.toISOString(),
-      );
+      await expect
+        .element(screen.getByRole("button").element().querySelector("time")!)
+        .toHaveAttribute("datetime", date.toISOString());
     });
   });
 

@@ -89,12 +89,12 @@ const onSubmit = handleSubmit(async (formValues) => {
     <!-- Sending tab -->
     <template v-else-if="activeTab === 'sending'">
       <div class="flex flex-col items-center justify-center gap-4 py-12">
-        <div class="bg-primary/10 flex size-16 items-center justify-center rounded-full">
-          <Spinner class="text-primary size-7" />
+        <div class="flex size-16 items-center justify-center rounded-full bg-primary/10">
+          <Spinner class="size-7 text-primary" />
         </div>
         <div class="text-center">
-          <p class="text-default text-lg font-medium">Sending your feedback</p>
-          <p class="text-muted mt-1 text-sm">This will only take a moment...</p>
+          <p class="text-lg font-medium text-default">Sending your feedback</p>
+          <p class="mt-1 text-sm text-muted">This will only take a moment...</p>
         </div>
       </div>
     </template>
@@ -106,10 +106,8 @@ const onSubmit = handleSubmit(async (formValues) => {
           <Icon name="circleCheck" class="size-8 text-green-500" />
         </div>
         <div class="text-center">
-          <p class="text-default text-lg font-medium">Thank you for your feedback</p>
-          <p class="text-muted mt-1 text-sm">
-            We appreciate you taking the time to help us improve.
-          </p>
+          <p class="text-lg font-medium text-default">Thank you for your feedback</p>
+          <p class="mt-1 text-sm text-muted">We appreciate you taking the time to help us improve.</p>
         </div>
       </div>
     </template>

@@ -83,13 +83,9 @@ describe("ServiceRecordFormView", () => {
       const { screen } = renderEditForm(serviceRecord, [vehicle]);
 
       await expect.element(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Timing belt replacement");
-      await expect
-        .element(screen.getByRole("textbox", { name: "Service provider" }))
-        .toHaveValue("Joe's Garage");
+      await expect.element(screen.getByRole("textbox", { name: "Service provider" })).toHaveValue("Joe's Garage");
       await expect.element(screen.getByRole("textbox", { name: "Total cost" })).toHaveValue("450.75");
-      await expect
-        .element(screen.getByRole("textbox", { name: "Notes" }))
-        .toHaveValue("Replaced belt and tensioner");
+      await expect.element(screen.getByRole("textbox", { name: "Notes" })).toHaveValue("Replaced belt and tensioner");
       await expect.element(screen.getByRole("button", { name: vehicle.name })).toBeVisible();
     });
 
@@ -250,9 +246,7 @@ describe("ServiceRecordFormView", () => {
       await screen.getByRole("textbox", { name: "Odometer" }).fill("12500");
       await submitButton(screen).click();
 
-      await expect
-        .element(screen.getByTestId("form-error"))
-        .toHaveTextContent("This service overlaps an existing one");
+      await expect.element(screen.getByTestId("form-error")).toHaveTextContent("This service overlaps an existing one");
     });
 
     test("attaches the error to the field the server names", async () => {
@@ -268,9 +262,7 @@ describe("ServiceRecordFormView", () => {
       await screen.getByRole("textbox", { name: "Odometer" }).fill("500");
       await submitButton(screen).click();
 
-      await expect
-        .element(screen.getByText("Odometer is lower than the previous service"))
-        .toBeVisible();
+      await expect.element(screen.getByText("Odometer is lower than the previous service")).toBeVisible();
       await expect.element(screen.getByTestId("form-error")).not.toBeInTheDocument();
     });
   });

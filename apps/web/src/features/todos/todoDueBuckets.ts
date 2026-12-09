@@ -60,8 +60,7 @@ export function getTodoDueBucket(todo: Todo, now: number = Date.now()): TodoDueB
 
   const days = daysUntilDue(todo, now);
   const soon =
-    (days !== null && days <= DUE_SOON_DAYS) ||
-    (odometer !== null && odometer.remaining <= DUE_SOON_DISTANCE);
+    (days !== null && days <= DUE_SOON_DAYS) || (odometer !== null && odometer.remaining <= DUE_SOON_DISTANCE);
 
   return soon ? "soon" : "later";
 }

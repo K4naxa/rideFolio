@@ -124,8 +124,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     />
 
     <section aria-labelledby="admin-user-account" class="flex flex-col gap-2">
-      <AppSectionHeader variant="caption" id="admin-user-account" class="mono-label px-4">Account</AppSectionHeader>
-      <dl class="surface-2 overflow-hidden rounded-xl border border-default">
+      <AppSectionHeader variant="caption" id="admin-user-account" class="px-4 mono-label">Account</AppSectionHeader>
+      <dl class="overflow-hidden rounded-xl border border-default surface-2">
         <div :class="row">
           <dt :class="label">
             <span :class="tile"><component :is="AppIcons.calendar" class="size-4" aria-hidden="true" /></span>
@@ -167,8 +167,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     </section>
 
     <section aria-labelledby="admin-user-activity" class="flex flex-col gap-2">
-      <h3 id="admin-user-activity" class="mono-label px-4">Activity</h3>
-      <div class="surface-2 overflow-hidden rounded-xl border border-default">
+      <h3 id="admin-user-activity" class="px-4 mono-label">Activity</h3>
+      <div class="overflow-hidden rounded-xl border border-default surface-2">
         <div class="flex flex-col gap-3 px-4 pt-3.5 pb-3">
           <div class="flex items-baseline justify-between gap-3">
             <span class="text-sm text-default">
@@ -193,8 +193,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     </section>
 
     <section aria-labelledby="admin-user-vehicles" class="flex flex-col gap-2">
-      <h3 id="admin-user-vehicles" class="mono-label px-4">Vehicles · {{ user.vehicles.length }}</h3>
-      <ul v-if="user.vehicles.length" class="surface-2 overflow-hidden rounded-xl border border-default">
+      <h3 id="admin-user-vehicles" class="px-4 mono-label">Vehicles · {{ user.vehicles.length }}</h3>
+      <ul v-if="user.vehicles.length" class="overflow-hidden rounded-xl border border-default surface-2">
         <li
           v-for="vehicle in user.vehicles"
           :key="vehicle.id"
@@ -226,8 +226,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     </section>
 
     <section aria-labelledby="admin-user-plan" class="flex flex-col gap-2">
-      <h3 id="admin-user-plan" class="mono-label px-4">Plan and limits</h3>
-      <dl class="surface-2 overflow-hidden rounded-xl border border-default">
+      <h3 id="admin-user-plan" class="px-4 mono-label">Plan and limits</h3>
+      <dl class="overflow-hidden rounded-xl border border-default surface-2">
         <div :class="row">
           <dt :class="label">
             <span :class="tile"><component :is="AppIcons.subscription" class="size-4" aria-hidden="true" /></span>
@@ -282,8 +282,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     </section>
 
     <section aria-labelledby="admin-user-benefits" class="flex flex-col gap-2">
-      <h3 id="admin-user-benefits" class="mono-label px-4">Active benefits · {{ user.benefits.length }}</h3>
-      <ul v-if="user.benefits.length" class="surface-2 overflow-hidden rounded-xl border border-default">
+      <h3 id="admin-user-benefits" class="px-4 mono-label">Active benefits · {{ user.benefits.length }}</h3>
+      <ul v-if="user.benefits.length" class="overflow-hidden rounded-xl border border-default surface-2">
         <li
           v-for="benefit in user.benefits"
           :key="benefit.id"

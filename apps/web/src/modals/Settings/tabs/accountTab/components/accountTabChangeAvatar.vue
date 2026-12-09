@@ -94,7 +94,7 @@ const avatarDropdownItems = computed<DropdownMenuItem[]>(() => [
     <div class="flex items-center gap-3">
       <div class="flex flex-col">
         <Label>Avatar</Label>
-        <span class="text-muted text-sm">Your avatar is visible to other users</span>
+        <span class="text-sm text-muted">Your avatar is visible to other users</span>
       </div>
     </div>
     <ResponsiveDropdown :items="avatarDropdownItems" title="Avatar" align="end">

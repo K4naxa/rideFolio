@@ -48,7 +48,14 @@ describe("ServicePartsFormSection", () => {
 
     test("hides the empty state once a part exists", async () => {
       const { screen } = renderSection([
-        { rawPartName: "Oil filter", positions: [], canonicalPartId: undefined, cost: undefined, notes: undefined, productName: undefined },
+        {
+          rawPartName: "Oil filter",
+          positions: [],
+          canonicalPartId: undefined,
+          cost: undefined,
+          notes: undefined,
+          productName: undefined,
+        },
       ]);
 
       await expect.element(screen.getByText("No parts added yet")).not.toBeInTheDocument();

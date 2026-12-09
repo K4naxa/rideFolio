@@ -31,7 +31,7 @@ const vehicleById = computed(() => new Map((vehicles.value ?? []).map((v) => [v.
         sizes="42px"
         class="aspect-3/2 h-7 w-fit shrink-0 rounded-sm"
       />
-      <span v-else class="hatch-surface h-7 w-10.5 shrink-0 rounded-sm" aria-hidden="true" />
+      <span v-else class="h-7 w-10.5 shrink-0 rounded-sm hatch-surface" aria-hidden="true" />
     </template>
   </AppFilterOptionList>
 </template>

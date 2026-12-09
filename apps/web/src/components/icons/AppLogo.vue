@@ -9,12 +9,7 @@ const props = defineProps<Props>();
 </script>
 
 <template>
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 992 1056"
-    class="antialiased"
-    :class="props.class"
-  >
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 992 1056" class="antialiased" :class="props.class">
     <g transform="scale(0.1)">
       <g fill="#000">
         <path

@@ -6,10 +6,7 @@ import { buildRangeStrip, type RangeStripModel } from "@/features/refill/lib/con
 /** A clean ten-refill history, so every render starts from a real model. */
 const HISTORY = [5.8, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.8, 7.0];
 
-function renderStrip(
-  model: RangeStripModel = buildRangeStrip(HISTORY, 6.4)!,
-  props: Record<string, unknown> = {},
-) {
+function renderStrip(model: RangeStripModel = buildRangeStrip(HISTORY, 6.4)!, props: Record<string, unknown> = {}) {
   const screen = renderWithApp(ConsumptionRangeStrip, {
     props: { model, unit: "L/100km", ...props },
   });
@@ -35,10 +32,7 @@ describe("ConsumptionRangeStrip", () => {
       const { svg, model } = renderStrip();
 
       expect(pct(svg.querySelector(".strip-band"), "x")).toBeCloseTo(model.band.fromPct, 4);
-      expect(pct(svg.querySelector(".strip-band"), "width")).toBeCloseTo(
-        model.band.toPct - model.band.fromPct,
-        4,
-      );
+      expect(pct(svg.querySelector(".strip-band"), "width")).toBeCloseTo(model.band.toPct - model.band.fromPct, 4);
       expect(pct(svg.querySelector(".strip-median"), "x")).toBeCloseTo(model.median.pct, 4);
       expect(pct(svg.querySelector(".strip-marker"), "x")).toBeCloseTo(model.current.pct, 4);
     });
@@ -68,9 +62,7 @@ describe("ConsumptionRangeStrip", () => {
   describe("Legend", () => {
     test("names the three marks", () => {
       const { screen } = renderStrip();
-      const labels = [...screen.container.querySelectorAll(".strip-legend li")].map((li) =>
-        li.textContent!.trim(),
-      );
+      const labels = [...screen.container.querySelectorAll(".strip-legend li")].map((li) => li.textContent!.trim());
 
       expect(labels).toEqual(["Typical", "Median", "This"]);
     });
@@ -105,9 +97,7 @@ describe("ConsumptionRangeStrip", () => {
     test("is hidden from screen readers, which get the full description instead", () => {
       const { screen } = renderStrip();
 
-      expect(screen.container.querySelector(".strip-legend")!.getAttribute("aria-hidden")).toBe(
-        "true",
-      );
+      expect(screen.container.querySelector(".strip-legend")!.getAttribute("aria-hidden")).toBe("true");
     });
   });
 
@@ -130,9 +120,7 @@ describe("ConsumptionRangeStrip", () => {
       const compact = renderStrip(undefined, { variant: "compact" }).svg;
       const full = renderStrip().svg;
 
-      expect(Number(compact.getAttribute("height"))).toBeLessThan(
-        Number(full.getAttribute("height")),
-      );
+      expect(Number(compact.getAttribute("height"))).toBeLessThan(Number(full.getAttribute("height")));
     });
   });
 
@@ -174,12 +162,8 @@ describe("ConsumptionRangeStrip", () => {
 
       expect(svg.classList.contains("range-strip--animate")).toBe(true);
 
-      const expected =
-        ((model.median.pct - model.band.fromPct) / (model.band.toPct - model.band.fromPct)) * 100;
-      expect(Number.parseFloat(svg.style.getPropertyValue("--band-origin"))).toBeCloseTo(
-        expected,
-        4,
-      );
+      const expected = ((model.median.pct - model.band.fromPct) / (model.band.toPct - model.band.fromPct)) * 100;
+      expect(Number.parseFloat(svg.style.getPropertyValue("--band-origin"))).toBeCloseTo(expected, 4);
     });
   });
 

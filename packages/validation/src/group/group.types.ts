@@ -52,12 +52,8 @@ const inviteStates = defineRegistry({
   },
 });
 
-export const GROUP_INVITE_STATES = inviteStates.entries;
 export const groupInviteStateCodes = inviteStates.codes;
 export type GroupInviteStateCode = (typeof groupInviteStateCodes)[number];
-export function getGroupInviteStateLabel(stateCode: GroupInviteStateCode): string {
-  return inviteStates.get(stateCode)?.label || "group.inviteStates.unknown";
-}
 
 // Data types
 

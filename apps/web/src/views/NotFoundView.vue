@@ -2,8 +2,8 @@
 <template>
   <div class="flex min-h-screen items-center justify-center">
     <div class="flex w-full max-w-3xl flex-col items-center">
-      <h1 class="text-muted text-7xl">404 - Not Found</h1>
-      <p class="text-muted mt-4">The page you are looking for does not exist or has been moved.</p>
+      <h1 class="text-7xl text-muted">404 - Not Found</h1>
+      <p class="mt-4 text-muted">The page you are looking for does not exist or has been moved.</p>
 
       <RouterLink to="/dashboard">
         <Button class="mt-4 w-full">Return to Home</Button>

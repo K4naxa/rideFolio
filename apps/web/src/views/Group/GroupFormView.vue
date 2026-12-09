@@ -102,7 +102,7 @@ async function onSubmit(event: FormSubmitEvent<GroupInput>) {
 
       <UFormField label="Name" name="name" required>
         <template #hint>
-          <span class="text-dimmed text-xs tabular-nums">{{ formState.name?.length ?? 0 }} / 50</span>
+          <span class="text-xs text-dimmed tabular-nums">{{ formState.name?.length ?? 0 }} / 50</span>
         </template>
         <UInput v-model="formState.name" placeholder="Family garage" maxlength="50" class="w-full" />
       </UFormField>
@@ -146,7 +146,7 @@ async function onSubmit(event: FormSubmitEvent<GroupInput>) {
           :placeholder="isNew ? 'Select vehicles to share' : 'No vehicles'"
           :title="isNew ? 'Share vehicles' : 'Group vehicles'"
         />
-        <p v-if="removedVehicleNames.length" class="text-error mt-2 text-xs">
+        <p v-if="removedVehicleNames.length" class="mt-2 text-xs text-error">
           {{ removedVehicleNames.join(", ") }} will be removed from the group when you save.
         </p>
       </UFormField>

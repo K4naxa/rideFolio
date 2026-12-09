@@ -36,9 +36,7 @@ export function useConsumptionStrip(
   const { data: series, isLoading, isError } = useVehicleRefillSeries(id);
 
   const values = computed<number[] | null>(() =>
-    series.value
-      ? consumptionValues(series.value.points, series.value.units.consumptionUnitCode)
-      : null,
+    series.value ? consumptionValues(series.value.points, series.value.units.consumptionUnitCode) : null,
   );
 
   const model = computed<RangeStripModel | null>(() => {

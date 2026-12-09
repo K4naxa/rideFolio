@@ -22,15 +22,15 @@ RideFolio works for any vehicle: cars, motorcycles, boats, tractors, even lawnmo
 
 ## Tech stack
 
-| Layer    | Tools                                                                         |
-| -------- | ----------------------------------------------------------------------------- |
-| Frontend | Vue 3, Vite, Nuxt UI 4, Tailwind CSS 4, TanStack Query, Pinia, PWA            |
-| Backend  | NestJS 11, Prisma 7, PostgreSQL, Redis, BullMQ, Better Auth                   |
-| Shared   | Zod schemas and types in a workspace package used by both apps                |
-| Storage  | S3-compatible object storage, image processing with sharp and blurhash        |
-| Tooling  | pnpm workspaces, Turborepo, TypeScript, oxlint, ESLint, Prettier              |
-| Testing  | Jest (API), Vitest in Node and in a real browser (web), Playwright (e2e)      |
-| Ops      | Docker, GitHub Actions CI, images published to GHCR, Traefik in production    |
+| Layer    | Tools                                                                      |
+| -------- | -------------------------------------------------------------------------- |
+| Frontend | Vue 3, Vite, Nuxt UI 4, Tailwind CSS 4, TanStack Query, Pinia, PWA         |
+| Backend  | NestJS 11, Prisma 7, PostgreSQL, Redis, BullMQ, Better Auth                |
+| Shared   | Zod schemas and types in a workspace package used by both apps             |
+| Storage  | S3-compatible object storage, image processing with sharp and blurhash     |
+| Tooling  | pnpm workspaces, Turborepo, TypeScript, oxlint, ESLint, Prettier           |
+| Testing  | Jest (API), Vitest in Node and in a real browser (web), Playwright (e2e)   |
+| Ops      | Docker, GitHub Actions CI, images published to GHCR, Traefik in production |
 
 ## How it's built
 
@@ -61,12 +61,12 @@ Some decisions worth a closer look:
 
 ## Testing
 
-| Suite          | Runner                                    | Covers                                                |
-| -------------- | ----------------------------------------- | ----------------------------------------------------- |
-| API unit       | Jest                                      | services and domain logic                             |
-| Web unit       | Vitest (Node)                             | composables and pure functions                        |
-| Web component  | Vitest browser mode (Chromium)            | components rendered in a real browser                 |
-| End-to-end     | Playwright                                | full flows against a disposable Docker stack          |
+| Suite         | Runner                         | Covers                                       |
+| ------------- | ------------------------------ | -------------------------------------------- |
+| API unit      | Jest                           | services and domain logic                    |
+| Web unit      | Vitest (Node)                  | composables and pure functions               |
+| Web component | Vitest browser mode (Chromium) | components rendered in a real browser        |
+| End-to-end    | Playwright                     | full flows against a disposable Docker stack |
 
 The e2e suite starts its own Postgres, Redis, object storage and mail inbox, runs migrations and seeds the database, then exercises flows like registration, password reset and refill CRUD by reading real emails from the test inbox. CI runs lint, build, unit, component and e2e tests on every pull request.
 

@@ -85,11 +85,11 @@ exactly when chasing a bug.
 
 ## Files
 
-| File               | Role                                         |
-| ------------------ | -------------------------------------------- |
-| `seed-dev-user.ts` | Entry point: prompts, auth signup, DB writes |
+| File                   | Role                                               |
+| ---------------------- | -------------------------------------------------- |
+| `seed-dev-user.ts`     | Entry point: prompts, auth signup, DB writes       |
 | `seed-dev-feedback.ts` | Feedback reports with attachments for admin triage |
-| `activity.ts`      | Pure generation of the per-vehicle timeline  |
-| `content.ts`       | Vehicle presets and text pools               |
-| `cli.ts`           | Argument parsing and prompting               |
-| `random.ts`        | Seeded PRNG and date helpers                 |
+| `activity.ts`          | Pure generation of the per-vehicle timeline        |
+| `content.ts`           | Vehicle presets and text pools                     |
+| `cli.ts`               | Argument parsing and prompting                     |
+| `random.ts`            | Seeded PRNG and date helpers                       |

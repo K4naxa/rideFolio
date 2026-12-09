@@ -48,17 +48,17 @@ async function onSubmit(event: FormSubmitEvent<UserEmailInput>) {
 
 <template>
   <main class="flex min-h-app flex-col p-2">
-    <div class="safe-top absolute top-0 right-2 left-2 mb-4 flex items-center justify-between">
+    <div class="absolute top-0 right-2 left-2 mb-4 flex items-center justify-between safe-top">
       <UButton variant="link" to="/login" color="neutral" :icon="AppIcons.chevronLeft" class="">
         Back to login
       </UButton>
 
       <UColorModeButton />
     </div>
-    <UContainer class="flex flex-1 max-w-sm flex-col items-center justify-center">
+    <UContainer class="flex max-w-sm flex-1 flex-col items-center justify-center">
       <div class="w-full max-w-xs space-y-6">
         <header class="flex flex-col items-center gap-2 text-center">
-          <AppLogo class="size-14 mx-auto" />
+          <AppLogo class="mx-auto size-14" />
           <h1 class="text-xl">Forgot your password?</h1>
         </header>
         <UForm :state="formState" :schema="userEmailSchema" @submit="onSubmit" class="space-y-4 text-center">
@@ -76,7 +76,7 @@ async function onSubmit(event: FormSubmitEvent<UserEmailInput>) {
             class="w-full justify-center"
           >
             <template #trailing>
-              <span v-if="countdownIsActive" class="text-muted text-sm"> {{ remainingCountdown }}s </span>
+              <span v-if="countdownIsActive" class="text-sm text-muted"> {{ remainingCountdown }}s </span>
             </template>
           </UButton>
 

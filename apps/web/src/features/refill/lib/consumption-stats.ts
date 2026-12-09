@@ -140,12 +140,7 @@ function clamp(value: number, lo: number, hi: number) {
  * grows symmetrically around it — a centred dot plot rather than a column
  * anchored to one edge.
  */
-function buildDots(
-  values: number[],
-  domain: [number, number],
-  binCount: number,
-  maxPerBin: number,
-): StripDot[] {
+function buildDots(values: number[], domain: [number, number], binCount: number, maxPerBin: number): StripDot[] {
   const [lo, hi] = domain;
   const span = hi - lo;
   if (span <= 0) return [];
@@ -244,10 +239,7 @@ export function formatStripValue(model: RangeStripModel, value: number): string 
  * returns a null value for them and they drop out here rather than entering the
  * distribution as zeroes.
  */
-export function consumptionValues(
-  points: RefillSeriesPoint[],
-  unitCode: ConsumptionUnitCode,
-): number[] {
+export function consumptionValues(points: RefillSeriesPoint[], unitCode: ConsumptionUnitCode): number[] {
   return points
     .map((point) => calculateConsumption(point, unitCode).value)
     .filter((value): value is number => value != null);

@@ -44,8 +44,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     </div>
 
     <div class="flex flex-col gap-2">
-      <span class="mono-label px-4">Account</span>
-      <div class="surface-2 overflow-hidden rounded-xl border border-default">
+      <span class="px-4 mono-label">Account</span>
+      <div class="overflow-hidden rounded-xl border border-default surface-2">
         <div v-for="r in ACCOUNT" :key="r.label" :class="row">
           <span :class="tile"><component :is="r.icon" class="size-4" aria-hidden="true" /></span>
           <span class="flex-1 text-sm text-default">{{ r.label }}</span>
@@ -55,8 +55,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     </div>
 
     <div class="flex flex-col gap-2">
-      <span class="mono-label px-4">Activity</span>
-      <div class="surface-2 overflow-hidden rounded-xl border border-default">
+      <span class="px-4 mono-label">Activity</span>
+      <div class="overflow-hidden rounded-xl border border-default surface-2">
         <div class="flex flex-col gap-3 px-4 pt-3.5 pb-3">
           <div class="text-sm"><USkeleton class="inline-block h-4 w-36 align-middle" /></div>
           <div class="flex h-12 items-end gap-1.5">
@@ -79,8 +79,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     </div>
 
     <div class="flex flex-col gap-2">
-      <span class="mono-label px-4">Vehicles</span>
-      <div class="surface-2 overflow-hidden rounded-xl border border-default">
+      <span class="px-4 mono-label">Vehicles</span>
+      <div class="overflow-hidden rounded-xl border border-default surface-2">
         <div v-for="i in 2" :key="i" class="row-divider-inset flex min-h-15 items-center gap-3 px-4 py-2.5">
           <USkeleton class="size-9 shrink-0 rounded-lg" />
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -93,8 +93,8 @@ const tile = "grid size-7 shrink-0 place-items-center rounded-md bg-elevated tex
     </div>
 
     <div class="flex flex-col gap-2">
-      <span class="mono-label px-4">Plan and limits</span>
-      <div class="surface-2 overflow-hidden rounded-xl border border-default">
+      <span class="px-4 mono-label">Plan and limits</span>
+      <div class="overflow-hidden rounded-xl border border-default surface-2">
         <div v-for="r in PLAN" :key="r.label" :class="row">
           <span :class="tile"><component :is="r.icon" class="size-4" aria-hidden="true" /></span>
           <span class="flex-1 text-sm text-default">{{ r.label }}</span>

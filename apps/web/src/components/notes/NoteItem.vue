@@ -34,14 +34,14 @@ const selectNote = (note: NoteView) => {
     @keydown.enter="selectNote(props.note)"
     @keydown.space.prevent="selectNote(props.note)"
     padding="md"
-    class="hover:bg-elevated group flex w-full cursor-pointer flex-col gap-1"
+    class="group flex w-full cursor-pointer flex-col gap-1 hover:bg-elevated"
   >
     <!--      Header-->
 
     <span class="relative flex shrink-0 justify-between gap-4 font-medium">
       {{ props.note.title }}
 
-      <Icon v-if="props.note.pinned" name="pin" class="text-primary absolute top-0 right-0 size-4" />
+      <Icon v-if="props.note.pinned" name="pin" class="absolute top-0 right-0 size-4 text-primary" />
     </span>
 
     <!--
@@ -54,7 +54,7 @@ const selectNote = (note: NoteView) => {
     <div
       v-if="props.note.content"
       ref="preview"
-      class="text-muted pointer-events-none min-h-0 max-h-50 overflow-hidden text-sm"
+      class="pointer-events-none max-h-50 min-h-0 overflow-hidden text-sm text-muted"
       :class="{ 'note-preview-overflow': isOverflowing }"
     >
       <div ref="previewContent">
@@ -67,7 +67,7 @@ const selectNote = (note: NoteView) => {
     </div>
 
     <!--      footer-->
-    <span class="text-muted pt-3 ml-auto text-xs mt-auto shrink-0">Last edited: {{ formatDate(note.updatedAt) }}</span>
+    <span class="mt-auto ml-auto shrink-0 pt-3 text-xs text-muted">Last edited: {{ formatDate(note.updatedAt) }}</span>
   </AppCard>
 </template>
 

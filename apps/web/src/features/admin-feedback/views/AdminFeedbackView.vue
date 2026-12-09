@@ -158,7 +158,7 @@ const countLabel = computed(() => {
       </div>
     </section>
 
-    <section v-if="!isMobile" aria-label="Feedback details" class="surface-2 flex min-w-0 flex-1 flex-col">
+    <section v-if="!isMobile" aria-label="Feedback details" class="flex min-w-0 flex-1 flex-col surface-2">
       <RouterView v-if="selectedId" />
       <UEmpty
         v-else

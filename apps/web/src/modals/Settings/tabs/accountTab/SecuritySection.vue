@@ -13,7 +13,7 @@ const { data: user } = useUser();
     <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Email</Label>
-        <span class="text-muted text-sm">
+        <span class="text-sm text-muted">
           {{ user?.email }}
         </span>
       </div>
@@ -23,7 +23,7 @@ const { data: user } = useUser();
     <div class="flex items-center justify-between gap-4">
       <div>
         <Label>Password</Label>
-        <span class="text-muted text-sm"> Change your password to login to your account </span>
+        <span class="text-sm text-muted"> Change your password to login to your account </span>
       </div>
       <UButton color="neutral" variant="outline" :to="{ name: 'SettingsPassword' }" label="Change" />
     </div>

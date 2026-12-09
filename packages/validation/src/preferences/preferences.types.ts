@@ -1,9 +1,4 @@
-import type {
-  CurrencyCode,
-  DistanceConsumptionUnitCode,
-  HourConsumptionUnitCode,
-  VolumeUnitCode,
-} from "../core";
+import type { CurrencyCode, DistanceConsumptionUnitCode, HourConsumptionUnitCode, VolumeUnitCode } from "../core";
 
 /**
  * Display-formatting choices stored on the user.

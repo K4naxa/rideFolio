@@ -129,31 +129,31 @@ async function handleShare() {
       <!-- ── Step 1: the invite ── -->
       <div v-if="stage === 'invite'" key="invite" class="flex flex-col gap-5">
         <div class="flex flex-col gap-2">
-          <div class="flex items-center gap-2 mb-2">
+          <div class="mb-2 flex items-center gap-2">
             <UserAvatar :name="meta.sender.name" class="size-5 rounded-full" class-fallback="text-2xs" />
-            <p class="text-muted text-sm">
-              <span class="text-highlighted font-medium">{{ meta.sender.name }}</span> invited you to join
+            <p class="text-sm text-muted">
+              <span class="font-medium text-highlighted">{{ meta.sender.name }}</span> invited you to join
             </p>
           </div>
           <div class="flex flex-col gap-1">
-            <h2 class="text-highlighted text-xl leading-tight font-semibold">{{ meta.groupName }}</h2>
-            <p v-if="meta.groupDescription" class="text-muted text-sm">{{ meta.groupDescription }}</p>
+            <h2 class="text-xl leading-tight font-semibold text-highlighted">{{ meta.groupName }}</h2>
+            <p v-if="meta.groupDescription" class="text-sm text-muted">{{ meta.groupDescription }}</p>
           </div>
         </div>
 
         <!-- What joining means -->
-        <ul class="divide-default divide-y rounded-lg border border-default text-sm">
+        <ul class="divide-y divide-default rounded-lg border border-default text-sm">
           <li class="flex items-start gap-2.5 px-3 py-2.5">
-            <UIcon name="i-lucide-user-plus" class="text-muted mt-0.5 size-4 shrink-0" />
+            <UIcon name="i-lucide-user-plus" class="mt-0.5 size-4 shrink-0 text-muted" />
             <div>
               <P class="text-toned">
-                You'll join as <span class="text-highlighted font-medium">{{ role?.label ?? "Member" }}</span>
+                You'll join as <span class="font-medium text-highlighted">{{ role?.label ?? "Member" }}</span>
               </P>
               <span class="text-toned" v-if="role">{{ role.description }}.</span>
             </div>
           </li>
           <li class="flex items-start gap-2.5 px-3 py-2.5">
-            <UIcon name="i-lucide-car" class="text-muted mt-0.5 size-4 shrink-0" />
+            <UIcon name="i-lucide-car" class="mt-0.5 size-4 shrink-0 text-muted" />
             <p class="text-toned">
               {{
                 canAddVehicles
@@ -171,8 +171,8 @@ async function handleShare() {
           <UBadge color="success" variant="soft" :icon="AppIcons.check" class="self-start rounded-full">
             You joined {{ meta.groupName }}
           </UBadge>
-          <h2 class="text-highlighted text-lg leading-tight font-semibold">Share your vehicles?</h2>
-          <p class="text-muted text-sm">
+          <h2 class="text-lg leading-tight font-semibold text-highlighted">Share your vehicles?</h2>
+          <p class="text-sm text-muted">
             Members will be able to see them and add logs. You can remove them from the group anytime.
           </p>
         </div>

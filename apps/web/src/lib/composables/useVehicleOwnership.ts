@@ -11,9 +11,7 @@ import type { Vehicle } from "@repo/validation";
 export function useVehicleOwnership() {
   const { data: user } = useUser();
 
-  const isOwnedByCurrentUser = (
-    vehicle: Pick<Vehicle, "owner"> | undefined | null,
-  ) => {
+  const isOwnedByCurrentUser = (vehicle: Pick<Vehicle, "owner"> | undefined | null) => {
     const userId = user.value?.id;
     if (!userId || !vehicle) return false;
     return vehicle.owner.id === userId;

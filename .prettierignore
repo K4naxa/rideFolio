@@ -1,0 +1,14 @@
+# Prettier reads only the root .gitignore, so outputs ignored by nested .gitignore files go here.
+pnpm-lock.yaml
+.agents/
+apps/api/prisma/generated/
+apps/api/prisma/migrations/
+apps/api/prisma/**/*.js
+apps/api/prisma/**/*.js.map
+apps/api/prisma/**/*.d.ts
+apps/web/components.d.ts
+apps/web/auto-imports.d.ts
+apps/web/tests/.output/
+apps/web/.vitest-attachments/
+**/dist/
+**/coverage/

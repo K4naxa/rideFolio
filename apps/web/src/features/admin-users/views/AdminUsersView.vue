@@ -70,7 +70,7 @@ function clearFilters() {
       />
 
       <!-- First load: skeleton rows shaped like the real ones. -->
-      <div v-if="isPending" class="surface-2 overflow-hidden rounded-lg border border-default" aria-busy="true">
+      <div v-if="isPending" class="overflow-hidden rounded-lg border border-default surface-2" aria-busy="true">
         <div v-for="i in 8" :key="i" class="row-divider-inset flex items-center gap-3 px-4 py-3.5">
           <USkeleton class="size-9 rounded-lg" />
           <div class="flex flex-1 flex-col gap-1.5">

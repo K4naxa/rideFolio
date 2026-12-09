@@ -3,8 +3,8 @@ packages:
   - "packages/*"
 
 allowBuilds:
-  '@prisma/engines': true
-  '@swc/core': true
+  "@prisma/engines": true
+  "@swc/core": true
   esbuild: true
   msgpackr-extract: true
   prisma: true
@@ -22,12 +22,12 @@ catalog:
   "@types/node": "^26.1.1"
 
 minimumReleaseAgeExclude:
-  - '@turbo/darwin-64@2.10.8'
-  - '@turbo/darwin-arm64@2.10.8'
-  - '@turbo/linux-64@2.10.8'
-  - '@turbo/linux-arm64@2.10.8'
-  - '@turbo/windows-64@2.10.8'
-  - '@turbo/windows-arm64@2.10.8'
+  - "@turbo/darwin-64@2.10.8"
+  - "@turbo/darwin-arm64@2.10.8"
+  - "@turbo/linux-64@2.10.8"
+  - "@turbo/linux-arm64@2.10.8"
+  - "@turbo/windows-64@2.10.8"
+  - "@turbo/windows-arm64@2.10.8"
   - turbo@2.10.8
 
 # pnpm 10 blocks dependency install/build scripts by default (supply-chain safety).

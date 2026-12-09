@@ -84,7 +84,7 @@ const maxValue = computed<DateValue | undefined>(() =>
           variant="link"
           icon="i-lucide-calendar"
           aria-label="Select a date"
-          class="px-0 cursor-pointer"
+          class="cursor-pointer px-0"
         />
 
         <template #content>

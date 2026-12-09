@@ -74,7 +74,7 @@ const props = withDefaults(
       "
     >
       <slot>{{ props.value ?? "—" }}</slot>
-      <span v-if="props.unit" class="text-muted ml-2">{{ props.unit }}</span>
+      <span v-if="props.unit" class="ml-2 text-muted">{{ props.unit }}</span>
     </div>
   </div>
 </template>

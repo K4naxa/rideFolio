@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  currencyCodes,
-  distanceConsumptionUnitCodes,
-  hourConsumptionUnitCodes,
-  volumeUnitCodes,
-} from "../core";
+import { currencyCodes, distanceConsumptionUnitCodes, hourConsumptionUnitCodes, volumeUnitCodes } from "../core";
 
 /**
  * Each branch must name a real column on the user — the API applies this as
@@ -37,6 +32,4 @@ export const userPreferenceUpdateSchema = z.discriminatedUnion("key", [
     }),
   }),
 ]);
-export type UserPreferenceUpdateInput = z.infer<
-  typeof userPreferenceUpdateSchema
->;
+export type UserPreferenceUpdateInput = z.infer<typeof userPreferenceUpdateSchema>;

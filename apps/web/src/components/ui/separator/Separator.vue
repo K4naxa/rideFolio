@@ -18,7 +18,7 @@ const delegatedProps = reactiveOmit(props, "class");
     data-slot="separator-root"
     v-bind="delegatedProps"
     :class="
-      cn('bg-border shrink-0 rounded', props.orientation === 'horizontal' ? 'h-px w-full' : 'h-full w-px', props.class)
+      cn('shrink-0 rounded bg-border', props.orientation === 'horizontal' ? 'h-px w-full' : 'h-full w-px', props.class)
     "
   />
 </template>

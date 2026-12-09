@@ -3,11 +3,7 @@ import { groupMemberRoleCodes } from "./group.types";
 
 export const groupSchema = z.object({
   name: z.string().min(1, "Required").max(50, "50 Character limit passed"),
-  description: z
-    .string()
-    .max(300, "300 Character limit passed")
-    .optional()
-    .nullable(),
+  description: z.string().max(300, "300 Character limit passed").optional().nullable(),
   vehicleIds: z.array(z.string()),
   membersCanAddVehicles: z.preprocess(
     (val) => (typeof val === "string" ? val !== "false" : val),

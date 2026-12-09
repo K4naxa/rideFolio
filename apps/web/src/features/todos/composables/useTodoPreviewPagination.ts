@@ -21,9 +21,7 @@ export const useTodoPreviewPagination = (todos: Ref<Todo[] | undefined>) => {
 
   const initialItemCount = computed(() => Math.max(10, dueTodoCount.value));
   const extraItems = ref(0);
-  const visibleItemCount = computed(() =>
-    isMobile.value ? MOBILE_LIMIT : initialItemCount.value + extraItems.value,
-  );
+  const visibleItemCount = computed(() => (isMobile.value ? MOBILE_LIMIT : initialItemCount.value + extraItems.value));
 
   const visibleTodos = computed(() => sortedTodos.value.slice(0, visibleItemCount.value));
   const hiddenCount = computed(() => sortedTodos.value.length - visibleTodos.value.length);

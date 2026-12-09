@@ -264,7 +264,7 @@ const noteActions = computed<DropdownMenuItem[]>(() =>
       :schema="noteSchema"
       ref="form"
       @submit="onSubmit"
-      class="gap-2.5 flex flex-col overflow-y-auto lg:max-h-[80vh] scrollbar-thin"
+      class="scrollbar-thin flex flex-col gap-2.5 overflow-y-auto lg:max-h-[80vh]"
     >
       <FormError :message="formError" />
       <UFormField name="vehicleId" required>

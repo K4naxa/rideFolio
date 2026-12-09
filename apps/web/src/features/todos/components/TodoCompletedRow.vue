@@ -54,19 +54,23 @@ function openDetails() {
     />
 
     <div class="flex min-w-0 flex-1 flex-col gap-0.5 lg:contents">
-      <span :class="cn('text-muted min-w-0 truncate leading-snug line-through', col('title'))">
+      <span :class="cn('min-w-0 truncate leading-snug text-muted line-through', col('title'))">
         {{ todo.title }}
       </span>
       <span
         v-if="vehicleName || todo.completedData?.date"
-        class="text-dimmed flex flex-wrap items-center gap-x-3 text-xs lg:contents lg:text-sm"
+        class="flex flex-wrap items-center gap-x-3 text-xs text-dimmed lg:contents lg:text-sm"
       >
         <span v-if="vehicleName" :class="cn('min-w-0 truncate', col('vehicle'))">{{ vehicleName }}</span>
-        <span v-if="todo.completedData?.date" :class="col('date')"><span class="lg:hidden">Done </span>{{ formatDate(todo.completedData.date) }}</span>
+        <span v-if="todo.completedData?.date" :class="col('date')"
+          ><span class="lg:hidden">Done </span>{{ formatDate(todo.completedData.date) }}</span
+        >
       </span>
     </div>
 
     <!-- ResponsiveDropdown renders a headless root, so @click.stop must sit on a real element -->
-    <div @click.stop :class="cn('flex shrink-0 lg:justify-end', col('actions'))"><TodoResponsiveMenu :todo="todo" /></div>
+    <div @click.stop :class="cn('flex shrink-0 lg:justify-end', col('actions'))">
+      <TodoResponsiveMenu :todo="todo" />
+    </div>
   </li>
 </template>

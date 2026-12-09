@@ -32,7 +32,7 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
     it; pages outside it must not, and a `:root` declaration would follow them there once
     this chunk had loaded.
   -->
-  <div v-else class="[--vehicle-nav-height:3rem] flex min-w-0 flex-1 flex-col">
+  <div v-else class="flex min-w-0 flex-1 flex-col [--vehicle-nav-height:3rem]">
     <VehicleHero />
 
     <!--
@@ -48,7 +48,7 @@ const isVehicleNotFound = computed(() => isResourceUnavailableError(error.value)
       veil is switched off and the container carries a plain blur itself.
     -->
     <div
-      class="fade-backdrop lg:fade-backdrop-none sticky top-(--sticky-top) z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm"
+      class="fade-backdrop sticky top-(--sticky-top) z-20 px-4 py-0! sm:px-6 lg:px-0 lg:backdrop-blur-sm lg:fade-backdrop-none"
     >
       <!-- Vehicle navigation tabs -->
       <nav>

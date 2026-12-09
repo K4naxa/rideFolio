@@ -58,9 +58,9 @@ onMounted(async () => {
 <template>
   <div class="min-h-app">
     <!-- Desktop header -->
-    <header class="border-default hidden border-b lg:block">
+    <header class="hidden border-b border-default lg:block">
       <div class="mx-auto flex h-14 max-w-page items-center gap-3 px-8">
-        <RouterLink to="/" class="text-highlighted flex items-center gap-2 font-semibold">
+        <RouterLink to="/" class="flex items-center gap-2 font-semibold text-highlighted">
           <AppLogo class="size-5" />
           RideFolio
         </RouterLink>
@@ -74,12 +74,12 @@ onMounted(async () => {
     </header>
 
     <!-- Mobile sticky bar -->
-    <div class="surface-1 border-default sticky top-(--sticky-top) z-20 border-b lg:hidden">
+    <div class="sticky top-(--sticky-top) z-20 border-b border-default surface-1 lg:hidden">
       <div class="flex h-13 items-center gap-1 px-2">
         <LegalBackLink icon-only />
         <div class="min-w-0 flex-1">
-          <p class="text-highlighted truncate text-sm font-semibold">{{ document.title }}</p>
-          <p class="text-muted truncate text-xs">
+          <p class="truncate text-sm font-semibold text-highlighted">{{ document.title }}</p>
+          <p class="truncate text-xs text-muted">
             {{ activeIndex >= 0 ? `${activeIndex + 1}. ${sections[activeIndex]?.title}` : "Contents" }}
           </p>
         </div>
@@ -96,7 +96,7 @@ onMounted(async () => {
       <aside class="hidden lg:block">
         <div class="sticky top-0 max-h-app space-y-8 overflow-y-auto pt-14 pb-10">
           <nav aria-label="Legal documents">
-            <p class="mono-label mb-3">Documents</p>
+            <p class="mb-3 mono-label">Documents</p>
             <ul class="space-y-0.5">
               <li v-for="doc in legalDocumentList" :key="doc.id">
                 <RouterLink
@@ -104,8 +104,8 @@ onMounted(async () => {
                   class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm"
                   :class="
                     doc.id === document.id
-                      ? 'bg-elevated text-highlighted font-medium'
-                      : 'text-muted hover:text-highlighted hover:bg-elevated'
+                      ? 'bg-elevated font-medium text-highlighted'
+                      : 'text-muted hover:bg-elevated hover:text-highlighted'
                   "
                   :aria-current="doc.id === document.id ? 'page' : undefined"
                 >
@@ -123,9 +123,9 @@ onMounted(async () => {
       <main class="min-w-0 pt-8 pb-24 lg:pt-14">
         <article class="max-w-[44rem]">
           <header class="mb-12">
-            <h1 class="text-highlighted text-3xl leading-tight sm:text-4xl">{{ document.title }}</h1>
-            <p class="text-muted mt-3 text-base sm:text-lg">{{ document.lede }}</p>
-            <p class="text-dimmed mt-5 text-sm">
+            <h1 class="text-3xl leading-tight text-highlighted sm:text-4xl">{{ document.title }}</h1>
+            <p class="mt-3 text-base text-muted sm:text-lg">{{ document.lede }}</p>
+            <p class="mt-5 text-sm text-dimmed">
               Last updated <time :datetime="document.updatedIso">{{ document.updated }}</time>
             </p>
           </header>
@@ -135,7 +135,7 @@ onMounted(async () => {
           </div>
 
           <footer
-            class="border-default text-muted mt-16 flex flex-wrap items-center justify-between gap-3 border-t pt-6 text-sm"
+            class="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-default pt-6 text-sm text-muted"
           >
             <span>
               Questions?

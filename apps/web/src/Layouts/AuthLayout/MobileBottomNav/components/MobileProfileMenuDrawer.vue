@@ -52,7 +52,7 @@ function handleClose() {
     <UButton size="xl" variant="link" color="neutral" :aria-label="triggerLabel">
       <UChip :show="hasUnreadNotifications" inset :ui="{ base: 'bg-success size-2.5' }">
         <UAvatar
-          class="size-11 rounded-full border-brand text-primary bg-primary/15"
+          class="border-brand size-11 rounded-full bg-primary/15 text-primary"
           :alt="user?.name"
           :src="user?.image?.thumbnail.url"
           :ui="{
@@ -73,7 +73,7 @@ function handleClose() {
       <!-- Decorative: the name sits right next to it. -->
       <UAvatar
         aria-hidden="true"
-        class="size-13 rounded-full border-brand text-primary"
+        class="border-brand size-13 rounded-full text-primary"
         :alt="user?.name"
         :src="user?.image?.thumbnail.url"
         :ui="{
@@ -85,9 +85,9 @@ function handleClose() {
         min-w-0 because a flex item will not shrink below its longest
         unbreakable word, and an email address is exactly that.
       -->
-      <div class="ml-3 min-w-0 flex-1 flex flex-col gap-0">
-        <DialogTitle as="p" class="truncate font-medium leading-tight text-xl">{{ user?.name }}</DialogTitle>
-        <DialogDescription as="p" class="truncate text-muted text-sm">{{ user?.email }}</DialogDescription>
+      <div class="ml-3 flex min-w-0 flex-1 flex-col gap-0">
+        <DialogTitle as="p" class="truncate text-xl leading-tight font-medium">{{ user?.name }}</DialogTitle>
+        <DialogDescription as="p" class="truncate text-sm text-muted">{{ user?.email }}</DialogDescription>
       </div>
       <UBadge v-if="user" variant="soft" color="primary" class="text-primary" size="md">
         {{ capitalize(user.subscriptionPlan.name.toLowerCase()) }}

@@ -10,9 +10,7 @@ export type RegistryEntry = { code: string };
  * schema produced `value: string` while every sibling produced a literal
  * union. A registry defined through here cannot regress that way.
  */
-export function defineRegistry<
-  const TEntries extends Record<string, RegistryEntry>,
->(entries: TEntries) {
+export function defineRegistry<const TEntries extends Record<string, RegistryEntry>>(entries: TEntries) {
   type Code = keyof TEntries & string;
 
   return {

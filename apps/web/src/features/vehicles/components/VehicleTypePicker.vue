@@ -44,11 +44,11 @@ function onKeydown(event: KeyboardEvent, index: number) {
   <div
     v-if="locked"
     data-testid="vehicle-type-locked"
-    class="bg-muted text-default flex h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium"
+    class="flex h-11 items-center gap-2.5 rounded-lg bg-muted px-3 text-sm font-medium text-default"
   >
-    <Icon :name="vehicleTypeIcon(model)" class="text-primary size-4.5" />
+    <Icon :name="vehicleTypeIcon(model)" class="size-4.5 text-primary" />
     <span>{{ model ? vehicleTypeLabel(model) : "" }}</span>
-    <UIcon name="i-lucide-lock" class="text-dimmed ml-auto size-3.5" aria-hidden="true" />
+    <UIcon name="i-lucide-lock" class="ml-auto size-3.5 text-dimmed" aria-hidden="true" />
   </div>
 
   <div v-else role="radiogroup" aria-label="Vehicle type" class="grid grid-cols-4 gap-2">
@@ -61,10 +61,10 @@ function onKeydown(event: KeyboardEvent, index: number) {
       :tabindex="index === tabStop ? 0 : -1"
       :class="
         cn(
-          'bg-default flex h-15.5 flex-col items-center justify-center gap-1.5 rounded-lg text-xs font-medium ring ring-accented ring-inset transition-[color,background-color,box-shadow] sm:h-17 sm:text-sm',
-          'focus-visible:outline-primary focus-visible:outline-2 focus-visible:outline-offset-2',
+          'flex h-15.5 flex-col items-center justify-center gap-1.5 rounded-lg bg-default text-xs font-medium ring ring-accented transition-[color,background-color,box-shadow] ring-inset sm:h-17 sm:text-sm',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
           item.code === model
-            ? 'bg-primary/10 text-highlighted ring-primary ring-[1.5px]'
+            ? 'bg-primary/10 text-highlighted ring-[1.5px] ring-primary'
             : 'text-muted hover:text-default',
         )
       "

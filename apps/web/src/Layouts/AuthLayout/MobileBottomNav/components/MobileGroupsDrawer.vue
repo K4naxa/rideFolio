@@ -37,7 +37,7 @@ const groupsDescription = computed(() =>
   <UDrawer v-model:open="isOpen" title="Groups" handle-only>
     <AppMenuRow label="Groups" :description="groupsDescription" icon="users">
       <template #trailing>
-        <span class="mono-data text-muted text-xs">{{ groups?.length ?? 0 }}</span>
+        <span class="mono-data text-xs text-muted">{{ groups?.length ?? 0 }}</span>
       </template>
     </AppMenuRow>
 
@@ -56,16 +56,16 @@ const groupsDescription = computed(() =>
       <!-- Error -->
       <div v-else-if="isError" class="flex flex-col items-center gap-3 px-6 py-10 text-center">
         <div class="bg-destructive/10 flex size-12 items-center justify-center rounded-full">
-          <Icon name="alert" class="text-error size-6" />
+          <Icon name="alert" class="size-6 text-error" />
         </div>
-        <p class="text-default font-medium">Couldn't load groups</p>
-        <p class="text-muted text-sm">Pull down to refresh or try again later.</p>
+        <p class="font-medium text-default">Couldn't load groups</p>
+        <p class="text-sm text-muted">Pull down to refresh or try again later.</p>
       </div>
 
       <!-- Empty -->
       <Empty v-else-if="!groups || groups.length === 0">
         <EmptyHeader>
-          <EmptyMedia variant="icon" class="bg-primary/10 text-primary size-12">
+          <EmptyMedia variant="icon" class="size-12 bg-primary/10 text-primary">
             <Icon name="users" />
           </EmptyMedia>
           <EmptyTitle>No groups yet</EmptyTitle>
@@ -84,24 +84,24 @@ const groupsDescription = computed(() =>
       <!-- Groups list -->
       <ul
         v-else-if="groups.length > 0"
-        class="scrollbar-none flex max-h-[60vh] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain divide-y"
+        class="scrollbar-none flex max-h-[60vh] flex-col gap-1 divide-y overflow-x-hidden overflow-y-auto overscroll-contain"
       >
         <RouterLink
           v-for="group in groups"
           :key="group.id"
           :to="`/groups/${group.id}`"
-          class="w-full gap-4 text-left flex items-start py-2.5"
+          class="flex w-full items-start gap-4 py-2.5 text-left"
           @click="handleGroupClick"
         >
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <p class="truncate font-medium">{{ group.name }}</p>
-              <Badge variant="accent" class="shrink-0 text-xs ml-auto">
+              <Badge variant="accent" class="ml-auto shrink-0 text-xs">
                 {{ getGroupMemberRoleLabel(group.userRole) }}
               </Badge>
             </div>
 
-            <p v-if="group.description" class="text-muted mt-0.5 text-sm">
+            <p v-if="group.description" class="mt-0.5 text-sm text-muted">
               {{ group.description }}
             </p>
 
@@ -125,7 +125,7 @@ const groupsDescription = computed(() =>
             </div>
           </div>
 
-          <Icon name="chevronRight" class="text-muted mt-0.5 size-5 shrink-0" />
+          <Icon name="chevronRight" class="mt-0.5 size-5 shrink-0 text-muted" />
         </RouterLink>
       </ul>
     </template>

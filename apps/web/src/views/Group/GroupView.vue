@@ -168,7 +168,7 @@ function askRemoveMember(member: GroupMember) {
 <template>
   <UContainer class="max-w-wide py-4 sm:py-6">
     <div v-if="isLoading" class="flex flex-col items-center py-20">
-      <Spinner class="text-muted size-8" />
+      <Spinner class="size-8 text-muted" />
     </div>
 
     <GroupErrorState v-else-if="isError" />
@@ -224,7 +224,7 @@ function askRemoveMember(member: GroupMember) {
 
           <div class="grid flex-1 text-left text-sm leading-tight">
             <span class="truncate font-medium">{{ pendingMemberRemoval?.member.user.name }}</span>
-            <span class="text-muted truncate text-xs">
+            <span class="truncate text-xs text-muted">
               {{ pendingMemberRemoval?.member.user.email }}
             </span>
           </div>

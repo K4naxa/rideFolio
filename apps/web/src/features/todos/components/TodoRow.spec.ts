@@ -44,9 +44,7 @@ describe("TodoRow", () => {
     test("labels the checkbox with the action it performs", async () => {
       const { screen } = renderRow({ title: "Change oil", isCompleted: false });
 
-      await expect
-        .element(screen.getByRole("checkbox", { name: "Mark Change oil as complete" }))
-        .toBeVisible();
+      await expect.element(screen.getByRole("checkbox", { name: "Mark Change oil as complete" })).toBeVisible();
     });
 
     test("shows the vehicle name when the list spans several vehicles", async () => {
@@ -98,9 +96,7 @@ describe("TodoRow", () => {
         dueOdometer: buildDueOdometer({ remaining: -100, overdue: true, unit: "km" }),
       });
 
-      await expect
-        .element(screen.getByLabelText(`Due ${formatDate(date)}`))
-        .not.toHaveClass("text-error");
+      await expect.element(screen.getByLabelText(`Due ${formatDate(date)}`)).not.toHaveClass("text-error");
       await expect.element(screen.getByLabelText("Due 100 km ago")).toHaveClass("text-error");
     });
 
@@ -144,9 +140,7 @@ describe("TodoRow", () => {
     test("offers no disclosure when there is nothing to disclose", async () => {
       const { screen } = renderRow({ description: null });
 
-      await expect
-        .element(screen.getByRole("button", { name: "Toggle description" }))
-        .not.toBeInTheDocument();
+      await expect.element(screen.getByRole("button", { name: "Toggle description" })).not.toBeInTheDocument();
     });
 
     test("does not open the detail dialog", async () => {
@@ -175,9 +169,7 @@ describe("TodoRow", () => {
     test("hides the disclosure button — there is no room for it", async () => {
       const { screen } = renderRow({ description: "synthetic 5w30" });
 
-      await expect
-        .element(screen.getByRole("button", { name: "Toggle description" }))
-        .not.toBeInTheDocument();
+      await expect.element(screen.getByRole("button", { name: "Toggle description" })).not.toBeInTheDocument();
     });
   });
 
@@ -188,9 +180,7 @@ describe("TodoRow", () => {
 
       await screen.getByRole("checkbox", { name: "Mark Change oil as complete" }).click();
 
-      await vi.waitFor(() =>
-        expect(patch).toHaveBeenCalledWith(`/todos/${todo.id}/toggle`, { complete: true }),
-      );
+      await vi.waitFor(() => expect(patch).toHaveBeenCalledWith(`/todos/${todo.id}/toggle`, { complete: true }));
     });
 
     test("ticking the checkbox does not also expand the row", async () => {

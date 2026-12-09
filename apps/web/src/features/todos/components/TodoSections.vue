@@ -66,9 +66,7 @@ const visibleCompletedTodos = computed(() =>
 );
 
 /** Filters excluded everything, but there is open work behind them. */
-const filteredToNothing = computed(
-  () => Boolean(props.filters?.isFiltered) && visibleActiveTodos.value.length === 0,
-);
+const filteredToNothing = computed(() => Boolean(props.filters?.isFiltered) && visibleActiveTodos.value.length === 0);
 </script>
 
 <template>
@@ -79,11 +77,7 @@ const filteredToNothing = computed(
         <Spinner class="mx-auto my-10" />
       </div>
 
-      <FetchError
-        v-else-if="activeIsError"
-        :refetch="activeRefetch"
-        title="Unable to load open todos"
-      />
+      <FetchError v-else-if="activeIsError" :refetch="activeRefetch" title="Unable to load open todos" />
 
       <TodosEmptyState
         v-else-if="completedTotal === 0 && activeTodos?.length === 0"
@@ -99,18 +93,12 @@ const filteredToNothing = computed(
       />
 
       <TodosEmptyState
-        v-else-if="
-          searchQuery && filteredActiveTodos.length === 0 && filteredCompletedTodos.length === 0
-        "
+        v-else-if="searchQuery && filteredActiveTodos.length === 0 && filteredCompletedTodos.length === 0"
         variant="noMatch"
         :search-query="searchQuery"
       />
 
-      <TodosEmptyState
-        v-else-if="filteredToNothing"
-        variant="noFilterMatch"
-        @clear-filters="filters?.clear()"
-      />
+      <TodosEmptyState v-else-if="filteredToNothing" variant="noFilterMatch" @clear-filters="filters?.clear()" />
 
       <!-- Each list is an inset grouped card, the shape a phone's settings and reminders use. -->
       <div v-else class="flex flex-col gap-3">
@@ -126,17 +114,11 @@ const filteredToNothing = computed(
     <section
       v-if="
         !filters?.isFiltered &&
-        ((searchQuery && filteredCompletedTodos.length > 0) ||
-          completedTotal > 0 ||
-          completedIsError)
+        ((searchQuery && filteredCompletedTodos.length > 0) || completedTotal > 0 || completedIsError)
       "
       class="mt-8"
     >
-      <FetchError
-        v-if="completedIsError"
-        :refetch="completedRefetch"
-        title="Unable to load completed."
-      />
+      <FetchError v-if="completedIsError" :refetch="completedRefetch" title="Unable to load completed." />
 
       <div v-else class="flex flex-col gap-3">
         <AppSectionHeader title="Completed" :count="showAllCompleted ? 'All' : 'Last 3 months'">
@@ -156,7 +138,7 @@ const filteredToNothing = computed(
 
         <p
           v-if="!searchQuery && filteredCompletedTodos.length === 0"
-          class="text-dimmed rounded-lg border border-dashed border-default px-4 py-3 text-sm"
+          class="rounded-lg border border-dashed border-default px-4 py-3 text-sm text-dimmed"
         >
           Nothing completed in the last 3 months.
         </p>

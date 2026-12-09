@@ -41,8 +41,7 @@ export function useCompletedTodos(options?: {
 
   const query = useQuery({
     queryKey: computed(() => queryKeys.todos.completedFiltered(params.value)),
-    queryFn: async () =>
-      await fetchApi<CompletedTodos>(`/todos/completed`, { params: params.value }),
+    queryFn: async () => await fetchApi<CompletedTodos>(`/todos/completed`, { params: params.value }),
     placeholderData: keepPreviousData,
     staleTime: 1000 * 60 * 10,
   });

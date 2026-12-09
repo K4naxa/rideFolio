@@ -82,16 +82,16 @@ watch(
   <div :class="stacked ? 'flex flex-col gap-4' : 'flex'">
     <AppSegmented v-if="stacked" v-model="activePreset" :items="DATE_PRESET_ITEMS" grow />
 
-    <ul v-else class="border-default flex w-40 shrink-0 flex-col gap-0.5 border-r p-1.5">
+    <ul v-else class="flex w-40 shrink-0 flex-col gap-0.5 border-r border-default p-1.5">
       <li v-for="preset in DATE_PRESETS" :key="preset.id">
         <button
           type="button"
           :aria-pressed="activePreset === preset.id"
-          class="hover:bg-accented focus-visible:ring-primary flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors outline-none focus-visible:ring-2"
-          :class="activePreset === preset.id ? 'text-highlighted font-medium' : 'text-toned'"
+          class="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors outline-none hover:bg-accented focus-visible:ring-2 focus-visible:ring-primary"
+          :class="activePreset === preset.id ? 'font-medium text-highlighted' : 'text-toned'"
           @click="activePreset = preset.id"
         >
-          <span class="text-primary flex w-4 shrink-0 justify-center" aria-hidden="true">
+          <span class="flex w-4 shrink-0 justify-center text-primary" aria-hidden="true">
             <component :is="AppIcons.check" v-if="activePreset === preset.id" class="size-4" />
           </span>
           {{ preset.summary }}

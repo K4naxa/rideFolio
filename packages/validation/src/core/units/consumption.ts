@@ -80,18 +80,13 @@ type ConsumptionUnit = (typeof CONSUMPTION_UNITS)[ConsumptionUnitCode];
 // The predicate is load-bearing: a plain `.filter` leaves the element type as
 // the full union, so the derived code arrays would widen back to all 10 codes.
 export const distanceConsumptionUnits = consumption.values.filter(
-  (unit): unit is Extract<ConsumptionUnit, { odometerType: "distance" }> =>
-    unit.odometerType === "distance",
+  (unit): unit is Extract<ConsumptionUnit, { odometerType: "distance" }> => unit.odometerType === "distance",
 );
-export const distanceConsumptionUnitCodes = distanceConsumptionUnits.map(
-  (v) => v.code,
-);
-export type DistanceConsumptionUnitCode =
-  (typeof distanceConsumptionUnitCodes)[number];
+export const distanceConsumptionUnitCodes = distanceConsumptionUnits.map((v) => v.code);
+export type DistanceConsumptionUnitCode = (typeof distanceConsumptionUnitCodes)[number];
 
 export const hourConsumptionUnits = consumption.values.filter(
-  (unit): unit is Extract<ConsumptionUnit, { odometerType: "hour" }> =>
-    unit.odometerType === "hour",
+  (unit): unit is Extract<ConsumptionUnit, { odometerType: "hour" }> => unit.odometerType === "hour",
 );
 export const hourConsumptionUnitCodes = hourConsumptionUnits.map((v) => v.code);
 export type HourConsumptionUnitCode = (typeof hourConsumptionUnitCodes)[number];

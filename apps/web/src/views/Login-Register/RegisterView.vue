@@ -143,7 +143,7 @@ async function onSubmitForm(event: FormSubmitEvent<RegisterFormValues>) {
         </UForm>
       </div>
 
-      <div class="text-muted mt-6 text-center text-sm text-balance [&_a]:text-highlighted max-w-sm">
+      <div class="mt-6 max-w-sm text-center text-sm text-balance text-muted [&_a]:text-highlighted">
         By signing up, you agree to our
         <ULink to="/terms">Terms of Service</ULink> and <ULink to="/privacy">Privacy Policy</ULink>.
       </div>

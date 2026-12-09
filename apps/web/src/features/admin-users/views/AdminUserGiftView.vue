@@ -127,7 +127,7 @@ async function onSubmit(event: FormSubmitEvent<AdminGrantBenefitInput>) {
             </span>
           </template>
           <template #description="{ item }">
-            <span class="mono-data block">{{ item.description }}</span>
+            <span class="block mono-data">{{ item.description }}</span>
             <span class="block">Shown to them as “{{ item.campaign.displayName }}”</span>
           </template>
         </URadioGroup>

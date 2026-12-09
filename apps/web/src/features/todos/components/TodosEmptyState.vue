@@ -74,10 +74,5 @@ const content = computed(() => {
 </script>
 
 <template>
-  <UEmpty
-    :icon="content.icon"
-    :title="content.title"
-    :description="content.description"
-    :actions="content.actions"
-  />
+  <UEmpty :icon="content.icon" :title="content.title" :description="content.description" :actions="content.actions" />
 </template>

@@ -12,7 +12,7 @@ defineProps<{
     data-slot="empty-description"
     :class="
       cn(
-        'text-muted/80 [&>a:hover]:text-primary text-sm/relaxed [&>a]:underline [&>a]:underline-offset-4',
+        'text-sm/relaxed text-muted/80 [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary',
         $attrs.class ?? '',
       )
     "

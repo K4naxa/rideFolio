@@ -295,11 +295,11 @@ const isEmpty = computed(() => rangeSummary.value.total === 0);
 <template>
   <section class="flex flex-col gap-3">
     <AppSectionHeader title="Garage spend" />
-    <AppCard as="article" class="flex min-w-0 flex-col gap-3 min-h-80">
+    <AppCard as="article" class="flex min-h-80 min-w-0 flex-col gap-3">
       <div class="flex items-start justify-between gap-4">
         <header aria-live="polite" class="flex min-w-0 flex-col gap-1">
-          <span class="mono-data text-highlighted text-3xl font-medium">{{ money(shown.total) }}</span>
-          <span class="text-muted text-sm">
+          <span class="mono-data text-3xl font-medium text-highlighted">{{ money(shown.total) }}</span>
+          <span class="text-sm text-muted">
             <template v-if="selectedBucket">
               {{ bucketLabel(selectedBucket.start, true) }}
             </template>
@@ -313,7 +313,7 @@ const isEmpty = computed(() => rangeSummary.value.total === 0);
 
       <div ref="chart" class="relative h-36">
         <div v-if="timeline.isLoading.value" class="absolute inset-0 grid place-items-center">
-          <Spinner class="text-muted size-8" />
+          <Spinner class="size-8 text-muted" />
         </div>
         <FetchError
           v-else-if="timeline.isError.value"
@@ -339,7 +339,7 @@ const isEmpty = computed(() => rangeSummary.value.total === 0);
           role="img"
           :aria-label="summary"
           tabindex="0"
-          class="focus-visible:ring-primary/50 block touch-pan-y rounded-sm outline-none select-none focus-visible:ring-2"
+          class="block touch-pan-y rounded-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-primary/50"
           v-on="handlers"
         >
           <g>
@@ -401,13 +401,13 @@ const isEmpty = computed(() => rangeSummary.value.total === 0);
       </footer>
 
       <!-- A single vehicle's row would only repeat the legend. -->
-      <ul v-if="!isEmpty && rows.length > 1" class="border-default flex flex-col gap-2.5 border-t pt-3">
+      <ul v-if="!isEmpty && rows.length > 1" class="flex flex-col gap-2.5 border-t border-default pt-3">
         <li
           v-for="row in rows"
           :key="row.key"
           class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto]"
         >
-          <span class="text-highlighted truncate text-sm font-medium">{{ row.name }}</span>
+          <span class="truncate text-sm font-medium text-highlighted">{{ row.name }}</span>
           <!-- Under the name on mobile, between name and total from sm up. -->
           <div class="col-span-2 row-start-2 flex h-2 sm:col-span-1 sm:row-start-auto">
             <div
@@ -423,7 +423,7 @@ const isEmpty = computed(() => rangeSummary.value.total === 0);
               />
             </div>
           </div>
-          <span class="mono-data text-right text-sm" :class="row.total > 0 ? 'text-default' : 'text-dimmed'">
+          <span class="text-right mono-data text-sm" :class="row.total > 0 ? 'text-default' : 'text-dimmed'">
             {{ money(row.total) }}
           </span>
         </li>

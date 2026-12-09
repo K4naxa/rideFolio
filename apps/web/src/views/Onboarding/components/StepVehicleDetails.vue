@@ -13,7 +13,7 @@ const formState = defineModel<Partial<VehicleCreateInput>>("formState", {
   <section class="flex flex-1 flex-col gap-7">
     <div>
       <h1>A few details</h1>
-      <p class="text-muted mt-1.5">Everything below is optional, skip if you'd rather add them later.</p>
+      <p class="mt-1.5 text-muted">Everything below is optional, skip if you'd rather add them later.</p>
     </div>
 
     <div class="space-y-5">

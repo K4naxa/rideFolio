@@ -100,14 +100,7 @@ const description = computed(() => {
       <title>{{ description }}</title>
 
       <!-- Track -->
-      <rect
-        class="strip-track"
-        x="0"
-        :y="geo.trackY"
-        width="100%"
-        :height="geo.trackH"
-        :rx="geo.trackH / 2"
-      />
+      <rect class="strip-track" x="0" :y="geo.trackY" width="100%" :height="geo.trackH" :rx="geo.trackH / 2" />
 
       <!-- Interquartile band: where half of this vehicle's refills land -->
       <rect

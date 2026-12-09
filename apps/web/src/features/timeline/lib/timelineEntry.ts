@@ -102,7 +102,12 @@ export function groupByMonth(items: TimelineItem[]): TimelineMonth[] {
     const key = `${date.getFullYear()}-${date.getMonth()}`;
     let month = months[months.length - 1];
     if (month?.key !== key) {
-      month = { key, label: formatDate(date, { dateStyle: undefined, month: "long", year: "numeric" }), items: [], total: 0 };
+      month = {
+        key,
+        label: formatDate(date, { dateStyle: undefined, month: "long", year: "numeric" }),
+        items: [],
+        total: 0,
+      };
       months.push(month);
     }
     month.items.push(item);

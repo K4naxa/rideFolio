@@ -66,9 +66,7 @@ describe("TodoCompletedRow", () => {
     test("shows the checkbox already ticked", async () => {
       const { screen } = renderRow({ title: "Replaced wipers" });
 
-      await expect
-        .element(screen.getByRole("checkbox", { name: "Mark Replaced wipers as incomplete" }))
-        .toBeChecked();
+      await expect.element(screen.getByRole("checkbox", { name: "Mark Replaced wipers as incomplete" })).toBeChecked();
     });
   });
 
@@ -98,9 +96,7 @@ describe("TodoCompletedRow", () => {
 
       await screen.getByRole("checkbox", { name: "Mark Replaced wipers as incomplete" }).click();
 
-      await vi.waitFor(() =>
-        expect(patch).toHaveBeenCalledWith(`/todos/${todo.id}/toggle`, { complete: false }),
-      );
+      await vi.waitFor(() => expect(patch).toHaveBeenCalledWith(`/todos/${todo.id}/toggle`, { complete: false }));
     });
 
     test("unticking the checkbox does not also open the detail dialog", async () => {

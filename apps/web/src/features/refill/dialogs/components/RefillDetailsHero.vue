@@ -50,8 +50,7 @@ const {
 
 // The figures the strip no longer prints. They live in the info popover instead,
 // so the card carries one number and a picture rather than a small table.
-const withUnit = (text: string) =>
-  consumptionUnit.value ? `${text} ${consumptionUnit.value}` : text;
+const withUnit = (text: string) => (consumptionUnit.value ? `${text} ${consumptionUnit.value}` : text);
 
 const rangeLabel = computed(() =>
   strip.value
@@ -69,11 +68,7 @@ const currentLabel = computed(() =>
 </script>
 
 <template>
-  <AppCard
-    v-if="props.isLoading || !props.refill"
-    padding="sm"
-    class="success-hero flex justify-center"
-  >
+  <AppCard v-if="props.isLoading || !props.refill" padding="sm" class="success-hero flex justify-center">
     <AppSpinner size="md" label="Loading consumption" />
   </AppCard>
 
@@ -99,9 +94,9 @@ const currentLabel = computed(() =>
               />
             </template>
 
-            <p class="text-muted mb-3 text-sm">
-              Half of this vehicle's refills land inside the typical range. The median is the
-              midpoint of them all. Unusually high or low entries are left out.
+            <p class="mb-3 text-sm text-muted">
+              Half of this vehicle's refills land inside the typical range. The median is the midpoint of them all.
+              Unusually high or low entries are left out.
             </p>
 
             <AppDetailRow label="Typical" :value="rangeLabel" :divider="false" mono />
@@ -122,9 +117,7 @@ const currentLabel = computed(() =>
            The number keeps its size either way: on its own row it has nothing
            to compete with, so it was never the thing that had to give. -->
       <div class="mt-1.5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
-        <span
-          class="text-3xl font-semibold sm:text-4xl mono-data text-highlighted leading-none shrink-0"
-        >
+        <span class="shrink-0 mono-data text-3xl leading-none font-semibold text-highlighted sm:text-4xl">
           <NumberFlow
             v-if="animateNumber"
             :value="displayValue"
@@ -139,10 +132,9 @@ const currentLabel = computed(() =>
                  literal space, and at this font size that gap is far too wide.
                  The unit's own margin sets the spacing instead. -->
             {{ formatNumber(consumptionValue)
-            }}<span
-              class="text-muted ml-1.5 text-xs font-semibold uppercase font-sans tracking-wide"
-              >{{ consumptionUnit }}</span
-            >
+            }}<span class="ml-1.5 font-sans text-xs font-semibold tracking-wide text-muted uppercase">{{
+              consumptionUnit
+            }}</span>
           </template>
         </span>
 
@@ -154,13 +146,13 @@ const currentLabel = computed(() =>
           :model="strip"
           :unit="consumptionUnit"
           :animate="props.animateNumber"
-          class="lg:shrink-0 lg:flex-1"
+          class="lg:flex-1 lg:shrink-0"
         />
         <ConsumptionRangeStripPlaceholder
           v-else-if="placeholderStatus"
           :status="placeholderStatus"
           :refills-needed="refillsNeeded"
-          class="lg:shrink-0 lg:flex-1"
+          class="lg:flex-1 lg:shrink-0"
         />
       </div>
     </AppCard>
@@ -172,28 +164,21 @@ const currentLabel = computed(() =>
       class="success-hero border-warning/30 bg-warning/5 leading-tight"
     >
       <h3 class="text-warning">Previous refill was missed</h3>
-      <span class="text-muted text-sm">
-        Consumption resumes tracking after your next full refill.
-      </span>
+      <span class="text-sm text-muted"> Consumption resumes tracking after your next full refill. </span>
     </AppCard>
 
     <!--    Partial Fill-->
-    <AppCard
-      v-else-if="!props.refill.fullRefill"
-      padding="sm"
-      class="success-hero bg-muted leading-tight"
-    >
+    <AppCard v-else-if="!props.refill.fullRefill" padding="sm" class="success-hero bg-muted leading-tight">
       <h3 class="text-base">Partial fill</h3>
-      <span class="text-muted text-sm">
-        Consumption is only calculated between full refills. Consumption cannot be calculated for
-        this entry.
+      <span class="text-sm text-muted">
+        Consumption is only calculated between full refills. Consumption cannot be calculated for this entry.
       </span>
     </AppCard>
 
     <!--    Other? = New baseline -->
     <AppCard v-else padding="sm" class="success-hero border-success/30 bg-success/5 leading-tight">
       <h3 class="text-success/80">Your new baseline</h3>
-      <span class="text-muted text-sm">
+      <span class="text-sm text-muted">
         This is your new baseline. Your consumption figure lands here after your next full refill.
       </span>
     </AppCard>
@@ -213,11 +198,7 @@ const currentLabel = computed(() =>
    hardcoded #25231f/#1e1d1c pair was a dark-mode gradient that turned the card
    near-black in light mode, dropping `text-primary` (#6E6535) well below AA. */
 .consumption-bg {
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--ui-primary) 6%, var(--ui-bg)) 0%,
-    var(--ui-bg) 62%
-  );
+  background: linear-gradient(150deg, color-mix(in srgb, var(--ui-primary) 6%, var(--ui-bg)) 0%, var(--ui-bg) 62%);
   border: 1px solid color-mix(in srgb, var(--ui-primary) 20%, transparent);
 }
 </style>

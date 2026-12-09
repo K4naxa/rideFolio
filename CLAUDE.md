@@ -9,9 +9,7 @@ RideFolio is a vehicle logging and statistics tracking app, where users can log 
 - `apps/api` — NestJS 11 REST API (`/api` prefix), Prisma 7 + Postgres, Better Auth, BullMQ, Redis, S3 (Garage locally, Cloudflare R2 in prod)
 - `apps/web` — Vue 3 + Vite SPA (PWA), Nuxt UI 4 + Tailwind 4, TanStack Query, Pinia, vue-router
 - `packages/validation` (`@repo/validation`) — Zod schemas + shared types, the contract between API and web
-- `packages/{eslint,oxlint,prettier,typescript}-config` — shared tooling configs
-
-The root `README.md` is unmodified Turborepo starter boilerplate — ignore it.
+- `packages/{eslint,oxlint,typescript}-config` — shared tooling configs
 
 ## Commands
 
@@ -163,7 +161,7 @@ Icons go through `src/assets/AppIcons.ts` (lucide) and the `Icon` component.
 
 ## Conventions
 
-- Lint is oxlint (`-D correctness`) then eslint, both with `--fix` locally. Prettier config comes from `@repo/prettier-config`.
+- Lint is oxlint (`-D correctness`) then eslint, both with `--fix` locally. Prettier is installed and configured once at the root (`prettier.config.mjs`, `.prettierignore`); `pnpm format` formats the whole repo.
 - API imports use the `src/...` path alias; web uses `@/...`.
 - Non-obvious decisions are documented as block comments right above the code (see `vite.config.ts` drawer slots, the notification-definition variance note, `queryKeys.ts`). Follow that habit instead of writing a separate doc.
 - CI (`.github/workflows/ci.yml`) runs lint+build, then unit/component tests, then Playwright e2e against `docker-compose.test.yml`. E2E uses ports offset from dev: api :3101, web :5174 (:4173 in CI), Postgres :5433, Redis :6380, Garage :3910, Mailpit :1026.

@@ -44,6 +44,3 @@ yarn-error.log*
 /.claude/
 /.impeccable.md
 /AUDIT.md
-
-# Graphify
-/graphify-out/
