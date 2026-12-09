@@ -1,4 +1,3 @@
-import z from "zod";
 import type { Measurement } from "../core";
 import type { MediaAsset } from "../file";
 import type { UserSummary } from "../user";
@@ -64,8 +63,6 @@ export const PartPosition = {
 } as const;
 
 export type PartPosition = (typeof PartPosition)[keyof typeof PartPosition];
-
-export const partPositionSchema = z.enum(Object.values(PartPosition) as [PartPosition, ...PartPosition[]]);
 
 export interface ServicePartSuggestion {
   canonicalPartId: string | null;

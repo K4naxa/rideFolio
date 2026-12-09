@@ -44,16 +44,6 @@ export const imageSchema = z
 // ── General file validation (documents, audio, video, etc.) ──
 export const MAX_GENERAL_FILE_SIZE = 1024 * 1024 * 100; // 100MB
 
-/** Frontend schema — validates browser File objects, blocks executables */
-export const generalFileSchema = z
-  .file()
-  .refine((f) => f.size <= MAX_GENERAL_FILE_SIZE, "File must be under 100MB")
-  .refine((f) => !BLOCKED_MIMETYPES.includes(f.type as (typeof BLOCKED_MIMETYPES)[number]), "File type not allowed")
-  .refine((f) => {
-    const ext = f.name.slice(f.name.lastIndexOf(".")).toLowerCase();
-    return !BLOCKED_EXTENSIONS.includes(ext as (typeof BLOCKED_EXTENSIONS)[number]);
-  }, "File type not allowed");
-
 // ── Context-specific schemas ──
 
 /** Feedback: images and docs, capped (platform cost, not user's storage) */
@@ -75,11 +65,5 @@ export const profileImageSchema = z
   );
 
 export type ProfileImageInput = z.infer<typeof profileImageSchema>;
-
-/** Vehicle documents: general files, user's storage */
-export const vehicleDocumentSchema = generalFileSchema;
-
-/** Service: images + general files, user's storage */
-export const serviceFileSchema = generalFileSchema;
 
 // ── Helpers ──
